@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The user's choices, kept in ~/.config/shells/settings.json. Editing that
+// The user's choices, kept in ~/.config/mantle/settings.json. Editing that
 // file by hand takes effect immediately; changing a property here saves it.
 Singleton {
     id: root

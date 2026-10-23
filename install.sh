@@ -8,11 +8,11 @@
 #   --force                                       install into a non-empty folder that
 #                                                 isn't a previous install
 #
-# Then run it with:  qs -c shells   (or qs -p DIR for a custom --dest)
+# Then run it with:  qs -c mantle   (or qs -p DIR for a custom --dest)
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")" && pwd)"
-dest="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/shells"
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/mantle"
 deps=1
 force=0
 components=""
