@@ -30,6 +30,13 @@ function network(kind, strength) {
     return g(0xF091F);                  // wifi_strength_1
 }
 
+// Bluetooth off, on, or on with a device connected.
+function bluetooth(on, connected) {
+    if (!on)
+        return g(0xF00B2);              // bluetooth_off
+    return connected ? g(0xF00B1) : g(0xF00AF); // bluetooth_connect : bluetooth
+}
+
 function battery(percent, charging) {
     if (charging)
         return g(0xF0084);              // battery_charging

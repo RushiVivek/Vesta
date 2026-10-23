@@ -49,4 +49,12 @@ TestCase {
         compare(cp(I.media("previous", true)), "f04ae");
         compare(cp(I.media("stop", true)), "f04db");
     }
+
+    function test_bluetoothIcon() {
+        const off = I.bluetooth(false, false);
+        const on = I.bluetooth(true, false);
+        const connected = I.bluetooth(true, true);
+        verify(off !== on && on !== connected && off !== connected);
+        compare(I.bluetooth(false, true), off);
+    }
 }

@@ -3,12 +3,41 @@ import qs.core
 import qs.services
 import "../../services/lib/icons.js" as Icons
 
-// Network, volume and battery at a glance.
+// Network, Bluetooth, volume and battery at a glance. With quick settings
+// installed, the network and Bluetooth icons open it.
 Row {
-    spacing: Theme.spacing * 1.5
+    id: root
 
-    Glyph {
-        text: Icons.network(Network.kind, Network.strength)
+    spacing: Theme.spacing * 1.5
+    readonly property bool canOpen: Registry.components.indexOf("quicksettings") !== -1
+
+    Item {
+        implicitWidth: connection.implicitWidth
+        implicitHeight: connection.implicitHeight
+
+        Row {
+            id: connection
+            spacing: Theme.spacing
+
+            Glyph {
+                text: Icons.network(Network.kind, Network.strength)
+            }
+            // Only while Bluetooth is on; accent when a device is connected.
+            Glyph {
+                visible: Bluetooth.available && Bluetooth.on
+                text: Icons.bluetooth(Bluetooth.on, Bluetooth.connectedDevice !== null)
+                color: Bluetooth.connectedDevice !== null ? Theme.accent : Theme.text
+            }
+        }
+
+        // Beside the row, not in it (see MediaChip.qml).
+        MouseArea {
+            anchors.fill: parent
+            anchors.margins: -4
+            enabled: root.canOpen
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: QuickSettings.toggle()
+        }
     }
 
     // Scroll to change volume, click to mute.
