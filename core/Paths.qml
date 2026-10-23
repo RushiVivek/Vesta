@@ -7,5 +7,7 @@ import Quickshell
 Singleton {
     readonly property string shellDir: Quickshell.shellDir
     readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/vesta"
+    // Things worth keeping across reboots that aren't settings (notification history).
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/vesta"
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/vesta"
 }
