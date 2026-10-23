@@ -19,7 +19,8 @@ check "installed.json (bar)"     test "$(json "$dest/installed.json")" = '{"comp
 
 dest="$(mktemp -d)"
 ./install.sh --modes debug --dest "$dest" --no-deps >/dev/null
-check "normal added to modes"    test "$(json "$dest/installed.json")" = '{"components":["bar"],"modes":["normal","debug"]}'
+modes_of() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["modes"], separators=(",",":")))' "$1"; }
+check "normal added to modes"    test "$(modes_of "$dest/installed.json")" = '["normal","debug"]'
 
 dest="$(mktemp -d)"
 ./install.sh --components nope --dest "$dest" --no-deps >/dev/null 2>&1

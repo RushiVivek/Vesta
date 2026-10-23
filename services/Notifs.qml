@@ -13,8 +13,10 @@ import "lib/notifs.js" as N
 Singleton {
     id: root
 
-    // Live notifications currently popping up, newest first.
-    property list<var> popups: []
+    // Live notifications, i.e. the ones popping up right now, oldest first.
+    // A model that updates item by item: a plain list would be rebuilt on
+    // every change, recreating every popup and restarting its timeout.
+    readonly property var popups: server.trackedNotifications
     // Saved entries, newest first (plain objects, see N.entryOf).
     property var history: []
     property bool dnd: false
@@ -55,8 +57,8 @@ Singleton {
     }
 
     function dismissLatest() {
-        if (popups.length > 0)
-            popups[0].dismiss();
+        if (live.length > 0)
+            live[live.length - 1].dismiss();
     }
 
     function removeFromHistory(id: int) {
@@ -90,14 +92,13 @@ Singleton {
         keepOnReload: true
 
         onNotification: n => {
-            n.tracked = true;
             root.history = N.addEntry(root.history, N.entryOf(n, Date.now()));
             root.save();
             if (!root.historyOpen)
                 root.unread++;
-            if (N.showPopup(root.dnd, root.isCritical(n)))
-                root.popups = [n].concat(root.popups);
-            n.closed.connect(() => root.popups = root.popups.filter(p => p !== n));
+            // Tracked = kept alive and shown. Under do-not-disturb a
+            // notification is only recorded, so it isn't kept.
+            n.tracked = N.showPopup(root.dnd, root.isCritical(n));
         }
     }
 

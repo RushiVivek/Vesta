@@ -1,0 +1,102 @@
+import QtQuick
+import Quickshell
+import Quickshell.Widgets
+import qs.core
+
+// One notification drawn as a card: icon, heading, body. Used for popups
+// (a live notification) and in the history panel (a saved entry); both have
+// appIcon, image, appName, summary and body.
+Rectangle {
+    id: root
+
+    required property var entry
+    // History shows how long ago it arrived; popups don't need to.
+    property bool showAge: false
+
+    width: 380
+    implicitHeight: content.implicitHeight + 24
+    radius: Theme.radius
+    color: Theme.surface
+    border.width: 1
+    border.color: entry.urgency === 2 ? Theme.urgent : Theme.overlay
+
+    // A picture sent with the notification wins (chat avatar, album art);
+    // otherwise the app's icon from the icon theme, or nothing.
+    readonly property string iconSource: {
+        const image = entry.image ?? "";
+        if (image !== "")
+            return image;
+        const icon = entry.appIcon ?? "";
+        if (icon.startsWith("/") || icon.startsWith("file:"))
+            return icon;
+        return icon !== "" ? Quickshell.iconPath(icon, true) : "";
+    }
+
+    function age(time: real): string {
+        const minutes = Math.floor((Date.now() - time) / 60000);
+        if (minutes < 1)
+            return "now";
+        if (minutes < 60)
+            return minutes + "m";
+        if (minutes < 24 * 60)
+            return Math.floor(minutes / 60) + "h";
+        return Qt.formatDate(new Date(time), "d MMM");
+    }
+
+    Row {
+        id: content
+        x: 12
+        y: 12
+        width: parent.width - 24
+        spacing: 12
+
+        IconImage {
+            visible: root.iconSource !== ""
+            implicitSize: 32
+            source: root.iconSource
+        }
+
+        Column {
+            width: parent.width - (root.iconSource !== "" ? 44 : 0)
+            spacing: 2
+
+            Row {
+                width: parent.width
+                spacing: 6
+
+                Text {
+                    width: parent.width - (age.visible ? age.width + 6 : 0)
+                    text: root.entry.summary || root.entry.appName
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                }
+                Text {
+                    id: age
+                    visible: root.showAge
+                    text: root.age(root.entry.time)
+                    color: Theme.subtext
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                }
+            }
+
+            Text {
+                visible: text !== ""
+                width: parent.width
+                text: root.entry.body ?? ""
+                color: Theme.subtext
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                // Apps may send simple markup (<b>, <i>, links).
+                textFormat: Text.StyledText
+            }
+        }
+    }
+}
