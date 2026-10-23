@@ -7,6 +7,7 @@ import qs.services
 //   qs -c vesta ipc call notifications dismissLatest
 Scope {
     Popups {}
+    HistoryPanel {}
 
     // Living here (not in core) means the commands only exist when this
     // component is installed.

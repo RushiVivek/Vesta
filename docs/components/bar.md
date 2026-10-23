@@ -8,13 +8,14 @@ A bar across the top of every monitor.
 | `Clock` | `HH:mm` | |
 | `MediaChip` | what's playing (title — artist), hidden when nothing is | click to play/pause |
 | `Tray` | app tray icons | left click opens the app, right click its menu |
+| `Bell` | notifications; a dot for unread, crossed out during do-not-disturb; only when the notifications component is installed | click to open the history |
 | `Indicators` | network, volume, battery (battery hidden on machines without one) | scroll on volume ±5 %, click to mute |
 
 Files: `Main.qml` makes one `Bar` per monitor (monitors plugged in later get one too). `Label` and `Glyph` are the bar's text and icon styles. `lib/icons.js` picks the icon for a level (unit-tested in `tests/tst_baricons.qml`).
 
 ## Services used
 
-`Workspaces`, `Media`, `Audio`, `Network`, `Battery` (all in `services/`), `SystemTray` (Quickshell), and `Theme` for every colour and font.
+`Workspaces`, `Media`, `Audio`, `Network`, `Battery`, `Notifs` (only if notifications are installed; see `Bell.qml` for why) (all in `services/`), `SystemTray` (Quickshell), and `Theme` for every colour and font.
 
 ## How a mode hooks in
 

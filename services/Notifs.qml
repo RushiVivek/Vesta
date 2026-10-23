@@ -72,10 +72,24 @@ Singleton {
     }
 
     function toggleHistory() {
+        // Clicking the bell while the panel is open first counts as a click
+        // outside the panel (which closes it); the bell's own click then
+        // arrives a moment later and must not reopen it.
+        if (!historyOpen && Date.now() - closedAt < 300)
+            return;
         historyOpen = !historyOpen;
         if (historyOpen)
             unread = 0;
     }
+
+    function closeHistory() {
+        if (!historyOpen)
+            return;
+        historyOpen = false;
+        closedAt = Date.now();
+    }
+
+    property real closedAt: 0
 
     function toggleDnd() {
         dnd = !dnd;

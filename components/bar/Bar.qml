@@ -53,6 +53,7 @@ PanelWindow {
             Tray {
                 barWindow: bar
             }
+            Bell {}
             Indicators {}
         }
     }

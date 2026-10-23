@@ -12,21 +12,25 @@ Rectangle {
     required property var entry
     // History shows how long ago it arrived; popups don't need to.
     property bool showAge: false
+    // Room kept free at the top right (the history's × button sits there).
+    property int headerInset: 0
 
     width: 380
     implicitHeight: content.implicitHeight + 24
     radius: Theme.radius
     color: Theme.surface
     border.width: 1
-    border.color: entry.urgency === 2 ? Theme.urgent : Theme.overlay
+    border.color: entry?.urgency === 2 ? Theme.urgent : Theme.overlay
 
     // A picture sent with the notification wins (chat avatar, album art);
     // otherwise the app's icon from the icon theme, or nothing.
+    // `entry?.`: a popup's notification is destroyed a moment before its
+    // card, so the entry can briefly be null.
     readonly property string iconSource: {
-        const image = entry.image ?? "";
+        const image = entry?.image ?? "";
         if (image !== "")
             return image;
-        const icon = entry.appIcon ?? "";
+        const icon = entry?.appIcon ?? "";
         if (icon.startsWith("/") || icon.startsWith("file:"))
             return icon;
         return icon !== "" ? Quickshell.iconPath(icon, true) : "";
@@ -61,12 +65,12 @@ Rectangle {
             spacing: 2
 
             Row {
-                width: parent.width
+                width: parent.width - root.headerInset
                 spacing: 6
 
                 Text {
                     width: parent.width - (age.visible ? age.width + 6 : 0)
-                    text: root.entry.summary || root.entry.appName
+                    text: root.entry?.summary || root.entry?.appName || ""
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
@@ -77,7 +81,7 @@ Rectangle {
                 Text {
                     id: age
                     visible: root.showAge
-                    text: root.age(root.entry.time)
+                    text: root.showAge ? root.age(root.entry?.time ?? 0) : ""
                     color: Theme.subtext
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -87,7 +91,7 @@ Rectangle {
             Text {
                 visible: text !== ""
                 width: parent.width
-                text: root.entry.body ?? ""
+                text: root.entry?.body ?? ""
                 color: Theme.subtext
                 font.family: Theme.fontFamily
                 font.pixelSize: 12

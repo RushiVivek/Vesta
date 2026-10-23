@@ -11,6 +11,15 @@ Top-center on the monitor you're using, newest on top.
 - Hovering pauses its timeout. Timeout: the app's own if it sets one, else 5 s; critical ones stay until dismissed.
 - Under do-not-disturb only critical notifications pop up; everything is still recorded in history.
 
+## History panel
+
+The bell in the bar opens it (or `toggleHistory`). It drops down at the top right under the bar.
+
+- Last 100 notifications, newest first, kept across reboots.
+- Click one to run its action. That only works while the app that sent it is still around; after a restart, clicking does nothing.
+- × removes one, "Clear all" empties it, the bell at the top toggles do-not-disturb.
+- Esc or clicking anywhere else closes it.
+
 ## Commands
 
 ```sh
@@ -24,7 +33,7 @@ They exist only when this component is installed.
 
 ## Files
 
-`Main.qml` puts it together and holds the commands. `Popups.qml` is the popup window; `Card.qml` draws one notification (shared with the history panel).
+`Main.qml` puts it together and holds the commands. `Popups.qml` is the popup window; `Card.qml` draws one notification (shared with the history panel). `HistoryPanel.qml` and `HistoryItem.qml` are the history.
 
 ## Services used
 
@@ -32,7 +41,7 @@ They exist only when this component is installed.
 
 ## How a mode hooks in
 
-Each popup is a `ModeSurface { kind: "popup" }`, so a mode's `popup` choreography decides how it appears (Spider-Man: yanked off by a web, later).
+Each popup is a `ModeSurface { kind: "popup" }` and the history panel a `ModeSurface { kind: "panel" }`, so modes decide how they move (Spider-Man: popups get yanked, the panel hangs from a web).
 
 ## Good to know
 
