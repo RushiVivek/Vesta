@@ -1,0 +1,27 @@
+import QtQuick
+import QtTest
+import "../core/lib/registry.js" as R
+
+TestCase {
+    name: "Registry"
+
+    function test_absentMeansAll() {
+        compare(R.select(["a", "b"], undefined, ["a"]), ["a", "b"]);
+    }
+
+    function test_normalAlwaysSelected() {
+        compare(R.select(["normal", "x"], ["x"], ["normal"]), ["normal", "x"]);
+    }
+
+    function test_unknownNamesDropped() {
+        compare(R.select(["normal", "x"], ["x", "nope"], ["normal"]), ["normal", "x"]);
+    }
+
+    function test_keepsCanonicalOrder() {
+        compare(R.select(["a", "b", "c"], ["c", "a"], []), ["a", "c"]);
+    }
+
+    function test_nonListMeansAll() {
+        compare(R.select(["bar", "baz"], "foobar", []), ["bar", "baz"]);
+    }
+}
