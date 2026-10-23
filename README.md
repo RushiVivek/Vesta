@@ -36,6 +36,7 @@ Settings live in `~/.config/vesta/settings.json`. Edits apply immediately.
 - `normalPalette`: `"wallpaper"` or a palette family: catppuccin, gruvbox, monokai, nord, dracula, tokyo-night, rose-pine, everforest
 - `scheme`: `"dark"` (default) or `"light"`
 - `normalLockTheme`: the [Darwan](https://github.com/mah3uz/darwan) theme to lock with in Normal mode; `""` (default) leaves Darwan's own choice alone
+- `nightLight`: night light (a warmer screen, needs `hyprsunset`) on or off
 
 ## Lock screen
 

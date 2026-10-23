@@ -7,6 +7,7 @@ import qs.services
 //   qs -c vesta ipc call quicksettings toggle
 Scope {
     Panel {}
+    CaffeineInhibitor {}
 
     // Living here (not in services) means the commands only exist when this
     // component is installed.

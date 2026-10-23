@@ -91,8 +91,6 @@ PanelWindow {
 
     Component {
         id: mainPage
-        Item {
-            implicitHeight: 40
-        }
+        MainPage {}
     }
 }

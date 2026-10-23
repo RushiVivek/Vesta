@@ -18,6 +18,8 @@ Singleton {
     // Darwan lockscreen theme Normal mode switches to; "" = leave Darwan's
     // own choice alone.
     property alias normalLockTheme: adapter.normalLockTheme
+    // Night light (warmer screen) on or off; re-applied at start.
+    property alias nightLight: adapter.nightLight
 
     // False until the file has been read. Values change from their defaults
     // to the saved ones at that moment, which is startup, not a user change.
@@ -42,6 +44,7 @@ Singleton {
             property string normalPalette: "wallpaper"
             property string scheme: "dark"
             property string normalLockTheme: ""
+            property bool nightLight: false
         }
     }
 }
