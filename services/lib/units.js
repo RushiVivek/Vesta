@@ -9,3 +9,14 @@ function toPercent(value) {
         return 0;
     return Math.round(n <= 1 ? n * 100 : Math.min(n, 100));
 }
+
+// Battery time left as "3 h 10 m" / "25 m"; "" when there's no estimate
+// (UPower reports 0 while it's still working one out).
+function duration(seconds) {
+    const minutes = Math.floor(Number(seconds) / 60);
+    if (!isFinite(minutes) || minutes < 1)
+        return "";
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return h > 0 ? h + " h " + m + " m" : m + " m";
+}

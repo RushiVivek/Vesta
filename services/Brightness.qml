@@ -25,7 +25,25 @@ Singleton {
             applyPending();
     }
 
+    // A slider being dragged: only the latest position matters, so a level
+    // set while brightnessctl runs replaces any earlier one.
+    property real target: -1
+
+    function set(level: real) {
+        target = Math.max(0.01, Math.min(1, level));
+        pending = 0;
+        if (!setter.running)
+            applyPending();
+    }
+
     function applyPending() {
+        if (target >= 0) {
+            const percent = Math.round(target * 100) + "%";
+            target = -1;
+            setter.command = ["brightnessctl", "-m", "--min-value=1", "set", percent];
+            setter.running = true;
+            return;
+        }
         if (pending === 0)
             return;
         const percent = Math.round(Math.abs(pending) * 100) + "%" + (pending > 0 ? "+" : "-");

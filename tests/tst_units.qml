@@ -22,4 +22,12 @@ TestCase {
         compare(U.toPercent(NaN), 0);
         compare(U.toPercent(-5), 0);
     }
+
+    function test_duration() {
+        compare(U.duration(11400), "3 h 10 m");
+        compare(U.duration(1500), "25 m");
+        compare(U.duration(30), "");
+        compare(U.duration(0), "");
+        compare(U.duration(-5), "");
+    }
 }

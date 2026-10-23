@@ -1,9 +1,12 @@
 BluetoothList 1.0 BluetoothList.qml
 BluetoothRow 1.0 BluetoothRow.qml
+BottomRow 1.0 BottomRow.qml
 CaffeineInhibitor 1.0 CaffeineInhibitor.qml
 ListPage 1.0 ListPage.qml
 MainPage 1.0 MainPage.qml
 Panel 1.0 Panel.qml
+Slider 1.0 Slider.qml
+StatsRow 1.0 StatsRow.qml
 Tile 1.0 Tile.qml
 Tiles 1.0 Tiles.qml
 WifiList 1.0 WifiList.qml

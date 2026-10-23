@@ -12,4 +12,6 @@ Singleton {
     readonly property bool present: device?.isLaptopBattery ?? false
     readonly property int percent: U.toPercent(device?.percentage)
     readonly property bool charging: device?.state === UPowerDeviceState.Charging
+    // "3 h 10 m" until empty (or until full while charging); "" if unknown.
+    readonly property string timeLeft: U.duration(charging ? device?.timeToFull : device?.timeToEmpty)
 }
