@@ -14,9 +14,9 @@ How the shell is put together. Read this before any component guide.
 
 ## Core singletons
 
-- **`Paths`**: config dir (`~/.config/mantle`), cache dir (`~/.cache/mantle`), the shell's own dir.
+- **`Paths`**: config dir (`~/.config/vesta`), cache dir (`~/.cache/vesta`), the shell's own dir.
 - **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family) and `scheme` (`"dark"`, the default, or `"light"`). Hand edits apply live.
-- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/mantle/palette-<scheme>.json`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms.
+- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
 
@@ -65,7 +65,7 @@ When the mode switches, the new choreography takes over instantly without replay
 - Switching to a mode with `hyprLua`: the Lua is applied on top of your config with `hyprctl eval`.
 - Leaving such a mode: `hyprctl reload`, which re-reads your own files. This also clears leftovers when going from one themed mode straight to another.
 - Hyprland forgets eval'd settings on every reload (yours or ours), so on each `configreloaded` event the current mode's Lua is applied again. A reload is never answered with a reload, so there's no loop.
-- On startup the current mode is applied. The shell remembers the Lua it last applied (`~/.cache/mantle/applied.lua`), so if it stopped while a themed mode was active (crash, restart, settings edited while off) and that's no longer wanted, it reloads it away.
+- On startup the current mode is applied. The shell remembers the Lua it last applied (`~/.cache/vesta/applied.lua`), so if it stopped while a themed mode was active (crash, restart, settings edited while off) and that's no longer wanted, it reloads it away.
 - Commands to Hyprland and Darwan run one at a time, in order, so a quick switch there and back can't end with the wrong settings applied.
 - If the mode has a `lockTheme`, `darwan set lock.theme <id>` runs too. Failures (e.g. Darwan not installed) are logged, never fatal.
 
@@ -74,9 +74,9 @@ The rules live in `hyprActions()` in `core/lib/modes.js` and are unit-tested.
 ## Commands
 
 ```sh
-qs -c mantle ipc call mode list          # installed modes
-qs -c mantle ipc call mode get
-qs -c mantle ipc call mode set debug     # prints the active mode (unchanged if refused)
+qs -c vesta ipc call mode list          # installed modes
+qs -c vesta ipc call mode get
+qs -c vesta ipc call mode set debug     # prints the active mode (unchanged if refused)
 ```
 
-(Running from the repo: `qs -p <repo>` instead of `qs -c mantle`.)
+(Running from the repo: `qs -p <repo>` instead of `qs -c vesta`.)

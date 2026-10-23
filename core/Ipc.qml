@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 // Commands other programs (keybinds, scripts) can send:
-//   qs -c mantle ipc call mode set spiderman
+//   qs -c vesta ipc call mode set spiderman
 Scope {
     IpcHandler {
         target: "mode"
