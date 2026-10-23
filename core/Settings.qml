@@ -10,9 +10,11 @@ Singleton {
     id: root
 
     property alias mode: adapter.mode
-    // "wallpaper" = colours generated from the wallpaper; otherwise the name
-    // of a file in palettes/ (e.g. "catppuccin-mocha").
+    // "wallpaper" = colours generated from the wallpaper; otherwise a palette
+    // family from palettes/ (e.g. "gruvbox").
     property alias normalPalette: adapter.normalPalette
+    // "dark" (default) or "light": which version of the palette to use.
+    property alias scheme: adapter.scheme
 
     // False until the file has been read. Values change from their defaults
     // to the saved ones at that moment, which is startup, not a user change.
@@ -35,6 +37,7 @@ Singleton {
             id: adapter
             property string mode: "normal"
             property string normalPalette: "wallpaper"
+            property string scheme: "dark"
         }
     }
 }

@@ -11,10 +11,9 @@ TestCase {
         accent: "#cba6f7", onAccent: "#11111b", urgent: "#f38ba8"
     })
 
-    readonly property var presets: [
-        "catppuccin-mocha", "catppuccin-macchiato", "catppuccin-frappe", "catppuccin-latte",
-        "gruvbox-dark", "gruvbox-light", "monokai", "nord",
-        "dracula", "tokyo-night", "rose-pine", "everforest-dark"
+    readonly property var families: [
+        "catppuccin", "gruvbox", "monokai", "nord",
+        "dracula", "tokyo-night", "rose-pine", "everforest"
     ]
 
     function without(obj, key) {
@@ -44,10 +43,46 @@ TestCase {
         compare(P.validate(Object.assign({}, mocha, { accent: "purple" })), null);
     }
 
+    // Every family has both looks, so switching scheme always works.
     function test_presetsValid() {
-        for (const name of presets) {
-            const json = readJson(Qt.resolvedUrl("../palettes/" + name + ".json"));
-            verify(P.validate(json) !== null, name + " is not a valid palette");
+        for (const family of families) {
+            for (const scheme of ["dark", "light"]) {
+                const json = readJson(Qt.resolvedUrl("../palettes/" + family + "-" + scheme + ".json"));
+                verify(P.validate(json) !== null, family + "-" + scheme + " is not a valid palette");
+            }
         }
+    }
+
+    function test_sourcePicksScheme() {
+        compare(P.source("gruvbox", "dark"), "palettes/gruvbox-dark.json");
+        compare(P.source("gruvbox", "light"), "palettes/gruvbox-light.json");
+        compare(P.source("wallpaper", "light"), "wallpaper/palette-light.json");
+    }
+
+    function test_unknownSchemeIsDark() {
+        compare(P.source("nord", "purple"), "palettes/nord-dark.json");
+    }
+
+    function test_fallbackFollowsScheme() {
+        compare(P.fallbackSource("light"), "palettes/catppuccin-light.json");
+        compare(P.fallbackSource("dark"), "palettes/catppuccin-dark.json");
+    }
+
+    // The wallpaper tool rewrites its file in place; a read that lands
+    // mid-write must keep the current colours, not flash to the fallback.
+    function test_badReadKeepsCurrentFromSameSource() {
+        compare(P.next({ a: 1 }, "s", null, "s", { f: 1 }), { a: 1 });
+    }
+
+    function test_badReadOfNewSourceUsesFallback() {
+        compare(P.next({ a: 1 }, "s", null, "t", { f: 1 }), { f: 1 });
+    }
+
+    function test_goodReadWins() {
+        compare(P.next({ a: 1 }, "s", { b: 2 }, "s", { f: 1 }), { b: 2 });
+    }
+
+    function test_nothingYetUsesFallback() {
+        compare(P.next(null, "", null, "s", { f: 1 }), { f: 1 });
     }
 }

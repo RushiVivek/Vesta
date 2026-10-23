@@ -19,3 +19,30 @@ function validate(obj) {
     }
     return obj;
 }
+
+// Where Normal's palette comes from, as a path relative to a known folder:
+// "palettes/<family>-<scheme>.json" in the shell, or
+// "wallpaper/palette-<scheme>.json" in the cache (written by the wallpaper
+// picker). Anything but "light" is dark: dark is the default look.
+function source(palette, scheme) {
+    const look = scheme === "light" ? "light" : "dark";
+    if (palette === "wallpaper")
+        return "wallpaper/palette-" + look + ".json";
+    return "palettes/" + palette + "-" + look + ".json";
+}
+
+function fallbackSource(scheme) {
+    return source("catppuccin", scheme);
+}
+
+// The palette to use after reading `src`. A bad read of the same source we
+// already show (e.g. the wallpaper file caught mid-rewrite) keeps the
+// current colours; a bad read of a new source, or before anything loaded,
+// uses the fallback.
+function next(current, currentSrc, parsed, src, fallback) {
+    if (parsed)
+        return parsed;
+    if (current && currentSrc === src)
+        return current;
+    return fallback;
+}

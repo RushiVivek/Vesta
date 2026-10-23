@@ -28,8 +28,11 @@ qs -c shells ipc call mode list
 qs -c shells ipc call mode set <mode>
 ```
 
-Settings live in `~/.config/shells/settings.json` (`mode`, `normalPalette`: `"wallpaper"` or a
-name from `palettes/`). Edits apply immediately.
+Settings live in `~/.config/shells/settings.json`. Edits apply immediately.
+
+- `mode`: the active mode
+- `normalPalette`: `"wallpaper"` or a palette family: catppuccin, gruvbox, monokai, nord, dracula, tokyo-night, rose-pine, everforest
+- `scheme`: `"dark"` (default) or `"light"`
 
 ## Develop
 

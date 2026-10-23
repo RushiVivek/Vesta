@@ -7,24 +7,69 @@ import "lib/palette.js" as P
 
 // The colours, font and sizes every component draws with.
 // A mode may bring its own colours. Normal mode's colours come from the
-// wallpaper or a preset (Settings); anything unreadable falls back to
-// Catppuccin Mocha so nothing goes blank.
+// wallpaper or a palette family, in the dark or light version (Settings);
+// anything unreadable falls back to Catppuccin so nothing goes blank.
 Singleton {
     id: root
 
-    readonly property var fallback: P.validate(JSON.parse(fallbackFile.text()))
-    property var normalPalette: fallback
-    // A mode with its own colours wins; Normal (colors: null) uses normalPalette.
-    readonly property var palette: P.validate(Mode.colors) ?? normalPalette
+    readonly property string normalSource: P.source(Settings.normalPalette, Settings.scheme)
+    readonly property var fallback: parse(fallbackFile.text())
+    // The last good Normal palette and the source it came from.
+    property var normalPalette: null
+    property string normalPaletteSource: ""
 
-    readonly property color base: palette.base
-    readonly property color surface: palette.surface
-    readonly property color overlay: palette.overlay
-    readonly property color text: palette.text
-    readonly property color subtext: palette.subtext
-    readonly property color accent: palette.accent
-    readonly property color onAccent: palette.onAccent
-    readonly property color urgent: palette.urgent
+    // A mode with its own colours wins; Normal (colors: null) uses normalPalette.
+    readonly property var palette: P.validate(Mode.colors) ?? normalPalette ?? fallback
+
+    // Colours fade to their new values (new wallpaper, mode switch, scheme
+    // switch) instead of jumping: `progress` runs 0 -> 1 and each colour is
+    // blended from what was showing to the new palette. (A Behavior per
+    // colour would be simpler, but crashes Quickshell when Theme is created.)
+    readonly property color base: blend("base")
+    readonly property color surface: blend("surface")
+    readonly property color overlay: blend("overlay")
+    readonly property color text: blend("text")
+    readonly property color subtext: blend("subtext")
+    readonly property color accent: blend("accent")
+    readonly property color onAccent: blend("onAccent")
+    readonly property color urgent: blend("urgent")
+
+    property var fadeFrom: palette
+    property var fadeTo: palette
+    property real progress: 1
+
+    function blend(role: string): color {
+        const a = Qt.color(fadeFrom[role]);
+        const b = Qt.color(fadeTo[role]);
+        const t = progress;
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+
+    onPaletteChanged: {
+        // The first palette read at startup replaces the placeholder
+        // fallback; fading from that would look like a colour change.
+        if (normalPaletteSource === "") {
+            fadeFrom = fadeTo = palette;
+            return;
+        }
+        // Start from what's on screen, so a change mid-fade doesn't jump.
+        const showing = {};
+        for (const role of P.ROLES)
+            showing[role] = blend(role);
+        fadeFrom = showing;
+        fadeTo = palette;
+        fade.restart();
+    }
+
+    NumberAnimation {
+        id: fade
+        target: root
+        property: "progress"
+        from: 0
+        to: 1
+        duration: 300
+        easing.type: Easing.InOutQuad
+    }
 
     readonly property string fontFamily: "Inter"
     // Icons are Nerd Font glyphs (see components/bar/lib/icons.js).
@@ -40,22 +85,35 @@ Singleton {
         }
     }
 
+    // "palettes/..." lives in the shell, "wallpaper/..." in the cache.
+    function pathOf(src: string): string {
+        const prefix = "wallpaper/";
+        return src.startsWith(prefix)
+            ? Paths.cacheDir + "/" + src.slice(prefix.length)
+            : Paths.shellDir + "/" + src;
+    }
+
+    function take(parsed) {
+        // Palette before source: onPaletteChanged reads the old source to
+        // tell the first load (source "") from a real change.
+        normalPalette = P.next(normalPalette, normalPaletteSource, parsed, normalSource, fallback);
+        normalPaletteSource = normalSource;
+    }
+
     FileView {
         id: fallbackFile
-        path: Paths.shellDir + "/palettes/catppuccin-mocha.json"
+        path: root.pathOf(P.fallbackSource(Settings.scheme))
         blockLoading: true
     }
 
     FileView {
-        path: Settings.normalPalette === "wallpaper"
-            ? Paths.cacheDir + "/palette.json"
-            : Paths.shellDir + "/palettes/" + Settings.normalPalette + ".json"
+        path: root.pathOf(root.normalSource)
         // The wallpaper palette is rewritten whenever the wallpaper changes.
         watchChanges: true
         onFileChanged: reload()
         // No wallpaper palette yet is normal (nothing has generated one).
         printErrors: false
-        onLoaded: root.normalPalette = root.parse(text()) ?? root.fallback
-        onLoadFailed: root.normalPalette = root.fallback
+        onLoaded: root.take(root.parse(text()))
+        onLoadFailed: root.take(null)
     }
 }

@@ -15,8 +15,8 @@ How the shell is put together. Read this before any component guide.
 ## Core singletons
 
 - **`Paths`**: config dir (`~/.config/shells`), cache dir (`~/.cache/shells`), the shell's own dir.
-- **`Settings`**: `settings.json`. `mode` and `normalPalette`. Hand edits apply live.
-- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette or a preset in `palettes/`. Anything unreadable falls back to Catppuccin Mocha.
+- **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family) and `scheme` (`"dark"`, the default, or `"light"`). Hand edits apply live.
+- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/shells/palette-<scheme>.json`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
 
