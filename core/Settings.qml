@@ -14,15 +14,21 @@ Singleton {
     // of a file in palettes/ (e.g. "catppuccin-mocha").
     property alias normalPalette: adapter.normalPalette
 
+    // False until the file has been read. Values change from their defaults
+    // to the saved ones at that moment, which is startup, not a user change.
+    property bool ready: false
+
     FileView {
         path: Paths.configDir + "/settings.json"
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: root.ready = true
         // First run: write the defaults so the user has a file to edit.
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();
+            root.ready = true;
         }
 
         JsonAdapter {

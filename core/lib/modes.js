@@ -1,0 +1,33 @@
+.pragma library
+
+// Looks `key` up on the current mode, falling back to Normal when the mode
+// doesn't define it. With `kind`, looks inside that key (e.g. one entry of
+// `choreographies`). `null` counts as defined ("deliberately nothing");
+// only `undefined` falls back.
+function resolve(defs, current, key, kind) {
+    const pick = def => {
+        if (!def)
+            return undefined;
+        const value = def[key];
+        return kind === undefined ? value : value?.[kind];
+    };
+    const own = pick(defs[current]);
+    return own !== undefined ? own : pick(defs.normal);
+}
+
+// The mode actually used: the saved one if it's installed, else Normal.
+function effectiveMode(installed, wanted) {
+    return installed.indexOf(wanted) !== -1 ? wanted : "normal";
+}
+
+// What to tell Hyprland. A mode's Lua only adds settings on top of the user's
+// own config, so undoing one means reloading that config. Hyprland reports
+// every reload with "configreloaded", which re-applies the current mode;
+// that's why a reload is never answered with another reload.
+function hyprActions(prevLua, nextLua, reason) {
+    if (reason === "configreloaded")
+        return nextLua !== "" ? [["eval", nextLua]] : [];
+    if (prevLua !== "")
+        return [["reload"]];
+    return nextLua !== "" ? [["eval", nextLua]] : [];
+}

@@ -1,0 +1,67 @@
+# Core
+
+How the shell is put together. Read this before any component guide.
+
+## Three layers
+
+| Layer | Folder | Job |
+|---|---|---|
+| Components | `components/<name>/` | Things you see: bar, launcher, notifications… Each one stands alone; `shell.qml` loads `components/<name>/Main.qml` for every installed component. |
+| Services | `core/`, `services/` | Plumbing written once: settings, colours, the active mode, Hyprland, audio, network… Components read these; they never talk to the system directly. |
+| Modes | `modes/<name>/` | How things look, move and sound. Switching mode changes no component code. |
+
+`installed.json` (written by `install.sh`) says which components and modes this copy has. Without it (running from the repo) everything loads. See `core/Registry.qml`.
+
+## Core singletons
+
+- **`Paths`**: config dir (`~/.config/shells`), cache dir (`~/.cache/shells`), the shell's own dir.
+- **`Settings`**: `settings.json`. `mode` and `normalPalette`. Hand edits apply live.
+- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette or a preset in `palettes/`. Anything unreadable falls back to Catppuccin Mocha.
+- **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
+- **`Registry`**: installed components and modes.
+
+## A mode pack
+
+`modes/<name>/ModePack.qml` is a `ModeDef`:
+
+| Property | Meaning | Unset |
+|---|---|---|
+| `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`) | Normal's, per kind |
+| `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
+| `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
+
+**Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
+
+Packs are created at runtime by `core/Mode.qml`, so files next to a pack aren't visible to it as types. Load them by path: `Qt.createComponent(Qt.resolvedUrl("FadeSlide.qml"))`.
+
+## Choreography: how things move
+
+A component wraps whatever appears and disappears in a `ModeSurface`:
+
+```qml
+ModeSurface {
+    kind: "panel"
+    shown: panelOpen
+    anchorItem: theButtonThatOpenedIt
+    // content…
+}
+```
+
+`ModeSurface` asks the active mode for its choreography for that kind, and hands it the content to move. A `Choreography` must follow these rules, because **input never waits for animation**:
+
+- it animates only how things look (opacity, scale, a position offset);
+- it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
+- it never touches focus or `enabled`, so you can type and click mid-animation.
+
+When the mode switches, the new choreography takes over instantly without replaying an entrance.
+
+## Commands
+
+```sh
+qs -c shells ipc call mode list          # installed modes
+qs -c shells ipc call mode get
+qs -c shells ipc call mode set debug     # prints the active mode (unchanged if refused)
+```
+
+(Running from the repo: `qs -p <repo>` instead of `qs -c shells`.)

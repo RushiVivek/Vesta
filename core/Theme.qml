@@ -6,14 +6,16 @@ import Quickshell.Io
 import "lib/palette.js" as P
 
 // The colours, font and sizes every component draws with.
-// Normal mode's colours come from the wallpaper or a preset (Settings);
-// anything unreadable falls back to Catppuccin Mocha so nothing goes blank.
+// A mode may bring its own colours. Normal mode's colours come from the
+// wallpaper or a preset (Settings); anything unreadable falls back to
+// Catppuccin Mocha so nothing goes blank.
 Singleton {
     id: root
 
     readonly property var fallback: P.validate(JSON.parse(fallbackFile.text()))
     property var normalPalette: fallback
-    readonly property var palette: normalPalette
+    // A mode with its own colours wins; Normal (colors: null) uses normalPalette.
+    readonly property var palette: P.validate(Mode.colors) ?? normalPalette
 
     readonly property color base: palette.base
     readonly property color surface: palette.surface

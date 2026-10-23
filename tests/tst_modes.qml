@@ -1,0 +1,40 @@
+import QtQuick
+import QtTest
+import "../core/lib/modes.js" as M
+
+TestCase {
+    name: "Modes"
+
+    function test_resolveFromCurrent() {
+        const defs = { normal: { colors: null }, debug: { colors: { a: 1 } } };
+        compare(M.resolve(defs, "debug", "colors"), { a: 1 });
+    }
+
+    function test_resolveFallsBackForMissingKind() {
+        const defs = { normal: { choreographies: { panel: "N" } }, debug: { choreographies: {} } };
+        compare(M.resolve(defs, "debug", "choreographies", "panel"), "N");
+    }
+
+    function test_unknownModeFallsBackToNormal() {
+        compare(M.effectiveMode(["normal"], "spiderman"), "normal");
+    }
+
+    function test_hyprActionsSwitchToLua() {
+        compare(M.hyprActions("", "X", "switch"), [["eval", "X"]]);
+    }
+
+    function test_hyprActionsBackToNormalReloads() {
+        compare(M.hyprActions("X", "", "switch"), [["reload"]]);
+    }
+
+    function test_hyprActionsReloadNoLoop() {
+        compare(M.hyprActions("", "", "configreloaded"), []);
+        compare(M.hyprActions("X", "X", "configreloaded"), [["eval", "X"]]);
+    }
+
+    // Leftovers from the previous mode must not survive: reload resets to the
+    // user's files, and the configreloaded event then applies the new mode.
+    function test_hyprActionsBetweenThemedModesReloads() {
+        compare(M.hyprActions("X", "Y", "switch"), [["reload"]]);
+    }
+}
