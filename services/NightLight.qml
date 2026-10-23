@@ -19,8 +19,29 @@ Singleton {
         Settings.nightLight = !Settings.nightLight;
     }
 
+    // hyprsunset outlives the shell (stopping qs doesn't stop it), and a
+    // second one can't take over the tint. So any running hyprsunset is
+    // stopped first, every time: at start and on every change, then ours
+    // starts if night light is on. Vesta owns the night light.
+    readonly property bool wanted: available && on
+    onWantedChanged: apply()
+
+    function apply() {
+        sunset.running = false;
+        clear.running = true;
+    }
+
     Process {
-        running: root.available && root.on
+        id: clear
+        command: ["pkill", "-x", "hyprsunset"]
+        onExited: {
+            if (root.wanted)
+                sunset.running = true;
+        }
+    }
+
+    Process {
+        id: sunset
         command: ["hyprsunset", "-t", String(root.temperature)]
     }
 
@@ -31,7 +52,10 @@ Singleton {
         id: check
         running: true
         command: ["sh", "-c", "command -v hyprsunset"]
-        onExited: code => root.available = code === 0
+        onExited: code => {
+            root.available = code === 0;
+            root.apply();
+        }
     }
 
     Connections {
