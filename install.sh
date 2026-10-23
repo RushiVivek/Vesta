@@ -5,6 +5,8 @@
 #   ./install.sh --components bar                 only the bar
 #   ./install.sh --modes spiderman,sekiro         pick modes (Normal is always included)
 #   ./install.sh --dest DIR --no-deps             elsewhere, without touching packages
+#   --force                                       install into a non-empty folder that
+#                                                 isn't a previous install
 #
 # Then run it with:  qs -c shells   (or qs -p DIR for a custom --dest)
 set -euo pipefail
@@ -12,6 +14,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")" && pwd)"
 dest="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/shells"
 deps=1
+force=0
 components=""
 modes=""
 
@@ -22,7 +25,7 @@ names_of() {
 all_components="$(names_of ALL_COMPONENTS)"
 all_modes="$(names_of ALL_MODES)"
 
-usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -30,6 +33,7 @@ while [[ $# -gt 0 ]]; do
         --modes) modes="$2"; shift 2 ;;
         --dest) dest="$2"; shift 2 ;;
         --no-deps) deps=0; shift ;;
+        --force) force=1; shift ;;
         -h|--help) usage ;;
         *) echo "unknown option: $1" >&2; usage 2 ;;
     esac
@@ -66,6 +70,14 @@ modes="$(pick "$modes" "$all_modes" mode)"
 
 if [[ "$(realpath -m "$dest")" == "$repo" ]]; then
     echo "--dest is the repo itself; pick another folder" >&2
+    exit 2
+fi
+
+# Installing replaces folders named core, modes, ... in --dest. In a folder
+# that isn't a previous install (say --dest ~ by mistake) those could be the
+# user's own, so refuse unless told otherwise.
+if [[ -d "$dest" && -n "$(ls -A "$dest")" && ! -f "$dest/installed.json" && $force -eq 0 ]]; then
+    echo "$dest is not empty and isn't a previous install; use --force to install there anyway" >&2
     exit 2
 fi
 

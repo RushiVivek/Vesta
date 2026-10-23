@@ -27,5 +27,15 @@ code=$?
 check "unknown name exits 2"     test "$code" -eq 2
 check "unknown name copies nothing" test -z "$(ls -A "$dest")"
 
+# A non-empty folder that isn't a previous install (e.g. --dest ~ by mistake)
+# must be left alone: the installer deletes folders named core, modes, ...
+dest="$(mktemp -d)"; mkdir "$dest/core"; touch "$dest/core/mine"
+./install.sh --dest "$dest" --no-deps >/dev/null 2>&1
+code=$?
+check "foreign dest refused"     test "$code" -eq 2
+check "foreign dest untouched"   test -f "$dest/core/mine"
+./install.sh --dest "$dest" --no-deps --force >/dev/null 2>&1
+check "--force installs anyway"  test -f "$dest/installed.json"
+
 [[ $fail -eq 0 ]] && echo "install: ok"
 exit $fail

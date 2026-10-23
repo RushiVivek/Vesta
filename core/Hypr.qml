@@ -35,11 +35,30 @@ Singleton {
 
     function apply(actions) {
         for (const action of actions) {
-            if (action[0] === "eval")
+            if (action[0] === "eval") {
                 evalLua(action[1]);
-            else
+                remember(action[1]);
+            } else {
                 reload();
+                remember("");
+            }
         }
+    }
+
+    // The Lua Hyprland currently holds from us, kept on disk: if the shell
+    // stops (crash, restart) while a themed mode is applied, the next start
+    // knows to reload it away even if the mode is gone.
+    function remember(lua: string) {
+        if (lua !== lastApplied.text())
+            lastApplied.setText(lua);
+    }
+
+    FileView {
+        id: lastApplied
+        path: Paths.cacheDir + "/applied.lua"
+        // Read before the startup apply below.
+        blockLoading: true
+        printErrors: false
     }
 
     // "" means the mode doesn't care, so whatever theme is set stays.
@@ -49,10 +68,10 @@ Singleton {
             run(["darwan", "set", "lock.theme", theme]);
     }
 
-    // Startup isn't a switch: there's nothing of ours to undo, so it's
-    // handled like a reload (apply if the mode has Lua, never reload).
+    // Startup isn't a switch, but Hyprland may still hold Lua from before
+    // the shell last stopped; hyprActions decides whether to reload it away.
     function applyCurrent() {
-        apply(M.hyprActions("", luaOf(Mode.current), "configreloaded"));
+        apply(M.hyprActions(lastApplied.text(), luaOf(Mode.current), "startup"));
         applyLockTheme(Mode.current);
     }
 
@@ -81,27 +100,35 @@ Singleton {
             applyCurrent();
     }
 
-    // Commands run in the background; failures are logged, never fatal
-    // (e.g. Darwan not installed).
+    // Commands run in the background, one at a time and in order: a quick
+    // switch there and back must not let an eval land after the reload that
+    // was meant to undo it. Failures are logged, never fatal (e.g. Darwan
+    // not installed).
+    property var queue: []
+
     function run(command) {
-        commandRunner.createObject(root, { command: command });
+        queue.push(command);
+        if (!proc.running)
+            next();
     }
 
-    Component {
-        id: commandRunner
+    function next() {
+        if (queue.length === 0)
+            return;
+        proc.command = queue.shift();
+        proc.running = true;
+    }
 
-        Process {
-            id: proc
-            running: true
-            stdout: StdioCollector { id: out }
-            stderr: StdioCollector { id: err }
-            onExited: code => {
-                // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
-                const reply = out.text.trim();
-                if (code !== 0 || (reply !== "" && reply !== "ok"))
-                    console.warn(proc.command.join(" "), "failed:", code, reply, err.text.trim());
-                proc.destroy();
-            }
+    Process {
+        id: proc
+        stdout: StdioCollector { id: out }
+        stderr: StdioCollector { id: err }
+        onExited: code => {
+            // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
+            const reply = out.text.trim();
+            if (code !== 0 || (reply !== "" && reply !== "ok"))
+                console.warn(proc.command.join(" "), "failed:", code, reply, err.text.trim());
+            root.next();
         }
     }
 }

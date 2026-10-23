@@ -21,11 +21,29 @@ Item {
     }
 
     Loader {
+        id: choreography
         sourceComponent: Mode.choreography(root.kind)
         onLoaded: {
             item.anchorItem = Qt.binding(() => root.anchorItem);
             item.shown = Qt.binding(() => root.shown);
             item.target = holder;
         }
+    }
+
+    // No choreography for this kind (a mode set it to null, or no mode
+    // defines the kind): show and hide instantly rather than never.
+    Binding {
+        target: holder
+        property: "visible"
+        value: root.shown
+        when: choreography.item === null
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: holder
+        property: "opacity"
+        value: 1
+        when: choreography.item === null
+        restoreMode: Binding.RestoreNone
     }
 }

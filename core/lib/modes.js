@@ -24,8 +24,12 @@ function effectiveMode(installed, wanted) {
 // own config, so undoing one means reloading that config. Hyprland reports
 // every reload with "configreloaded", which re-applies the current mode;
 // that's why a reload is never answered with another reload.
+// At "startup", prevLua is what the shell last applied before it stopped;
+// Hyprland may still hold it, so anything different is reloaded away.
 function hyprActions(prevLua, nextLua, reason) {
     if (reason === "configreloaded")
+        return nextLua !== "" ? [["eval", nextLua]] : [];
+    if (reason === "startup" && prevLua === nextLua)
         return nextLua !== "" ? [["eval", nextLua]] : [];
     if (prevLua !== "")
         return [["reload"]];

@@ -37,4 +37,17 @@ TestCase {
     function test_hyprActionsBetweenThemedModesReloads() {
         compare(M.hyprActions("X", "Y", "switch"), [["reload"]]);
     }
+
+    // At startup prevLua is what the shell last applied before it stopped
+    // (crash, restart, settings edited while off). Hyprland may still hold it.
+    function test_hyprActionsStartupClearsStaleLua() {
+        compare(M.hyprActions("X", "", "startup"), [["reload"]]);
+        compare(M.hyprActions("X", "Y", "startup"), [["reload"]]);
+    }
+
+    function test_hyprActionsStartupAppliesCurrent() {
+        compare(M.hyprActions("", "Y", "startup"), [["eval", "Y"]]);
+        compare(M.hyprActions("Y", "Y", "startup"), [["eval", "Y"]]);
+        compare(M.hyprActions("", "", "startup"), []);
+    }
 }
