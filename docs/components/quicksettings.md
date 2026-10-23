@@ -1,7 +1,7 @@
 # Quick settings
 
 A panel under the bar at the top right with the everyday switches. Opens from
-the bar's network or Bluetooth icon, or `qs -c vesta ipc call quicksettings
+the bar's network, Bluetooth, volume or battery indicator, or `qs -c vesta ipc call quicksettings
 toggle` (bound to SUPER+S); closes on Esc, a click outside, or the same key or
 click again.
 

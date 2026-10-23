@@ -4,7 +4,7 @@ import qs.services
 import "../../services/lib/icons.js" as Icons
 
 // Network, Bluetooth, volume and battery at a glance. With quick settings
-// installed, the network and Bluetooth icons open it.
+// installed, clicking any of them opens it.
 Row {
     id: root
 
@@ -58,25 +58,47 @@ Row {
             }
         }
 
-        // Beside the row, not in it (see MediaChip.qml).
+        // Beside the row, not in it (see MediaChip.qml). Left click opens
+        // quick settings (or mutes, without it), right click mutes, scroll
+        // changes the volume.
         MouseArea {
             anchors.fill: parent
-            onClicked: Audio.toggleMute()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: mouse => {
+                if (mouse.button === Qt.LeftButton && root.canOpen)
+                    QuickSettings.toggle();
+                else
+                    Audio.toggleMute();
+            }
             onWheel: wheel => Audio.setVolume(Audio.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))
         }
     }
 
     // Desktops have no battery; showing "0%" there would be wrong.
-    Row {
+    Item {
         visible: Battery.present
-        spacing: 4
+        implicitWidth: battery.implicitWidth
+        implicitHeight: battery.implicitHeight
 
-        Glyph {
-            text: Icons.battery(Battery.percent, Battery.charging)
-            color: Battery.percent <= 15 && !Battery.charging ? Theme.urgent : Theme.text
+        Row {
+            id: battery
+            spacing: 4
+
+            Glyph {
+                text: Icons.battery(Battery.percent, Battery.charging)
+                color: Battery.percent <= 15 && !Battery.charging ? Theme.urgent : Theme.text
+            }
+            Label {
+                text: Battery.percent + "%"
+            }
         }
-        Label {
-            text: Battery.percent + "%"
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.canOpen
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: QuickSettings.toggle()
         }
     }
 }

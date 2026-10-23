@@ -9,7 +9,7 @@ A bar across the top of every monitor.
 | `MediaChip` | what's playing (title — artist), hidden when nothing is | click to play/pause |
 | `Tray` | app tray icons | left click opens the app, right click its menu |
 | `Bell` | notifications; a dot for unread, crossed out during do-not-disturb; only when the notifications component is installed | click to open the history |
-| `Indicators` | network, Bluetooth (while it's on; accent with a device connected), volume, battery (battery hidden on machines without one) | network/Bluetooth click opens quick settings (only when installed); scroll on volume ±5 %, click to mute |
+| `Indicators` | network, Bluetooth (while it's on; accent with a device connected), volume, battery (battery hidden on machines without one) | click opens quick settings (only when installed; without it, a left click on volume mutes); right click on volume mutes; scroll on volume ±5 % |
 
 Files: `Main.qml` makes one `Bar` per monitor (monitors plugged in later get one too). `Label` and `Glyph` are the bar's text and icon styles. Icons for levels come from `services/lib/icons.js` (shared with the OSD, unit-tested in `tests/tst_icons.qml`).
 
