@@ -1,0 +1,10 @@
+{
+    "base": "#1e1e2e",
+    "surface": "#313244",
+    "overlay": "#45475a",
+    "text": "#cdd6f4",
+    "subtext": "#a6adc8",
+    "accent": "#cba6f7",
+    "onAccent": "#11111b",
+    "urgent": "#f38ba8"
+}

@@ -20,6 +20,8 @@ Singleton {
         path: Quickshell.shellDir + "/installed.json"
         // Read synchronously: shell.qml decides what to load from this at startup.
         blockLoading: true
+        // Absent when running from the repo; that's expected, not an error.
+        printErrors: false
         onLoaded: {
             try {
                 root.installed = JSON.parse(text());

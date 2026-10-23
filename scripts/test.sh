@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # /usr/bin/qmltestrunner prints nothing on this system; call Qt's runner directly.
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/ -o -,txt
+# File reads via XMLHttpRequest are off by default in Qt 6; tests load palettes that way.
+QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/ -o -,txt
 
 for t in tests/*_test.sh; do
     [[ -e "$t" ]] || continue

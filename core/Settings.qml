@@ -1,0 +1,34 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The user's choices, kept in ~/.config/shells/settings.json. Editing that
+// file by hand takes effect immediately; changing a property here saves it.
+Singleton {
+    id: root
+
+    property alias mode: adapter.mode
+    // "wallpaper" = colours generated from the wallpaper; otherwise the name
+    // of a file in palettes/ (e.g. "catppuccin-mocha").
+    property alias normalPalette: adapter.normalPalette
+
+    FileView {
+        path: Paths.configDir + "/settings.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        // First run: write the defaults so the user has a file to edit.
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                writeAdapter();
+        }
+
+        JsonAdapter {
+            id: adapter
+            property string mode: "normal"
+            property string normalPalette: "wallpaper"
+        }
+    }
+}
