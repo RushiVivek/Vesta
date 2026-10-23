@@ -1,0 +1,140 @@
+import QtQuick
+import Quickshell.Bluetooth
+import qs.core
+import "../../services/lib/devices.js" as D
+
+// One Bluetooth device: click to connect, disconnect, or pair a new one.
+// A device whose pairing failed offers to pair in bluetuith instead.
+Column {
+    id: root
+
+    property var dev
+    property bool needsCode: false
+    signal activated
+    signal forgotten
+    signal pairElsewhere
+
+    readonly property var d: root.dev.ref
+    readonly property string status: d.pairing ? "Pairing…"
+        : d.state === BluetoothDeviceState.Connecting ? "Connecting…"
+        : d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
+        : d.connected ? (d.batteryAvailable ? "Connected · " + Math.round(d.battery * 100) + " %" : "Connected")
+        : d.paired ? "Paired" : ""
+
+    // BlueZ names the kind of device; pick a matching glyph.
+    readonly property string glyph: {
+        const icon = String(d.icon);
+        if (icon.indexOf("headset") !== -1 || icon.indexOf("headphone") !== -1)
+            return String.fromCodePoint(0xF02CB);
+        if (icon.indexOf("mouse") !== -1)
+            return String.fromCodePoint(0xF037D);
+        if (icon.indexOf("keyboard") !== -1)
+            return String.fromCodePoint(0xF030C);
+        if (icon.indexOf("phone") !== -1)
+            return String.fromCodePoint(0xF03F2);
+        if (icon.indexOf("audio") !== -1 || icon.indexOf("speaker") !== -1)
+            return String.fromCodePoint(0xF04C3);
+        return String.fromCodePoint(0xF00AF);
+    }
+
+    Rectangle {
+        width: parent.width
+        height: 38
+        radius: Theme.radius - 3
+        color: root.d.connected || mouse.containsMouse ? Theme.surface : "transparent"
+
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.activated()
+        }
+
+        Text {
+            id: icon
+            anchors.left: parent.left
+            anchors.leftMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            width: 18
+            horizontalAlignment: Text.AlignHCenter
+            text: root.glyph
+            color: root.d.connected ? Theme.accent : Theme.text
+            font.family: Theme.iconFont
+            font.pixelSize: 16
+        }
+
+        Text {
+            anchors.left: icon.right
+            anchors.leftMargin: 10
+            anchors.right: status.left
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: D.deviceLabel(root.dev.name, root.dev.address)
+            color: root.d.paired ? Theme.text : Theme.subtext
+            font.family: Theme.fontFamily
+            font.pixelSize: 13
+            elide: Text.ElideRight
+        }
+
+        Row {
+            id: status
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: text !== ""
+                text: root.status
+                color: Theme.subtext
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
+            // Its own click area, above the row's.
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.d.paired && !root.d.pairing
+                text: "Forget"
+                color: forget.containsMouse ? Theme.urgent : Theme.subtext
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+
+                MouseArea {
+                    id: forget
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.forgotten()
+                }
+            }
+        }
+    }
+
+    // Quickshell can't answer a PIN prompt; bluetuith can.
+    Rectangle {
+        visible: root.needsCode
+        x: 34
+        width: parent.width - 34
+        height: visible ? 30 : 0
+        radius: Theme.radius - 4
+        color: elsewhere.containsMouse ? Theme.accent : Theme.surface
+
+        Text {
+            anchors.centerIn: parent
+            text: "Needs a code — pair in bluetuith"
+            color: elsewhere.containsMouse ? Theme.onAccent : Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+        MouseArea {
+            id: elsewhere
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.pairElsewhere()
+        }
+    }
+}

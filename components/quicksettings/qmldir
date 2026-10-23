@@ -1,3 +1,5 @@
+BluetoothList 1.0 BluetoothList.qml
+BluetoothRow 1.0 BluetoothRow.qml
 CaffeineInhibitor 1.0 CaffeineInhibitor.qml
 ListPage 1.0 ListPage.qml
 MainPage 1.0 MainPage.qml

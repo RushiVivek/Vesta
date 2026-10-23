@@ -83,7 +83,7 @@ PanelWindow {
                 // Pages are filled in by MainPage, WifiList and BluetoothList.
                 Loader {
                     width: parent.width
-                    sourceComponent: QuickSettings.view === "wifi" ? wifiPage : mainPage
+                    sourceComponent: QuickSettings.view === "wifi" ? wifiPage : QuickSettings.view === "bluetooth" ? bluetoothPage : mainPage
                 }
             }
         }
@@ -96,5 +96,9 @@ PanelWindow {
     Component {
         id: wifiPage
         WifiList {}
+    }
+    Component {
+        id: bluetoothPage
+        BluetoothList {}
     }
 }
