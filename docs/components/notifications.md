@@ -7,7 +7,8 @@ Vesta is the desktop's notification server (it replaces dunst).
 Top-center on the monitor you're using, newest on top.
 
 - **Left click** runs the notification's default action (usually brings the app forward). Notifications without a default action are just closed; Vesta never runs another action (like "Delete") on a click.
-- **Right click** dismisses the popup. The notification stays in history, still clickable while the app is running.
+- **Right click** dismisses the notification for good (the app is told). It stays in history as a record.
+- The timeout and `dismissLatest` only hide the popup: the notification stays in history, still clickable while the app is running.
 - Hovering pauses its timeout. Timeout: the app's own if it sets one, else 5 s; critical ones stay until dismissed.
 - Under do-not-disturb only critical notifications pop up; everything is still recorded in history.
 

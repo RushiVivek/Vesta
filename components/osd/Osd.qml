@@ -24,11 +24,11 @@ PanelWindow {
     }
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-    visible: shown || linger.running
+    visible: linger.active
     anchors.bottom: true
     margins.bottom: 80
-    implicitWidth: 300
-    implicitHeight: 52
+    implicitWidth: 360
+    implicitHeight: 72
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "vesta-osd"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -39,15 +39,12 @@ PanelWindow {
     Timer {
         id: hide
         interval: 1500
-        onTriggered: {
-            root.shown = false;
-            linger.restart();
-        }
+        onTriggered: root.shown = false
     }
     // Keeps the window up while the mode's hide animation plays.
-    Timer {
+    Linger {
         id: linger
-        interval: 250
+        when: root.shown
     }
 
     // Everything shown is bound to the live values, so it updates as the
@@ -80,35 +77,58 @@ PanelWindow {
 
     ModeSurface {
         anchors.fill: parent
-        kind: "popup"
+        kind: "osd"
         shown: root.shown
 
         Rectangle {
+            id: pill
             anchors.fill: parent
             radius: height / 2
             color: Theme.base
             border.width: 1
             border.color: Theme.overlay
 
-            Row {
-                anchors.fill: parent
-                anchors.leftMargin: 18
-                anchors.rightMargin: 18
-                spacing: 12
+            readonly property int edge: 22
+            readonly property int iconSize: 30
+
+            Text {
+                id: icon
+                anchors.left: parent.left
+                anchors.leftMargin: pill.edge
+                anchors.verticalCenter: parent.verticalCenter
+                width: pill.iconSize
+                horizontalAlignment: Text.AlignHCenter
+                text: root.icon
+                color: Theme.accent
+                font.family: Theme.iconFont
+                font.pixelSize: 30
+            }
+
+            // The right margin matches the icon's side, so the text sits in
+            // the middle of the whole pill rather than of what's left of it.
+            Column {
+                anchors.left: icon.right
+                anchors.right: parent.right
+                anchors.leftMargin: 12
+                anchors.rightMargin: pill.edge + pill.iconSize + 12
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
 
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.icon
-                    color: Theme.accent
-                    font.family: Theme.iconFont
-                    font.pixelSize: 20
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.label
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 17
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
                 }
 
-                // A level bar for volume/brightness, otherwise just the text.
+                // A level bar for volume/brightness.
                 Rectangle {
                     visible: root.value >= 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 32 - 12 - 12 - levelText.width
+                    width: parent.width
                     height: 6
                     radius: 3
                     color: Theme.surface
@@ -119,18 +139,6 @@ PanelWindow {
                         radius: parent.radius
                         color: Theme.accent
                     }
-                }
-
-                Text {
-                    id: levelText
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: root.value >= 0 ? 44 : parent.width - 32 - 12
-                    horizontalAlignment: root.value >= 0 ? Text.AlignRight : Text.AlignLeft
-                    text: root.label
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    elide: Text.ElideRight
                 }
             }
         }

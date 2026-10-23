@@ -29,8 +29,14 @@ Singleton {
         run(["hyprctl", "reload"]);
     }
 
+    // Always applied, under every mode: Vesta's own popups and panels move
+    // the way the mode says, so Hyprland must not animate them as well
+    // (its layer slide/fade ran on top of ours and made them stutter).
+    readonly property string ownLayersLua: 'hl.layer_rule({ match = { namespace = "^(vesta-.*)$" }, no_anim = true })'
+
     function luaOf(mode: string): string {
-        return Mode.defs[mode]?.hyprLua ?? "";
+        const lua = Mode.defs[mode]?.hyprLua ?? "";
+        return lua !== "" ? ownLayersLua + "\n" + lua : ownLayersLua;
     }
 
     function apply(actions) {

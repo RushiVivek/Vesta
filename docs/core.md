@@ -27,7 +27,7 @@ How the shell is put together. Read this before any component guide.
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`) | Normal's, per kind |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 
@@ -56,7 +56,7 @@ ModeSurface {
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
 - it never touches focus or `enabled`, so you can type and click mid-animation.
 
-When the mode switches, the new choreography takes over instantly without replaying an entrance. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly.
+Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly.
 
 ## Hyprland
 
@@ -65,6 +65,7 @@ When the mode switches, the new choreography takes over instantly without replay
 - Switching to a mode with `hyprLua`: the Lua is applied on top of your config with `hyprctl eval`.
 - Leaving such a mode: `hyprctl reload`, which re-reads your own files. This also clears leftovers when going from one themed mode straight to another.
 - Hyprland forgets eval'd settings on every reload (yours or ours), so on each `configreloaded` event the current mode's Lua is applied again. A reload is never answered with a reload, so there's no loop.
+- One rule is always applied, whatever the mode: Hyprland doesn't animate Vesta's own layers (namespace `vesta-*`), because the mode already animates them and the two ran on top of each other.
 - On startup the current mode is applied. The shell remembers the Lua it last applied (`~/.cache/vesta/applied.lua`), so if it stopped while a themed mode was active (crash, restart, settings edited while off) and that's no longer wanted, it reloads it away.
 - Commands to Hyprland and Darwan run one at a time, in order, so a quick switch there and back can't end with the wrong settings applied.
 - If the mode has a `lockTheme`, `darwan set lock.theme <id>` runs too. Failures (e.g. Darwan not installed) are logged, never fatal.

@@ -7,27 +7,36 @@ import qs.services
 
 // Notification popups, top-center on the monitor you're using. The window
 // only takes clicks where cards are, so it never blocks what's under it.
+// Its size is fixed: a layer surface that resizes as cards come and go
+// gets drawn at the old size for a frame, so a new card flashed mid-screen.
 PanelWindow {
     id: root
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-    visible: Notifs.anyPopping
+    // Stays mapped while the last popup plays its exit.
+    visible: linger.active
     anchors.top: true
     margins.top: 8
     implicitWidth: 380
-    implicitHeight: Math.max(1, list.contentHeight)
+    implicitHeight: screen ? Math.round(screen.height * 0.8) : 800
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "vesta-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
     color: "transparent"
     mask: Region { item: list.contentItem }
 
+    Linger {
+        id: linger
+        when: Notifs.anyPopping
+    }
+
     // Newest on top: the model is oldest first, so lay it out bottom to top.
     // Every live notification has a delegate; only popping ones take space
     // (spacing lives inside each delegate so hidden ones leave no gap).
     ListView {
         id: list
-        anchors.fill: parent
+        width: parent.width
+        height: contentHeight
         interactive: false
         verticalLayoutDirection: ListView.BottomToTop
         model: Notifs.popups
@@ -40,14 +49,22 @@ PanelWindow {
             kind: "popup"
             shown: Notifs.isPopping(key)
             width: card.width
-            height: shown ? card.implicitHeight + Theme.spacing : 0
+            // Starts at 0 even for a popup born showing, so it grows in and
+            // the others slide to make room instead of jumping (a starting
+            // value is never animated).
+            property bool open: false
+            Component.onCompleted: open = Qt.binding(() => shown)
+            height: open ? card.implicitHeight + Theme.spacing : 0
+            Behavior on height {
+                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+            }
 
             Card {
                 id: card
                 entry: popup.modelData
             }
 
-            // Left: run the action. Right: dismiss.
+            // Left: run the action. Right: dismiss it for good.
             MouseArea {
                 id: mouse
                 anchors.fill: card
@@ -69,7 +86,7 @@ PanelWindow {
                 readonly property int timeout: Notifs.popupTimeout(popup.modelData)
                 interval: timeout
                 running: popup.shown && timeout > 0 && !mouse.containsMouse
-                onTriggered: Notifs.dismiss(popup.key)
+                onTriggered: Notifs.hide(popup.key)
             }
         }
     }

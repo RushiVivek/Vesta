@@ -1,12 +1,15 @@
 import QtQuick
 import qs.core
 
-// Normal's motion: a quick fade with a small drop from above. Short enough
-// to feel instant, present enough that things don't just blink in.
+// Normal's motion: a fade with a small slide. `offset` is where it slides
+// in from (negative: from above, positive: from below); the defaults are
+// short enough to feel instant, present enough that things don't blink in.
 Choreography {
     id: root
 
-    readonly property int offset: 8
+    property int offset: -8
+    property int inDuration: 160
+    property int outDuration: 120
 
     onShownChanged: {
         if (!target)
@@ -34,16 +37,16 @@ Choreography {
         id: show
         PropertyAction { target: root.target; property: "visible"; value: true }
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: 160; easing.type: Easing.OutCubic }
-            NumberAnimation { target: root.target; property: "y"; from: -root.offset; to: 0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: root.inDuration; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "y"; from: root.offset; to: 0; duration: root.inDuration; easing.type: Easing.OutCubic }
         }
     }
 
     SequentialAnimation {
         id: hide
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InCubic }
-            NumberAnimation { target: root.target; property: "y"; to: -root.offset; duration: 120; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: root.outDuration; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "y"; to: root.offset; duration: root.outDuration; easing.type: Easing.InCubic }
         }
         PropertyAction { target: root.target; property: "visible"; value: false }
     }

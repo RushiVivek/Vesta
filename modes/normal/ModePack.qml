@@ -11,5 +11,9 @@ ModeDef {
     lockTheme: ""
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
-    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: fadeSlide })
+    // Notifications drop in from the top edge, the OSD rises from below:
+    // a longer, softer move, so a popup that wasn't asked for doesn't snap.
+    readonly property Component drop: Component { FadeSlide { offset: -24; inDuration: 260; outDuration: 180 } }
+    readonly property Component rise: Component { FadeSlide { offset: 16; inDuration: 200; outDuration: 160 } }
+    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise })
 }

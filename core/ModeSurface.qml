@@ -20,13 +20,25 @@ Item {
         opacity: 0
     }
 
+    // The first choreography plays the entrance of something that's born
+    // showing (a new popup, the bar at startup); a later one (mode switch)
+    // takes over in place. A choreography snaps to `shown` when it gets its
+    // target, so the order of the two assignments decides which happens.
+    property bool _entered: false
+
     Loader {
         id: choreography
         sourceComponent: Mode.choreography(root.kind)
         onLoaded: {
             item.anchorItem = Qt.binding(() => root.anchorItem);
-            item.shown = Qt.binding(() => root.shown);
-            item.target = holder;
+            if (root._entered) {
+                item.shown = Qt.binding(() => root.shown);
+                item.target = holder;
+            } else {
+                item.target = holder;
+                item.shown = Qt.binding(() => root.shown);
+                root._entered = true;
+            }
         }
     }
 

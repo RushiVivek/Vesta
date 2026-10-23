@@ -82,11 +82,19 @@ Singleton {
             n.dismiss();
     }
 
-    // Right click / timeout: the popup goes, the history entry stays.
-    function dismiss(key: string) {
+    // Timeout: the popup goes; the notification stays clickable in history.
+    function hide(key: string) {
         unpop(key);
     }
 
+    // Right click: closes the notification for good (the app is told), so
+    // its history entry stays as a record but no longer runs anything.
+    function dismiss(key: string) {
+        unpop(key);
+        find(key)?.dismiss();
+    }
+
+    // The keybind: hides the newest popup, like a timeout would.
     function dismissLatest() {
         const showing = live.filter(n => isPopping(keyOf(n)));
         if (showing.length > 0)

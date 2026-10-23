@@ -12,7 +12,7 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     // Stays mapped a moment after closing so the mode's exit animation plays.
-    visible: Notifs.historyOpen || linger.running
+    visible: linger.active
     anchors.top: true
     anchors.right: true
     margins.top: 4
@@ -23,16 +23,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: Notifs.historyOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
 
-    Timer {
+    Linger {
         id: linger
-        interval: 250
-    }
-    Connections {
-        target: Notifs
-        function onHistoryOpenChanged() {
-            if (!Notifs.historyOpen)
-                linger.restart();
-        }
+        when: Notifs.historyOpen
     }
 
     // A click outside any of the grab's windows clears it: that's "click
