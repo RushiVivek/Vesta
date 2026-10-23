@@ -3,6 +3,9 @@
 import QtQuick
 import Quickshell
 import qs.core
+// Quickshell only registers qs.* modules that this file imports, so every
+// shared module components may use is imported here.
+import qs.services
 
 // Entry point. Loads each installed component from components/<name>/Main.qml;
 // a component that isn't installed simply has no folder and is never named.

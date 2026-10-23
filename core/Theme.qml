@@ -27,6 +27,8 @@ Singleton {
     readonly property color urgent: palette.urgent
 
     readonly property string fontFamily: "Inter"
+    // Icons are Nerd Font glyphs (see components/bar/lib/icons.js).
+    readonly property string iconFont: "FantasqueSansM Nerd Font"
     readonly property int radius: 10
     readonly property int spacing: 8
 

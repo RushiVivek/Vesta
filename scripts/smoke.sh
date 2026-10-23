@@ -5,7 +5,7 @@ set -uo pipefail
 repo="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 log="$(mktemp)"
 timeout 6 qs -p "$repo" >"$log" 2>&1
-if grep -E 'ERROR|TypeError|ReferenceError|is not defined|Cannot (assign|read)' "$log"; then
+if grep -E 'ERROR|TypeError|ReferenceError|is not defined|Cannot (assign|read)|is not a type|unavailable|is not installed|polish\(\) loop' "$log"; then
     echo "smoke: FAIL (full log: $log)"
     exit 1
 fi

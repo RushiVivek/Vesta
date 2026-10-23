@@ -33,7 +33,9 @@ How the shell is put together. Read this before any component guide.
 
 **Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
 
-Packs are created at runtime by `core/Mode.qml`, so files next to a pack aren't visible to it as types. Load them by path: `Qt.createComponent(Qt.resolvedUrl("FadeSlide.qml"))`.
+Components and modes may import `qs.core` and `qs.services` only. Quickshell registers a `qs.*` module only if `shell.qml` imports it, so a new shared module must be added there too.
+
+**Every component and mode folder needs a `qmldir`** listing its other files (`FadeSlide 1.0 FadeSlide.qml`). Those folders are loaded by path at runtime, and without it their files can't see each other as types. `Main.qml` and `ModePack.qml` are entry points and stay out of it. `tests/qmldir_test.sh` fails if a file is missing. Don't name a file after a singleton it uses (the bar's pills are `WorkspacePills`, not `Workspaces`), or the file hides the singleton.
 
 ## Choreography: how things move
 

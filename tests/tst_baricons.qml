@@ -1,0 +1,34 @@
+import QtQuick
+import QtTest
+import "../components/bar/lib/icons.js" as I
+
+TestCase {
+    name: "BarIcons"
+
+    function cp(icon) {
+        return icon.codePointAt(0).toString(16);
+    }
+
+    function test_volume() {
+        compare(cp(I.volume(0.5, true)), "f075f");   // muted wins
+        compare(cp(I.volume(0, false)), "f075f");    // silent looks muted
+        compare(cp(I.volume(0.15, false)), "f057f"); // low
+        compare(cp(I.volume(0.5, false)), "f0580");  // medium
+        compare(cp(I.volume(0.9, false)), "f057e");  // high
+    }
+
+    function test_network() {
+        compare(cp(I.network("wired", 0)), "f0200");
+        compare(cp(I.network("none", 0)), "f092d");
+        compare(cp(I.network("wifi", 10)), "f091f");
+        compare(cp(I.network("wifi", 72)), "f0925");
+        compare(cp(I.network("wifi", 100)), "f0928");
+    }
+
+    function test_battery() {
+        compare(cp(I.battery(50, true)), "f0084");   // charging wins
+        compare(cp(I.battery(3, false)), "f007a");   // never below the 10 % icon
+        compare(cp(I.battery(47, false)), "f007e");  // rounds to 50
+        compare(cp(I.battery(100, false)), "f0079");
+    }
+}

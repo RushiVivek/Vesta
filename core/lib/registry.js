@@ -2,7 +2,7 @@
 
 // Everything the repo can provide. installed.json (written by install.sh)
 // picks a subset; when it's absent (running from the repo) everything loads.
-var ALL_COMPONENTS = [];
+var ALL_COMPONENTS = ["bar"];
 var ALL_MODES = ["normal", "debug"];
 
 // `wanted` comes from installed.json, so it may hold names from an older or
