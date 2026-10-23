@@ -50,6 +50,8 @@ Column {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: root.net.name
+            // Anyone can broadcast a network name: never read it as markup.
+            textFormat: Text.PlainText
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13

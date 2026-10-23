@@ -71,6 +71,8 @@ Column {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: D.deviceLabel(root.dev.name, root.dev.address)
+            // Nearby devices pick their own names: never read them as markup.
+            textFormat: Text.PlainText
             color: root.d.paired ? Theme.text : Theme.subtext
             font.family: Theme.fontFamily
             font.pixelSize: 13

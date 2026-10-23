@@ -51,6 +51,7 @@ Rectangle {
         Text {
             width: parent.width
             text: root.title
+            textFormat: Text.PlainText
             color: root.fg
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -60,6 +61,8 @@ Rectangle {
         Text {
             width: parent.width
             text: root.subtitle
+            // Shows network and device names, which their owners choose.
+            textFormat: Text.PlainText
             color: root.fg
             opacity: 0.75
             font.family: Theme.fontFamily

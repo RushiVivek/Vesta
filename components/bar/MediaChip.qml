@@ -22,6 +22,8 @@ Item {
             elide: Text.ElideRight
             color: Theme.subtext
             text: Media.artist !== "" ? Media.title + " — " + Media.artist : Media.title
+            // Track titles come from whatever file is playing: never markup.
+            textFormat: Text.PlainText
         }
     }
 

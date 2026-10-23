@@ -116,6 +116,8 @@ PanelWindow {
                 width: Math.max(52, implicitWidth)
                 horizontalAlignment: Text.AlignRight
                 text: root.label
+                // May be a track title, which the file chose.
+                textFormat: Text.PlainText
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 20
@@ -151,6 +153,8 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: root.label
+                // May be a track title, which the file chose.
+                textFormat: Text.PlainText
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 18
