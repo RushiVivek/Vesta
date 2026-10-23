@@ -1,6 +1,7 @@
 .pragma library
 
-// Nerd Font glyphs for the bar's indicators, picked by level.
+// Nerd Font glyphs for indicators and popups, picked by level or state.
+// Shared by the bar and the OSD.
 // Code points are from the Material Design set in Nerd Fonts (nf-md-*).
 
 var g = String.fromCodePoint;
@@ -36,4 +37,26 @@ function battery(percent, charging) {
     if (tens >= 10)
         return g(0xF0079);              // battery (full)
     return g(0xF007A + tens - 1);       // battery_10 .. battery_90 are consecutive
+}
+
+function brightness(level) {
+    return g(level < 0.5 ? 0xF00DF : 0xF00E0); // brightness_5 : brightness_7
+}
+
+function mic(muted) {
+    return g(muted ? 0xF036D : 0xF036C);    // microphone_off : microphone
+}
+
+// The button just pressed; for play/pause, the state it led to.
+function media(action, playing) {
+    switch (action) {
+    case "next":
+        return g(0xF04AD);                  // skip_next
+    case "previous":
+        return g(0xF04AE);                  // skip_previous
+    case "stop":
+        return g(0xF04DB);                  // stop
+    default:
+        return g(playing ? 0xF03E4 : 0xF040A); // pause : play
+    }
 }

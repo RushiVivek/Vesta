@@ -1,7 +1,7 @@
 import QtQuick
 import qs.core
 import qs.services
-import "lib/icons.js" as Icons
+import "../../services/lib/icons.js" as Icons
 
 // Network, volume and battery at a glance.
 Row {

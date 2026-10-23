@@ -11,7 +11,7 @@ A bar across the top of every monitor.
 | `Bell` | notifications; a dot for unread, crossed out during do-not-disturb; only when the notifications component is installed | click to open the history |
 | `Indicators` | network, volume, battery (battery hidden on machines without one) | scroll on volume ±5 %, click to mute |
 
-Files: `Main.qml` makes one `Bar` per monitor (monitors plugged in later get one too). `Label` and `Glyph` are the bar's text and icon styles. `lib/icons.js` picks the icon for a level (unit-tested in `tests/tst_baricons.qml`).
+Files: `Main.qml` makes one `Bar` per monitor (monitors plugged in later get one too). `Label` and `Glyph` are the bar's text and icon styles. Icons for levels come from `services/lib/icons.js` (shared with the OSD, unit-tested in `tests/tst_icons.qml`).
 
 ## Services used
 

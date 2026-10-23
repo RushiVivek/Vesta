@@ -1,9 +1,9 @@
 import QtQuick
 import QtTest
-import "../components/bar/lib/icons.js" as I
+import "../services/lib/icons.js" as I
 
 TestCase {
-    name: "BarIcons"
+    name: "Icons"
 
     function cp(icon) {
         return icon.codePointAt(0).toString(16);
@@ -30,5 +30,23 @@ TestCase {
         compare(cp(I.battery(3, false)), "f007a");   // never below the 10 % icon
         compare(cp(I.battery(47, false)), "f007e");  // rounds to 50
         compare(cp(I.battery(100, false)), "f0079");
+    }
+
+    function test_brightness() {
+        compare(cp(I.brightness(0.2)), "f00df");     // dim sun
+        compare(cp(I.brightness(0.8)), "f00e0");     // bright sun
+    }
+
+    function test_mic() {
+        compare(cp(I.mic(false)), "f036c");
+        compare(cp(I.mic(true)), "f036d");
+    }
+
+    function test_media() {
+        compare(cp(I.media("playPause", true)), "f03e4");   // playing: show pause
+        compare(cp(I.media("playPause", false)), "f040a");
+        compare(cp(I.media("next", true)), "f04ad");
+        compare(cp(I.media("previous", true)), "f04ae");
+        compare(cp(I.media("stop", true)), "f04db");
     }
 }
