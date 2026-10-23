@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Installs into throwaway folders and checks only what was asked for lands.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+fail=0
+check() { # description, condition...
+    local what="$1"; shift
+    if "$@"; then :; else echo "install: FAIL: $what"; fail=1; fi
+}
+json() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$1"; }
+
+dest="$(mktemp -d)"
+./install.sh --components bar --modes normal --dest "$dest" --no-deps >/dev/null
+check "bar installed"            test -f "$dest/components/bar/Main.qml"
+check "core installed"           test -f "$dest/core/Mode.qml"
+check "debug mode not installed" test ! -e "$dest/modes/debug"
+check "tests not installed"      test ! -e "$dest/tests"
+check "installed.json (bar)"     test "$(json "$dest/installed.json")" = '{"components":["bar"],"modes":["normal"]}'
+
+dest="$(mktemp -d)"
+./install.sh --modes debug --dest "$dest" --no-deps >/dev/null
+check "normal added to modes"    test "$(json "$dest/installed.json")" = '{"components":["bar"],"modes":["normal","debug"]}'
+
+dest="$(mktemp -d)"
+./install.sh --components nope --dest "$dest" --no-deps >/dev/null 2>&1
+code=$?
+check "unknown name exits 2"     test "$code" -eq 2
+check "unknown name copies nothing" test -z "$(ls -A "$dest")"
+
+[[ $fail -eq 0 ]] && echo "install: ok"
+exit $fail

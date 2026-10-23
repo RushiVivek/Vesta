@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Installs the shell, or just the parts you pick.
+#
+#   ./install.sh                                  everything
+#   ./install.sh --components bar                 only the bar
+#   ./install.sh --modes spiderman,sekiro         pick modes (Normal is always included)
+#   ./install.sh --dest DIR --no-deps             elsewhere, without touching packages
+#
+# Then run it with:  qs -c shells   (or qs -p DIR for a custom --dest)
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")" && pwd)"
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/shells"
+deps=1
+components=""
+modes=""
+
+# The list of what exists lives in one place, core/lib/registry.js.
+names_of() {
+    grep -E "^var $1 = " "$repo/core/lib/registry.js" | grep -oE '"[^"]+"' | tr -d '"' | tr '\n' ' '
+}
+all_components="$(names_of ALL_COMPONENTS)"
+all_modes="$(names_of ALL_MODES)"
+
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --components) components="$2"; shift 2 ;;
+        --modes) modes="$2"; shift 2 ;;
+        --dest) dest="$2"; shift 2 ;;
+        --no-deps) deps=0; shift ;;
+        -h|--help) usage ;;
+        *) echo "unknown option: $1" >&2; usage 2 ;;
+    esac
+done
+
+# Default: every component; every mode except the test-only "debug".
+[[ -z "$components" ]] && components="$all_components"
+if [[ -z "$modes" ]]; then
+    for m in $all_modes; do
+        if [[ "$m" != debug ]]; then modes+="$m "; fi
+    done
+fi
+components="${components//,/ }"
+# Normal is the fallback for everything other modes leave out.
+modes="normal ${modes//,/ }"
+
+# Keep the canonical order and drop repeats; refuse unknown names before
+# anything is copied.
+pick() { # wanted, all, kind
+    local out="" name
+    for name in $1; do
+        if [[ " $2 " != *" $name "* ]]; then
+            echo "unknown $3 '$name'. Valid: $2" >&2
+            exit 2
+        fi
+    done
+    for name in $2; do
+        [[ " $1 " == *" $name "* ]] && out+="$name "
+    done
+    echo "$out"
+}
+components="$(pick "$components" "$all_components" component)"
+modes="$(pick "$modes" "$all_modes" mode)"
+
+if [[ "$(realpath -m "$dest")" == "$repo" ]]; then
+    echo "--dest is the repo itself; pick another folder" >&2
+    exit 2
+fi
+
+if [[ $deps -eq 1 ]]; then
+    needed="quickshell"
+    for c in $components; do
+        [[ -f "$repo/components/$c/deps" ]] && needed+=" $(tr '\n' ' ' < "$repo/components/$c/deps")"
+    done
+    missing=""
+    for pkg in $(echo "$needed" | tr ' ' '\n' | sort -u); do
+        pacman -Q "$pkg" >/dev/null 2>&1 || missing+=" $pkg"
+    done
+    if [[ -n "$missing" ]]; then
+        echo "installing:$missing"
+        sudo pacman -S --needed $missing
+    fi
+fi
+
+# Replace only what this script owns, so a reinstall also removes
+# components you no longer picked.
+mkdir -p "$dest"
+rm -rf "$dest/core" "$dest/services" "$dest/palettes" "$dest/components" "$dest/modes" \
+       "$dest/shell.qml" "$dest/installed.json"
+cp -r "$repo/shell.qml" "$repo/core" "$repo/services" "$repo/palettes" "$dest/"
+mkdir -p "$dest/components" "$dest/modes"
+for c in $components; do cp -r "$repo/components/$c" "$dest/components/"; done
+for m in $modes; do cp -r "$repo/modes/$m" "$dest/modes/"; done
+
+to_json() { local out="" n; for n in $1; do out+="\"$n\","; done; echo "[${out%,}]"; }
+printf '{\n    "components": %s,\n    "modes": %s\n}\n' "$(to_json "$components")" "$(to_json "$modes")" > "$dest/installed.json"
+
+echo "installed to $dest"
+echo "  components: ${components:-none}"
+echo "  modes:      $modes"
