@@ -11,7 +11,7 @@ PanelWindow {
     id: root
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-    visible: Notifs.live.length > 0
+    visible: Notifs.anyPopping
     anchors.top: true
     margins.top: 8
     implicitWidth: 380
@@ -23,10 +23,11 @@ PanelWindow {
     mask: Region { item: list.contentItem }
 
     // Newest on top: the model is oldest first, so lay it out bottom to top.
+    // Every live notification has a delegate; only popping ones take space
+    // (spacing lives inside each delegate so hidden ones leave no gap).
     ListView {
         id: list
         anchors.fill: parent
-        spacing: Theme.spacing
         interactive: false
         verticalLayoutDirection: ListView.BottomToTop
         model: Notifs.popups
@@ -35,9 +36,11 @@ PanelWindow {
             id: popup
 
             required property var modelData
+            readonly property string key: modelData ? Notifs.keyOf(modelData) : ""
             kind: "popup"
+            shown: Notifs.isPopping(key)
             width: card.width
-            height: card.implicitHeight
+            height: shown ? card.implicitHeight + Theme.spacing : 0
 
             Card {
                 id: card
@@ -47,15 +50,16 @@ PanelWindow {
             // Left: run the action. Right: dismiss.
             MouseArea {
                 id: mouse
-                anchors.fill: parent
+                anchors.fill: card
+                enabled: popup.shown
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
                 onClicked: event => {
                     if (event.button === Qt.RightButton)
-                        Notifs.dismiss(popup.modelData.id);
+                        Notifs.dismiss(popup.key);
                     else
-                        Notifs.invoke(popup.modelData.id);
+                        Notifs.invoke(popup.key);
                 }
             }
 
@@ -64,8 +68,8 @@ PanelWindow {
             Timer {
                 readonly property int timeout: Notifs.popupTimeout(popup.modelData)
                 interval: timeout
-                running: timeout > 0 && !mouse.containsMouse
-                onTriggered: popup.modelData.expire()
+                running: popup.shown && timeout > 0 && !mouse.containsMouse
+                onTriggered: Notifs.dismiss(popup.key)
             }
         }
     }

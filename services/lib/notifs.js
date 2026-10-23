@@ -16,14 +16,25 @@ function timeoutMs(expireTimeoutSeconds, critical) {
     return DEFAULT_TIMEOUT_MS;
 }
 
+// Ties a history entry to its live notification. Ids restart at 1 each
+// time the server starts, so the id alone would let an old entry match a
+// new notification after a restart.
+function keyOf(session, id) {
+    return session + "-" + id;
+}
+
 // The part of a notification worth keeping after it's gone. Some apps send
-// no summary; the app name is a better heading than nothing.
-function entryOf(n, now) {
+// no summary; the app name is a better heading than nothing. Pictures sent
+// as image data arrive as a temporary image:// handle that dies with the
+// notification, so only real files are kept (the app icon covers the rest).
+function entryOf(n, now, session) {
+    const image = n.image ?? "";
     return {
         id: n.id,
+        key: keyOf(session, n.id),
         appName: n.appName ?? "",
         appIcon: n.appIcon ?? "",
-        image: n.image ?? "",
+        image: image.startsWith("/") || image.startsWith("file:") ? image : "",
         summary: n.summary || n.appName || "",
         body: n.body ?? "",
         urgency: n.urgency ?? 1,
@@ -35,8 +46,8 @@ function addEntry(history, entry) {
     return [entry].concat(history).slice(0, MAX_HISTORY);
 }
 
-function removeEntry(history, id) {
-    return history.filter(e => e.id !== id);
+function removeEntry(history, key) {
+    return history.filter(e => e.key !== key);
 }
 
 // History from disk. The file is ours, but may be cut short by a crash or
@@ -52,7 +63,10 @@ function load(text) {
     const list = Array.isArray(data) ? data : Array.isArray(data?.history) ? data.history : [];
     return list
         .filter(e => e !== null && typeof e === "object" && typeof e.id === "number" && typeof e.summary === "string")
-        .slice(0, MAX_HISTORY);
+        .slice(0, MAX_HISTORY)
+        // Entries saved before keys existed get one that can't match a live
+        // notification.
+        .map(e => typeof e.key === "string" ? e : Object.assign({}, e, { key: "saved-" + (e.time ?? 0) + "-" + e.id }));
 }
 
 // Do-not-disturb silences popups, but critical notifications are the ones
@@ -61,8 +75,14 @@ function showPopup(dnd, critical) {
     return !dnd || critical;
 }
 
-// After a restart the apps behind old entries are gone; their actions can't
-// be run, so clicking those entries does nothing.
-function canInvoke(liveIds, id) {
-    return liveIds.indexOf(id) !== -1;
+// An entry's action can only run while its notification is still live in
+// this session; after a restart, clicking old entries does nothing.
+function canInvoke(liveKeys, key) {
+    return liveKeys.indexOf(key) !== -1;
+}
+
+// Left click runs the default action and nothing else: an app's first
+// action may well be "Delete" or "Decline".
+function defaultAction(actions) {
+    return actions.find(a => a.identifier === "default") ?? null;
 }

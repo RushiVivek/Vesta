@@ -6,8 +6,8 @@ Vesta is the desktop's notification server (it replaces dunst).
 
 Top-center on the monitor you're using, newest on top.
 
-- **Left click** runs the notification's default action (usually brings the app forward).
-- **Right click** dismisses it.
+- **Left click** runs the notification's default action (usually brings the app forward). Notifications without a default action are just closed; Vesta never runs another action (like "Delete") on a click.
+- **Right click** dismisses the popup. The notification stays in history, still clickable while the app is running.
 - Hovering pauses its timeout. Timeout: the app's own if it sets one, else 5 s; critical ones stay until dismissed.
 - Under do-not-disturb only critical notifications pop up; everything is still recorded in history.
 
@@ -16,8 +16,8 @@ Top-center on the monitor you're using, newest on top.
 The bell in the bar opens it (or `toggleHistory`). It drops down at the top right under the bar.
 
 - Last 100 notifications, newest first, kept across reboots.
-- Click one to run its action. That only works while the app that sent it is still around; after a restart, clicking does nothing.
-- × removes one, "Clear all" empties it, the bell at the top toggles do-not-disturb.
+- Click one to run its action. That works while the app that sent it is still running, even after the popup is gone; after a restart of the shell, clicking old entries does nothing.
+- × removes one, "Clear all" empties it (both close the notifications for good), the bell at the top toggles do-not-disturb.
 - Esc or clicking anywhere else closes it.
 
 ## Commands
@@ -44,5 +44,8 @@ They exist only when this component is installed.
 Each popup is a `ModeSurface { kind: "popup" }` and the history panel a `ModeSurface { kind: "panel" }`, so modes decide how they move (Spider-Man: popups get yanked, the panel hangs from a web).
 
 ## Good to know
+
+Notifications stay live after their popup goes, until their history entry is removed (or falls off the 100) or the app closes them; that's what keeps history clicks working. Entries are matched to live notifications by a session key, because notification ids restart at 1 every time the server starts.
+
 
 Live popups come straight from Quickshell's own model of tracked notifications, which updates one item at a time. A plain list rebuilt on every change would recreate every popup and restart its timeout, so busy moments would keep old popups up forever.

@@ -21,7 +21,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Notifs.invoke(root.modelData.id)
+        onClicked: Notifs.invoke(root.modelData.key)
     }
 
     Text {
@@ -39,7 +39,7 @@ Item {
             anchors.margins: -6
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: Notifs.removeFromHistory(root.modelData.id)
+            onClicked: Notifs.removeFromHistory(root.modelData.key)
         }
     }
 }

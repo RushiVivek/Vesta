@@ -13,10 +13,17 @@ import "lib/notifs.js" as N
 Singleton {
     id: root
 
-    // Live notifications, i.e. the ones popping up right now, oldest first.
+    // Live notifications, oldest first. They stay live (so a history click
+    // can still run their action) until their history entry is removed or
+    // the app closes them; `popping` says which are popping up right now.
     // A model that updates item by item: a plain list would be rebuilt on
     // every change, recreating every popup and restarting its timeout.
     readonly property var popups: server.trackedNotifications
+    // key -> true for notifications currently showing as a popup.
+    property var popping: ({})
+    readonly property bool anyPopping: Object.keys(popping).length > 0
+    // Ids restart each time the server starts; this tells sessions apart.
+    readonly property string session: String(Date.now())
     // Saved entries, newest first (plain objects, see N.entryOf).
     property var history: []
     property bool dnd: false
@@ -26,47 +33,75 @@ Singleton {
 
     readonly property var live: server.trackedNotifications.values
 
-    function find(id: int): var {
-        return live.find(n => n.id === id) ?? null;
+    function keyOf(n): string {
+        return N.keyOf(session, n.id);
+    }
+
+    function find(key: string): var {
+        return live.find(n => keyOf(n) === key) ?? null;
+    }
+
+    function isPopping(key: string): bool {
+        return popping[key] === true;
+    }
+
+    function pop(key: string) {
+        const next = Object.assign({}, popping);
+        next[key] = true;
+        popping = next;
+    }
+
+    // Hide the popup; the notification stays clickable in history.
+    function unpop(key: string) {
+        if (!isPopping(key))
+            return;
+        const next = Object.assign({}, popping);
+        delete next[key];
+        popping = next;
     }
 
     function isCritical(n): bool {
         return n.urgency === NotificationUrgency.Critical;
     }
 
+    // `n` can briefly be null while a popup is torn down.
     function popupTimeout(n): int {
-        return N.timeoutMs(n.expireTimeout, isCritical(n));
+        return n ? N.timeoutMs(n.expireTimeout, isCritical(n)) : 0;
     }
 
-    // Left click: run the default action (the app usually comes forward),
-    // then the notification is done.
-    function invoke(id: int) {
-        if (!N.canInvoke(live.map(n => n.id), id))
+    // Left click: run the default action (the app usually comes forward);
+    // then the notification is done. Without a default action it's just
+    // closed: other actions may be "Delete" or "Decline".
+    function invoke(key: string) {
+        if (!N.canInvoke(live.map(n => keyOf(n)), key))
             return;
-        const n = find(id);
-        const action = n.actions.find(a => a.identifier === "default") ?? n.actions[0];
-        if (action)
-            action.invoke();
+        const n = find(key);
+        N.defaultAction(n.actions)?.invoke();
         // Some actions leave the notification open (resident ones).
-        if (find(id))
+        if (find(key))
             n.dismiss();
     }
 
-    function dismiss(id: int) {
-        find(id)?.dismiss();
+    // Right click / timeout: the popup goes, the history entry stays.
+    function dismiss(key: string) {
+        unpop(key);
     }
 
     function dismissLatest() {
-        if (live.length > 0)
-            live[live.length - 1].dismiss();
+        const showing = live.filter(n => isPopping(keyOf(n)));
+        if (showing.length > 0)
+            unpop(keyOf(showing[showing.length - 1]));
     }
 
-    function removeFromHistory(id: int) {
-        history = N.removeEntry(history, id);
+    function removeFromHistory(key: string) {
+        find(key)?.dismiss();
+        history = N.removeEntry(history, key);
         save();
     }
 
     function clearHistory() {
+        for (const n of live.slice())
+            n.dismiss();
         history = [];
         save();
     }
@@ -106,13 +141,21 @@ Singleton {
         keepOnReload: true
 
         onNotification: n => {
-            root.history = N.addEntry(root.history, N.entryOf(n, Date.now()));
+            n.tracked = true;
+            const key = root.keyOf(n);
+            root.history = N.addEntry(root.history, N.entryOf(n, Date.now(), root.session));
             root.save();
             if (!root.historyOpen)
                 root.unread++;
-            // Tracked = kept alive and shown. Under do-not-disturb a
-            // notification is only recorded, so it isn't kept.
-            n.tracked = N.showPopup(root.dnd, root.isCritical(n));
+            if (N.showPopup(root.dnd, root.isCritical(n)))
+                root.pop(key);
+            n.closed.connect(() => root.unpop(key));
+            // History keeps 100; notifications that fell off it are let go.
+            const kept = root.history.map(e => e.key);
+            for (const old of root.live.slice()) {
+                if (kept.indexOf(root.keyOf(old)) === -1)
+                    old.dismiss();
+            }
         }
     }
 
