@@ -43,6 +43,7 @@ PanelWindow {
         shown: QuickSettings.open
 
         Rectangle {
+            id: body
             anchors.fill: parent
             radius: Theme.radius
             color: Theme.base
@@ -50,6 +51,20 @@ PanelWindow {
             border.color: Theme.overlay
             focus: true
             Keys.onEscapePressed: QuickSettings.close()
+
+            // A password field takes the focus from here, and when its page
+            // goes the focus would go with it and Esc would stop working.
+            // Take it back on every open and page change.
+            Connections {
+                target: QuickSettings
+                function onOpenChanged() {
+                    if (QuickSettings.open)
+                        body.forceActiveFocus();
+                }
+                function onViewChanged() {
+                    body.forceActiveFocus();
+                }
+            }
 
             Column {
                 id: content

@@ -37,6 +37,24 @@ function deviceLabel(name, address) {
     return trimmed !== "" ? trimmed : String(address ?? "");
 }
 
+// What clicking a network does: nothing when connected; join a saved or
+// open one as it is; otherwise ask for the password. A saved one whose last
+// attempt failed asks too (its password may have changed).
+function rowAction(net, failedBefore) {
+    if (net.connected)
+        return "none";
+    if (!net.secure || (net.known && !failedBefore))
+        return "join";
+    return "ask";
+}
+
+// How to join: with the typed password whenever there is one. NetworkManager
+// saves a profile on the first attempt, so a network can look "known" after
+// a wrong password; connecting it as-is would retry the wrong one forever.
+function joinWith(net, password) {
+    return password !== "" ? "psk" : "connect";
+}
+
 // Power profiles in the order a click cycles them; "performance" only where
 // the machine offers it.
 function nextProfile(current, hasPerformance) {

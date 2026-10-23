@@ -36,4 +36,10 @@ TestCase {
     function test_locksGarbage() {
         compare(O.locks("x"), { capsLock: false, numLock: false });
     }
+
+    // Only a backlight is a screen brightness; an LED isn't.
+    function test_brightnessIgnoresLeds() {
+        compare(O.brightness("input3::capslock,leds,0,0%,1"), -1);
+        compare(O.brightness("intel_backlight,backlight,48000,50%,96000"), 0.5);
+    }
 }

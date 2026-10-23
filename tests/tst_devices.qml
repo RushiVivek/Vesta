@@ -63,4 +63,27 @@ TestCase {
         compare(D.nextProfile("performance", true), "power-saver");
         compare(D.nextProfile("balanced", false), "power-saver");
     }
+
+    // What clicking / submitting a network does.
+    function test_rowActionNewSecuredAsks() {
+        compare(D.rowAction({ secure: true, known: false }, false), "ask");
+    }
+    function test_rowActionSavedJoins() {
+        compare(D.rowAction({ secure: true, known: true }, false), "join");
+        compare(D.rowAction({ secure: false, known: false }, false), "join");
+        compare(D.rowAction({ connected: true, secure: true, known: true }, false), "none");
+    }
+    // A saved network whose password changed: ask again instead of
+    // silently retrying the stored one.
+    function test_rowActionSavedButFailedAsks() {
+        compare(D.rowAction({ secure: true, known: true }, true), "ask");
+    }
+    // A typed password is always used, even once NetworkManager has saved
+    // the (wrong) one from a failed attempt.
+    function test_joinUsesTypedPassword() {
+        compare(D.joinWith({ secure: true, known: true }, "fixed"), "psk");
+        compare(D.joinWith({ secure: true, known: false }, "pw"), "psk");
+        compare(D.joinWith({ secure: true, known: true }, ""), "connect");
+        compare(D.joinWith({ secure: false, known: false }, ""), "connect");
+    }
 }

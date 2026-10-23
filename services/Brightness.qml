@@ -40,7 +40,7 @@ Singleton {
         if (target >= 0) {
             const percent = Math.round(target * 100) + "%";
             target = -1;
-            setter.command = ["brightnessctl", "-m", "--min-value=1", "set", percent];
+            setter.command = ["brightnessctl", "-m", "-c", "backlight", "--min-value=1", "set", percent];
             setter.running = true;
             return;
         }
@@ -49,7 +49,7 @@ Singleton {
         const percent = Math.round(Math.abs(pending) * 100) + "%" + (pending > 0 ? "+" : "-");
         pending = 0;
         // --min-value: stepping down never turns the screen fully off.
-        setter.command = ["brightnessctl", "-m", "--min-value=1", "set", percent];
+        setter.command = ["brightnessctl", "-m", "-c", "backlight", "--min-value=1", "set", percent];
         setter.running = true;
     }
 
@@ -69,7 +69,7 @@ Singleton {
 
     Process {
         id: reader
-        command: ["brightnessctl", "-m"]
+        command: ["brightnessctl", "-m", "-c", "backlight"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: root.level = O.brightness(text.split("\n")[0])

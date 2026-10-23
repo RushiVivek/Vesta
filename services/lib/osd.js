@@ -4,7 +4,9 @@
 // ("device,class,current,percent,max"), or -1 if it can't be read.
 function brightness(line) {
     const parts = String(line).trim().split(",");
-    if (parts.length < 5)
+    // brightnessctl can fall back to an LED (Caps Lock, LAN) on machines
+    // without a backlight; that's no screen brightness.
+    if (parts.length < 5 || parts[1] !== "backlight")
         return -1;
     const current = Number(parts[2]);
     const max = Number(parts[4]);

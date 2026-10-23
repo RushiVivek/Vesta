@@ -47,13 +47,12 @@ Singleton {
             ref: n
         }))) : []
 
-    // Saved and open networks connect as they are; a new secured one needs
-    // its password.
+    // With the password typed, if any (see lib/devices.js joinWith).
     function join(net, password: string) {
-        if (net.known || !net.secure)
-            net.ref.connect();
-        else
+        if (D.joinWith(net, password) === "psk")
             net.ref.connectWithPsk(password);
+        else
+            net.ref.connect();
     }
 
     function forget(net) {

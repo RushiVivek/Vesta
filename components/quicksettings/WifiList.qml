@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 import qs.services
+import "../../services/lib/devices.js" as D
 
 // Nearby Wi-Fi networks. Scanning runs only while this page exists.
 //
@@ -24,6 +25,13 @@ ListPage {
         target: Network
         function onFailed(name) {
             root.failedName = name;
+            // A secured network that failed (new, or saved with a changed
+            // password) opens its password row, so there's a way to retry.
+            const net = Network.networks.find(n => n.name === name);
+            if (net && net.secure && root.expanded !== name) {
+                root.expanded = name;
+                root.draft = "";
+            }
         }
     }
 
@@ -52,14 +60,11 @@ ListPage {
                 draft: root.draft
                 failed: root.failedName === modelData.name
                 onActivated: {
+                    const action = D.rowAction(modelData, root.failedName === modelData.name);
                     root.failedName = "";
-                    if (modelData.connected)
-                        return;
-                    if (modelData.known || !modelData.secure) {
+                    if (action === "join")
                         Network.join(modelData, "");
-                        return;
-                    }
-                    if (root.expanded !== modelData.name) {
+                    else if (action === "ask" && root.expanded !== modelData.name) {
                         root.expanded = modelData.name;
                         root.draft = "";
                     }

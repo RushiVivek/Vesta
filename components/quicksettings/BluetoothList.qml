@@ -27,7 +27,7 @@ ListPage {
         spacing: 2
 
         Text {
-            visible: Bluetooth.devices.length === 0
+            visible: !Bluetooth.on || Bluetooth.devices.length === 0
             text: Bluetooth.on ? "Looking for devices…" : "Bluetooth is off"
             color: Theme.subtext
             font.family: Theme.fontFamily
