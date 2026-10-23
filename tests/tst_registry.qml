@@ -24,4 +24,8 @@ TestCase {
     function test_nonListMeansAll() {
         compare(R.select(["bar", "baz"], "foobar", []), ["bar", "baz"]);
     }
+
+    function test_quickSettingsIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("quicksettings") !== -1, true);
+    }
 }
