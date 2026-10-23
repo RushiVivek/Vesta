@@ -28,4 +28,8 @@ TestCase {
     function test_quickSettingsIsAComponent() {
         compare(R.ALL_COMPONENTS.indexOf("quicksettings") !== -1, true);
     }
+
+    function test_idleIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("idle") !== -1, true);
+    }
 }

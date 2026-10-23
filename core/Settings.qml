@@ -21,6 +21,25 @@ Singleton {
     // Night light (warmer screen) on or off; re-applied at start.
     property alias nightLight: adapter.nightLight
 
+    // Idle (components/idle): minutes from the start of idling, decimals
+    // allowed, 0 = never. Plugged in only locks.
+    property alias idleAcLock: adapter.idleAcLock
+    property alias idleBatteryLock: adapter.idleBatteryLock
+    property alias idleBatteryScreenOff: adapter.idleBatteryScreenOff
+    property alias idleBatterySleep: adapter.idleBatterySleep
+    // "suspend" or "hibernate", for the idle sleep and for closing the lid.
+    property alias idleSleepAction: adapter.idleSleepAction
+    property alias lidAction: adapter.lidAction
+    // Stay awake by itself while a window is fullscreen / media plays.
+    property alias smartCaffeineFullscreen: adapter.smartCaffeineFullscreen
+    property alias smartCaffeineMedia: adapter.smartCaffeineMedia
+    // Battery rules, in percent (0 = never), while discharging.
+    property alias batteryPowerSaverBelow: adapter.batteryPowerSaverBelow
+    property alias batteryLow: adapter.batteryLow
+    property alias batteryCritical: adapter.batteryCritical
+    // "hibernate", "suspend" or "none", 60 s after the critical warning.
+    property alias batteryCriticalAction: adapter.batteryCriticalAction
+
     // False until the file has been read. Values change from their defaults
     // to the saved ones at that moment, which is startup, not a user change.
     property bool ready: false
@@ -45,6 +64,18 @@ Singleton {
             property string scheme: "dark"
             property string normalLockTheme: ""
             property bool nightLight: false
+            property real idleAcLock: 10
+            property real idleBatteryLock: 5
+            property real idleBatteryScreenOff: 7
+            property real idleBatterySleep: 15
+            property string idleSleepAction: "suspend"
+            property string lidAction: "suspend"
+            property bool smartCaffeineFullscreen: true
+            property bool smartCaffeineMedia: false
+            property int batteryPowerSaverBelow: 20
+            property int batteryLow: 15
+            property int batteryCritical: 5
+            property string batteryCriticalAction: "hibernate"
         }
     }
 }

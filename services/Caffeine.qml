@@ -13,4 +13,12 @@ Singleton {
     function toggle() {
         on = !on;
     }
+
+    // Keep running with the lid closed: closing it locks but doesn't sleep,
+    // and idle doesn't sleep either (components/idle). Starts off too.
+    property bool lidStaysAwake: false
+
+    function toggleLidStaysAwake() {
+        lidStaysAwake = !lidStaysAwake;
+    }
 }

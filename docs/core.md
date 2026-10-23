@@ -15,7 +15,7 @@ How the shell is put together. Read this before any component guide.
 ## Core singletons
 
 - **`Paths`**: config dir (`~/.config/vesta`), cache dir (`~/.cache/vesta`), the shell's own dir.
-- **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family), `scheme` (`"dark"`, the default, or `"light"`) `normalLockTheme` (Darwan theme for Normal; `""` leaves Darwan alone) and `nightLight` (night light on/off). Hand edits apply live.
+- **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family), `scheme` (`"dark"`, the default, or `"light"`) `normalLockTheme` (Darwan theme for Normal; `""` leaves Darwan alone) `nightLight` (night light on/off), and the idle and battery keys listed in `docs/components/idle.md`. Hand edits apply live.
 - **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
