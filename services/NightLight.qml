@@ -24,10 +24,21 @@ Singleton {
         command: ["hyprsunset", "-t", String(root.temperature)]
     }
 
-    // Without hyprsunset there's no night light; the tile hides.
+    // Without hyprsunset there's no night light; the tile hides. Looked for
+    // at start, and again whenever quick settings opens while it's still
+    // missing, so installing it later shows the tile without a restart.
     Process {
+        id: check
         running: true
         command: ["sh", "-c", "command -v hyprsunset"]
         onExited: code => root.available = code === 0
+    }
+
+    Connections {
+        target: QuickSettings
+        function onOpenChanged() {
+            if (QuickSettings.open && !root.available && !check.running)
+                check.running = true;
+        }
     }
 }
