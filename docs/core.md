@@ -56,6 +56,18 @@ ModeSurface {
 
 When the mode switches, the new choreography takes over instantly without replaying an entrance.
 
+## Hyprland
+
+`core/Hypr.qml` keeps Hyprland in step with the mode. **The shell never edits files in `~/.config/hypr`**; your config stays yours.
+
+- Switching to a mode with `hyprLua`: the Lua is applied on top of your config with `hyprctl eval`.
+- Leaving such a mode: `hyprctl reload`, which re-reads your own files. This also clears leftovers when going from one themed mode straight to another.
+- Hyprland forgets eval'd settings on every reload (yours or ours), so on each `configreloaded` event the current mode's Lua is applied again. A reload is never answered with a reload, so there's no loop.
+- On startup the current mode is applied the same way.
+- If the mode has a `lockTheme`, `darwan set lock.theme <id>` runs too. Failures (e.g. Darwan not installed) are logged, never fatal.
+
+The rules live in `hyprActions()` in `core/lib/modes.js` and are unit-tested.
+
 ## Commands
 
 ```sh

@@ -7,6 +7,10 @@ import qs.core
 // Entry point. Loads each installed component from components/<name>/Main.qml;
 // a component that isn't installed simply has no folder and is never named.
 ShellRoot {
+    // Singletons start on first use; Hypr has to run from the start to keep
+    // Hyprland in step with the mode, so it's touched here.
+    readonly property var hypr: Hypr
+
     Ipc {}
 
     Variants {
