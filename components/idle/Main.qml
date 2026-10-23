@@ -9,4 +9,8 @@ Scope {
     HypridleWatch {
         id: hypridle
     }
+
+    IdleSteps {
+        standDown: hypridle.running
+    }
 }
