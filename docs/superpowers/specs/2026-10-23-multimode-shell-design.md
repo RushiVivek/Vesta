@@ -141,6 +141,30 @@ only original art.
 **Repo & install**: one GitHub repo; a simple install script lets you pick
 components and modes, pulling only their dependencies.
 
+## Notifications & popups (added 2026-10-23, user decided unless marked)
+
+Replaces dunst and swayosd. Vesta's own styling (Theme colours/font); dunst's look is not copied.
+
+**Notifications**
+- Vesta is the notification server. Popups appear top-center on the focused monitor, newest on top,
+  inside a `ModeSurface` (kind `popup`) so modes restyle them (Spider-Man: yank) later.
+- On a popup: **left click runs its default action**, **right click dismisses it**. Hovering pauses the timeout.
+- Timeouts *(Claude's call)*: the app's own timeout if it sets one, else 5 s; critical never expires.
+- IPC (for keybinds): dismiss the latest notification; toggle the history panel; toggle do-not-disturb; clear history.
+- **Bell icon in the bar** opens the **history panel**. A dot on the bell shows unread since last opened *(Claude's call)*.
+- **History: last 100, survives reboots** (saved to disk). Newest first. Click runs the default action
+  when the app is still around to receive it *(after a restart, actions are gone, so click does nothing)*;
+  × removes one; "Clear all"; do-not-disturb toggle in the panel header (popups stop, history still records)
+  *(Claude's calls)*. Closes on click outside or Esc.
+- Modularity: the bell only appears if the notifications component is installed.
+
+**Popups for volume / brightness / keys (OSD)**
+- Covers what swayosd did here: output volume up/down/mute, mic mute, brightness up/down, Caps Lock,
+  Num Lock, media play-pause/next/previous/stop.
+- Exposed as IPC calls; the user's `~/.config/hypr/binds/system.lua` is pointed at them (edited only with
+  the user's OK). Shown bottom-center on the focused monitor *(Claude's call)*, inside a `ModeSurface`.
+- Dunst and swayosd are removed from autostart only after the replacements are tested (with the user's OK).
+
 ## The modes
 
 ### Normal
