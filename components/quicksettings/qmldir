@@ -1,5 +1,8 @@
 CaffeineInhibitor 1.0 CaffeineInhibitor.qml
+ListPage 1.0 ListPage.qml
 MainPage 1.0 MainPage.qml
 Panel 1.0 Panel.qml
 Tile 1.0 Tile.qml
 Tiles 1.0 Tiles.qml
+WifiList 1.0 WifiList.qml
+WifiRow 1.0 WifiRow.qml
