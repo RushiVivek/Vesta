@@ -105,27 +105,19 @@ live window previews via Quickshell screencopy; fall back to app icons if previe
 prove too heavy across 3 monitors.
 
 **Lock screen (user decided)**: not drawn by the shell. Locking is done by
-**Darwan** (`/usr/bin/darwan`, a wrapper over qylock; source at
-`~/Scripts/Others/darwan`, which the user contributes to). The user prefers it over
-their own `silent-lock`, which stays retired. Authentication, idle,
-screensaver and suspend remain Darwan's job.
+**Darwan** (`/usr/bin/darwan`, upstream https://github.com/mah3uz/darwan; its
+themes come from qylock). Authentication, idle, screensaver and suspend remain
+Darwan's job.
 
-- **Normal mode's lock = a Rei Darwan theme**, ported from Silent SDDM's
-  `rei.conf` (`~/Scripts/Others/silent-lock/configs/rei.conf`; Silent's QML is the
-  visual reference). The user has already started this: latest Darwan commit
-  "Trying out rei theme (from silent sddm)", and an installed
-  `/usr/share/sddm/themes/darwan-rei-waterfall` (appears based on
-  `themes/pixel-waterfall`). Continue from that work, don't restart.
-- The port lives **in the Darwan repo** (`themes/<rei-id>/`) and follows
-  `darwan/docs/theme-contract.md`: `Main.qml` + `theme.conf` + `metadata.desktop`
-  + `darwan.toml` + preview; no Quickshell imports; use the theme kit (`Custom`,
-  `Background`, `Ambient`) so it supports user colors/motion and the screensaver's
-  ambient/revealed looks; pass `darwan check`. Same theme serves SDDM login too.
+- **Normal mode's lock theme is a setting** (`normalLockTheme` in
+  `settings.json`, any installed Darwan theme; `""` = leave Darwan's own choice
+  alone). *(Revised 2026-10-23: originally a dedicated theme for Normal.)*
 - **Shell integration**: on mode switch the shell runs
   `darwan set lock.theme <mode's theme>`. Themed modes ship their own Darwan themes
-  later (stage 5). Darwan also sets wallpapers/colors through the existing backend;
-  the wallpaper picker must cooperate with that rather than fight it (builder: read
-  Darwan README "Wallpapers" and "Desktop shells" sections).
+  later (stage 5), following `docs/theme-contract.md` in Darwan. Darwan also sets
+  wallpapers/colors through the existing backend; the wallpaper picker must
+  cooperate with that rather than fight it (builder: read Darwan README
+  "Wallpapers" and "Desktop shells" sections).
 
 **Login screen (SDDM)**: out of scope. Always qylock/Darwan or whatever the user
 picks; the shell has no control over it.
@@ -241,8 +233,8 @@ Also the fallback for anything another mode doesn't define.
 
 ## Build order (each stage gets its own plan)
 1. **Core + Normal mode** — all components listed above, daily-drivable, replacing
-   wayle/dunst/swayosd/vicinae/qs-wallpaperpicker/hyprexpo, plus finishing the
-   Rei Darwan theme (in the Darwan repo) as Normal's lock screen. The mode-hook seam must exist
+   wayle/dunst/swayosd/vicinae/qs-wallpaperpicker/hyprexpo, plus a setting for
+   Normal's Darwan lock theme. The mode-hook seam must exist
    here even though only Normal uses it.
 2. **Spikes** (throwaway, to prove feasibility):
    a. Spider-Man swing — sync Hyprland's real workspace transition with the

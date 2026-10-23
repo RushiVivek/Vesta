@@ -93,6 +93,15 @@ Singleton {
         }
     }
 
+    // Changing Normal's lock theme while in Normal applies it right away.
+    Connections {
+        target: Settings
+        function onNormalLockThemeChanged() {
+            if (Mode.ready && Mode.current === "normal")
+                root.applyLockTheme("normal");
+        }
+    }
+
     Connections {
         target: Hyprland
         function onRawEvent(event) {

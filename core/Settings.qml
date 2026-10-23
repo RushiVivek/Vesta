@@ -15,6 +15,9 @@ Singleton {
     property alias normalPalette: adapter.normalPalette
     // "dark" (default) or "light": which version of the palette to use.
     property alias scheme: adapter.scheme
+    // Darwan lockscreen theme Normal mode switches to; "" = leave Darwan's
+    // own choice alone.
+    property alias normalLockTheme: adapter.normalLockTheme
 
     // False until the file has been read. Values change from their defaults
     // to the saved ones at that moment, which is startup, not a user change.
@@ -38,6 +41,7 @@ Singleton {
             property string mode: "normal"
             property string normalPalette: "wallpaper"
             property string scheme: "dark"
+            property string normalLockTheme: ""
         }
     }
 }

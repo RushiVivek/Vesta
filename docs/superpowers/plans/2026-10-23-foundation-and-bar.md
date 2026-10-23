@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-23-multimode-shell-design.md`
 
-This is plan 1 of stage 1. Later plans (one each): notifications + OSD, launcher, quick-settings + settings, overview, phone UI, wallpaper picker (+ matugen palette), Rei Darwan theme (in the Darwan repo).
+This is plan 1 of stage 1. Later plans (one each): notifications + OSD, launcher, quick-settings + settings, overview, phone UI, wallpaper picker (+ matugen palette), Normal's lock theme setting.
 
 ## Global Constraints
 - Input never waits for animation: choreographies animate only visual properties (`opacity`, `scale`, `x/y` offsets via transforms); never toggle `enabled`, focus, or block input mid-animation. An item becomes `visible: false` only after its hide animation ends.
@@ -99,7 +99,7 @@ This is plan 1 of stage 1. Later plans (one each): notifications + OSD, launcher
   Rules: `switch` to non-empty → `[["eval", next]]`; `switch` from non-empty to empty → `[["reload"]]`; `switch` empty→empty → `[]`; `configreloaded` with non-empty current → `[["eval", next]]`; `configreloaded` with empty → `[]` (never reload in response to a reload).
 - Produces: `Mode` singleton: `current: string` (= `effectiveMode(Registry.modes, Settings.mode)`), `def: ModeDef`, `set(name: string): bool` (writes `Settings.mode`; false if not installed), `choreography(kind) -> Component`, `colors -> var`, signal `switched(prev: string, next: string)`. Instantiates installed defs from `modes/<name>/Mode.qml`.
 - Produces: IPC target `mode`: `set(name: string): string` (returns new current), `get(): string`, `list(): string` (comma-joined installed).
-- Normal: `colors: null` (use Normal palette), `hyprLua: ""`, `lockTheme: ""` (Rei plan fills this), choreographies for `bar`, `panel`, `popup` all `FadeSlide` (opacity 0→1 + 8 px slide from `anchorItem` side, 160 ms `Easing.OutCubic`; hide 120 ms `InCubic`).
+- Normal: `colors: null` (use Normal palette), `hyprLua: ""`, `lockTheme: ""` (later: a setting), choreographies for `bar`, `panel`, `popup` all `FadeSlide` (opacity 0→1 + 8 px slide from `anchorItem` side, 160 ms `Easing.OutCubic`; hide 120 ms `InCubic`).
 - Debug: `colors` = an obviously different palette (e.g. latte with accent `#ff0000`), `hyprLua: 'hl.animation({ leaf = "workspaces", enabled = true, speed = 15, bezier = "default" })'`, no choreographies (proves fallback).
 
 - [ ] **Step 1: Failing test** `tests/tst_modes.qml` (pure JS, defs as plain objects):

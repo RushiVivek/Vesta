@@ -8,7 +8,8 @@ ModeDef {
     displayName: "Normal"
     colors: null
     hyprLua: ""
-    lockTheme: ""
+    // The user picks it (settings.json), since any Darwan theme suits Normal.
+    lockTheme: Settings.normalLockTheme
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
     // Notifications drop in from the top edge, the OSD rises from below:
