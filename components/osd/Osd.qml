@@ -27,8 +27,8 @@ PanelWindow {
     visible: linger.active
     anchors.bottom: true
     margins.bottom: 80
-    implicitWidth: 360
-    implicitHeight: 72
+    implicitWidth: 380
+    implicitHeight: 64
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "vesta-osd"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -88,15 +88,16 @@ PanelWindow {
             border.width: 1
             border.color: Theme.overlay
 
-            readonly property int edge: 22
-            readonly property int iconSize: 30
+            readonly property int edge: 24
+            readonly property bool level: root.value >= 0
 
             Text {
                 id: icon
                 anchors.left: parent.left
                 anchors.leftMargin: pill.edge
                 anchors.verticalCenter: parent.verticalCenter
-                width: pill.iconSize
+                // A fixed box: glyph widths differ, and the rest lines up to it.
+                width: 34
                 horizontalAlignment: Text.AlignHCenter
                 text: root.icon
                 color: Theme.accent
@@ -104,42 +105,57 @@ PanelWindow {
                 font.pixelSize: 30
             }
 
-            // The right margin matches the icon's side, so the text sits in
-            // the middle of the whole pill rather than of what's left of it.
-            Column {
+            // Volume / brightness: icon, a bar filling the middle, the
+            // number at the right edge.
+            Text {
+                id: number
+                visible: pill.level
+                anchors.right: parent.right
+                anchors.rightMargin: pill.edge
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(52, implicitWidth)
+                horizontalAlignment: Text.AlignRight
+                text: root.label
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 20
+                font.weight: Font.DemiBold
+            }
+
+            Rectangle {
+                visible: pill.level
+                anchors.left: icon.right
+                anchors.right: number.left
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                height: 8
+                radius: 4
+                color: Theme.surface
+
+                Rectangle {
+                    width: parent.width * Math.min(1, Math.max(0, root.value))
+                    height: parent.height
+                    radius: parent.radius
+                    color: Theme.accent
+                }
+            }
+
+            // Everything else: the text centred between the icon and the edge.
+            Text {
+                visible: !pill.level
                 anchors.left: icon.right
                 anchors.right: parent.right
                 anchors.leftMargin: 12
-                anchors.rightMargin: pill.edge + pill.iconSize + 12
+                anchors.rightMargin: pill.edge
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: root.label
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 17
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                }
-
-                // A level bar for volume/brightness.
-                Rectangle {
-                    visible: root.value >= 0
-                    width: parent.width
-                    height: 6
-                    radius: 3
-                    color: Theme.surface
-
-                    Rectangle {
-                        width: parent.width * Math.min(1, Math.max(0, root.value))
-                        height: parent.height
-                        radius: parent.radius
-                        color: Theme.accent
-                    }
-                }
+                horizontalAlignment: Text.AlignHCenter
+                text: root.label
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: 18
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
             }
         }
     }

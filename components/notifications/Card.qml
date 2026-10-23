@@ -26,13 +26,16 @@ Rectangle {
     // otherwise the app's icon from the icon theme, or nothing.
     // `entry?.`: a popup's notification is destroyed a moment before its
     // card, so the entry can briefly be null.
+    // A bare path must become a file:// URL: IconImage reads it as a path
+    // inside Quickshell's own resources otherwise (kitty's icon never loaded).
     readonly property string iconSource: {
+        const fileUrl = path => path.startsWith("/") ? "file://" + path : path;
         const image = entry?.image ?? "";
         if (image !== "")
-            return image;
+            return fileUrl(image);
         const icon = entry?.appIcon ?? "";
         if (icon.startsWith("/") || icon.startsWith("file:"))
-            return icon;
+            return fileUrl(icon);
         return icon !== "" ? Quickshell.iconPath(icon, true) : "";
     }
 

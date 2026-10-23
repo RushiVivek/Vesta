@@ -23,7 +23,10 @@ PanelWindow {
     WlrLayershell.namespace: "vesta-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
     color: "transparent"
-    mask: Region { item: list.contentItem }
+    // The list is exactly as tall as the cards, so this is "only the cards".
+    // (Not list.contentItem: laid out bottom to top, the cards sit outside
+    // its rectangle, and no click reached them.)
+    mask: Region { item: list }
 
     Linger {
         id: linger
