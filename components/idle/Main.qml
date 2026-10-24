@@ -18,6 +18,7 @@ Scope {
         standDown: hypridle.running
     }
 
-    // hypridle doesn't touch the lid, so this runs either way.
+    // hypridle doesn't touch the lid or the battery, so these run either way.
     Lid {}
+    BatteryRules {}
 }

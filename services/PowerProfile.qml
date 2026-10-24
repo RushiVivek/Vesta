@@ -15,8 +15,12 @@ Singleton {
     readonly property string label: profile === "power-saver" ? "Power saver" : profile === "performance" ? "Performance" : "Balanced"
 
     function cycle() {
-        const next = D.nextProfile(profile, hasPerformance);
-        PowerProfiles.profile = next === "power-saver" ? PowerProfile.PowerSaver
-            : next === "performance" ? PowerProfile.Performance : PowerProfile.Balanced;
+        set(D.nextProfile(profile, hasPerformance));
+    }
+
+    // "power-saver", "balanced" or "performance".
+    function set(name: string) {
+        PowerProfiles.profile = name === "power-saver" ? PowerProfile.PowerSaver
+            : name === "performance" && hasPerformance ? PowerProfile.Performance : PowerProfile.Balanced;
     }
 }
