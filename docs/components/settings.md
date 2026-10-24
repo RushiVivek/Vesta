@@ -24,7 +24,7 @@ bind = SUPER, comma, exec, qs -c vesta ipc call settings toggle
 
 ## The window
 
-- `SettingsWindow.qml`: a layer-shell window (namespace `vesta-settings`), 760 x 520, anchored to no edge so the compositor centres it on the focused monitor. It takes keyboard focus while open, sits in a `ModeSurface { kind: "panel" }`, and uses a `HyprlandFocusGrab` for click outside. (It is not called `Window.qml`: `Window` is a QtQuick type.)
+- `SettingsWindow.qml`: a layer-shell window (namespace `vesta-settings`), 760 x 520, anchored to no edge so the compositor centres it on the focused monitor. It takes keyboard focus while open, sits in a `ModeSurface { kind: "panel" }`, and uses a `HyprlandFocusGrab` for click outside. While a display change waits for Keep, Esc reverts it instead of closing, and the grab is off (the overlay holding the keyboard would otherwise close the window). (It is not called `Window.qml`: `Window` is a QtQuick type.)
 - Open state and the current page live in `services/SettingsPanel.qml`, like `QuickSettings`, so other components can open it.
 - **Adding a page:** one line in `SettingsWindow.pages` (`{ id, name, icon, shown, file }`; `shown` is false when what the page needs isn't installed, which hides it from the sidebar) and a `<Name>Page.qml` next to it, listed in `qmldir`.
 
@@ -66,6 +66,19 @@ Shown only when the bar is installed.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
 
+## Displays
+
+Always shown. Uses the `Displays` service (`services/Displays.qml`), which reads `hyprctl monitors all -j` through Hypr's queue (after every override check, on `monitoradded` / `monitorremoved` / `configreloaded`, and again a second later, since Hyprland applies a monitor change a moment after the eval returns).
+
+- **Arrangement** (`Arrangement.qml`): the monitors that are on, as rectangles scaled to fit, sized in logical pixels (the mode divided by the scale). Drag one and let go: it snaps to the nearest spot touching another monitor's edge (sharing part of it, overlapping none, lining up with its top/bottom or left/right end within about 10 px on screen), and that position is tried. With one monitor there is nothing to drag. The snapping is `services/lib/displays.js` (unit-tested).
+- **A card per monitor**: its connector name and description, **Mode** (from the monitor's `availableModes`, normalised to `1920x1080@144.00` like the live state), **Scale** (100, 125, 150, 175, 200 %, plus the live value if Hyprland settled on another) and **On**. The last monitor that's on can't be turned off: the switch says so and `Displays` refuses it too. A monitor turned on goes right of the others.
+
+**"Keep these settings?"** Every display change is tried at once (`hyprctl eval`, not saved) and a 15 s countdown appears on every monitor (`ConfirmDisplays.qml`: one full-screen overlay per screen, namespace `vesta-confirm`; the one on the focused monitor takes the keyboard). **Keep** (or Enter) saves it as the monitor's override, with what Hyprland actually holds (it may round a scale). **Revert**, Esc (in the overlay or the Settings window) or the countdown running out evals the state from before the change, read just before it was applied; nothing is saved. A second change while one is waiting is refused (the overlay covers the screens anyway), and so is any change while the previous one is still landing. The waiting change is also written to `~/.cache/vesta/display-pending.json`: if the shell stops mid-countdown, the next start puts the old state back.
+
+"Reset to Hyprland config" forgets every `monitor:` override and runs `hyprctl reload`.
+
+**Position only counts for so much.** A monitor's override holds its mode, position, scale and on/off together, but the check compares only mode, scale and on/off with your config (your config may place monitors with `position = "auto"`, so the live position says nothing about whether it changed). So if you change only a monitor's **position** in your hypr config, the Settings arrangement keeps winning until you use "Reset to Hyprland config" on this page.
+
 ## Keyboard & touchpad
 
 Always shown. Hyprland's own input options, read live (`services/Input.qml`, `hyprctl -j getoption`) and changed as overrides (below).
@@ -83,7 +96,7 @@ Always shown. Hyprland's own input options, read live (`services/Input.qml`, `hy
 
 ## Hyprland overrides
 
-Some pages (Keyboard & touchpad; Displays to come) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
+Some pages (Displays, Keyboard & touchpad) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
 
 **The last change wins, from either side, per setting.** At startup, after every Hyprland `configreloaded` and when a monitor is connected, each override is checked against the live value:
 
@@ -91,7 +104,7 @@ Some pages (Keyboard & touchpad; Displays to come) show and change what Hyprland
 - live = the chosen value: already in effect, nothing to do;
 - anything else: you edited your config, so the override is dropped and the page shows your config's value.
 
-A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`) compare mode, scale and on/off only, are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected.
+A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`, the value `{ mode, position, scale, enabled }`) compare mode, scale and on/off only (see Displays for what that means for position), are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected.
 
 A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
 

@@ -17,6 +17,7 @@ PanelWindow {
         { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
         { id: "audio", name: "Audio", icon: String.fromCodePoint(0xF057E), shown: true, file: "AudioPage.qml" },
         { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" },
+        { id: "displays", name: "Displays", icon: String.fromCodePoint(0xF0379), shown: true, file: "DisplaysPage.qml" },
         { id: "keyboard", name: "Keyboard & touchpad", icon: String.fromCodePoint(0xF030C), shown: true, file: "KeyboardPage.qml" },
         { id: "nightlight", name: "Night light", icon: String.fromCodePoint(0xF0594), shown: true, file: "NightLightPage.qml" },
         { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" },
@@ -41,10 +42,15 @@ PanelWindow {
     }
 
     // A click outside the window clears the grab: "click outside to close".
+    // Off while "Keep these settings?" holds the keyboard: that overlay
+    // taking focus would otherwise count as a click outside.
     HyprlandFocusGrab {
         windows: [root]
-        active: SettingsPanel.open
-        onCleared: SettingsPanel.close()
+        active: SettingsPanel.open && !Displays.confirming
+        onCleared: {
+            if (!Displays.confirming)
+                SettingsPanel.close();
+        }
     }
 
     ModeSurface {
@@ -60,7 +66,8 @@ PanelWindow {
             border.width: 1
             border.color: Theme.overlay
             focus: true
-            Keys.onEscapePressed: SettingsPanel.close()
+            // While a display change waits for Keep, Esc reverts it instead.
+            Keys.onEscapePressed: Displays.confirming ? Displays.revert() : SettingsPanel.close()
 
             // A text field takes the focus, and when its page goes the focus
             // would go with it and Esc would stop working. Take it back on

@@ -3,11 +3,13 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Settings: the window, and commands for keybinds:
+// Settings: the window, the displays' "Keep these settings?" overlay, and
+// commands for keybinds:
 //   qs -c vesta ipc call settings toggle
 //   qs -c vesta ipc call settings open power
 Scope {
     SettingsWindow {}
+    ConfirmDisplays {}
 
     IpcHandler {
         target: "settings"
