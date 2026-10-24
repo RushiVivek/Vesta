@@ -16,11 +16,11 @@ qs -c vesta ipc call settings close
 Vesta never edits your Hyprland config, so the key is yours to add to your
 own binds (SUPER+comma is free):
 
-```
-bind = SUPER, comma, exec, qs -c vesta ipc call settings toggle
+```lua
+hl.bind("SUPER + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
 ```
 
-(or the Lua equivalent in your `hl.bind` setup).
+The sidebar lists the pages in the order below. A page whose component isn't installed (Bar, Notifications) is left out, and Power drops its idle and battery sections, so a partial install shows only what it has.
 
 ## The window
 
@@ -94,22 +94,6 @@ Always shown. Hyprland's own input options, read live (`services/Input.qml`, `hy
 
 "Reset to Hyprland config" forgets every `input:` override and runs `hyprctl reload`.
 
-## Hyprland overrides
-
-Some pages (Displays, Keyboard & touchpad) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
-
-**The last change wins, from either side, per setting.** At startup, after every Hyprland `configreloaded` and when a monitor is connected, each override is checked against the live value:
-
-- live = base: your config hasn't changed, so the override is applied again (a reload had reset it);
-- live = the chosen value: already in effect, nothing to do;
-- anything else: you edited your config, so the override is dropped and the page shows your config's value.
-
-A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`, the value `{ mode, position, scale, enabled }`) compare mode, scale and on/off only (see Displays for what that means for position), are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected. An override that turns a monitor off is never re-applied when no other monitor is on (`overrides.wouldBlackout`, counting the monitors the same check has just turned off): it stays saved, with one log line, so e.g. a laptop screen turned off while docked comes back on when it starts undocked.
-
-A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
-
-Each page that has overrides has a **Reset to Hyprland config** link: it forgets that page's overrides and reloads the config.
-
 ## Night light
 
 Always in the sidebar; without hyprsunset its body is just "Install hyprsunset".
@@ -134,6 +118,27 @@ Always shown; the idle and battery sections need the idle component, and the bat
 - **Battery**: power saver below, low and critical percents (0-100, 0 = never) and the critical action (hibernate, suspend or none).
 - **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`.
 
+## Hyprland overrides
+
+Some pages (Displays, Keyboard & touchpad) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
+
+**The last change wins, from either side, per setting.** At startup, after every Hyprland `configreloaded` and when a monitor is connected, each override is checked against the live value:
+
+- live = base: your config hasn't changed, so the override is applied again (a reload had reset it);
+- live = the chosen value: already in effect, nothing to do;
+- anything else: you edited your config, so the override is dropped and the page shows your config's value.
+
+A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`, the value `{ mode, position, scale, enabled }`) compare mode, scale and on/off only (see Displays for what that means for position), are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected. An override that turns a monitor off is never re-applied when no other monitor is on (`overrides.wouldBlackout`, counting the monitors the same check has just turned off): it stays saved, with one log line, so e.g. a laptop screen turned off while docked comes back on when it starts undocked.
+
+A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
+
+Each page that has overrides has a **Reset to Hyprland config** link: it forgets that page's overrides and reloads the config.
+
 ## Dependencies
 
-Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hyprsunset (for the pages to come).
+Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hyprsunset.
+
+## Non-goals
+
+- Mode sounds settings (mute and volume): they come with sound playback, since Vesta plays no sounds yet.
+- Wi-Fi, Bluetooth and the power profile (quick settings has them); keybind editing, default apps, locale/date/time, wallpaper, autostart; a sunset/sunrise night-light schedule (needs a location); charge limits.
