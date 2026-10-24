@@ -58,6 +58,14 @@ Shown only when the bar is installed.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
 
+## Notifications
+
+Shown only when the notifications component is installed.
+
+- **Popups**: Position (`notifPosition`: top center, top/bottom left/right) and Default timeout (1-30 s, `notifTimeout`; used when an app sets none).
+- **Do not disturb**: a Schedule switch with From and To times (`dndSchedule`, `dndFrom`, `dndTo`). `Notifs.dnd` goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once. "While a window is fullscreen" (`dndFullscreen`) holds popups back while the focused monitor has a fullscreen window.
+- **Muted apps** (`mutedApps`): a switch for each app seen in the history. Muted notifications skip the popup but still reach history and count as unread.
+
 ## Dependencies
 
 Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hyprsunset (for the pages to come).

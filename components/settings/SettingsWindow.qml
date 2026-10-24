@@ -15,7 +15,8 @@ PanelWindow {
     // `shown` is false when what it needs isn't installed.
     readonly property var pages: [
         { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
-        { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" }
+        { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" },
+        { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" }
     ]
     // The page asked for, or Look when there is no such page (or it's hidden).
     readonly property var page: pages.find(p => p.id === SettingsPanel.page && p.shown) ?? pages[0]

@@ -5,8 +5,9 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 
-// Notification popups, top-center on the monitor you're using. The window
-// only takes clicks where cards are, so it never blocks what's under it.
+// Notification popups, where Settings puts them, on the monitor you're
+// using. The window only takes clicks where cards are, so it never blocks
+// what's under it.
 // Its size is fixed: a layer surface that resizes as cards come and go
 // gets drawn at the old size for a frame, so a new card flashed mid-screen.
 PanelWindow {
@@ -15,8 +16,16 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     // Stays mapped while the last popup plays its exit.
     visible: linger.active
-    anchors.top: true
+    // "top-center", "bottom-right", ...: the edge, then the side.
+    readonly property bool atBottom: Settings.notifPosition.startsWith("bottom")
+    anchors.top: !atBottom
+    anchors.bottom: atBottom
+    anchors.left: Settings.notifPosition.endsWith("left")
+    anchors.right: Settings.notifPosition.endsWith("right")
     margins.top: 8
+    margins.bottom: 8
+    margins.left: 8
+    margins.right: 8
     implicitWidth: 380
     implicitHeight: screen ? Math.round(screen.height * 0.8) : 800
     exclusionMode: ExclusionMode.Ignore
@@ -33,15 +42,19 @@ PanelWindow {
         when: Notifs.anyPopping
     }
 
-    // Newest on top: the model is oldest first, so lay it out bottom to top.
+    // Newest nearest the screen edge: the model is oldest first, so at the
+    // top lay it out bottom to top, at the bottom top-down.
     // Every live notification has a delegate; only popping ones take space
     // (spacing lives inside each delegate so hidden ones leave no gap).
     ListView {
         id: list
         width: parent.width
         height: contentHeight
+        // Stuck to the edge the popups come from (the window is taller).
+        anchors.top: root.atBottom ? undefined : parent.top
+        anchors.bottom: root.atBottom ? parent.bottom : undefined
         interactive: false
-        verticalLayoutDirection: ListView.BottomToTop
+        verticalLayoutDirection: root.atBottom ? ListView.TopToBottom : ListView.BottomToTop
         model: Notifs.popups
 
         delegate: ModeSurface {

@@ -1,6 +1,7 @@
 ChoiceRow 1.0 ChoiceRow.qml
 BarPage 1.0 BarPage.qml
 LookPage 1.0 LookPage.qml
+NotificationsPage 1.0 NotificationsPage.qml
 NumberRow 1.0 NumberRow.qml
 Page 1.0 Page.qml
 Section 1.0 Section.qml

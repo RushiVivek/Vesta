@@ -2,10 +2,12 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.core
 import "lib/notifs.js" as N
+import "lib/schedule.js" as Schedule
 
 // Vesta as the desktop's notification server: what pops up now, the saved
 // history (last 100, kept across reboots), do-not-disturb, and whether the
@@ -64,9 +66,19 @@ Singleton {
         return n.urgency === NotificationUrgency.Critical;
     }
 
+    // A fullscreen window on the monitor you're using.
+    readonly property bool fullscreen: Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false
+
+    // Quiet: no popup for this one (do-not-disturb, a muted app, or
+    // fullscreen when asked for). It still goes to history; critical ones
+    // still pop up, see N.showPopup.
+    function isQuiet(n): bool {
+        return dnd || Settings.mutedApps.indexOf(n.appName) !== -1 || (Settings.dndFullscreen && fullscreen);
+    }
+
     // `n` can briefly be null while a popup is torn down.
     function popupTimeout(n): int {
-        return n ? N.timeoutMs(n.expireTimeout, isCritical(n)) : 0;
+        return n ? N.timeoutMs(n.expireTimeout, isCritical(n), Settings.notifTimeout * 1000) : 0;
     }
 
     // Left click: run the default action (the app usually comes forward);
@@ -155,7 +167,7 @@ Singleton {
             root.save();
             if (!root.historyOpen)
                 root.unread++;
-            if (N.showPopup(root.dnd, root.isCritical(n)))
+            if (N.showPopup(root.isQuiet(n), root.isCritical(n)))
                 root.pop(key);
             n.closed.connect(() => root.unpop(key));
             // History keeps 100; notifications that fell off it are let go.
@@ -164,6 +176,52 @@ Singleton {
                 if (kept.indexOf(root.keyOf(old)) === -1)
                     old.dismiss();
             }
+        }
+    }
+
+    // The do-not-disturb schedule: DND goes on at "from" and off at "to"; a
+    // manual toggle holds until the next of those.
+    // `ahead` looks a moment into the future: a timer can wake a few ms
+    // before the boundary it was set for.
+    function applySchedule(ahead = 0) {
+        if (!Settings.dndSchedule)
+            return;
+        const now = new Date(Date.now() + ahead);
+        const on = Schedule.inWindow(Settings.dndFrom, Settings.dndTo, now.getHours() * 60 + now.getMinutes());
+        if (dnd !== on) {
+            dnd = on;
+            save();
+        }
+    }
+
+    // Wakes at the next boundary. Re-armed after each one and whenever the
+    // schedule changes.
+    Timer {
+        id: boundary
+        running: Settings.dndSchedule
+        function arm() {
+            interval = Schedule.msToNextBoundary(Settings.dndFrom, Settings.dndTo, new Date());
+            restart();
+        }
+        onTriggered: {
+            root.applySchedule(1000);
+            arm();
+        }
+    }
+
+    Connections {
+        target: Settings
+        function onDndScheduleChanged() {
+            root.applySchedule();
+            boundary.arm();
+        }
+        function onDndFromChanged() {
+            root.applySchedule();
+            boundary.arm();
+        }
+        function onDndToChanged() {
+            root.applySchedule();
+            boundary.arm();
         }
     }
 
@@ -188,5 +246,7 @@ Singleton {
         } catch (e) {
             dnd = false;
         }
+        applySchedule();
+        boundary.arm();
     }
 }
