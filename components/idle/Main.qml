@@ -17,4 +17,7 @@ Scope {
     Logind {
         standDown: hypridle.running
     }
+
+    // hypridle doesn't touch the lid, so this runs either way.
+    Lid {}
 }
