@@ -26,9 +26,28 @@ TestCase {
         compare(S.inWindow("09:00", "09:00", 9 * 60), false);
         compare(S.inWindow("bad", "09:00", 9 * 60), false);
     }
-    function test_msToNextBoundary() {
-        compare(S.msToNextBoundary("20:00", "07:00", new Date(2026, 0, 1, 19, 59, 0)), 60000);
-        compare(S.msToNextBoundary("20:00", "07:00", new Date(2026, 0, 1, 23, 0, 0)), 8 * 3600000);
-        compare(S.msToNextBoundary("20:00", "07:00", new Date(2026, 0, 1, 20, 0, 0)), 11 * 3600000);
+    function at(h, m) {
+        return new Date(2026, 0, 1, h, m, 0);
+    }
+    // The first look applies whatever the window says.
+    function test_pollFirst() {
+        compare(S.poll(null, "20:00", "07:00", at(21, 0)), { last: true, set: true });
+        compare(S.poll(null, "20:00", "07:00", at(12, 0)), { last: false, set: false });
+    }
+    // No flip: nothing is applied, so a manual toggle holds.
+    function test_pollSteady() {
+        compare(S.poll(true, "20:00", "07:00", at(23, 0)), { last: true, set: null });
+        compare(S.poll(false, "20:00", "07:00", at(19, 59)), { last: false, set: null });
+    }
+    function test_pollFlips() {
+        compare(S.poll(false, "20:00", "07:00", at(20, 0)), { last: true, set: true });
+        compare(S.poll(true, "20:00", "07:00", at(7, 0)), { last: false, set: false });
+    }
+    // Asleep across a boundary (or the clock moved): the next look after
+    // waking sees the flip, however late.
+    function test_pollAfterSuspend() {
+        compare(S.poll(false, "20:00", "07:00", at(2, 30)), { last: true, set: true });
+        // Asleep across both boundaries: no flip, nothing applied.
+        compare(S.poll(false, "20:00", "07:00", at(12, 0)), { last: false, set: null });
     }
 }

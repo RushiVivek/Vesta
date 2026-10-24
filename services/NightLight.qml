@@ -52,42 +52,36 @@ Singleton {
     }
 
     // The schedule: night light goes on at "from" and off at "to"; a manual
-    // toggle holds until the next of those. `ahead` looks a moment into the
-    // future: a timer can wake a few ms before the boundary it was set for.
-    function applySchedule(ahead = 0) {
-        if (!Settings.nightLightSchedule)
+    // toggle holds until the next of those. The clock is looked at every
+    // 30 s while the schedule is on (Schedule.poll says why), and only once
+    // settings.json is loaded. A start (or a schedule change) applies the
+    // current state at once, so a restart inside the window turns it back on.
+    property var lastInWindow: null
+
+    function pollSchedule() {
+        if (!Settings.ready || !Settings.nightLightSchedule)
             return;
-        const now = new Date(Date.now() + ahead);
-        Settings.nightLight = Schedule.inWindow(Settings.nightLightFrom, Settings.nightLightTo, now.getHours() * 60 + now.getMinutes());
+        const p = Schedule.poll(lastInWindow, Settings.nightLightFrom, Settings.nightLightTo, new Date());
+        lastInWindow = p.last;
+        if (p.set !== null)
+            Settings.nightLight = p.set;
     }
 
-    // Wakes at the next boundary, only while the schedule is on. `arm` sets
-    // it up (or stops it) and runs after each wake and whenever the
-    // schedule changes.
-    Timer {
-        id: boundary
-        function arm() {
-            if (!Settings.nightLightSchedule) {
-                stop();
-                return;
-            }
-            interval = Schedule.msToNextBoundary(Settings.nightLightFrom, Settings.nightLightTo, new Date());
-            restart();
-        }
-        onTriggered: {
-            root.applySchedule(1000);
-            arm();
-        }
-    }
-
-    // Any change to the schedule: apply it now and re-arm the timer.
     function scheduleChanged() {
-        applySchedule();
-        boundary.arm();
+        lastInWindow = null;
+        pollSchedule();
+    }
+
+    Timer {
+        interval: 30000
+        repeat: true
+        running: Settings.ready && Settings.nightLightSchedule
+        onTriggered: root.pollSchedule()
     }
 
     Connections {
         target: Settings
+        function onReadyChanged() { root.scheduleChanged(); }
         function onNightLightScheduleChanged() { root.scheduleChanged(); }
         function onNightLightFromChanged() { root.scheduleChanged(); }
         function onNightLightToChanged() { root.scheduleChanged(); }

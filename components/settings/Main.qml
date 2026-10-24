@@ -8,6 +8,11 @@ import qs.services
 //   qs -c vesta ipc call settings toggle
 //   qs -c vesta ipc call settings open power
 Scope {
+    // Singletons start on first use, and NightLight is otherwise only used
+    // by a page that may never open: started here so a saved night light and
+    // its schedule apply from startup.
+    readonly property var nightLight: NightLight
+
     SettingsWindow {}
     ConfirmDisplays {}
 

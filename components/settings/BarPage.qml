@@ -7,9 +7,12 @@ Page {
 
     title: "Bar"
 
+    // barHidden, or [] if a hand edit made it something else.
+    readonly property var hiddenItems: Array.isArray(Settings.barHidden) ? Settings.barHidden : []
+
     // Hides or shows one item; always writes a new array so the setting saves.
     function setHidden(name, hidden) {
-        const rest = Settings.barHidden.filter(n => n !== name);
+        const rest = hiddenItems.filter(n => n !== name);
         Settings.barHidden = hidden ? rest.concat([name]) : rest;
     }
 
@@ -42,22 +45,22 @@ Page {
     }
     SwitchRow {
         label: "Media"
-        checked: Settings.barHidden.indexOf("media") < 0
+        checked: root.hiddenItems.indexOf("media") < 0
         onToggled: on => root.setHidden("media", !on)
     }
     SwitchRow {
         label: "Tray"
-        checked: Settings.barHidden.indexOf("tray") < 0
+        checked: root.hiddenItems.indexOf("tray") < 0
         onToggled: on => root.setHidden("tray", !on)
     }
     SwitchRow {
         label: "Notification bell"
-        checked: Settings.barHidden.indexOf("bell") < 0
+        checked: root.hiddenItems.indexOf("bell") < 0
         onToggled: on => root.setHidden("bell", !on)
     }
     SwitchRow {
         label: "Indicators"
-        checked: Settings.barHidden.indexOf("indicators") < 0
+        checked: root.hiddenItems.indexOf("indicators") < 0
         onToggled: on => root.setHidden("indicators", !on)
     }
 }

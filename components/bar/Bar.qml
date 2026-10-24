@@ -8,9 +8,10 @@ PanelWindow {
     id: bar
 
     required property var modelData
-    // True when the Settings window hid this item ("media", "tray", "bell", "indicators").
+    // True when the Settings window hid this item ("media", "tray", "bell",
+    // "indicators"). A hand-edited barHidden that isn't a list hides nothing.
     function hides(name) {
-        return Settings.barHidden.indexOf(name) >= 0;
+        return Array.isArray(Settings.barHidden) && Settings.barHidden.indexOf(name) >= 0;
     }
     screen: modelData
 

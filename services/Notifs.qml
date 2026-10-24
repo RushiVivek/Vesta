@@ -71,11 +71,14 @@ Singleton {
     // A fullscreen window on the monitor you're using.
     readonly property bool fullscreen: Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false
 
+    // A hand edit could make it anything; a bad one mutes nothing.
+    readonly property var mutedApps: Array.isArray(Settings.mutedApps) ? Settings.mutedApps : []
+
     // Quiet: no popup for this one (do-not-disturb, a muted app, or
     // fullscreen when asked for). It still goes to history; critical ones
     // still pop up, see N.showPopup.
     function isQuiet(n): bool {
-        return dnd || Settings.mutedApps.indexOf(n.appName) !== -1 || (Settings.dndFullscreen && fullscreen);
+        return dnd || mutedApps.indexOf(n.appName) !== -1 || (Settings.dndFullscreen && fullscreen);
     }
 
     // `n` can briefly be null while a popup is torn down.
@@ -182,47 +185,37 @@ Singleton {
     }
 
     // The do-not-disturb schedule: DND goes on at "from" and off at "to"; a
-    // manual toggle holds until the next of those.
-    // `ahead` looks a moment into the future: a timer can wake a few ms
-    // before the boundary it was set for.
-    function applySchedule(ahead = 0) {
-        if (!Settings.dndSchedule)
+    // manual toggle holds until the next of those. Polled like night light's
+    // (services/NightLight.qml): every 30 s while on, once settings.json is
+    // loaded, and applied at once on a start or a schedule change.
+    property var lastInWindow: null
+
+    function pollSchedule() {
+        if (!Settings.ready || !Settings.dndSchedule)
             return;
-        const now = new Date(Date.now() + ahead);
-        const on = Schedule.inWindow(Settings.dndFrom, Settings.dndTo, now.getHours() * 60 + now.getMinutes());
-        if (dnd !== on) {
-            dnd = on;
+        const p = Schedule.poll(lastInWindow, Settings.dndFrom, Settings.dndTo, new Date());
+        lastInWindow = p.last;
+        if (p.set !== null && dnd !== p.set) {
+            dnd = p.set;
             save();
         }
     }
 
-    // Wakes at the next boundary, only while the schedule is on. `arm` sets
-    // it up (or stops it) and runs after each wake and whenever the
-    // schedule changes.
-    Timer {
-        id: boundary
-        function arm() {
-            if (!Settings.dndSchedule) {
-                stop();
-                return;
-            }
-            interval = Schedule.msToNextBoundary(Settings.dndFrom, Settings.dndTo, new Date());
-            restart();
-        }
-        onTriggered: {
-            root.applySchedule(1000);
-            arm();
-        }
+    function scheduleChanged() {
+        lastInWindow = null;
+        pollSchedule();
     }
 
-    // Any change to the schedule: apply it now and re-arm the timer.
-    function scheduleChanged() {
-        applySchedule();
-        boundary.arm();
+    Timer {
+        interval: 30000
+        repeat: true
+        running: Settings.ready && Settings.dndSchedule
+        onTriggered: root.pollSchedule()
     }
 
     Connections {
         target: Settings
+        function onReadyChanged() { root.scheduleChanged(); }
         function onDndScheduleChanged() { root.scheduleChanged(); }
         function onDndFromChanged() { root.scheduleChanged(); }
         function onDndToChanged() { root.scheduleChanged(); }

@@ -21,19 +21,13 @@ function inWindow(from, to, nowMin) {
     return a < b ? nowMin >= a && nowMin < b : nowMin >= a || nowMin < b;
 }
 
-// Milliseconds until the window next starts or ends: at least a second, so a
-// timer set from it never spins.
-function msToNextBoundary(from, to, date) {
-    const a = minutes(from), b = minutes(to);
-    const now = date.getHours() * 3600000 + date.getMinutes() * 60000 + date.getSeconds() * 1000 + date.getMilliseconds();
-    let best = 24 * 3600000;
-    for (const t of [a, b]) {
-        if (t < 0)
-            continue;
-        let d = t * 60000 - now;
-        if (d <= 0)
-            d += 24 * 3600000;
-        best = Math.min(best, d);
-    }
-    return Math.max(best, 1000);
+// One look at the wall clock. Schedules poll this every so often rather
+// than sleeping until the next boundary: a timer doesn't count time spent
+// suspended, so it would wake hours late. `last` is what the previous look
+// saw (null: none yet, or the schedule just changed). Returns { last, set }:
+// `set` is the state to apply when the window flipped since then, else null,
+// so a manual toggle holds until the next flip.
+function poll(last, from, to, date) {
+    const now = inWindow(from, to, date.getHours() * 60 + date.getMinutes());
+    return { last: now, set: now !== last ? now : null };
 }

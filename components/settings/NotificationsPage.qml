@@ -10,11 +10,11 @@ Page {
     title: "Notifications"
 
     // Apps seen in history, plus muted ones that haven't been seen lately.
-    readonly property var apps: Array.from(new Set(Notifs.appsSeen.concat(Settings.mutedApps))).sort()
+    readonly property var apps: Array.from(new Set(Notifs.appsSeen.concat(Notifs.mutedApps))).sort()
 
     // Mutes or unmutes one app; always writes a new array so the setting saves.
     function setMuted(name, muted) {
-        const rest = Settings.mutedApps.filter(n => n !== name);
+        const rest = Notifs.mutedApps.filter(n => n !== name);
         Settings.mutedApps = muted ? rest.concat([name]) : rest;
     }
 
@@ -82,7 +82,7 @@ Page {
         SwitchRow {
             required property string modelData
             label: modelData
-            checked: Settings.mutedApps.indexOf(modelData) !== -1
+            checked: Notifs.mutedApps.indexOf(modelData) !== -1
             onToggled: on => root.setMuted(modelData, on)
         }
     }
