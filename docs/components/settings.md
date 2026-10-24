@@ -37,6 +37,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 | `SwitchRow` | `label`, `checked` | `toggled(on)` |
 | `ChoiceRow` | `label`, `model: [{ id, name }]`, `current` | `picked(id)`; up to 3 options sit side by side, more open a list under the row |
 | `NumberRow` | `label`, `value`, `from`, `to`, `step`, `suffix` | `edited(v)`; - and + buttons, clamped |
+| `SliderRow` | `label`, `icon`, `value` (0-1), `muted` | `moved(v)`, `muteClicked`; drag, click or scroll the track; the icon mutes. Its own copy, since components can't import the quick settings slider |
 | `TextRow` | `label`, `text`, `placeholder` | `committed(t)`, on Enter or losing focus |
 | `TimeRow` | `label`, `time` | `committed(t)`; text that isn't a valid `HH:MM` (`schedule.minutes` is -1) is refused and the field goes back |
 
@@ -49,6 +50,13 @@ All plain items; the page wires each signal to `Settings.<key>`.
 - **Scheme**: dark or light.
 - **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
 - **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
+
+## Audio
+
+Always shown. Uses the `Audio` service.
+
+- **Output** and **Input**: Device (a choice of the PipeWire sinks / sources, by node `name`; picking one sets `Pipewire.preferredDefaultAudioSink` / `Source`, and `Audio.sink` / `source` stay PipeWire's real defaults) and a volume slider (0-100 %) with mute.
+- **Apps**: every app playing, then every app recording, labelled by `application.name` (else the node description), each with its own volume and mute (`StreamRow`). Streams are only tracked while this page is shown (`Audio.trackStreams`).
 
 ## Bar
 
