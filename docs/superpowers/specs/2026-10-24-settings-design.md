@@ -83,8 +83,8 @@ own like every component.
   list from `components/bar/`.
 
 **3. Notifications**
-- Popup position: top-right (default), top-left, bottom-right,
-  bottom-left.
+- Popup position: top-center (default; where popups are today),
+  top-right, top-left, bottom-right, bottom-left.
 - Default popup timeout, used when an app doesn't set one (seconds;
   critical notifications still stay until dismissed).
 - **Do-not-disturb schedule:** off (default), or from–to times (e.g.
@@ -222,7 +222,7 @@ How *(Claude's call)*:
 | `clock24h` | true | bool |
 | `clockSeconds` | false | bool |
 | `barHidden` | `[]` | names of hidden bar items |
-| `notifPosition` | `"top-right"` | `"top-right"`, `"top-left"`, `"bottom-right"`, `"bottom-left"` |
+| `notifPosition` | `"top-center"` | `"top-center"`, `"top-right"`, `"top-left"`, `"bottom-right"`, `"bottom-left"` |
 | `notifTimeout` | the current default | seconds |
 | `dndSchedule` | false | bool |
 | `dndFrom` / `dndTo` | `"22:00"` / `"07:00"` | `"HH:MM"` |
