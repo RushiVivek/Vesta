@@ -54,9 +54,10 @@ ModeSurface {
 
 - it animates only how things look (opacity, scale, a position offset);
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
+- it divides its durations by `speed` (the Motion speed setting, 0.5-2, on the `Choreography` base);
 - it never touches focus or `enabled`, so you can type and click mid-animation.
 
-Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly.
+Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly. The same happens for every kind while Reduce motion is on (`ModeSurface` loads no choreography); turning it on or off leaves whatever is showing in place.
 
 ## Hyprland
 

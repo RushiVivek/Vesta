@@ -48,6 +48,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 - **Palette**: "Wallpaper" plus each family in `palettes/` (`<family>-dark.json` / `<family>-light.json` count once).
 - **Scheme**: dark or light.
 - **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
+- **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
 
 ## Dependencies
 

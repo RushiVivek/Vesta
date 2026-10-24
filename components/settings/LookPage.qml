@@ -75,4 +75,22 @@ Page {
         current: Settings.normalLockTheme
         onPicked: id => Settings.normalLockTheme = id
     }
+
+    Section {
+        title: "Motion"
+    }
+    NumberRow {
+        label: "Speed"
+        value: Settings.motionSpeed
+        from: 0.5
+        to: 2
+        step: 0.1
+        suffix: "×"
+        onEdited: v => Settings.motionSpeed = v
+    }
+    SwitchRow {
+        label: "Reduce motion"
+        checked: Settings.reduceMotion
+        onToggled: on => Settings.reduceMotion = on
+    }
 }
