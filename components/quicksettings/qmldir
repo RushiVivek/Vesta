@@ -7,6 +7,8 @@ MainPage 1.0 MainPage.qml
 Panel 1.0 Panel.qml
 Slider 1.0 Slider.qml
 StatsRow 1.0 StatsRow.qml
+StayAwakePage 1.0 StayAwakePage.qml
+SwitchRow 1.0 SwitchRow.qml
 Tile 1.0 Tile.qml
 Tiles 1.0 Tiles.qml
 WifiList 1.0 WifiList.qml

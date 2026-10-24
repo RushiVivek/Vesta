@@ -51,13 +51,17 @@ Grid {
         }
     }
 
+    // With the idle component, › opens the "Stay awake" page (lid, smart
+    // caffeine). "Lid stays awake" shows here too, so it's never on unnoticed.
     Tile {
         width: root.tileWidth
         icon: String.fromCodePoint(0xF0176)
         title: "Caffeine"
-        subtitle: Caffeine.on ? "Staying awake" : "Off"
-        on: Caffeine.on
+        subtitle: Caffeine.lidStaysAwake ? "Lid stays awake" : Caffeine.on ? "Staying awake" : "Off"
+        on: Caffeine.on || Caffeine.lidStaysAwake
+        hasMore: Registry.components.indexOf("idle") !== -1
         onClicked: Caffeine.toggle()
+        onMoreClicked: QuickSettings.show("awake")
     }
 
     Tile {

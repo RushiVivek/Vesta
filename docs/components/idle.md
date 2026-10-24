@@ -16,7 +16,41 @@ quick settings' "Stay awake" page (the › on the Caffeine tile).
 Times count from the start of idling; a step set no later than the one
 before happens with it. Any input starts over.
 
-*(Filled in as the parts land.)*
+- **Pauses:** caffeine, other apps' idle inhibitors (a browser playing
+  video), and smart caffeine — a fullscreen window (`smartCaffeineFullscreen`,
+  on) or any media playing (`smartCaffeineMedia`, off). "Lid stays awake"
+  only skips the sleep step.
+- **`loginctl lock-session`** (SUPER+L) locks with Darwan (`Logind.qml`).
+- **Before any sleep**, whoever starts it, Vesta locks first: it holds a
+  logind "delay" inhibitor and lets go once `darwan lock --for-sleep` is up
+  (logind waits up to 5 s).
+- **Lid** (`Lid.qml`): closing it locks, then `lidAction` (suspend /
+  hibernate); does nothing while a monitor other than the built-in `eDP-*`
+  is connected; locks only with "Lid stays awake". Vesta holds logind's lid
+  switch while it runs.
+- **Battery** (`BatteryRules.qml`, while discharging, once per discharge):
+  power saver below `batteryPowerSaverBelow` (the old profile comes back on
+  charging unless you changed it), a warning at `batteryLow`, and at
+  `batteryCritical` a warning then `batteryCriticalAction` after 60 s unless
+  you plug in.
+- **hypridle:** while it runs (checked every 30 s) it does the idle steps,
+  the lock-session lock and the before-sleep lock; Vesta keeps the lid and
+  the battery rules.
+- Every helper process (`systemd-inhibit`) dies with the shell
+  (`setpriv --pdeathsig`), so a stopped or crashed Vesta hands the lid and
+  sleep straight back to logind.
+
+## Services used
+
+`Session` (lock, saver, lock-then-sleep, screens), `Caffeine`, `Media`,
+`Battery`, `PowerProfile`, `Settings`, `Hypr`; logic in
+`services/lib/idle.js`, tested in `tests/tst_idle.qml`.
+
+## Dependencies
+
+`deps` (pacman): Quickshell, systemd, UPower, libnotify (`notify-send`),
+glib2 (`gdbus`), util-linux (`setpriv`). `aur`: `darwan-bin`, only when no
+`darwan` command exists.
 
 ## Test hooks
 

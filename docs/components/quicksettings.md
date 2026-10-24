@@ -18,7 +18,7 @@ IPC (target `quicksettings`): `toggle`, `open`, `close`.
 | `WifiList` | networks: connected, saved, then the rest by signal | click to join; a new secured one asks for its password inline; "Forget" on saved ones. Scans only while open |
 | `BluetoothList` | devices: connected, paired, nearby | click to connect / disconnect / pair; "Forget" on paired ones. Discovers only while open. A device that won't pair (it wants a PIN or a code to confirm) offers **pair in bluetuith**, which opens `kitty -e bluetuith` |
 
-- **Caffeine** keeps the computer from idling into lock, screen-off or sleep, through an idle inhibitor on a 1×1 invisible window (`CaffeineInhibitor.qml`; an inhibitor needs a window on screen). It always starts off.
+- **Caffeine** keeps the computer from idling into lock, screen-off or sleep, through an idle inhibitor on a 1×1 invisible window (`CaffeineInhibitor.qml`; an inhibitor needs a window on screen). It always starts off. With the `idle` component installed, its `›` opens **Stay awake** (`StayAwakePage.qml`): Caffeine, **Lid stays awake** (closing the lid locks but doesn't sleep; also starts off, and the tile says so while it's on), and the two smart-caffeine settings.
 - **Night light** runs `hyprsunset -t 4500` while on. On/off is the `nightLight` setting, so it comes back after a restart.
 - **Power profile** cycles power saver → balanced → performance (power-profiles-daemon; performance only where offered).
 
