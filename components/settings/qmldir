@@ -10,3 +10,4 @@ Sidebar 1.0 Sidebar.qml
 SwitchRow 1.0 SwitchRow.qml
 TextRow 1.0 TextRow.qml
 TimeRow 1.0 TimeRow.qml
+PowerPage 1.0 PowerPage.qml

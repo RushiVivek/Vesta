@@ -16,7 +16,8 @@ PanelWindow {
     readonly property var pages: [
         { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
         { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" },
-        { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" }
+        { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" },
+        { id: "power", name: "Power", icon: String.fromCodePoint(0xF0425), shown: true, file: "PowerPage.qml" }
     ]
     // The page asked for, or Look when there is no such page (or it's hidden).
     readonly property var page: pages.find(p => p.id === SettingsPanel.page && p.shown) ?? pages[0]

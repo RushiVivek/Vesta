@@ -66,6 +66,15 @@ Shown only when the notifications component is installed.
 - **Do not disturb**: a Schedule switch with From and To times (`dndSchedule`, `dndFrom`, `dndTo`). `Notifs.dnd` goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once. "While a window is fullscreen" (`dndFullscreen`) holds popups back while the focused monitor has a fullscreen window.
 - **Muted apps** (`mutedApps`): a switch for each app seen in the history. Muted notifications skip the popup but still reach history and count as unread.
 
+## Power
+
+Always shown; the idle and battery sections need the idle component, and the battery one a battery.
+
+- **When idle**: minutes (0-120, 0 = never) for locking plugged in, locking / screens off / sleeping on battery, the sleep action (suspend or hibernate) and the lid action.
+- **Smart stay-awake**: `smartCaffeineFullscreen` and `smartCaffeineMedia`.
+- **Battery**: power saver below, low and critical percents (0-100, 0 = never) and the critical action (hibernate, suspend or none).
+- **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`.
+
 ## Dependencies
 
 Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hyprsunset (for the pages to come).
