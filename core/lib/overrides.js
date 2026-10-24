@@ -95,7 +95,11 @@ function optionValue(json) {
 }
 
 // Lua that sets an option: "input:touchpad:natural_scroll" → nested tables.
+// null for a value that isn't a string, finite number or boolean: a
+// hand-edited value could otherwise smuggle Lua into the eval.
 function optionLua(key, value) {
+    if (!validOptionValue(value))
+        return null;
     const v = typeof value === "string" ? quote(value) : String(value);
     const parts = key.split(":");
     let lua = parts[parts.length - 1] + " = " + v;
@@ -119,6 +123,12 @@ function decideEdited(o, prev, live, monitor) {
 // "input:touchpad:natural_scroll". A hand-edited key could hold anything.
 function validOptionKey(key) {
     return /^[A-Za-z0-9_.-]+(:[A-Za-z0-9_.-]+)*$/.test(key);
+}
+
+// An option value that can be written as Lua: a string (quoted), a finite
+// number or a boolean.
+function validOptionValue(v) {
+    return typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && isFinite(v));
 }
 
 // The argument to `hyprctl -j --batch` that reads these options, then (if

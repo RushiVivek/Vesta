@@ -97,6 +97,23 @@ TestCase {
         verify(!O.validOptionKey("a = 1 }) os.execute('x') hl.config({ b"));
         verify(!O.validOptionKey(""));
     }
+    function test_validOptionValue() {
+        verify(O.validOptionValue("de"));
+        verify(O.validOptionValue(""));
+        verify(O.validOptionValue(40));
+        verify(O.validOptionValue(-0.5));
+        verify(O.validOptionValue(false));
+        verify(!O.validOptionValue(["1", "os.execute('x')"]));
+        verify(!O.validOptionValue({ a: 1 }));
+        verify(!O.validOptionValue(null));
+        verify(!O.validOptionValue(undefined));
+        verify(!O.validOptionValue(NaN));
+        verify(!O.validOptionValue(Infinity));
+    }
+    function test_optionLuaRefusesBadValue() {
+        compare(O.optionLua("input:repeat_rate", ["1", "os.execute('x')"]), null);
+        compare(O.optionLua("input:repeat_rate", { a: 1 }), null);
+    }
     function test_readBatch() {
         compare(O.readBatch(["input:a", "input:b"], true), "getoption input:a; getoption input:b; monitors all");
         compare(O.readBatch(["input:a"], false), "getoption input:a");

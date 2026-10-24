@@ -136,6 +136,10 @@ Singleton {
     // Option keys look like "input:touchpad:natural_scroll"; `live` is the
     // value Hyprland has now, kept as the base by the first change.
     function setOption(key: string, value: var, live: var) {
+        if (!O.validOptionKey(key) || !O.validOptionValue(value)) {
+            console.warn("Hypr: refusing option", key, JSON.stringify(value));
+            return;
+        }
         writeOverrides(O.record(Settings.hyprOverrides ?? {}, key, value, live));
         evalLua(O.optionLua(key, value));
     }
@@ -162,7 +166,7 @@ Singleton {
     // value that couldn't be read.
     function readOptions(keys: var, done: var) {
         run(["hyprctl", "-j", "--batch", O.readBatch(keys, false)], text => {
-            const replies = O.batchReplies(text, keys.length);
+            const replies = text === null ? null : O.batchReplies(text, keys.length);
             const out = {};
             keys.forEach((k, i) => out[k] = replies ? O.optionValue(replies[i]) : undefined);
             done(out);
@@ -222,9 +226,10 @@ Singleton {
     }
 
     function settle(snapshot, keys, plugged, prev, text) {
-        const replies = O.batchReplies(text, keys.length + 1);
+        // text is null when the read failed.
+        const replies = text === null ? null : O.batchReplies(text, keys.length + 1);
         if (replies === null) {
-            console.warn("Hypr: couldn't read the overrides:", text.trim());
+            console.warn("Hypr: couldn't read the overrides:", String(text).trim());
             overridesChecked();
             return;
         }
@@ -244,7 +249,7 @@ Singleton {
                 if (!m)
                     continue;
                 live = O.monitorState(m);
-            } else if (O.validOptionKey(key)) {
+            } else if (O.validOptionKey(key) && O.validOptionValue(o?.value)) {
                 live = O.optionValue(replies[keys.indexOf(key)]);
                 // A reply we don't understand decides nothing.
                 if (live === undefined) {
@@ -252,7 +257,7 @@ Singleton {
                     continue;
                 }
             } else {
-                console.warn("Hypr: dropping override with a bad key:", key);
+                console.warn("Hypr: dropping override with a bad key or value:", key);
                 delete next[key];
                 changed = true;
                 continue;
@@ -281,12 +286,12 @@ Singleton {
     // switch there and back must not let an eval land after the reload that
     // was meant to undo it. Failures are logged, never fatal (e.g. Darwan
     // not installed). An entry is { command, done }: done(stdout) is called
-    // with the reply, for reads.
+    // with the reply, for reads, or done(null) if the command failed.
     property var queue: []
     property var current: null
 
     function run(command, done) {
-        queue.push({ command: command, done: done ?? null });
+        queue.push({ command: command, done: done ?? null, finished: false });
         if (current === null)
             next();
     }
@@ -299,27 +304,38 @@ Singleton {
         proc.running = true;
     }
 
+    // code is null when the command couldn't start at all.
+    function finish(entry, code) {
+        entry.finished = true;
+        const reply = code === null ? "" : out.text.trim();
+        const failed = code !== 0 || (!entry.done && reply !== "" && reply !== "ok");
+        // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
+        if (failed)
+            console.warn(entry.command.join(" "), code === null ? "couldn't start" : "failed: " + code, reply, code === null ? "" : err.text.trim());
+        try {
+            if (entry.done)
+                entry.done(code === 0 ? out.text : null);
+        } catch (e) {
+            console.warn("Hypr:", e);
+        }
+        next();
+    }
+
     Process {
         id: proc
         stdout: StdioCollector { id: out }
         stderr: StdioCollector { id: err }
-        onExited: code => {
+        onExited: code => root.finish(root.current, code)
+        // A command that can't start (binary missing) stops running without
+        // an exit; without this the queue would wait for it forever. Checked
+        // a moment later, in case the exit is still on its way.
+        onRunningChanged: {
             const entry = root.current;
-            const reply = out.text.trim();
-            try {
-                if (entry.done) {
-                    if (code !== 0)
-                        console.warn(entry.command.join(" "), "failed:", code, reply, err.text.trim());
-                    else
-                        entry.done(out.text);
-                } else if (code !== 0 || (reply !== "" && reply !== "ok")) {
-                    // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
-                    console.warn(entry.command.join(" "), "failed:", code, reply, err.text.trim());
-                }
-            } catch (e) {
-                console.warn("Hypr:", e);
-            }
-            root.next();
+            if (!running && entry !== null)
+                Qt.callLater(() => {
+                    if (root.current === entry && !entry.finished && !proc.running)
+                        root.finish(entry, null);
+                });
         }
     }
 }

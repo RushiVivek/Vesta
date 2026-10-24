@@ -52,10 +52,11 @@ Singleton {
         Hypr.readOptions(names.map(n => options[n]), values => {
             for (const n of names) {
                 const v = values[options[n]];
-                if (v !== undefined)
+                if (v !== undefined) {
                     root[n] = v;
+                    root.loaded = true;
+                }
             }
-            root.loaded = true;
         });
     }
 
