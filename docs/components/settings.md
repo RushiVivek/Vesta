@@ -58,6 +58,13 @@ Shown only when the bar is installed.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
 
+## Night light
+
+Always in the sidebar; without hyprsunset its body is just "Install hyprsunset".
+
+- **Night light** switch (`nightLight`, the same as the quick settings tile) and **Temperature** (2500-6500 K, step 100, `nightLightTemp`); a new temperature while on restarts hyprsunset with it.
+- **Schedule** (`nightLightSchedule`, `nightLightFrom`, `nightLightTo`): night light goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once.
+
 ## Notifications
 
 Shown only when the notifications component is installed.
