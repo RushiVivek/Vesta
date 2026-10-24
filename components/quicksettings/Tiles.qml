@@ -51,25 +51,18 @@ Grid {
         }
     }
 
-    // With the idle component, › opens the "Stay awake" page (lid, smart
-    // caffeine). "Lid stays awake" shows here too, so it's never on unnoticed.
+    // The tile is caffeine only: lit when it's on, a tap toggles it. With
+    // the idle component, › opens the "Stay awake" page (lid, smart
+    // caffeine); "Lid stays awake" is its own switch there, noted in the
+    // subtitle so it's never on unnoticed.
     Tile {
         width: root.tileWidth
         icon: String.fromCodePoint(0xF0176)
         title: "Caffeine"
-        subtitle: Caffeine.on && Caffeine.lidStaysAwake ? "Caffeine · lid awake"
-            : Caffeine.lidStaysAwake ? "Lid stays awake" : Caffeine.on ? "Staying awake" : "Off"
-        on: Caffeine.on || Caffeine.lidStaysAwake
+        subtitle: (Caffeine.on ? "On" : "Off") + (Caffeine.lidStaysAwake ? " · lid awake" : "")
+        on: Caffeine.on
         hasMore: Registry.components.indexOf("idle") !== -1
-        // A lit tile turns off whatever lit it; otherwise caffeine comes on.
-        onClicked: {
-            if (Caffeine.on || Caffeine.lidStaysAwake) {
-                Caffeine.on = false;
-                Caffeine.lidStaysAwake = false;
-            } else {
-                Caffeine.on = true;
-            }
-        }
+        onClicked: Caffeine.toggle()
         onMoreClicked: QuickSettings.show("awake")
     }
 
