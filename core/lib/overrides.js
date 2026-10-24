@@ -84,8 +84,10 @@ function monitorLua(description, v) {
     return "hl.monitor({ " + out + ", mode = " + quote(v.mode) + ", position = " + quote(v.position) + ", scale = " + quote(String(v.scale)) + " })";
 }
 
-// The value in a `hyprctl getoption -j` reply.
+// The value in a `hyprctl getoption -j` reply; undefined if not understood.
 function optionValue(json) {
+    if (json === null || typeof json !== "object")
+        return undefined;
     for (const k of ["str", "int", "float", "bool"])
         if (k in json)
             return json[k];
@@ -100,6 +102,54 @@ function optionLua(key, value) {
     for (let i = parts.length - 2; i >= 0; i--)
         lua = parts[i] + " = { " + lua + " }";
     return "hl.config({ " + lua + " })";
+}
+
+// After a hand edit of the overrides: if Hyprland still holds the old
+// entry's value, that value is ours, not the config's, so the edited entry
+// is applied rather than dropped.
+function decideEdited(o, prev, live, monitor) {
+    const d = monitor ? (x) => decideMonitor(x, live, false) : (x) => decide(x, live);
+    const now = d(o);
+    if (now === "drop" && isEntry(o) && isEntry(prev) && d(prev) === "keep")
+        return "reapply";
+    return now;
+}
+
+// An option key safe to put in a hyprctl batch and in Lua, e.g.
+// "input:touchpad:natural_scroll". A hand-edited key could hold anything.
+function validOptionKey(key) {
+    return /^[A-Za-z0-9_.-]+(:[A-Za-z0-9_.-]+)*$/.test(key);
+}
+
+// The argument to `hyprctl -j --batch` that reads these options, then (if
+// asked) every monitor.
+function readBatch(keys, monitors) {
+    const cmds = keys.map(k => "getoption " + k);
+    if (monitors)
+        cmds.push("monitors all");
+    return cmds.join("; ");
+}
+
+// A batch reply, one value per command: hyprctl puts two blank lines between
+// replies. A reply that isn't JSON ("no such option") is undefined; a reply
+// with the wrong number of parts is null.
+function batchReplies(text, n) {
+    const parts = String(text).replace(/\s+$/, "").split("\n\n\n");
+    if (parts.length !== n)
+        return null;
+    return parts.map(p => {
+        try {
+            return JSON.parse(p);
+        } catch (e) {
+            return undefined;
+        }
+    });
+}
+
+// The description in a `monitoraddedv2` event ("id,name,description"); the
+// description itself may hold commas.
+function addedDescription(data) {
+    return String(data).split(",").slice(2).join(",");
 }
 
 function quote(s) {

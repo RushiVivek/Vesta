@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import "lib/modes.js" as M
+import "lib/overrides.js" as O
 
 // Talks to Hyprland, and keeps it in step with the active mode.
 //
@@ -79,6 +80,7 @@ Singleton {
     function applyCurrent() {
         apply(M.hyprActions(lastApplied.text(), luaOf(Mode.current), "startup"));
         applyLockTheme(Mode.current);
+        startOverrides();
     }
 
     Connections {
@@ -105,8 +107,15 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") {
+                // The read is queued before the mode's Lua, so it sees the
+                // config's own values; the overrides go back on after both.
+                if (root.started)
+                    root.check(false, "", null);
                 root.apply(M.hyprActions(root.luaOf(Mode.current), root.luaOf(Mode.current), "configreloaded"));
+            } else if (event.name === "monitoraddedv2" && root.started) {
+                root.check(true, "monitor:" + O.addedDescription(event.data), null);
+            }
         }
     }
 
@@ -115,22 +124,178 @@ Singleton {
             applyCurrent();
     }
 
+    // Overrides: Hyprland options the Settings window changed, kept in
+    // Settings.hyprOverrides as { key: { value, base } } (core/lib/overrides.js).
+    // The last change wins, from either side, per setting: a reload that
+    // reset one puts it back, a config edit that changed it drops it.
+
+    // Emitted after every check, once the overrides it re-applies are queued:
+    // a read queued from here sees the final values.
+    signal overridesChecked
+
+    // Option keys look like "input:touchpad:natural_scroll"; `live` is the
+    // value Hyprland has now, kept as the base by the first change.
+    function setOption(key: string, value: var, live: var) {
+        writeOverrides(O.record(Settings.hyprOverrides ?? {}, key, value, live));
+        evalLua(O.optionLua(key, value));
+    }
+
+    // A monitor, by description: { mode, position, scale, enabled }.
+    function setMonitor(description: string, value: var, live: var) {
+        writeOverrides(O.record(Settings.hyprOverrides ?? {}, "monitor:" + description, value, live));
+        evalLua(O.monitorLua(description, value));
+    }
+
+    // "Reset to Hyprland config": forget the overrides under `prefix`
+    // ("input:", "monitor:") and reload the config; the others go back on.
+    function resetOverrides(prefix: string) {
+        const all = Settings.hyprOverrides ?? {};
+        const next = {};
+        for (const k of Object.keys(all))
+            if (!k.startsWith(prefix))
+                next[k] = all[k];
+        writeOverrides(next);
+        reload();
+    }
+
+    // Reads options in queue order: done({ key: value }), undefined for a
+    // value that couldn't be read.
+    function readOptions(keys: var, done: var) {
+        run(["hyprctl", "-j", "--batch", O.readBatch(keys, false)], text => {
+            const replies = O.batchReplies(text, keys.length);
+            const out = {};
+            keys.forEach((k, i) => out[k] = replies ? O.optionValue(replies[i]) : undefined);
+            done(out);
+        });
+    }
+
+    function checkOverrides(plugged: bool) {
+        check(plugged, "", null);
+    }
+
+    // What the overrides were when last seen, to tell Vesta's own writes from
+    // a hand edit of settings.json.
+    property var known: ({})
+    property bool started: false
+    property var warned: ({})
+
+    function writeOverrides(next) {
+        known = next;
+        Settings.hyprOverrides = next;
+    }
+
+    // Startup: Hyprland may have reloaded while the shell was off.
+    function startOverrides() {
+        known = Settings.hyprOverrides ?? {};
+        started = true;
+        check(false, "", null);
+    }
+
+    // A hand edit applies live. A removed override needs the config's value
+    // back, which a reload gives (and its check re-applies the rest).
+    Connections {
+        target: Settings
+        function onHyprOverridesChanged() {
+            const now = Settings.hyprOverrides ?? {};
+            if (!root.started || O.same(now, root.known))
+                return;
+            const prev = root.known;
+            root.known = now;
+            if (Object.keys(prev).some(k => !(k in now)))
+                root.reload();
+            else
+                root.check(false, "", prev);
+        }
+    }
+
+    // One read of every override in `only` ("" = all) and of the monitors,
+    // then keep / re-apply / drop each. `plugged`: a monitor just appeared.
+    // `prev`: the overrides before a hand edit.
+    function check(plugged, only, prev) {
+        const all = Settings.hyprOverrides ?? {};
+        const snapshot = {};
+        for (const k of Object.keys(all))
+            if (only === "" || k === only)
+                snapshot[k] = all[k];
+        const keys = Object.keys(snapshot).filter(k => !k.startsWith("monitor:") && O.validOptionKey(k));
+        run(["hyprctl", "-j", "--batch", O.readBatch(keys, true)], text => settle(snapshot, keys, plugged, prev, text));
+    }
+
+    function settle(snapshot, keys, plugged, prev, text) {
+        const replies = O.batchReplies(text, keys.length + 1);
+        if (replies === null) {
+            console.warn("Hypr: couldn't read the overrides:", text.trim());
+            overridesChecked();
+            return;
+        }
+        const monitors = Array.isArray(replies[keys.length]) ? replies[keys.length] : [];
+        const next = Object.assign({}, Settings.hyprOverrides ?? {});
+        let changed = false;
+        for (const key of Object.keys(snapshot)) {
+            const o = snapshot[key];
+            // Changed in Settings since the read was queued: that change wins.
+            if (!O.same(next[key], o))
+                continue;
+            const monitor = key.startsWith("monitor:");
+            let live;
+            if (monitor) {
+                const m = monitors.find(x => x.description === key.slice(8));
+                // Not connected: kept for when it is.
+                if (!m)
+                    continue;
+                live = O.monitorState(m);
+            } else if (O.validOptionKey(key)) {
+                live = O.optionValue(replies[keys.indexOf(key)]);
+                // A reply we don't understand decides nothing.
+                if (live === undefined) {
+                    warnOnce(key, "Hypr: couldn't read option " + key + "; its override is left alone");
+                    continue;
+                }
+            } else {
+                console.warn("Hypr: dropping override with a bad key:", key);
+                delete next[key];
+                changed = true;
+                continue;
+            }
+            const d = plugged && monitor ? O.decideMonitor(o, live, true) : O.decideEdited(o, prev ? prev[key] : undefined, live, monitor);
+            if (d === "reapply") {
+                evalLua(monitor ? O.monitorLua(key.slice(8), o.value) : O.optionLua(key, o.value));
+            } else if (d === "drop") {
+                delete next[key];
+                changed = true;
+            }
+        }
+        if (changed)
+            writeOverrides(next);
+        overridesChecked();
+    }
+
+    function warnOnce(key, message) {
+        if (warned[key])
+            return;
+        warned[key] = true;
+        console.warn(message);
+    }
+
     // Commands run in the background, one at a time and in order: a quick
     // switch there and back must not let an eval land after the reload that
     // was meant to undo it. Failures are logged, never fatal (e.g. Darwan
-    // not installed).
+    // not installed). An entry is { command, done }: done(stdout) is called
+    // with the reply, for reads.
     property var queue: []
+    property var current: null
 
-    function run(command) {
-        queue.push(command);
-        if (!proc.running)
+    function run(command, done) {
+        queue.push({ command: command, done: done ?? null });
+        if (current === null)
             next();
     }
 
     function next() {
-        if (queue.length === 0)
+        current = queue.length > 0 ? queue.shift() : null;
+        if (current === null)
             return;
-        proc.command = queue.shift();
+        proc.command = current.command;
         proc.running = true;
     }
 
@@ -139,10 +304,21 @@ Singleton {
         stdout: StdioCollector { id: out }
         stderr: StdioCollector { id: err }
         onExited: code => {
-            // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
+            const entry = root.current;
             const reply = out.text.trim();
-            if (code !== 0 || (reply !== "" && reply !== "ok"))
-                console.warn(proc.command.join(" "), "failed:", code, reply, err.text.trim());
+            try {
+                if (entry.done) {
+                    if (code !== 0)
+                        console.warn(entry.command.join(" "), "failed:", code, reply, err.text.trim());
+                    else
+                        entry.done(out.text);
+                } else if (code !== 0 || (reply !== "" && reply !== "ok")) {
+                    // hyprctl can exit 0 when a command fails; only an "ok" reply means success.
+                    console.warn(entry.command.join(" "), "failed:", code, reply, err.text.trim());
+                }
+            } catch (e) {
+                console.warn("Hypr:", e);
+            }
             root.next();
         }
     }

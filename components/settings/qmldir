@@ -1,6 +1,7 @@
 AudioPage 1.0 AudioPage.qml
 BarPage 1.0 BarPage.qml
 ChoiceRow 1.0 ChoiceRow.qml
+KeyboardPage 1.0 KeyboardPage.qml
 LookPage 1.0 LookPage.qml
 NightLightPage 1.0 NightLightPage.qml
 NotificationsPage 1.0 NotificationsPage.qml

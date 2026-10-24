@@ -73,4 +73,47 @@ TestCase {
         compare(O.optionLua("input:kb_layout", 'de"x'), 'hl.config({ input = { kb_layout = "de\\"x" } })');
         compare(O.optionLua("a:b", 2), "hl.config({ a = { b = 2 } })");
     }
+    function test_optionValueUnknown() {
+        compare(O.optionValue(undefined), undefined);
+        compare(O.optionValue({ option: "x" }), undefined);
+    }
+    function test_decideEdited() {
+        const prev = { value: 40, base: 25 };
+        // Value changed by hand while ours is applied: apply the new one.
+        compare(O.decideEdited({ value: 60, base: 25 }, prev, 40, false), "reapply");
+        // A new entry, or the config's value in place: the usual rule.
+        compare(O.decideEdited({ value: 60, base: 25 }, undefined, 25, false), "reapply");
+        compare(O.decideEdited({ value: 60, base: 25 }, undefined, 40, false), "drop");
+        compare(O.decideEdited({ value: 40, base: 25 }, prev, 40, false), "keep");
+        // Malformed stays dropped.
+        compare(O.decideEdited({ value: 60 }, prev, 40, false), "drop");
+        const m = { value: mon({ scale: 1.5 }), base: mon() };
+        compare(O.decideEdited({ value: mon({ scale: 2 }), base: mon() }, m, mon({ scale: 1.5 }), true), "reapply");
+    }
+    function test_validOptionKey() {
+        verify(O.validOptionKey("input:touchpad:natural_scroll"));
+        verify(O.validOptionKey("input:kb_layout"));
+        verify(!O.validOptionKey("input:x; dispatch exec rm"));
+        verify(!O.validOptionKey("a = 1 }) os.execute('x') hl.config({ b"));
+        verify(!O.validOptionKey(""));
+    }
+    function test_readBatch() {
+        compare(O.readBatch(["input:a", "input:b"], true), "getoption input:a; getoption input:b; monitors all");
+        compare(O.readBatch(["input:a"], false), "getoption input:a");
+        compare(O.readBatch([], true), "monitors all");
+    }
+    function test_batchReplies() {
+        const text = '{"option": "input:repeat_rate", "int": 25, "set": false }\n\n\n[{\n    "name": "eDP-1"\n}]\n\n\nno such option\n\n\n{"option": "input:kb_layout", "str": "", "set": true }\n';
+        const r = O.batchReplies(text, 4);
+        compare(r[0].int, 25);
+        compare(r[1][0].name, "eDP-1");
+        compare(r[2], undefined);
+        compare(r[3].str, "");
+        compare(O.batchReplies(text, 3), null);
+        compare(O.batchReplies("[]\n", 1), [[]]);
+    }
+    function test_addedDescription() {
+        compare(O.addedDescription("1,DP-1,Dell Inc. U2720Q, rev 2"), "Dell Inc. U2720Q, rev 2");
+        compare(O.addedDescription("0,eDP-1,Chimei Innolux Corporation 0x1521"), "Chimei Innolux Corporation 0x1521");
+    }
 }

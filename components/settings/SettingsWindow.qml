@@ -17,6 +17,7 @@ PanelWindow {
         { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
         { id: "audio", name: "Audio", icon: String.fromCodePoint(0xF057E), shown: true, file: "AudioPage.qml" },
         { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" },
+        { id: "keyboard", name: "Keyboard & touchpad", icon: String.fromCodePoint(0xF030C), shown: true, file: "KeyboardPage.qml" },
         { id: "nightlight", name: "Night light", icon: String.fromCodePoint(0xF0594), shown: true, file: "NightLightPage.qml" },
         { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" },
         { id: "power", name: "Power", icon: String.fromCodePoint(0xF0425), shown: true, file: "PowerPage.qml" }

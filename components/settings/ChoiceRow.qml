@@ -16,8 +16,21 @@ Item {
     readonly property string currentName: (model.find(o => o.id === current) ?? { name: current }).name
     property bool expanded: false
 
+    // A long list (`searchable`) gets a filter field and scrolls by itself.
+    property bool searchable: false
+    property string filter
+    readonly property var shownModel: {
+        const f = filter.toLowerCase();
+        return f === "" ? model : model.filter(o => o.name.toLowerCase().includes(f) || o.id.toLowerCase().includes(f));
+    }
+    onExpandedChanged: {
+        filter = "";
+        if (expanded && searchable)
+            filterField.forceActiveFocus();
+    }
+
     width: parent?.width ?? 0
-    implicitHeight: 40 + (expanded && !segmented ? list.height + 4 : 0)
+    implicitHeight: expanded && !segmented ? list.y + list.height + 4 : 40
 
     Text {
         anchors.left: parent.left
@@ -103,42 +116,88 @@ Item {
         }
     }
 
-    Column {
-        id: list
-        visible: root.expanded && !root.segmented
+    Rectangle {
+        id: filterBox
+        visible: root.expanded && root.searchable
         anchors.right: parent.right
         y: 40
         width: 200
-        spacing: 1
+        height: visible ? 28 : 0
+        radius: Theme.radius - 3
+        color: Theme.surface
+        border.width: 1
+        border.color: filterField.activeFocus ? Theme.accent : "transparent"
 
-        Repeater {
-            model: root.expanded && !root.segmented ? root.model : []
+        TextInput {
+            id: filterField
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            color: Theme.text
+            selectionColor: Theme.accent
+            selectedTextColor: Theme.onAccent
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            text: root.filter
+            onTextEdited: root.filter = text
 
-            Rectangle {
-                required property var modelData
-                readonly property bool chosen: modelData.id === root.current
-                width: list.width
-                height: 26
-                radius: Theme.radius - 4
-                color: chosen ? Theme.accent : itemMouse.containsMouse ? Theme.overlay : Theme.surface
+            Text {
+                visible: filterField.text === ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Filter…"
+                color: Theme.subtext
+                font: filterField.font
+            }
+        }
+    }
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: parent.modelData.name
-                    color: parent.chosen ? Theme.onAccent : Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                }
-                MouseArea {
-                    id: itemMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.expanded = false;
-                        root.picked(parent.modelData.id);
+    Flickable {
+        id: list
+        visible: root.expanded && !root.segmented
+        anchors.right: parent.right
+        y: 40 + (filterBox.visible ? filterBox.height + 4 : 0)
+        width: 200
+        height: root.searchable ? Math.min(260, listColumn.implicitHeight) : listColumn.implicitHeight
+        contentHeight: listColumn.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+
+        Column {
+            id: listColumn
+            width: list.width
+            spacing: 1
+
+            Repeater {
+                model: root.expanded && !root.segmented ? root.shownModel : []
+
+                Rectangle {
+                    required property var modelData
+                    readonly property bool chosen: modelData.id === root.current
+                    width: list.width
+                    height: 26
+                    radius: Theme.radius - 4
+                    color: chosen ? Theme.accent : itemMouse.containsMouse ? Theme.overlay : Theme.surface
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData.name
+                        color: parent.chosen ? Theme.onAccent : Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: itemMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.expanded = false;
+                            root.picked(parent.modelData.id);
+                        }
                     }
                 }
             }

@@ -35,7 +35,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 | Widget | Properties | Signal |
 |---|---|---|
 | `SwitchRow` | `label`, `checked` | `toggled(on)` |
-| `ChoiceRow` | `label`, `model: [{ id, name }]`, `current` | `picked(id)`; up to 3 options sit side by side, more open a list under the row |
+| `ChoiceRow` | `label`, `model: [{ id, name }]`, `current`, `searchable` | `picked(id)`; up to 3 options sit side by side, more open a list under the row. `searchable` adds a filter field and keeps the list to 260 px, scrolling |
 | `NumberRow` | `label`, `value`, `from`, `to`, `step`, `suffix` | `edited(v)`; - and + buttons, clamped |
 | `SliderRow` | `label`, `icon`, `value` (0-1), `muted` | `moved(v)`, `muteClicked`; drag, click or scroll the track; the icon mutes. Its own copy, since components can't import the quick settings slider |
 | `TextRow` | `label`, `text`, `placeholder` | `committed(t)`, on Enter or losing focus |
@@ -65,6 +65,37 @@ Shown only when the bar is installed.
 - **Edge**: top or bottom (`barPosition`). Quick settings and the notification history follow it (top when no bar is installed); popups follow `notifPosition`, the OSD stays put.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
+
+## Keyboard & touchpad
+
+Always shown. Hyprland's own input options, read live (`services/Input.qml`, `hyprctl -j getoption`) and changed as overrides (below).
+
+| Row | Option | Range |
+|---|---|---|
+| Layout | `input:kb_layout` | one layout from `/usr/share/X11/xkb/rules/evdev.lst`, with a filter field; `""` is shown as "Default (us)" |
+| Repeat rate | `input:repeat_rate` | 10-80 per second, step 5 |
+| Repeat delay | `input:repeat_delay` | 150-1000 ms, step 50 |
+| Natural scrolling | `input:touchpad:natural_scroll` | on/off |
+| Tap to click | `input:touchpad:tap_to_click` | on/off |
+| Pointer speed | `input:sensitivity` | -1 to 1, step 0.1 |
+
+"Reset to Hyprland config" forgets every `input:` override and runs `hyprctl reload`.
+
+## Hyprland overrides
+
+Some pages (Keyboard & touchpad; Displays to come) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
+
+**The last change wins, from either side, per setting.** At startup, after every Hyprland `configreloaded` and when a monitor is connected, each override is checked against the live value:
+
+- live = base: your config hasn't changed, so the override is applied again (a reload had reset it);
+- live = the chosen value: already in effect, nothing to do;
+- anything else: you edited your config, so the override is dropped and the page shows your config's value.
+
+A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`) compare mode, scale and on/off only, are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected.
+
+A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
+
+Each page that has overrides has a **Reset to Hyprland config** link: it forgets that page's overrides and reloads the config.
 
 ## Night light
 
