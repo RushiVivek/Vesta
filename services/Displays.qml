@@ -114,10 +114,24 @@ Singleton {
         stop();
         busy = true;
         read(list => {
+            // A monitor unplugged during the countdown may have left this
+            // the only one: then turning it off is undone, not kept.
+            const now = list.map(x => ({ description: x.description, disabled: !x.state.enabled }));
+            if (O.wouldBlackout(now, p.description, p.value)) {
+                console.warn("Displays: not keeping", p.description, "off, no other monitor is on; reverting");
+                undo(p);
+                return;
+            }
             const m = list.find(x => x.description === p.description);
             Hypr.setMonitor(p.description, D.keptValue(m ? m.state : null, p.value), p.previous);
             settle(true);
         }, () => {
+            // Unread, turning a monitor off can't be shown to be safe.
+            if (p.value.enabled === false) {
+                console.warn("Displays: couldn't check the other monitors; reverting instead of turning", p.description, "off");
+                undo(p);
+                return;
+            }
             Hypr.setMonitor(p.description, p.value, p.previous);
             settle(true);
         });
@@ -129,6 +143,10 @@ Singleton {
             return;
         const p = pending;
         stop();
+        undo(p);
+    }
+
+    function undo(p) {
         busy = true;
         Hypr.evalLua(O.monitorLua(p.description, p.previous));
         settle(true);

@@ -157,4 +157,20 @@ TestCase {
         compare(O.parseHeld(JSON.stringify({ description: 3, previous: prev })), null);
         compare(O.parseHeld(JSON.stringify({ description: "A", previous: { scale: 1 } })), null);
     }
+    // Two off overrides with two monitors on: the first goes off, the second
+    // would leave nothing on, so it's skipped.
+    function test_wouldBlackoutAfterEarlierOff() {
+        const off = mon({ enabled: false });
+        const list = [{ description: "A", disabled: false }, { description: "B", disabled: false }];
+        const turnedOff = [];
+        for (const d of ["A", "B"]) {
+            if (!O.wouldBlackout(list, d, off, turnedOff))
+                turnedOff.push(d);
+        }
+        compare(turnedOff, ["A"]);
+        verify(O.wouldBlackout(list, "B", off, ["A"]));
+        // A third monitor on keeps both possible.
+        const three = list.concat([{ description: "C", disabled: false }]);
+        verify(!O.wouldBlackout(three, "B", off, ["A"]));
+    }
 }

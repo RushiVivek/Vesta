@@ -78,11 +78,14 @@ function monitorState(m) {
 
 // Applying `value` (a monitor override) would leave no screen on: it turns
 // the monitor off and no other monitor in `monitors` (`hyprctl monitors all
-// -j` entries) is on. Such an override is kept but not applied.
-function wouldBlackout(monitors, description, value) {
+// -j` entries) is on. `turnedOff`: descriptions already turned off since
+// that read (earlier overrides in the same check), counted as off. Such an
+// override is kept but not applied.
+function wouldBlackout(monitors, description, value, turnedOff) {
     if (value === null || typeof value !== "object" || value.enabled !== false)
         return false;
-    return !monitors.some(m => m.description !== description && !m.disabled);
+    const off = turnedOff ?? [];
+    return !monitors.some(m => m.description !== description && !m.disabled && !off.includes(m.description));
 }
 
 // The held monitor change saved on disk ({ description, previous }), or

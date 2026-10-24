@@ -272,6 +272,8 @@ Singleton {
         const monitors = Array.isArray(replies[keys.length]) ? replies[keys.length] : [];
         const next = Object.assign({}, Settings.hyprOverrides ?? {});
         let changed = false;
+        // Monitors this check turns off, for the blackout guard below.
+        const turnedOff = [];
         for (const key of Object.keys(snapshot)) {
             const o = snapshot[key];
             // Changed in Settings since the read was queued: that change wins.
@@ -303,10 +305,12 @@ Singleton {
                 continue;
             }
             const d = plugged && monitor ? O.decideMonitor(o, live, true) : O.decideEdited(o, prev ? prev[key] : undefined, live, monitor);
-            if (d === "reapply" && monitor && O.wouldBlackout(monitors, key.slice(8), o.value)) {
+            if (d === "reapply" && monitor && O.wouldBlackout(monitors, key.slice(8), o.value, turnedOff)) {
                 // Turning off the only screen that's on would leave nothing to see.
                 warnOnce(key + ":blackout", "Hypr: not turning off " + key.slice(8) + ", no other monitor is on; the override stays saved");
             } else if (d === "reapply") {
+                if (monitor && o.value.enabled === false)
+                    turnedOff.push(key.slice(8));
                 evalLua(monitor ? O.monitorLua(key.slice(8), o.value) : O.optionLua(key, o.value));
             } else if (d === "drop") {
                 delete next[key];
