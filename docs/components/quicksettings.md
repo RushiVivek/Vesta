@@ -1,6 +1,6 @@
 # Quick settings
 
-A panel under the bar at the top right with the everyday switches. Opens from
+A panel at the right, next to the bar's edge (top or bottom; top when no bar is installed), with the everyday switches. Opens from
 the bar's network, Bluetooth, volume or battery indicator, or `qs -c vesta ipc call quicksettings
 toggle` (bound to SUPER+S); closes on Esc, a click outside, or the same key or
 click again.
@@ -19,7 +19,7 @@ IPC (target `quicksettings`): `toggle`, `open`, `close`.
 | `BluetoothList` | devices: connected, paired, nearby | click to connect / disconnect / pair; "Forget" on paired ones. Discovers only while open. A device that won't pair (it wants a PIN or a code to confirm) offers **pair in bluetuith**, which opens `kitty -e bluetuith` |
 
 - **Caffeine** keeps the computer from idling into lock, screen-off or sleep, through an idle inhibitor on a 1×1 invisible window (`CaffeineInhibitor.qml`; an inhibitor needs a window on screen). It always starts off. With the `idle` component installed, its `›` opens **Stay awake** (`StayAwakePage.qml`): Caffeine, **Lid stays awake** (closing the lid locks but doesn't sleep; also starts off, and the tile says so while it's on), and the two smart-caffeine settings.
-- **Night light** runs `hyprsunset -t <nightLightTemp>` (4500 by default) while on; a new temperature restarts it. On/off is the `nightLight` setting, so it comes back after a restart. With `nightLightSchedule` on, it goes on at `nightLightFrom` and off at `nightLightTo` (like the do-not-disturb schedule); a manual toggle holds until the next of those.
+- **Night light** runs `hyprsunset -t <nightLightTemp>` (4500 by default) while on; a new temperature restarts it. On/off is the `nightLight` setting, so it comes back after a restart. With `nightLightSchedule` on, it goes on at `nightLightFrom` and off at `nightLightTo` (like the do-not-disturb schedule); a manual toggle holds until the next of those. The schedule is checked every 30 s, so it catches up after a suspend (`docs/components/settings.md`).
 - **Power profile** cycles power saver → balanced → performance (power-profiles-daemon; performance only where offered).
 
 Files: `Main.qml` (panel, inhibitor, IPC), `Panel.qml` (window, focus grab, page switching), `MainPage.qml`, `ListPage.qml` (back row + scrolling body), the parts above, and their rows (`Tile`, `WifiRow`, `BluetoothRow`).

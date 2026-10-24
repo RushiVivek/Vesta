@@ -20,7 +20,7 @@ own binds (SUPER+comma is free):
 hl.bind("SUPER + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
 ```
 
-The sidebar lists the pages in the order below. A page whose component isn't installed (Bar, Notifications) is left out, and Power drops its idle and battery sections, so a partial install shows only what it has.
+The sidebar lists the pages in the order below. A page whose component isn't installed is left out (Bar without the bar, Notifications without notifications, Power without idle: everything on it is read by the idle component), so a partial install shows only what it has.
 
 ## The window
 
@@ -51,13 +51,6 @@ All plain items; the page wires each signal to `Settings.<key>`.
 - **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
 - **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
 
-## Audio
-
-Always shown. Uses the `Audio` service.
-
-- **Output** and **Input**: Device (a choice of the PipeWire sinks / sources, by node `name`; picking one sets `Pipewire.preferredDefaultAudioSink` / `Source`, and `Audio.sink` / `source` stay PipeWire's real defaults) and a volume slider (0-100 %) with mute.
-- **Apps**: every app playing, then every app recording, labelled by `application.name` (else the node description), each with its own volume and mute (`StreamRow`). Streams are only tracked while this page is shown (`Audio.trackStreams`).
-
 ## Bar
 
 Shown only when the bar is installed.
@@ -65,6 +58,14 @@ Shown only when the bar is installed.
 - **Edge**: top or bottom (`barPosition`). Quick settings and the notification history follow it (top when no bar is installed); popups follow `notifPosition`, the OSD stays put.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
+
+## Notifications
+
+Shown only when the notifications component is installed.
+
+- **Popups**: Position (`notifPosition`: top center, top/bottom left/right) and Default timeout (1-30 s, `notifTimeout`; used when an app sets none).
+- **Do not disturb**: a Schedule switch with From and To times (`dndSchedule`, `dndFrom`, `dndTo`). `Notifs.dnd` goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once, and so does a shell start; checked as for night light (below). "While a window is fullscreen" (`dndFullscreen`) holds popups back while the focused monitor has a fullscreen window.
+- **Muted apps** (`mutedApps`): a switch for each app seen in the history. Muted notifications skip the popup but still reach history and count as unread.
 
 ## Displays
 
@@ -78,6 +79,31 @@ Always shown. Uses the `Displays` service (`services/Displays.qml`), which reads
 "Reset to Hyprland config" forgets every `monitor:` override and runs `hyprctl reload`.
 
 **Position only counts for so much.** A monitor's override holds its mode, position, scale and on/off together, but the check compares only mode, scale and on/off with your config (your config may place monitors with `position = "auto"`, so the live position says nothing about whether it changed). So if you change only a monitor's **position** in your hypr config, the Settings arrangement keeps winning until you use "Reset to Hyprland config" on this page.
+
+## Audio
+
+Always shown. Uses the `Audio` service.
+
+- **Output** and **Input**: Device (a choice of the PipeWire sinks / sources, by node `name`; picking one sets `Pipewire.preferredDefaultAudioSink` / `Source`, and `Audio.sink` / `source` stay PipeWire's real defaults) and a volume slider (0-100 %) with mute.
+- **Apps**: every app playing, then every app recording, labelled by `application.name` (else the node description), each with its own volume and mute (`StreamRow`). Streams are only tracked while this page is shown (`Audio.trackStreams`).
+
+## Power
+
+Shown only when the idle component is installed; the Battery section also needs a battery.
+
+- **When idle**: minutes (0-120, 0 = never) for locking plugged in, locking / screens off / sleeping on battery, the sleep action (suspend or hibernate) and the lid action.
+- **Smart stay-awake**: `smartCaffeineFullscreen` and `smartCaffeineMedia`.
+- **Battery**: power saver below, low and critical percents (0-100, 0 = never) and the critical action (hibernate, suspend or none).
+- **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`.
+
+## Night light
+
+Always in the sidebar; without hyprsunset its body is just "Install hyprsunset".
+
+- **Night light** switch (`nightLight`, the same as the quick settings tile) and **Temperature** (2500-6500 K, step 100, `nightLightTemp`); a new temperature while on restarts hyprsunset with it.
+- **Schedule** (`nightLightSchedule`, `nightLightFrom`, `nightLightTo`): night light goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once, and so does a shell start (a restart inside the window turns night light back on even if you had turned it off).
+
+Both schedules (this one and do-not-disturb's) look at the wall clock every 30 s while they're on and act only when the window flips (`schedule.poll`, unit-tested), so a boundary passed while the laptop slept, a clock change or DST is caught within 30 s of waking. Nothing is applied until `settings.json` has loaded. `NightLight` is started by the settings and quick settings components (whichever is installed), so a saved night light and its schedule apply from startup.
 
 ## Keyboard & touchpad
 
@@ -94,30 +120,6 @@ Always shown. Hyprland's own input options, read live (`services/Input.qml`, `hy
 
 "Reset to Hyprland config" forgets every `input:` override and runs `hyprctl reload`.
 
-## Night light
-
-Always in the sidebar; without hyprsunset its body is just "Install hyprsunset".
-
-- **Night light** switch (`nightLight`, the same as the quick settings tile) and **Temperature** (2500-6500 K, step 100, `nightLightTemp`); a new temperature while on restarts hyprsunset with it.
-- **Schedule** (`nightLightSchedule`, `nightLightFrom`, `nightLightTo`): night light goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once.
-
-## Notifications
-
-Shown only when the notifications component is installed.
-
-- **Popups**: Position (`notifPosition`: top center, top/bottom left/right) and Default timeout (1-30 s, `notifTimeout`; used when an app sets none).
-- **Do not disturb**: a Schedule switch with From and To times (`dndSchedule`, `dndFrom`, `dndTo`). `Notifs.dnd` goes on at From and off at To; a manual toggle holds until the next of those. Turning the schedule on sets it for the current time at once. "While a window is fullscreen" (`dndFullscreen`) holds popups back while the focused monitor has a fullscreen window.
-- **Muted apps** (`mutedApps`): a switch for each app seen in the history. Muted notifications skip the popup but still reach history and count as unread.
-
-## Power
-
-Always shown; the idle and battery sections need the idle component, and the battery one a battery.
-
-- **When idle**: minutes (0-120, 0 = never) for locking plugged in, locking / screens off / sleeping on battery, the sleep action (suspend or hibernate) and the lid action.
-- **Smart stay-awake**: `smartCaffeineFullscreen` and `smartCaffeineMedia`.
-- **Battery**: power saver below, low and critical percents (0-100, 0 = never) and the critical action (hibernate, suspend or none).
-- **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`.
-
 ## Hyprland overrides
 
 Some pages (Displays, Keyboard & touchpad) show and change what Hyprland's config sets. **Vesta never edits `~/.config/hypr`**: a change is applied live with `hyprctl eval` and saved in `settings.json` under `hyprOverrides`, as `{ "input:touchpad:natural_scroll": { "value": false, "base": true } }`: what you chose, and what Hyprland had before (your config's value). Going back to the base value forgets the override.
@@ -128,9 +130,9 @@ Some pages (Displays, Keyboard & touchpad) show and change what Hyprland's confi
 - live = the chosen value: already in effect, nothing to do;
 - anything else: you edited your config, so the override is dropped and the page shows your config's value.
 
-A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`, the value `{ mode, position, scale, enabled }`) compare mode, scale and on/off only (see Displays for what that means for position), are only re-applied (never dropped) when the monitor is plugged in, and stay saved while it's disconnected. An override that turns a monitor off is never re-applied when no other monitor is on (`overrides.wouldBlackout`, counting the monitors the same check has just turned off): it stays saved, with one log line, so e.g. a laptop screen turned off while docked comes back on when it starts undocked.
+A value Hyprland's reply doesn't let Vesta read is left alone (logged once). Monitor overrides (keyed `monitor:<description>`, the value `{ mode, position, scale, enabled }`) compare mode, scale and on/off only (see Displays for what that means for position), and stay saved while the monitor is disconnected. When any monitor is plugged in, every monitor override is checked and only re-applied, never dropped (so e.g. a laptop screen kept on while undocked goes off again on re-docking). A monitor value that isn't an object with a boolean `enabled` (and, when on, a string `mode` and `position` and a number `scale`; `overrides.validMonitorValue`) is dropped, never applied: only `enabled: false` turns a monitor off. An override that turns a monitor off is never re-applied when no other monitor is on (`overrides.wouldBlackout`, counting the monitors the same check has just turned off): it stays saved, with one log line, so e.g. a laptop screen turned off while docked comes back on when it starts undocked.
 
-A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
+A hand edit of `hyprOverrides` applies live: a new or changed entry is applied (a changed one even though Hyprland holds the old chosen value), a removed one reloads the config. Keys that aren't plain option names, and option values that aren't a string, number or boolean, are dropped. The rules are `core/lib/overrides.js` (unit-tested); the check and the command queue are `core/Hypr.qml` (`docs/core.md`).
 
 Each page that has overrides has a **Reset to Hyprland config** link: it forgets that page's overrides and reloads the config.
 

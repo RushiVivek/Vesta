@@ -5,8 +5,8 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 
-// Quick settings, dropping down at the top right under the bar. Closes on
-// Esc or a click anywhere else. Its body is one page at a time: the main
+// Quick settings, at the right next to the bar's edge (top or bottom). Closes
+// on Esc or a click anywhere else. Its body is one page at a time: the main
 // page, or the Wi-Fi / Bluetooth list.
 PanelWindow {
     id: root

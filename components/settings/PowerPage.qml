@@ -3,14 +3,14 @@ import qs.core
 import qs.services
 
 // Power: when the computer locks and sleeps, what the lid and a low battery
-// do, and the commands that suspend and hibernate.
+// do, and the commands that suspend and hibernate. Only shown when the idle
+// component is installed: it's what reads all of these.
 Page {
     id: root
 
     title: "Power"
 
-    readonly property bool hasIdle: Registry.components.includes("idle")
-    readonly property bool hasBattery: hasIdle && Battery.present
+    readonly property bool hasBattery: Battery.present
     readonly property var sleepActions: [{ id: "suspend", name: "Suspend" }, { id: "hibernate", name: "Hibernate" }]
 
     component Help: Text {
@@ -20,7 +20,6 @@ Page {
     }
 
     component Minutes: NumberRow {
-        visible: root.hasIdle
         from: 0
         to: 120
         step: 1
@@ -52,11 +51,9 @@ Page {
     }
 
     Section {
-        visible: root.hasIdle
         title: "When idle"
     }
     Help {
-        visible: root.hasIdle
         text: "Minutes without input. 0 = never."
     }
     Minutes {
@@ -80,14 +77,12 @@ Page {
         onEdited: v => Settings.idleBatterySleep = v
     }
     ChoiceRow {
-        visible: root.hasIdle
         label: "Idle sleep action"
         model: root.sleepActions
         current: Settings.idleSleepAction
         onPicked: id => Settings.idleSleepAction = id
     }
     ChoiceRow {
-        visible: root.hasIdle
         label: "Closing the lid"
         model: root.sleepActions
         current: Settings.lidAction
@@ -95,17 +90,14 @@ Page {
     }
 
     Section {
-        visible: root.hasIdle
         title: "Smart stay-awake"
     }
     SwitchRow {
-        visible: root.hasIdle
         label: "While a window is fullscreen"
         checked: Settings.smartCaffeineFullscreen
         onToggled: on => Settings.smartCaffeineFullscreen = on
     }
     SwitchRow {
-        visible: root.hasIdle
         label: "While media is playing"
         checked: Settings.smartCaffeineMedia
         onToggled: on => Settings.smartCaffeineMedia = on

@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 
-// The notification history, dropping down at the top right under the bar.
+// The notification history, at the right next to the bar's edge (top or bottom).
 // Closes on Esc or a click anywhere else.
 PanelWindow {
     id: root

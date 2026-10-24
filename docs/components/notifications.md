@@ -14,7 +14,7 @@ Where `notifPosition` says (top-center by default; top/bottom left/right too) on
 
 ## History panel
 
-The bell in the bar opens it (or `toggleHistory`). It drops down at the top right under the bar.
+The bell in the bar opens it (or `toggleHistory`). It sits at the right next to the bar's edge (top or bottom; top when no bar is installed).
 
 - Last 100 notifications, newest first, kept across reboots.
 - Click one to run its action. That works while the app that sent it is still running, even after the popup is gone; after a restart of the shell, clicking old entries does nothing.
