@@ -28,11 +28,15 @@ Item {
     })
     readonly property bool active: !standDown && !paused.all
 
+    // Sleep set to the same moment as the lock: the sleep step locks (and
+    // waits for it) by itself; a screensaver started alongside would race it.
+    readonly property bool sleepTakesLock: times.sleep > 0 && times.sleep === times.lock && !paused.sleep
+
     IdleMonitor {
         enabled: root.active && root.times.lock > 0
         timeout: Math.max(1, root.times.lock)
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle) Session.saver()
+        onIsIdleChanged: if (isIdle && !root.sleepTakesLock) Session.saver()
     }
 
     // Screens come back on with the first input after they went off.
@@ -44,10 +48,16 @@ Item {
         onIsIdleChanged: Session.screens(!isIdle)
     }
 
+    // Still idle once the lock is up? Moving the mouse meanwhile calls the
+    // sleep off.
     IdleMonitor {
+        id: sleepStep
         enabled: root.active && !root.paused.sleep && root.times.sleep > 0
         timeout: Math.max(1, root.times.sleep)
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle) Session.sleep(Settings.idleSleepAction)
+        onIsIdleChanged: {
+            if (isIdle)
+                Session.sleep(Settings.idleSleepAction, () => sleepStep.isIdle && sleepStep.enabled);
+        }
     }
 }

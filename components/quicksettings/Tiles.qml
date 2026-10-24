@@ -57,10 +57,19 @@ Grid {
         width: root.tileWidth
         icon: String.fromCodePoint(0xF0176)
         title: "Caffeine"
-        subtitle: Caffeine.lidStaysAwake ? "Lid stays awake" : Caffeine.on ? "Staying awake" : "Off"
+        subtitle: Caffeine.on && Caffeine.lidStaysAwake ? "Caffeine · lid awake"
+            : Caffeine.lidStaysAwake ? "Lid stays awake" : Caffeine.on ? "Staying awake" : "Off"
         on: Caffeine.on || Caffeine.lidStaysAwake
         hasMore: Registry.components.indexOf("idle") !== -1
-        onClicked: Caffeine.toggle()
+        // A lit tile turns off whatever lit it; otherwise caffeine comes on.
+        onClicked: {
+            if (Caffeine.on || Caffeine.lidStaysAwake) {
+                Caffeine.on = false;
+                Caffeine.lidStaysAwake = false;
+            } else {
+                Caffeine.on = true;
+            }
+        }
         onMoreClicked: QuickSettings.show("awake")
     }
 

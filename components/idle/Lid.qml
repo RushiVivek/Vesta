@@ -14,23 +14,65 @@ Item {
     id: root
 
     property bool closed: false
-    // Any monitor besides the built-in panel (eDP-*). Changes live, so
-    // unplugging the last one with the lid shut then sleeps.
-    readonly property bool external: Hyprland.monitors.values.some(m => !m.name.startsWith("eDP"))
+
+    // Any monitor besides the built-in panel (eDP-*). It counts as gone only
+    // after 10 s without it: docks and some screens drop for a moment on
+    // wake or when they power down, and that mustn't sleep a docked laptop.
+    readonly property bool externalNow: Hyprland.monitors.values.some(m => !m.name.startsWith("eDP"))
+    property bool external: externalNow
+    onExternalNowChanged: {
+        if (externalNow) {
+            gone.stop();
+            external = true;
+        } else {
+            gone.restart();
+        }
+    }
+    Timer {
+        id: gone
+        interval: 10000
+        onTriggered: root.external = root.externalNow
+    }
+
     readonly property string decision: I.lidDecision({ closed: root.closed, external: root.external, lidStaysAwake: Caffeine.lidStaysAwake })
 
+    // Like logind's HoldoffTimeoutSec: a closed lid doesn't sleep in the
+    // first 30 s after the shell starts or the machine wakes (the monitor
+    // list may still be filling in); it locks, and sleeps after if it's
+    // still closed then.
+    Timer {
+        id: holdoff
+        interval: 30000
+        running: true
+        onTriggered: root.act()
+    }
+    Connections {
+        target: Session
+        function onWoke() {
+            holdoff.restart();
+        }
+    }
+
     // Act once per change, not on every re-evaluation.
-    onDecisionChanged: {
-        if (decision === "lock")
+    onDecisionChanged: act()
+
+    function act() {
+        if (decision === "lock") {
             Session.lock();
-        else if (decision === "lock-sleep")
-            Session.sleep(Settings.lidAction);
+        } else if (decision === "lock-sleep") {
+            if (holdoff.running)
+                Session.lock();
+            else
+                Session.sleep(Settings.lidAction, () => root.decision === "lock-sleep");
+        }
     }
 
     // Dies with the shell (setpriv --pdeathsig), so a crash hands the lid
     // straight back to logind.
+    // Only while a lock can be shown: without darwan logind keeps the lid,
+    // so closing it still suspends.
     Process {
-        running: true
+        running: Session.canLock
         command: ["setpriv", "--pdeathsig", "TERM", "systemd-inhibit", "--what=handle-lid-switch", "--mode=block", "--who=Vesta",
             "--why=Vesta handles the lid", "setpriv", "--pdeathsig", "TERM", "sleep", "infinity"]
     }

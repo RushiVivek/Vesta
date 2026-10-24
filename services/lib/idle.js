@@ -53,6 +53,10 @@ function batteryStep(state, b, s) {
     let restoreTo = "";
     const below = (limit) => limit > 0 && b.percent <= limit;
 
+    // UPower reports 0 while a battery appears or vanishes: not a reading.
+    if (!(b.percent > 0))
+        return { state: next, actions: actions, restoreTo: restoreTo };
+
     if (b.charging) {
         if (state.criticalDone)
             actions.push("cancelCritical");
@@ -61,6 +65,13 @@ function batteryStep(state, b, s) {
             restoreTo = state.savedProfile;
         }
         return { state: { lowDone: false, criticalDone: false, saverDone: false, savedProfile: "" }, actions: actions, restoreTo: restoreTo };
+    }
+
+    // Back above critical while discharging: the low reading was a bad one
+    // (or a charger blip); call off the pending action and re-arm it.
+    if (state.criticalDone && s.batteryCritical > 0 && b.percent > s.batteryCritical) {
+        next.criticalDone = false;
+        actions.push("cancelCritical");
     }
 
     if (below(s.batteryPowerSaverBelow) && !state.saverDone) {

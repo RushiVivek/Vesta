@@ -104,7 +104,9 @@ if [[ $deps -eq 1 ]]; then
     done
     for c in $components; do
         [[ -f "$repo/components/$c/aur" ]] || continue
-        while read -r pkg cmd; do
+        # The list is read on fd 3, so the helper keeps the terminal for its
+        # prompts (PKGBUILD review, confirmation) instead of reading the list.
+        while read -r pkg cmd <&3; do
             [[ -z "$pkg" ]] && continue
             command -v "$cmd" >/dev/null && continue
             if [[ -n "$helper" ]]; then
@@ -113,7 +115,7 @@ if [[ $deps -eq 1 ]]; then
             else
                 echo "$c needs $pkg from the AUR (no paru or yay found): install it yourself" >&2
             fi
-        done < "$repo/components/$c/aur"
+        done 3< "$repo/components/$c/aur"
     done
 fi
 

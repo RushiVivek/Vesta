@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 import qs.core
 import qs.services
 import "../../services/lib/idle.js" as I
@@ -14,13 +15,16 @@ Item {
     property var state: ({ lowDone: false, criticalDone: false, saverDone: false, savedProfile: "" })
 
     // A reading: the battery's level and whether it's charging.
-    readonly property var reading: ({ percent: Battery.percent, charging: Battery.charging })
+    // "Charging" here means plugged in: a battery that's plugged in but not
+    // charging yet (pending, full, unknown) must not count as running down.
+    readonly property bool pluggedIn: !UPower.onBattery
+    readonly property var reading: ({ percent: Battery.percent, pluggedIn: root.pluggedIn })
     onReadingChanged: evaluate()
     Component.onCompleted: evaluate()
 
     function evaluate() {
         if (Battery.present)
-            feed(Battery.percent, Battery.charging);
+            feed(Battery.percent, root.pluggedIn);
     }
 
     // One reading through the rules.
@@ -65,6 +69,8 @@ Item {
     Timer {
         id: grace
         interval: 60000
-        onTriggered: Session.sleep(Settings.batteryCriticalAction)
+        // Asked again once the lock is up: plugged in meanwhile, or the
+        // action changed to "none", calls it off.
+        onTriggered: Session.sleep(Settings.batteryCriticalAction, () => root.state.criticalDone && !root.pluggedIn)
     }
 }

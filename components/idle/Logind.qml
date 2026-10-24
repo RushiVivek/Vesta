@@ -49,16 +49,34 @@ Item {
         onTriggered: monitor.running = true
     }
 
+    // Counts sleeps, so a lock that only comes up after the machine already
+    // woke (it took longer than logind's 5 s) can't drop the inhibitor for
+    // the next sleep.
+    property int sleeps: 0
+
     function handle(line: string) {
+        // Waking is always handled, even while hypridle stands in: the
+        // inhibitor must come back.
+        if (line.indexOf(".Manager.PrepareForSleep (false") !== -1) {
+            root.sleeps++;
+            root.holding = true;
+            if (!root.standDown)
+                Session.resumed();
+            return;
+        }
         if (root.standDown)
             return;
         if (sessionPath !== "" && line.startsWith(sessionPath + ":") && line.indexOf(".Session.Lock ") !== -1) {
             Session.lock();
         } else if (line.indexOf(".Manager.PrepareForSleep (true") !== -1) {
-            Session.lockThen(() => root.holding = false);
-        } else if (line.indexOf(".Manager.PrepareForSleep (false") !== -1) {
-            root.holding = true;
-            Session.resumed();
+            // Let the sleep go once locked; if the lock failed, let it go
+            // anyway (logind would after 5 s regardless) — Session has said
+            // so in a notification for its own sleeps.
+            const sleep = root.sleeps;
+            Session.lockThen(ok => {
+                if (sleep === root.sleeps)
+                    root.holding = false;
+            });
         }
     }
 

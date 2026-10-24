@@ -114,4 +114,23 @@ TestCase {
         const s = settings({ batteryLow: 0, batteryPowerSaverBelow: 0, batteryCritical: 0 });
         compare(step(fresh(), 1, false, "balanced", s).actions, []);
     }
+
+    // UPower reports 0 while a battery appears or vanishes: not a reading.
+    function test_batteryIgnoresZeroReading() {
+        const r = step(fresh(), 0, false, "balanced");
+        compare(r.actions, []);
+        compare(r.state, fresh());
+    }
+
+    // A reading back above critical (a bad one before it) cancels the
+    // pending critical action and re-arms it.
+    function test_batteryRecoveredReadingCancelsCritical() {
+        let r = step(fresh(), 4, false, "power-saver");
+        compare(r.actions.indexOf("critical") !== -1, true);
+        r = step(r.state, 80, false, "power-saver");
+        compare(r.actions, ["cancelCritical"]);
+        compare(r.state.criticalDone, false);
+        r = step(r.state, 5, false, "power-saver");
+        compare(r.actions, ["critical"]);
+    }
 }
