@@ -3,3 +3,4 @@ systemd
 upower
 libnotify
 glib2
+util-linux

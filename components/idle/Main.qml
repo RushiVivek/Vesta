@@ -13,4 +13,8 @@ Scope {
     IdleSteps {
         standDown: hypridle.running
     }
+
+    Logind {
+        standDown: hypridle.running
+    }
 }
