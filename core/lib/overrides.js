@@ -53,8 +53,7 @@ function decide(o, live) {
 // Hyprland moves monitors around itself; a different position only means the
 // change must be applied again.
 function decideMonitor(o, live, plugged) {
-    const obj = (v) => v !== null && typeof v === "object";
-    if (!isEntry(o) || !obj(o.value) || !obj(o.base))
+    if (!isEntry(o) || !plainObject(o.value) || !plainObject(o.base))
         return "drop";
     if (plugged)
         return same(live, o.value) ? "keep" : "reapply";
@@ -64,6 +63,21 @@ function decideMonitor(o, live, plugged) {
     if (same(core(live), core(o.base)))
         return "reapply";
     return "drop";
+}
+
+function plainObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+// A monitor override value Vesta can apply: an object with a boolean
+// `enabled` and, when on, a string mode and position and a finite scale.
+// A hand edit could hold anything; one that fails this is dropped.
+function validMonitorValue(v) {
+    if (!plainObject(v) || typeof v.enabled !== "boolean")
+        return false;
+    if (!v.enabled)
+        return true;
+    return typeof v.mode === "string" && typeof v.position === "string" && typeof v.scale === "number" && isFinite(v.scale);
 }
 
 // One `hyprctl monitors all -j` entry, as the fields we manage.
@@ -93,17 +107,17 @@ function wouldBlackout(monitors, description, value, turnedOff) {
 function parseHeld(text) {
     try {
         const p = JSON.parse(String(text));
-        const v = p?.previous;
-        if (typeof p?.description === "string" && v !== null && typeof v === "object" && typeof v.enabled === "boolean")
-            return { description: p.description, previous: v };
+        if (typeof p?.description === "string" && validMonitorValue(p.previous))
+            return { description: p.description, previous: p.previous };
     } catch (e) {}
     return null;
 }
 
 // The Lua line for a monitor, picked by description since names can change.
+// Only `enabled: false` turns it off (validMonitorValue checks the rest).
 function monitorLua(description, v) {
     const out = 'output = ' + quote("desc:" + description);
-    if (!v.enabled)
+    if (v.enabled === false)
         return "hl.monitor({ " + out + ", disabled = true })";
     return "hl.monitor({ " + out + ", mode = " + quote(v.mode) + ", position = " + quote(v.position) + ", scale = " + quote(String(v.scale)) + " })";
 }
@@ -180,10 +194,16 @@ function batchReplies(text, n) {
     });
 }
 
-// The description in a `monitoraddedv2` event ("id,name,description"); the
-// description itself may hold commas.
-function addedDescription(data) {
-    return String(data).split(",").slice(2).join(",");
+// The overrides one check looks at: all of them, or when a monitor was
+// just plugged in, every monitor override (each is re-applied if it
+// differs, never dropped), since the new screen may change what the
+// blackout guard allowed before.
+function toCheck(all, plugged) {
+    const out = {};
+    for (const k of Object.keys(all ?? {}))
+        if (!plugged || k.startsWith("monitor:"))
+            out[k] = all[k];
+    return out;
 }
 
 function quote(s) {

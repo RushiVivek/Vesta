@@ -111,10 +111,13 @@ Singleton {
                 // The read is queued before the mode's Lua, so it sees the
                 // config's own values; the overrides go back on after both.
                 if (root.started)
-                    root.check(false, "", null);
+                    root.check(false, null);
                 root.apply(M.hyprActions(root.luaOf(Mode.current), root.luaOf(Mode.current), "configreloaded"));
             } else if (event.name === "monitoraddedv2" && root.started) {
-                root.check(true, "monitor:" + O.addedDescription(event.data), null);
+                // Every monitor override, not just the new monitor's: one the
+                // blackout guard held back (a laptop screen kept on while
+                // undocked) can go back on now there is another screen.
+                root.check(true, null);
             }
         }
     }
@@ -173,10 +176,6 @@ Singleton {
         });
     }
 
-    function checkOverrides(plugged: bool) {
-        check(plugged, "", null);
-    }
-
     // What the overrides were when last seen, to tell Vesta's own writes from
     // a hand edit of settings.json.
     property var known: ({})
@@ -189,20 +188,39 @@ Singleton {
     }
 
     // Startup: Hyprland may have reloaded while the shell was off. A monitor
-    // change still on trial when the shell stopped is undone first, and that
-    // monitor sits this check out: the undo may not have landed by the read.
+    // change still on trial when the shell stopped is undone by the first
+    // check, once it has read the monitors (so the undo can't turn off the
+    // last screen that's on either), and that monitor's override sits the
+    // check out: the read shows the state from before the undo.
     function startOverrides() {
         known = Settings.hyprOverrides ?? {};
         started = true;
         const p = O.parseHeld(heldFile.text());
         if (p !== null) {
-            console.warn("Hypr: undoing a display change left unconfirmed when the shell stopped");
-            evalLua(O.monitorLua(p.description, p.previous));
+            recovery = p;
             recovering = "monitor:" + p.description;
         }
         if (heldFile.text() !== "")
             heldFile.setText("");
-        check(false, "", null);
+        check(false, null);
+    }
+
+    // `monitors` is null when they couldn't be read: then only an undo that
+    // turns a monitor on is safe.
+    function undoHeld(monitors, turnedOff) {
+        const p = recovery;
+        recovery = null;
+        if (p === null)
+            return;
+        const off = p.previous.enabled === false;
+        if (off && (monitors === null || O.wouldBlackout(monitors, p.description, p.previous, turnedOff))) {
+            console.warn("Hypr: not undoing the unconfirmed display change on", p.description + ": it would turn off the last screen");
+            return;
+        }
+        console.warn("Hypr: undoing a display change left unconfirmed when the shell stopped");
+        if (off)
+            turnedOff.push(p.description);
+        evalLua(O.monitorLua(p.description, p.previous));
     }
 
     // A monitor change on trial (the Displays page's countdown): checks leave
@@ -210,6 +228,8 @@ Singleton {
     // kept on disk in case the shell stops before then.
     property string held: ""
     property string recovering: ""
+    // The held change to undo at startup ({ description, previous }).
+    property var recovery: null
 
     function holdMonitor(description: string, previous: var) {
         held = "monitor:" + description;
@@ -243,19 +263,16 @@ Singleton {
             if (Object.keys(prev).some(k => !(k in now)))
                 root.reload();
             else
-                root.check(false, "", prev);
+                root.check(false, prev);
         }
     }
 
-    // One read of every override in `only` ("" = all) and of the monitors,
-    // then keep / re-apply / drop each. `plugged`: a monitor just appeared.
-    // `prev`: the overrides before a hand edit.
-    function check(plugged, only, prev) {
-        const all = Settings.hyprOverrides ?? {};
-        const snapshot = {};
-        for (const k of Object.keys(all))
-            if (only === "" || k === only)
-                snapshot[k] = all[k];
+    // One read of every override and of the monitors, then keep / re-apply /
+    // drop each. `plugged`: a monitor just appeared, so only the monitor
+    // overrides are checked, and only re-applied (O.toCheck). `prev`: the
+    // overrides before a hand edit.
+    function check(plugged, prev) {
+        const snapshot = O.toCheck(Settings.hyprOverrides, plugged);
         const keys = Object.keys(snapshot).filter(k => !k.startsWith("monitor:") && O.validOptionKey(k));
         run(["hyprctl", "-j", "--batch", O.readBatch(keys, true)], text => settle(snapshot, keys, plugged, prev, text));
     }
@@ -265,6 +282,7 @@ Singleton {
         const replies = text === null ? null : O.batchReplies(text, keys.length + 1);
         if (replies === null) {
             console.warn("Hypr: couldn't read the overrides:", String(text).trim());
+            undoHeld(null, []);
             recovering = "";
             overridesChecked();
             return;
@@ -274,6 +292,7 @@ Singleton {
         let changed = false;
         // Monitors this check turns off, for the blackout guard below.
         const turnedOff = [];
+        undoHeld(monitors, turnedOff);
         for (const key of Object.keys(snapshot)) {
             const o = snapshot[key];
             // Changed in Settings since the read was queued: that change wins.
@@ -281,7 +300,14 @@ Singleton {
                 continue;
             const monitor = key.startsWith("monitor:");
             let live;
-            if (monitor) {
+            if (monitor && !O.validMonitorValue(o?.value)) {
+                // A hand edit that isn't a whole monitor state (no boolean
+                // `enabled`, say) would turn the monitor off or worse.
+                console.warn("Hypr: dropping a monitor override that isn't { mode, position, scale, enabled }:", key);
+                delete next[key];
+                changed = true;
+                continue;
+            } else if (monitor) {
                 // Being tried by the Displays page (or was, when the shell
                 // stopped mid-countdown): its Keep or Revert decides.
                 if (key === held || key === recovering)

@@ -129,10 +129,6 @@ TestCase {
         compare(O.batchReplies(text, 3), null);
         compare(O.batchReplies("[]\n", 1), [[]]);
     }
-    function test_addedDescription() {
-        compare(O.addedDescription("1,DP-1,Dell Inc. U2720Q, rev 2"), "Dell Inc. U2720Q, rev 2");
-        compare(O.addedDescription("0,eDP-1,Chimei Innolux Corporation 0x1521"), "Chimei Innolux Corporation 0x1521");
-    }
     function test_wouldBlackout() {
         const off = mon({ enabled: false });
         const a = { description: "A", disabled: false };
@@ -172,5 +168,39 @@ TestCase {
         // A third monitor on keeps both possible.
         const three = list.concat([{ description: "C", disabled: false }]);
         verify(!O.wouldBlackout(three, "B", off, ["A"]));
+    }
+
+    // Only enabled: false turns a monitor off; anything else is either a
+    // full "on" value or not applied at all (validMonitorValue).
+    function test_monitorLuaOffOnlyWhenFalse() {
+        verify(O.monitorLua("A", mon({ enabled: true })).indexOf("disabled") === -1);
+        verify(O.monitorLua("A", { mode: "1920x1080@144.00", position: "0x0", scale: 1 }).indexOf("disabled") === -1);
+    }
+    function test_validMonitorValue() {
+        verify(O.validMonitorValue(mon()));
+        verify(O.validMonitorValue({ enabled: false }));
+        verify(!O.validMonitorValue({ mode: "1920x1080@144.00", position: "0x0", scale: 1 }));
+        verify(!O.validMonitorValue(mon({ enabled: 0 })));
+        verify(!O.validMonitorValue(mon({ enabled: null })));
+        verify(!O.validMonitorValue([]));
+        verify(!O.validMonitorValue(null));
+        verify(!O.validMonitorValue(mon({ mode: 3 })));
+        verify(!O.validMonitorValue(mon({ scale: "1" })));
+        verify(!O.validMonitorValue(mon({ scale: NaN })));
+        verify(!O.validMonitorValue(mon({ position: undefined })));
+    }
+    function test_decideMonitorRejectsArrays() {
+        compare(O.decideMonitor({ value: [], base: mon() }, mon(), true), "drop");
+        compare(O.decideMonitor({ value: mon(), base: [] }, mon(), false), "drop");
+    }
+    function test_parseHeldRejectsIncomplete() {
+        compare(O.parseHeld(JSON.stringify({ description: "A", previous: { enabled: true } })), null);
+        compare(O.parseHeld(JSON.stringify({ description: "A", previous: { enabled: false } })), { description: "A", previous: { enabled: false } });
+    }
+    function test_toCheck() {
+        const all = { "input:a": 1, "monitor:A": 2, "monitor:B": 3 };
+        compare(O.toCheck(all, false), all);
+        compare(O.toCheck(all, true), { "monitor:A": 2, "monitor:B": 3 });
+        compare(O.toCheck(undefined, true), {});
     }
 }
