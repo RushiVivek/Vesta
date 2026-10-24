@@ -90,4 +90,19 @@ TestCase {
         const s = D.logicalSize(1920, 1080, 1.25, 0);
         compare(D.snap({ x: 1950, y: 0, w: s.w, h: s.h }, [a], 0), { x: 1920, y: 0 });
     }
+    function test_keptValue() {
+        const v = { mode: "1920x1080@60.02", position: "0x0", scale: 1.75, enabled: true };
+        // Landed, with the scale rounded and the monitor moved: the live state.
+        const live = { mode: "1920x1080@60.02", position: "10x0", scale: 1.7777, enabled: true };
+        compare(D.keptValue(live, v), live);
+        // Undone meanwhile (turned off again, other mode, back to the old
+        // scale) or not read: the value asked for.
+        compare(D.keptValue(Object.assign({}, live, { enabled: false }), v), v);
+        compare(D.keptValue(Object.assign({}, live, { mode: "1920x1080@144.00" }), v), v);
+        compare(D.keptValue(Object.assign({}, live, { scale: 1 }), v), v);
+        compare(D.keptValue(null, v), v);
+        // Off as asked: the live state (what an off monitor reports).
+        const off = { mode: "0x0@0.00", position: "0x0", scale: 1, enabled: false };
+        compare(D.keptValue(off, Object.assign({}, v, { enabled: false })), off);
+    }
 }

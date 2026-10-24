@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import qs.core
 import "../core/lib/overrides.js" as O
 import "lib/displays.js" as D
@@ -92,17 +91,22 @@ Singleton {
             if (O.same(value, previous))
                 return;
             pending = { description: description, value: value, previous: previous };
-            pendingFile.setText(JSON.stringify({ description: description, previous: previous }));
+            // Hypr's checks leave this monitor alone until Keep or Revert has
+            // landed, and undo it at the next start if the shell stops first.
+            Hypr.holdMonitor(description, previous);
             secondsLeft = 15;
             countdown.restart();
             Hypr.evalLua(O.monitorLua(description, value));
-            settle();
+            settle(false);
         });
     }
 
-    // Saves the change as an override. What's recorded is what Hyprland
-    // actually holds now if the change has landed (it may round a scale, or
-    // move a monitor), else the value asked for.
+    // Saves the change as an override and applies it again (setMonitor
+    // evals), so what's saved is what's on screen even if something undid
+    // the preview meanwhile (a config reload, a monitor plugged in).
+    // Recorded is what Hyprland holds if it's the change (it may round a
+    // scale or move a monitor), else the value asked for; that too if the
+    // read fails.
     function keep() {
         if (!confirming)
             return;
@@ -111,9 +115,11 @@ Singleton {
         busy = true;
         read(list => {
             const m = list.find(x => x.description === p.description);
-            const landed = m && !O.same(m.state, p.previous);
-            Hypr.setMonitor(p.description, landed ? m.state : p.value, p.previous);
-            settle();
+            Hypr.setMonitor(p.description, D.keptValue(m ? m.state : null, p.value), p.previous);
+            settle(true);
+        }, () => {
+            Hypr.setMonitor(p.description, p.value, p.previous);
+            settle(true);
         });
     }
 
@@ -125,15 +131,26 @@ Singleton {
         stop();
         busy = true;
         Hypr.evalLua(O.monitorLua(p.description, p.previous));
-        settle();
+        settle(true);
     }
 
     // Hyprland applies a monitor change a moment after the eval returns, so
     // the re-read waits; until it's in, `busy` holds off the next change
-    // (whose "previous" would otherwise be read too early).
-    function settle() {
+    // (whose "previous" would otherwise be read too early). `release`: the
+    // trial is over, so Hypr's checks may look at the monitor again.
+    property bool releaseAfter: false
+
+    function settle(release: bool) {
         busy = true;
+        releaseAfter = release;
         settleTimer.restart();
+    }
+
+    function settled() {
+        busy = false;
+        if (releaseAfter)
+            Hypr.releaseMonitor();
+        releaseAfter = false;
     }
 
     Timer {
@@ -141,8 +158,8 @@ Singleton {
         interval: 1000
         onTriggered: root.read(list => {
             root.monitors = list;
-            root.busy = false;
-        })
+            root.settled();
+        }, () => root.settled())
     }
 
     // "Reset to Hyprland config": forgets every monitor override.
@@ -156,7 +173,6 @@ Singleton {
         countdown.stop();
         pending = null;
         secondsLeft = 0;
-        pendingFile.setText("");
     }
 
     Timer {
@@ -171,8 +187,8 @@ Singleton {
     }
 
     // Reads every monitor through Hypr's queue, so it sees whatever was
-    // queued before it. done(list); not called if the read failed.
-    function read(done) {
+    // queued before it: done(list), or failed() if the read failed.
+    function read(done, failed) {
         Hypr.run(["hyprctl", "monitors", "all", "-j"], text => {
             let raw = null;
             try {
@@ -181,6 +197,8 @@ Singleton {
             if (!Array.isArray(raw)) {
                 console.warn("Displays: couldn't read the monitors");
                 root.busy = false;
+                if (failed)
+                    failed();
                 return;
             }
             done(raw.map(root.entry));
@@ -232,27 +250,5 @@ Singleton {
         onTriggered: root.refresh()
     }
 
-    // A change still waiting when the shell stopped (a crash mid-countdown)
-    // is undone on the next start.
-    FileView {
-        id: pendingFile
-        path: Paths.cacheDir + "/display-pending.json"
-        blockLoading: true
-        printErrors: false
-    }
-
-    Component.onCompleted: {
-        const text = pendingFile.text().trim();
-        if (text !== "") {
-            try {
-                const p = JSON.parse(text);
-                if (typeof p.description === "string" && p.previous && typeof p.previous === "object") {
-                    console.warn("Displays: undoing a change left unconfirmed when the shell stopped");
-                    Hypr.evalLua(O.monitorLua(p.description, p.previous));
-                }
-            } catch (e) {}
-            pendingFile.setText("");
-        }
-        refresh();
-    }
+    Component.onCompleted: refresh()
 }

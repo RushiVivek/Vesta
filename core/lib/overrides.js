@@ -76,6 +76,27 @@ function monitorState(m) {
     };
 }
 
+// Applying `value` (a monitor override) would leave no screen on: it turns
+// the monitor off and no other monitor in `monitors` (`hyprctl monitors all
+// -j` entries) is on. Such an override is kept but not applied.
+function wouldBlackout(monitors, description, value) {
+    if (value === null || typeof value !== "object" || value.enabled !== false)
+        return false;
+    return !monitors.some(m => m.description !== description && !m.disabled);
+}
+
+// The held monitor change saved on disk ({ description, previous }), or
+// null if there is none or it isn't one.
+function parseHeld(text) {
+    try {
+        const p = JSON.parse(String(text));
+        const v = p?.previous;
+        if (typeof p?.description === "string" && v !== null && typeof v === "object" && typeof v.enabled === "boolean")
+            return { description: p.description, previous: v };
+    } catch (e) {}
+    return null;
+}
+
 // The Lua line for a monitor, picked by description since names can change.
 function monitorLua(description, v) {
     const out = 'output = ' + quote("desc:" + description);

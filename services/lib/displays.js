@@ -14,6 +14,18 @@ function normalMode(s) {
     return m[1] + "x" + m[2] + "@" + Number(m[3]).toFixed(2);
 }
 
+// What Keep saves: the live state if it is the change asked for (on or off
+// alike, and when on the same mode and nearly the same scale; Hyprland may
+// round a scale or move a monitor), else the value asked for, since
+// something undid the preview and Keep applies it again.
+function keptValue(live, value) {
+    if (live === null || live === undefined || live.enabled !== value.enabled)
+        return value;
+    if (!value.enabled)
+        return live;
+    return live.mode === value.mode && Math.abs(live.scale - value.scale) < 0.1 ? live : value;
+}
+
 // "1920x1080@144.00" → "1920 × 1080, 144 Hz" ("60.02 Hz" keeps its decimals).
 function modeLabel(mode) {
     const m = /^(\d+)x(\d+)@(\d+(?:\.\d+)?)$/.exec(String(mode));

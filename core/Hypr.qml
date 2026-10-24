@@ -188,11 +188,46 @@ Singleton {
         Settings.hyprOverrides = next;
     }
 
-    // Startup: Hyprland may have reloaded while the shell was off.
+    // Startup: Hyprland may have reloaded while the shell was off. A monitor
+    // change still on trial when the shell stopped is undone first, and that
+    // monitor sits this check out: the undo may not have landed by the read.
     function startOverrides() {
         known = Settings.hyprOverrides ?? {};
         started = true;
+        const p = O.parseHeld(heldFile.text());
+        if (p !== null) {
+            console.warn("Hypr: undoing a display change left unconfirmed when the shell stopped");
+            evalLua(O.monitorLua(p.description, p.previous));
+            recovering = "monitor:" + p.description;
+        }
+        if (heldFile.text() !== "")
+            heldFile.setText("");
         check(false, "", null);
+    }
+
+    // A monitor change on trial (the Displays page's countdown): checks leave
+    // that monitor alone until it's released, and the state to go back to is
+    // kept on disk in case the shell stops before then.
+    property string held: ""
+    property string recovering: ""
+
+    function holdMonitor(description: string, previous: var) {
+        held = "monitor:" + description;
+        heldFile.setText(JSON.stringify({ description: description, previous: previous }));
+    }
+
+    function releaseMonitor() {
+        held = "";
+        if (heldFile.text() !== "")
+            heldFile.setText("");
+    }
+
+    FileView {
+        id: heldFile
+        path: Paths.cacheDir + "/display-pending.json"
+        // Read before the startup check.
+        blockLoading: true
+        printErrors: false
     }
 
     // A hand edit applies live. A removed override needs the config's value
@@ -230,6 +265,7 @@ Singleton {
         const replies = text === null ? null : O.batchReplies(text, keys.length + 1);
         if (replies === null) {
             console.warn("Hypr: couldn't read the overrides:", String(text).trim());
+            recovering = "";
             overridesChecked();
             return;
         }
@@ -244,6 +280,10 @@ Singleton {
             const monitor = key.startsWith("monitor:");
             let live;
             if (monitor) {
+                // Being tried by the Displays page (or was, when the shell
+                // stopped mid-countdown): its Keep or Revert decides.
+                if (key === held || key === recovering)
+                    continue;
                 const m = monitors.find(x => x.description === key.slice(8));
                 // Not connected: kept for when it is.
                 if (!m)
@@ -263,7 +303,10 @@ Singleton {
                 continue;
             }
             const d = plugged && monitor ? O.decideMonitor(o, live, true) : O.decideEdited(o, prev ? prev[key] : undefined, live, monitor);
-            if (d === "reapply") {
+            if (d === "reapply" && monitor && O.wouldBlackout(monitors, key.slice(8), o.value)) {
+                // Turning off the only screen that's on would leave nothing to see.
+                warnOnce(key + ":blackout", "Hypr: not turning off " + key.slice(8) + ", no other monitor is on; the override stays saved");
+            } else if (d === "reapply") {
                 evalLua(monitor ? O.monitorLua(key.slice(8), o.value) : O.optionLua(key, o.value));
             } else if (d === "drop") {
                 delete next[key];
@@ -272,6 +315,7 @@ Singleton {
         }
         if (changed)
             writeOverrides(next);
+        recovering = "";
         overridesChecked();
     }
 

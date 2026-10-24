@@ -116,8 +116,11 @@ Variants {
             }
         }
 
-        // Each showing starts with the card holding the keys.
+        // Each showing starts with the card holding the keys, as does a
+        // window made for a screen that appears while one is shown.
         onVisibleChanged: if (visible)
+            card.forceActiveFocus()
+        Component.onCompleted: if (visible)
             card.forceActiveFocus()
     }
 }

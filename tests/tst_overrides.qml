@@ -133,4 +133,28 @@ TestCase {
         compare(O.addedDescription("1,DP-1,Dell Inc. U2720Q, rev 2"), "Dell Inc. U2720Q, rev 2");
         compare(O.addedDescription("0,eDP-1,Chimei Innolux Corporation 0x1521"), "Chimei Innolux Corporation 0x1521");
     }
+    function test_wouldBlackout() {
+        const off = mon({ enabled: false });
+        const a = { description: "A", disabled: false };
+        const b = { description: "B", disabled: false };
+        const bOff = { description: "B", disabled: true };
+        // The only monitor: skipped.
+        verify(O.wouldBlackout([a], "A", off));
+        // Another monitor is on: applied.
+        verify(!O.wouldBlackout([a, b], "A", off));
+        // The others are all off: skipped.
+        verify(O.wouldBlackout([a, bOff], "A", off));
+        verify(O.wouldBlackout([], "A", off));
+        // Turning on, or a bad value, never blacks out.
+        verify(!O.wouldBlackout([a], "A", mon()));
+        verify(!O.wouldBlackout([a], "A", null));
+    }
+    function test_parseHeld() {
+        const prev = mon();
+        compare(O.parseHeld(JSON.stringify({ description: "A", previous: prev })), { description: "A", previous: prev });
+        compare(O.parseHeld(""), null);
+        compare(O.parseHeld("{"), null);
+        compare(O.parseHeld(JSON.stringify({ description: 3, previous: prev })), null);
+        compare(O.parseHeld(JSON.stringify({ description: "A", previous: { scale: 1 } })), null);
+    }
 }
