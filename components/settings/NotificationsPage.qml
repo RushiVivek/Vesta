@@ -1,7 +1,6 @@
 import QtQuick
 import qs.core
 import qs.services
-import "../../services/lib/notifs.js" as N
 
 // Notifications: where popups appear and for how long, when to stay quiet,
 // and which apps never pop up (their notifications still go to history).
@@ -11,7 +10,7 @@ Page {
     title: "Notifications"
 
     // Apps seen in history, plus muted ones that haven't been seen lately.
-    readonly property var apps: Array.from(new Set(N.appsSeen(Notifs.history).concat(Settings.mutedApps))).sort()
+    readonly property var apps: Array.from(new Set(Notifs.appsSeen.concat(Settings.mutedApps))).sort()
 
     // Mutes or unmutes one app; always writes a new array so the setting saves.
     function setMuted(name, muted) {

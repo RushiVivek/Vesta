@@ -28,6 +28,8 @@ Singleton {
     readonly property string session: String(Date.now())
     // Saved entries, newest first (plain objects, see N.entryOf).
     property var history: []
+    // App names found in history, sorted (for the Settings mute list).
+    readonly property var appsSeen: N.appsSeen(history)
     property bool dnd: false
     // Arrived since the history panel was last opened.
     property int unread: 0
@@ -194,12 +196,16 @@ Singleton {
         }
     }
 
-    // Wakes at the next boundary. Re-armed after each one and whenever the
+    // Wakes at the next boundary, only while the schedule is on. `arm` sets
+    // it up (or stops it) and runs after each wake and whenever the
     // schedule changes.
     Timer {
         id: boundary
-        running: Settings.dndSchedule
         function arm() {
+            if (!Settings.dndSchedule) {
+                stop();
+                return;
+            }
             interval = Schedule.msToNextBoundary(Settings.dndFrom, Settings.dndTo, new Date());
             restart();
         }
@@ -209,20 +215,17 @@ Singleton {
         }
     }
 
+    // Any change to the schedule: apply it now and re-arm the timer.
+    function scheduleChanged() {
+        applySchedule();
+        boundary.arm();
+    }
+
     Connections {
         target: Settings
-        function onDndScheduleChanged() {
-            root.applySchedule();
-            boundary.arm();
-        }
-        function onDndFromChanged() {
-            root.applySchedule();
-            boundary.arm();
-        }
-        function onDndToChanged() {
-            root.applySchedule();
-            boundary.arm();
-        }
+        function onDndScheduleChanged() { root.scheduleChanged(); }
+        function onDndFromChanged() { root.scheduleChanged(); }
+        function onDndToChanged() { root.scheduleChanged(); }
     }
 
     function save() {
@@ -246,7 +249,6 @@ Singleton {
         } catch (e) {
             dnd = false;
         }
-        applySchedule();
-        boundary.arm();
+        scheduleChanged();
     }
 }
