@@ -14,7 +14,8 @@ PanelWindow {
     // The pages. A new page is one line here: its file sits next to this one.
     // `shown` is false when what it needs isn't installed.
     readonly property var pages: [
-        { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" }
+        { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
+        { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" }
     ]
     // The page asked for, or Look when there is no such page (or it's hidden).
     readonly property var page: pages.find(p => p.id === SettingsPanel.page && p.shown) ?? pages[0]

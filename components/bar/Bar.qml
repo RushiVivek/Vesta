@@ -8,10 +8,16 @@ PanelWindow {
     id: bar
 
     required property var modelData
+    // True when the Settings window hid this item ("media", "tray", "bell", "indicators").
+    function hides(name) {
+        return Settings.barHidden.indexOf(name) >= 0;
+    }
     screen: modelData
 
+    // The bar's edge comes from Settings.
     anchors {
-        top: true
+        top: Settings.barPosition !== "bottom"
+        bottom: Settings.barPosition === "bottom"
         left: true
         right: true
     }
@@ -41,7 +47,9 @@ PanelWindow {
             spacing: Theme.spacing * 2
 
             Clock {}
-            MediaChip {}
+            MediaChip {
+                visible: !bar.hides("media")
+            }
         }
 
         Row {
@@ -52,9 +60,14 @@ PanelWindow {
 
             Tray {
                 barWindow: bar
+                visible: !bar.hides("tray")
             }
-            Bell {}
-            Indicators {}
+            Bell {
+                visible: !bar.hides("bell")
+            }
+            Indicators {
+                visible: !bar.hides("indicators")
+            }
         }
     }
 }

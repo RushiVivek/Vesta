@@ -14,9 +14,13 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     // Stays mapped a moment after closing so the mode's exit animation plays.
     visible: linger.active
-    anchors.top: true
+    // Opens from the bar's edge; at the top when there is no bar.
+    readonly property bool atBottom: Registry.components.includes("bar") && Settings.barPosition === "bottom"
+    anchors.top: !atBottom
+    anchors.bottom: atBottom
     anchors.right: true
     margins.top: 4
+    margins.bottom: 4
     margins.right: Theme.spacing
     implicitWidth: 360
     implicitHeight: Math.min(content.implicitHeight + 28, screen.height * 0.85)

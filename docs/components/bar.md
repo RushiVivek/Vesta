@@ -1,15 +1,17 @@
 # Bar
 
-A bar across the top of every monitor.
+A bar across the top (or bottom, see Settings) of every monitor. Quick settings and the notification history open from the same edge.
 
 | Part | Shows | Does |
 |---|---|---|
 | `WorkspacePills` | this monitor's workspaces; the active one is a wide accent pill, ones with windows are brighter | click to go there |
-| `Clock` | `HH:mm` | |
+| `Clock` | `HH:mm`, or `h:mm AP`; `:ss` added with seconds (it only ticks every second while they show) | |
 | `MediaChip` | what's playing (title — artist), hidden when nothing is | click to play/pause |
 | `Tray` | app tray icons | left click opens the app, right click its menu |
 | `Bell` | notifications; a dot for unread, crossed out during do-not-disturb; only when the notifications component is installed | click to open the history |
 | `Indicators` | network, Bluetooth (while it's on; accent with a device connected), volume, battery (battery hidden on machines without one) | click opens quick settings (only when installed; without it, a left click on volume mutes); right click on volume mutes; scroll on volume ±5 % |
+
+Settings (`Settings.barPosition`, `clock24h`, `clockSeconds`, `barHidden`) pick the edge, the clock format and which of `media`, `tray`, `bell`, `indicators` are hidden.
 
 Files: `Main.qml` makes one `Bar` per monitor (monitors plugged in later get one too). `Label` and `Glyph` are the bar's text and icon styles. Icons for levels come from `services/lib/icons.js` (shared with the OSD, unit-tested in `tests/tst_icons.qml`).
 
