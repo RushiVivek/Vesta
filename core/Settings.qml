@@ -40,6 +40,39 @@ Singleton {
     // "hibernate", "suspend" or "none", 60 s after the critical warning.
     property alias batteryCriticalAction: adapter.batteryCriticalAction
 
+    // Motion (Vesta's own surfaces only): speed multiplier 0.5-2, and
+    // reduce motion = appear and disappear instantly.
+    property alias motionSpeed: adapter.motionSpeed
+    property alias reduceMotion: adapter.reduceMotion
+    // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; names of
+    // bar items the user hid.
+    property alias barPosition: adapter.barPosition
+    property alias clock24h: adapter.clock24h
+    property alias clockSeconds: adapter.clockSeconds
+    property alias barHidden: adapter.barHidden
+    // Notification popups: "top-center", "top-right", "top-left",
+    // "bottom-right" or "bottom-left"; seconds before a popup goes away.
+    property alias notifPosition: adapter.notifPosition
+    property alias notifTimeout: adapter.notifTimeout
+    // Do not disturb: a daily window ("HH:MM", may wrap midnight), also on
+    // while a window is fullscreen; app names whose notifications stay quiet.
+    property alias dndSchedule: adapter.dndSchedule
+    property alias dndFrom: adapter.dndFrom
+    property alias dndTo: adapter.dndTo
+    property alias dndFullscreen: adapter.dndFullscreen
+    property alias mutedApps: adapter.mutedApps
+    // Shell commands for suspend and hibernate.
+    property alias suspendCommand: adapter.suspendCommand
+    property alias hibernateCommand: adapter.hibernateCommand
+    // Night light: temperature in kelvin (2500-6500) and a daily window.
+    property alias nightLightTemp: adapter.nightLightTemp
+    property alias nightLightSchedule: adapter.nightLightSchedule
+    property alias nightLightFrom: adapter.nightLightFrom
+    property alias nightLightTo: adapter.nightLightTo
+    // Hyprland options Settings changed: { key: { value, base } }, where base
+    // is what the user's own config had.
+    property alias hyprOverrides: adapter.hyprOverrides
+
     // False until the file has been read. Values change from their defaults
     // to the saved ones at that moment, which is startup, not a user change.
     property bool ready: false
@@ -76,6 +109,26 @@ Singleton {
             property int batteryLow: 15
             property int batteryCritical: 5
             property string batteryCriticalAction: "hibernate"
+            property real motionSpeed: 1
+            property bool reduceMotion: false
+            property string barPosition: "top"
+            property bool clock24h: true
+            property bool clockSeconds: false
+            property var barHidden: []
+            property string notifPosition: "top-center"
+            property real notifTimeout: 5
+            property bool dndSchedule: false
+            property string dndFrom: "22:00"
+            property string dndTo: "07:00"
+            property bool dndFullscreen: false
+            property var mutedApps: []
+            property string suspendCommand: "systemctl suspend"
+            property string hibernateCommand: "systemctl hibernate"
+            property int nightLightTemp: 4500
+            property bool nightLightSchedule: false
+            property string nightLightFrom: "20:00"
+            property string nightLightTo: "07:00"
+            property var hyprOverrides: ({})
         }
     }
 }

@@ -1,0 +1,54 @@
+# Settings
+
+A window for everything in `settings.json`: a sidebar of pages on the left,
+the chosen page on the right. Every change applies and saves at once, and a
+hand edit of the file updates the page while it is open.
+
+Opens from the gear in quick settings' bottom row, or by IPC; closes on Esc,
+a click outside, or the same key again.
+
+```sh
+qs -c vesta ipc call settings toggle
+qs -c vesta ipc call settings open <page>   # an unknown page opens Look
+qs -c vesta ipc call settings close
+```
+
+Vesta never edits your Hyprland config, so the key is yours to add to your
+own binds (SUPER+comma is free):
+
+```
+bind = SUPER, comma, exec, qs -c vesta ipc call settings toggle
+```
+
+(or the Lua equivalent in your `hl.bind` setup).
+
+## The window
+
+- `SettingsWindow.qml`: a layer-shell window (namespace `vesta-settings`), 760 x 520, anchored to no edge so the compositor centres it on the focused monitor. It takes keyboard focus while open, sits in a `ModeSurface { kind: "panel" }`, and uses a `HyprlandFocusGrab` for click outside. (It is not called `Window.qml`: `Window` is a QtQuick type.)
+- Open state and the current page live in `services/SettingsPanel.qml`, like `QuickSettings`, so other components can open it.
+- **Adding a page:** one line in `SettingsWindow.pages` (`{ id, name, icon, shown, file }`; `shown` is false when what the page needs isn't installed, which hides it from the sidebar) and a `<Name>Page.qml` next to it, listed in `qmldir`.
+
+## Row widgets
+
+All plain items; the page wires each signal to `Settings.<key>`.
+
+| Widget | Properties | Signal |
+|---|---|---|
+| `SwitchRow` | `label`, `checked` | `toggled(on)` |
+| `ChoiceRow` | `label`, `model: [{ id, name }]`, `current` | `picked(id)`; up to 3 options sit side by side, more open a list under the row |
+| `NumberRow` | `label`, `value`, `from`, `to`, `step`, `suffix` | `edited(v)`; - and + buttons, clamped |
+| `TextRow` | `label`, `text`, `placeholder` | `committed(t)`, on Enter or losing focus |
+| `TimeRow` | `label`, `time` | `committed(t)`; text that isn't a valid `HH:MM` (`schedule.minutes` is -1) is refused and the field goes back |
+
+`Page { title }` scrolls its content; `Section { title }` is a heading.
+
+## Look
+
+- **Mode**: the installed modes (`Mode.set`).
+- **Palette**: "Wallpaper" plus each family in `palettes/` (`<family>-dark.json` / `<family>-light.json` count once).
+- **Scheme**: dark or light.
+- **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
+
+## Dependencies
+
+Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hyprsunset (for the pages to come).

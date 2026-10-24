@@ -1,0 +1,10 @@
+ChoiceRow 1.0 ChoiceRow.qml
+LookPage 1.0 LookPage.qml
+NumberRow 1.0 NumberRow.qml
+Page 1.0 Page.qml
+Section 1.0 Section.qml
+SettingsWindow 1.0 SettingsWindow.qml
+Sidebar 1.0 Sidebar.qml
+SwitchRow 1.0 SwitchRow.qml
+TextRow 1.0 TextRow.qml
+TimeRow 1.0 TimeRow.qml

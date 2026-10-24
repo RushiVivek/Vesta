@@ -37,6 +37,7 @@ Settings live in `~/.config/vesta/settings.json`. Edits apply immediately.
 - `scheme`: `"dark"` (default) or `"light"`
 - `normalLockTheme`: the [Darwan](https://github.com/mah3uz/darwan) theme to lock with in Normal mode; `""` (default) leaves Darwan's own choice alone
 - `nightLight`: night light (a warmer screen, needs `hyprsunset`) on or off
+- Settings window (the `settings` component; see [`docs/components/settings.md`](docs/components/settings.md)): open it from the gear in quick settings or `qs -c vesta ipc call settings toggle`. Its keys: `motionSpeed`, `reduceMotion`, `barPosition`, `clock24h`, `clockSeconds`, `barHidden`, `notifPosition`, `notifTimeout`, `dndSchedule`, `dndFrom`, `dndTo`, `dndFullscreen`, `mutedApps`, `suspendCommand`, `hibernateCommand`, `nightLightTemp`, `nightLightSchedule`, `nightLightFrom`, `nightLightTo`, `hyprOverrides`
 - idle and battery (the `idle` component; see [`docs/components/idle.md`](docs/components/idle.md)): `idleAcLock`, `idleBatteryLock`, `idleBatteryScreenOff`, `idleBatterySleep` (minutes, 0 = never), `idleSleepAction` and `lidAction` (`"suspend"` or `"hibernate"`), `smartCaffeineFullscreen`, `smartCaffeineMedia`, `batteryPowerSaverBelow`, `batteryLow`, `batteryCritical` (percent, 0 = never), `batteryCriticalAction` (`"hibernate"`, `"suspend"` or `"none"`)
 
 ## Lock screen
