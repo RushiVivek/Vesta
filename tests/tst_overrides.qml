@@ -45,6 +45,13 @@ TestCase {
         compare(O.decideMonitor(o, mon({ scale: 1.5, position: "9x9" }), false), "reapply");
         compare(O.decideMonitor(null, mon(), false), "drop");
     }
+    function test_decideMonitorMalformed() {
+        const bad = [{ value: mon(), base: null }, { value: 3, base: mon() }, null];
+        for (const o of bad) {
+            compare(O.decideMonitor(o, mon(), true), "drop");
+            compare(O.decideMonitor(o, mon(), false), "drop");
+        }
+    }
     function test_monitorState() {
         const m = { id: 0, name: "eDP-1", width: 1920, height: 1080, refreshRate: 144.00301, x: 0, y: 0, scale: 1, disabled: false };
         compare(O.monitorState(m), { mode: "1920x1080@144.00", position: "0x0", scale: 1, enabled: true });

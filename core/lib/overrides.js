@@ -53,7 +53,8 @@ function decide(o, live) {
 // Hyprland moves monitors around itself; a different position only means the
 // change must be applied again.
 function decideMonitor(o, live, plugged) {
-    if (!isEntry(o))
+    const obj = (v) => v !== null && typeof v === "object";
+    if (!isEntry(o) || !obj(o.value) || !obj(o.base))
         return "drop";
     if (plugged)
         return same(live, o.value) ? "keep" : "reapply";
