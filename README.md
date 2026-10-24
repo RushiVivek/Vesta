@@ -11,7 +11,7 @@ how it fits together: [`docs/core.md`](docs/core.md) · components: [`docs/compo
 
 ## Install
 
-Needs Hyprland (Lua config) and an Arch-based system (dependencies come from `pacman`).
+Needs Hyprland (Lua config) and an Arch-based system (dependencies come from `pacman`; the few AUR ones, like `darwan-bin` for the `idle` component, through `paru` or `yay` when the command isn't already there).
 
 ```sh
 ./install.sh                          # everything

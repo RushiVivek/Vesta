@@ -94,6 +94,27 @@ if [[ $deps -eq 1 ]]; then
         echo "installing:$missing"
         sudo pacman -S --needed $missing
     fi
+
+    # AUR packages (components/<name>/aur: "<package> <command>" per line).
+    # Skipped when the command is already there, from whatever package
+    # (e.g. a locally built one), so nothing conflicts.
+    helper=""
+    for h in paru yay; do
+        command -v "$h" >/dev/null && { helper=$h; break; }
+    done
+    for c in $components; do
+        [[ -f "$repo/components/$c/aur" ]] || continue
+        while read -r pkg cmd; do
+            [[ -z "$pkg" ]] && continue
+            command -v "$cmd" >/dev/null && continue
+            if [[ -n "$helper" ]]; then
+                echo "installing from the AUR: $pkg"
+                "$helper" -S --needed "$pkg"
+            else
+                echo "$c needs $pkg from the AUR (no paru or yay found): install it yourself" >&2
+            fi
+        done < "$repo/components/$c/aur"
+    done
 fi
 
 # Replace only what this script owns, so a reinstall also removes
