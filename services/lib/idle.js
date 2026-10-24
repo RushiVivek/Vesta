@@ -23,6 +23,16 @@ function stages(s, onBattery) {
     return { lock: lock, screenOff: screenOff, sleep: sleep };
 }
 
+// The command that suspends or hibernates ("suspend" | "hibernate"): the
+// user's own from Settings, else systemctl. `testHook` (a dev-only command)
+// stands in so tests never sleep the real session.
+function sleepCommand(action, s, testHook) {
+    if (testHook)
+        return ["sh", "-c", testHook + " " + action];
+    const custom = String((action === "hibernate" ? s.hibernateCommand : s.suspendCommand) ?? "").trim();
+    return ["sh", "-c", custom || "systemctl " + action];
+}
+
 function seconds(minutes) {
     const m = Number(minutes);
     return isFinite(m) && m > 0 ? Math.round(m * 60) : 0;
