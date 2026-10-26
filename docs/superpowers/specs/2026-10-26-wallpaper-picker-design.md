@@ -49,6 +49,36 @@ the user wants every component installable without the others.
 - **Bottom:** the wallpaper's name and size, a heart (favourite), the
   **fit** dropdown (below), **Keep** (copy to another profile) and **Set**.
 
+- **Middle:** the previews, in one of five **styles** (a setting, default
+  **Flat** *(Claude's call)*):
+  - **Flat:** a big preview in the middle, neighbours shrinking and fading
+    to the sides.
+  - **Cover flow:** neighbours turned away in 3D like album covers.
+  - **Arc:** cards on a gentle curve, the middle one lifted and largest.
+  - **Deck:** the middle card on top, the next ones stacked and fanned
+    behind it.
+  - **Slices:** tall slanted strips side by side, each showing part of a
+    wallpaper (/part/part/part/). The middle slice opens wide to show its
+    whole wallpaper.
+- **Previews always show the whole image** (user-decided): the cards in
+  every style, the opened middle slice and the mini strip scale each
+  wallpaper to fit inside them, never cropping it, so a portrait or
+  ultra-wide image looks like itself. Only the narrow side slices in Slices
+  show part of a wallpaper, which is that style's point. The full-screen
+  backdrop behind is different: it shows the chosen **Fit**.
+- **Mini strip:** a separate on/off setting (default on *(Claude's call)*)
+  that works with every style. It's a row of tiny previews under the main
+  ones showing where you are in the list; click one to jump there. For
+  Wallhaven, "the list" is what's loaded so far (as are Home/End and R)
+  *(Claude's call)*. A long list scrolls the strip to keep the current one
+  in view.
+- The approved mockups are in
+  `.superpowers/brainstorm/169135-1793016385/content/picker-styles.html`
+  (git-ignored, for reference only).
+- Opening and closing go through `ModeSurface` (kind `panel`), like the
+  other Vesta panels. Per-mode theming of the picker and the Vesta hearth
+  icon are later work.
+
 ### Fit (user-decided: a dropdown for how an image fills the screen)
 
 Wallpapers from Wallhaven and GitHub come in every size, so the bottom bar
@@ -71,29 +101,6 @@ has a **Fit** dropdown with the four ways `awww` can place an image:
   wallpaper command becomes `awww img --resize {fit} -t none {}`. A custom
   command without `{fit}` simply ignores the dropdown, and the dropdown
   says so with a hint *(Claude's call)*.
-- **Middle:** the previews, in one of five **styles** (a setting, default
-  **Flat** *(Claude's call)*):
-  - **Flat:** a big preview in the middle, neighbours shrinking and fading
-    to the sides.
-  - **Cover flow:** neighbours turned away in 3D like album covers.
-  - **Arc:** cards on a gentle curve, the middle one lifted and largest.
-  - **Deck:** the middle card on top, the next ones stacked and fanned
-    behind it.
-  - **Slices:** tall slanted strips side by side, each showing part of a
-    wallpaper (/part/part/part/). The middle slice opens wide to show its
-    whole wallpaper.
-- **Mini strip:** a separate on/off setting (default on *(Claude's call)*)
-  that works with every style. It's a row of tiny previews under the main
-  ones showing where you are in the list; click one to jump there. For
-  Wallhaven, "the list" is what's loaded so far (as are Home/End and R)
-  *(Claude's call)*. A long list scrolls the strip to keep the current one
-  in view.
-- The approved mockups are in
-  `.superpowers/brainstorm/169135-1793016385/content/picker-styles.html`
-  (git-ignored, for reference only).
-- Opening and closing go through `ModeSurface` (kind `panel`), like the
-  other Vesta panels. Per-mode theming of the picker and the Vesta hearth
-  icon are later work.
 
 ### Using it
 
