@@ -12,18 +12,17 @@ import "../../services/lib/carousel.js" as C
 Item {
     id: root
 
-    required property var modelData
-    required property int index
+    // The wallpaper ({ path, kind, … }) and its index in the list.
+    property var item: null
+    property int itemIndex: 0
     property int current: 0
     property string style: "flat"
     property real cardW: 600
     property real cardH: 340
     signal picked(int index)
 
-    readonly property int d: index - current
+    readonly property int d: itemIndex - current
     readonly property var place: C.place(style, d, cardW)
-    // Previews load a step before they show, so one sliding in is ready.
-    readonly property bool near: Math.abs(d) <= 3
     readonly property bool middle: d === 0
 
     width: cardW
@@ -57,7 +56,7 @@ Item {
 
     Picture {
         id: picture
-        path: root.near ? root.modelData.path : ""
+        path: root.item ? root.item.path : ""
     }
 
     // The picture's own shape once it has loaded; the card's shape until then.
@@ -137,7 +136,7 @@ Item {
 
     // The wallpaper on the desktop now.
     Rectangle {
-        visible: root.modelData.path === Wallpaper.current
+        visible: root.item !== null && root.item.path === Wallpaper.current
         anchors.left: frame.left
         anchors.top: frame.top
         anchors.margins: 10
@@ -159,7 +158,7 @@ Item {
 
     // What kind of file it is, when it isn't a plain picture.
     Rectangle {
-        visible: root.modelData.kind !== "image"
+        visible: root.item !== null && root.item.kind !== "image"
         anchors.right: frame.right
         anchors.bottom: frame.bottom
         anchors.margins: 10
@@ -171,7 +170,7 @@ Item {
         Text {
             id: badge
             anchors.centerIn: parent
-            text: root.modelData.kind === "video" ? "Video" : "GIF"
+            text: root.item?.kind === "video" ? "Video" : "GIF"
             color: "white"
             font.family: Theme.fontFamily
             font.pixelSize: 11
@@ -185,6 +184,6 @@ Item {
         enabled: C.visible(root.style, root.d)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.picked(root.index)
+        onClicked: root.picked(root.itemIndex)
     }
 }

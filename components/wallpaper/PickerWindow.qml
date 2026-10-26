@@ -27,15 +27,16 @@ PanelWindow {
 
     // The wallpaper the picker means to be on, kept when the list changes
     // under it (a re-list, a sort, an unfavourite) and when it's still empty.
+    // Only a move by the user changes it, so the re-list that arrives after
+    // opening still lands on the wallpaper in use.
     property string wanted: ""
 
-    // Back on the wanted one if it's still there, else as near as possible.
+    // Back on the wanted one if it's there, else as near as possible.
     function follow() {
         if (items.length === 0)
             return;
         const i = items.findIndex(it => it.path === wanted);
         index = i >= 0 ? i : Math.max(0, Math.min(index, items.length - 1));
-        wanted = items[index].path;
     }
 
     onItemsChanged: follow()
@@ -82,6 +83,10 @@ PanelWindow {
         if (enabledSources.indexOf(id) < 0 || id === source)
             return;
         fitOpen = false;
+        // On the same wallpaper if the new source has it, else its first.
+        if (item)
+            wanted = item.path;
+        index = 0;
         source = id;
     }
 
@@ -145,7 +150,12 @@ PanelWindow {
 
     // ── the window ──
 
-    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    // The focused monitor, followed only while closed: open, it stays put.
+    Binding on screen {
+        value: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        when: !linger.active
+        restoreMode: Binding.RestoreNone
+    }
     // Stays mapped a moment after closing so the mode's exit animation plays.
     visible: linger.active
     anchors.top: true
@@ -232,6 +242,8 @@ PanelWindow {
                 Carousel {
                     anchors.fill: parent
                     visible: root.items.length > 0
+                    // No cards at all while closed.
+                    active: linger.active
                     items: root.items
                     current: root.index
                     style: WallpaperSettings.s.style
@@ -343,11 +355,14 @@ PanelWindow {
             return;
         event.accepted = true;
         const k = event.key;
+        // The keys list is only read: any key puts it away, nothing else.
+        if (helpOpen) {
+            helpOpen = false;
+            return;
+        }
         if (k === Qt.Key_Escape) {
             if (fitOpen)
                 fitOpen = false;
-            else if (helpOpen)
-                helpOpen = false;
             else
                 WallpaperPanel.close();
         } else if (k === Qt.Key_Question) {

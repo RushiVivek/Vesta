@@ -43,6 +43,15 @@ TestCase {
     function test_flatScalesWithWidth() {
         compare(C.place("flat", 1, 1200).x, 2 * C.place("flat", 1, 600).x);
     }
+    // How far from the middle a style shows cards: the carousel builds cards
+    // that far out, plus one waiting just past the edge.
+    function test_reach() {
+        compare(C.reach("flat"), 2);
+        compare(C.reach("nope"), 2);
+        for (let d = 0; d <= C.reach("flat"); d++)
+            verify(C.visible("flat", d));
+        verify(!C.visible("flat", C.reach("flat") + 1));
+    }
     function test_unknownStyleIsFlat() {
         for (const d of [-3, -1, 0, 1, 2, 5])
             compare(C.place("nope", d, 600), C.place("flat", d, 600));

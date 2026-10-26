@@ -13,12 +13,15 @@ qs -c vesta ipc call wallpaper current
 
 `toggle` opens it over the whole focused screen (layer `vesta-wallpaper`, on
 the overlay layer, keyboard held exclusively while open). It opens on the
-wallpaper in use when that's in the list, else on the first one, and keeps
-the source between openings.
+wallpaper in use when that's in the list (also when the fresh listing arrives
+after it opened), else on the first one, and keeps the source between
+openings. Switching source stays on the same wallpaper if the new source has
+it, else goes to its first. The window stays on the monitor it opened on.
 
 - **Behind:** the middle wallpaper full-screen, drawn the way its Fit says and
   dimmed 35 % (`Backdrop.qml`). The picker draws it itself: nothing is set
-  until Set. GIFs animate, videos show their still. A new one fades in over
+  until Set. GIFs and animated WebPs animate (every WebP goes through
+  `AnimatedImage`; the badge stays GIF-only), videos show their still. A new one fades in over
   the old once loaded; holding a key loads only the one stopped on. Closed,
   it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
@@ -31,8 +34,11 @@ the source between openings.
   two neighbours each side shrinking (×0.62, ×0.42) and fading. Each card is
   the screen's shape and shows its whole picture fitted inside (a 512 px wide
   preview), framed to the picture's own shape, with a "Video"/"GIF" badge and
-  "In use" on the wallpaper set now. Only cards within three of the middle
-  load a preview.
+  "In use" on the wallpaper set now. Cards exist only for what the style
+  shows plus one waiting past each edge (`C.reach(style) + 1` a side, so 7
+  for Flat), and none while closed, so a folder of thousands stays light; a
+  card keeps its wallpaper while it stays in that window, so a move by one
+  slides the same cards along.
 - **Bottom** (`BottomBar.qml`): name, pixel size (once loaded), file size and
   position; the heart; Fit; Keep (does nothing yet); Set. Hidden when there's
   nothing to act on.
@@ -56,9 +62,10 @@ the source between openings.
 | `/` | the search field (Esc leaves it) |
 | `K` / `P` | Keep / profiles (not yet) |
 | `?` | the keys |
-| `Esc` | close the Fit menu or keys first, else the picker |
+| `Esc` | close the Fit menu first, else the picker |
 
-While the search field has the focus, every key is the field's. With the Fit
+While the search field has the focus, every key is the field's. While the
+keys list is open, any key only closes it. With the Fit
 menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
 speed setting and not at all with Reduce motion.
 

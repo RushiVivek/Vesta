@@ -34,5 +34,10 @@ function place(style, d, w) {
 
 // Whether a card at `d` shows (and can be clicked).
 function visible(style, d) {
-    return Math.abs(d) <= 2;
+    return Math.abs(d) <= reach(style);
+}
+
+// How many cards a style shows on each side of the middle one.
+function reach(style) {
+    return 2;
 }

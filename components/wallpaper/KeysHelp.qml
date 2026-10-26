@@ -1,7 +1,7 @@
 import QtQuick
 import qs.core
 
-// The picker's keys, shown with ? (and the ? button). Any click or ? / Esc
+// The picker's keys, shown with ? (and the ? button). Any click or key
 // hides it again.
 Rectangle {
     id: root

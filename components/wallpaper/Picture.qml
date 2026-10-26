@@ -9,7 +9,9 @@ QtObject {
 
     property string path
     readonly property bool video: W.isVideo(path)
-    readonly property bool animated: W.isAnimated(path)
+    // Played by AnimatedImage: GIFs, and WebP (which may be animated; a
+    // still one shows fine there too).
+    readonly property bool animated: W.isAnimated(path) || W.ext(path) === "webp"
     property string still: ""
     readonly property string url: W.fileUrl(still)
 
