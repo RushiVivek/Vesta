@@ -1,0 +1,207 @@
+import QtQuick
+import QtTest
+import "../services/lib/wallpaper.js" as W
+
+TestCase {
+    name: "Wallpaper"
+
+    function wh(extra) {
+        return Object.assign({ categories: "111", purity: "100", sorting: "toplist", topRange: "1M", ratios: "", atleast: "" }, extra || {});
+    }
+
+    // ── normalize ──
+    function test_normalizeDefaults() {
+        compare(W.normalize(null), W.DEFAULTS);
+        compare(W.normalize(undefined), W.DEFAULTS);
+        verify(W.normalize(null) !== W.DEFAULTS);
+    }
+    function test_normalizeJunk() {
+        let s = W.normalize({ profiles: "x", activeProfile: "Nope", style: "wobble", defaultFit: 3,
+                              githubRepos: [{ repo: "bad repo" }, { repo: "a/b.c", folder: "x" }, { repo: "c/d" }] });
+        compare(s.profiles, W.DEFAULTS.profiles);
+        compare(s.activeProfile, "Default");
+        compare(s.style, "flat");
+        compare(s.defaultFit, "fill");
+        compare(s.githubRepos, [{ repo: "a/b.c", folder: "x" }, { repo: "c/d", folder: "" }]);
+    }
+    function test_normalizeProfiles() {
+        let s = W.normalize({ profiles: [{ name: "A", folder: "/a" }, { name: "A", folder: "/b" }, { name: "", folder: "/c" },
+                                         { name: "B", folder: "" }, { name: "C", folder: "/c" }], activeProfile: "Zed" });
+        compare(s.profiles, [{ name: "A", folder: "/a" }, { name: "C", folder: "/c" }]);
+        compare(s.activeProfile, "A");
+        s = W.normalize({ profiles: [{ name: "A", folder: "/a" }, { name: "B", folder: "/b" }], activeProfile: "B" });
+        compare(s.activeProfile, "B");
+        compare(W.normalize({ profiles: [] }).profiles, W.DEFAULTS.profiles);
+    }
+    function test_normalizeWallhaven() {
+        let s = W.normalize({ wallhaven: { sorting: "random", purity: 5, topRange: "1w", bogus: 1 }, closeOnSet: false, miniStrip: "yes" });
+        compare(s.wallhaven, wh({ sorting: "random", topRange: "1w" }));
+        compare(s.closeOnSet, false);
+        compare(s.miniStrip, true);
+    }
+
+    // ── command ──
+    function test_expandHome() {
+        compare(W.expandHome("~/x/y", "/home/u"), "/home/u/x/y");
+        compare(W.expandHome("/a/~b", "/home/u"), "/a/~b");
+        compare(W.expandHome("~", "/home/u"), "/home/u");
+    }
+    function test_commandQuotesPath() {
+        compare(W.commandFor("awww img --resize {fit} {}", "/w/it's $x.jpg", "fit"), "awww img --resize fit '/w/it'\\''s $x.jpg'");
+    }
+    function test_commandAppendsPath() {
+        compare(W.commandFor("swww img", "/a.png", "fill"), "swww img '/a.png'");
+    }
+    function test_fitArg() {
+        compare(W.fitArg("fill"), "crop");
+        compare(W.fitArg("fit"), "fit");
+        compare(W.fitArg("stretch"), "stretch");
+        compare(W.fitArg("center"), "no");
+        compare(W.fitArg("zzz"), "crop");
+    }
+    function test_kinds() {
+        verify(W.isVideo("a.MP4"));
+        verify(!W.isVideo("a.png"));
+        verify(W.isAnimated("a.gif"));
+        verify(!W.isAnimated("a.webp"));
+        verify(W.isWallpaper("a.WebP"));
+        verify(W.isWallpaper("a.mkv"));
+        verify(W.isWallpaper("a.gif"));
+        verify(!W.isWallpaper("a.txt"));
+        verify(!W.isWallpaper("png"));
+    }
+
+    // ── sort ──
+    function test_sortName() {
+        let r = W.sortItems([{ name: "b.png" }, { name: "A.png" }, { name: "a.png" }], "name", {});
+        compare(r.map(x => x.name), ["A.png", "a.png", "b.png"]);
+    }
+    function test_sortNewest() {
+        let items = [{ name: "a", mtime: 1 }, { name: "b", mtime: 5 }];
+        compare(W.sortItems(items, "newest", {}).map(x => x.name), ["b", "a"]);
+        compare(items[0].name, "a");
+    }
+    function test_sortColour() {
+        let items = [{ name: "g", path: "/g" }, { name: "u", path: "/u" }, { name: "b", path: "/b" }, { name: "r", path: "/r" }];
+        let hues = { "/g": { h: 10, s: 0.05 }, "/b": { h: 240, s: 0.8 }, "/r": { h: 0, s: 0.9 } };
+        compare(W.sortItems(items, "colour", hues).map(x => x.name), ["r", "b", "g", "u"]);
+    }
+    function test_hueOf() {
+        compare(W.hueOf(255, 0, 0).h, 0);
+        compare(W.hueOf(0, 255, 0).h, 120);
+        compare(W.hueOf(0, 0, 255).h, 240);
+        compare(W.hueOf(128, 128, 128).s, 0);
+        fuzzyCompare(W.hueOf(255, 0, 0).s, 1, 0.001);
+    }
+
+    // ── profiles ──
+    function test_profileOps() {
+        let l = [{ name: "A", folder: "/a" }];
+        compare(W.addProfile(l, "A", "/x").error, "exists");
+        compare(W.addProfile(l, " ", "/x").error, "empty");
+        let r = W.addProfile(l, "B", "/b");
+        compare(r.error, "");
+        compare(r.list, [{ name: "A", folder: "/a" }, { name: "B", folder: "/b" }]);
+        compare(l.length, 1);
+        compare(W.removeProfile(l, "A").error, "last");
+        compare(W.removeProfile(r.list, "A").list, [{ name: "B", folder: "/b" }]);
+        compare(W.renameProfile(r.list, "A", "B").error, "exists");
+        compare(W.renameProfile(r.list, "A", "").error, "empty");
+        compare(W.renameProfile(r.list, "A", "C").list[0], { name: "C", folder: "/a" });
+    }
+    function test_keepPlanExisting() {
+        compare(W.keepPlan("a.png", ["a.png", "b.png"]), { ok: false, reason: "exists" });
+        compare(W.keepPlan("c.png", ["a.png"]), { ok: true });
+    }
+    function test_nextSource() {
+        let s = ["folder", "favourites", "wallhaven", "github"];
+        compare(W.nextSource(s, "folder", 1), "favourites");
+        compare(W.nextSource(s, "github", 1), "folder");
+        compare(W.nextSource(s, "folder", -1), "github");
+    }
+
+    // ── wallhaven ──
+    function test_wallhavenUrl() {
+        let f = wh({ purity: "111", sorting: "random", ratios: "16x9", atleast: "1920x1080" });
+        let u = W.wallhavenUrl(f, "", "cat dog", 1, "abc");
+        verify(u.indexOf("https://wallhaven.cc/api/v1/search?") === 0);
+        verify(u.indexOf("purity=100") >= 0);
+        verify(u.indexOf("apikey") < 0);
+        verify(u.indexOf("topRange") < 0);
+        verify(u.indexOf("seed") < 0);
+        verify(u.indexOf("ratios=16x9") >= 0);
+        verify(u.indexOf("atleast=1920x1080") >= 0);
+        verify(u.indexOf("q=cat%20dog") >= 0);
+        verify(u.indexOf("page=1") >= 0);
+        u = W.wallhavenUrl(f, "KEY", "", 2, "abc");
+        verify(u.indexOf("purity=111") >= 0);
+        verify(u.indexOf("apikey=KEY") >= 0);
+        verify(u.indexOf("seed=abc") >= 0);
+        verify(u.indexOf("q=") < 0);
+        u = W.wallhavenUrl(wh(), "", "", 2, "abc");
+        verify(u.indexOf("topRange=1M") >= 0);
+        verify(u.indexOf("seed") < 0);
+    }
+    function test_parseWallhaven() {
+        let text = JSON.stringify({ data: [
+            { id: "abc", path: "https://w.wallhaven.cc/full/ab/wallhaven-abc.jpg", resolution: "1920x1080", file_size: 100, file_type: "image/jpeg",
+              thumbs: { large: "https://th/l1.jpg", original: "https://th/o1.jpg", small: "https://th/s1.jpg" } },
+            { id: "def", path: "https://w.wallhaven.cc/full/de/wallhaven-def.png", resolution: "3840x2160", file_size: 200, file_type: "image/png",
+              thumbs: { large: "https://th/l2.jpg", original: "https://th/o2.jpg", small: "https://th/s2.jpg" } }
+        ], meta: { current_page: 1, last_page: 7, seed: "xyz" } });
+        let r = W.parseWallhaven(text);
+        compare(r.items.length, 2);
+        compare(r.items[0], { id: "abc", url: "https://w.wallhaven.cc/full/ab/wallhaven-abc.jpg", thumb: "https://th/l1.jpg",
+                              name: "wallhaven-abc.jpg", resolution: "1920x1080", size: 100, remote: "wallhaven" });
+        compare(r.lastPage, 7);
+        compare(r.seed, "xyz");
+        verify(W.parseWallhaven("garbage").error !== undefined);
+        verify(W.parseWallhaven('{"error":"x"}').error !== undefined);
+    }
+
+    // ── github ──
+    function tree() {
+        return JSON.stringify({ sha: "s", truncated: false, tree: [
+            { path: "README.md", type: "blob", size: 1 },
+            { path: "Desktop Wallpapers", type: "tree" },
+            { path: "Desktop Wallpapers/a.png", type: "blob", size: 5 },
+            { path: "Desktop Wallpapers/Nature/b one.jpg", type: "blob", size: 5 },
+            { path: "Desktop Wallpapers/Nature/notes.txt", type: "blob", size: 5 },
+            { path: "Desktop Wallpapers/Abstract/Deep/c.webp", type: "blob", size: 5 },
+            { path: "Desktop Wallpapers/Nature/sub", type: "tree" },
+            { path: "Phone/d.png", type: "blob", size: 5 },
+            { path: "top.jpg", type: "blob", size: 5 }
+        ] });
+    }
+    function test_githubTree() {
+        let r = W.parseGithubTree(tree(), "Desktop Wallpapers");
+        compare(r.items.map(x => x.path), ["Desktop Wallpapers/a.png", "Desktop Wallpapers/Nature/b one.jpg", "Desktop Wallpapers/Abstract/Deep/c.webp"]);
+        compare(r.items[1].name, "b one.jpg");
+        compare(r.items[1].folder, "Nature");
+        compare(r.items[0].folder, "");
+        compare(r.folders, ["Abstract", "Nature"]);
+        compare(r.truncated, false);
+        r = W.parseGithubTree(tree(), "");
+        compare(r.items.length, 5);
+        compare(r.folders, ["Desktop Wallpapers", "Phone"]);
+        r = W.parseGithubTree(tree(), "Desktop Wallpapers/Nature");
+        compare(r.items.length, 1);
+        compare(r.folders, []);
+    }
+    function test_githubError() {
+        compare(W.parseGithubTree('{"message":"API rate limit exceeded for 1.2.3.4.","documentation_url":"x"}', "").error, "rate-limit");
+        compare(W.parseGithubTree('{"message":"Not Found"}', "").error, "not-found");
+        compare(W.parseGithubTree("garbage", "").error, "bad-reply");
+        compare(W.parseGithubTree('{"sha":"x"}', "").error, "bad-reply");
+    }
+    function test_rawUrlEncodes() {
+        compare(W.rawUrl("o/r", "A B/c#d.png"), "https://raw.githubusercontent.com/o/r/HEAD/A%20B/c%23d.png");
+        compare(W.githubTreeUrl("o/r"), "https://api.github.com/repos/o/r/git/trees/HEAD?recursive=1");
+    }
+    function test_filterByName() {
+        let items = [{ name: "Cat.png", folder: "Pets" }, { name: "x.png", folder: "Cats" }, { name: "y.png", folder: "" }];
+        compare(W.filterByName(items, "cat").length, 2);
+        compare(W.filterByName(items, "").length, 3);
+        compare(W.filterByName(items, "zzz").length, 0);
+    }
+}
