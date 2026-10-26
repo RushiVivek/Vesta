@@ -59,4 +59,5 @@ So nothing ever locks or sleeps the real session while testing:
 - `VESTA_LOCK_COMMAND` — run (through `sh -c`) instead of every Darwan lock,
   e.g. a Darwan test lock: `env DARWAN_DATA_DIR=~/Scripts/Others/darwan ~/Scripts/Others/darwan/target/release/darwan lock --unlock-after 8`.
 - `VESTA_SLEEP_COMMAND` — run with `suspend`/`hibernate` appended instead of
-  `systemctl`, e.g. `echo would >> /tmp/sleep.log`.
+  the sleep command (`suspendCommand` / `hibernateCommand` from Settings,
+  default `systemctl suspend` / `systemctl hibernate`), e.g. `echo would >> /tmp/sleep.log`.

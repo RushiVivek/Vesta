@@ -4,14 +4,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.core
+import "lib/schedule.js" as Schedule
 
 // A warmer screen through hyprsunset, which applies the tint for as long as
 // it runs. On/off is a setting, so it comes back after a restart.
 Singleton {
     id: root
 
-    // 4500 K until Settings lets you choose.
-    readonly property int temperature: 4500
+    readonly property int temperature: Settings.nightLightTemp
     property bool available: false
     readonly property bool on: Settings.nightLight
 
@@ -25,6 +25,12 @@ Singleton {
     // starts if night light is on. Vesta owns the night light.
     readonly property bool wanted: available && on
     onWantedChanged: apply()
+
+    // A new temperature while on restarts hyprsunset with it.
+    onTemperatureChanged: {
+        if (wanted)
+            apply();
+    }
 
     function apply() {
         sunset.running = false;
@@ -44,6 +50,44 @@ Singleton {
         id: sunset
         command: ["hyprsunset", "-t", String(root.temperature)]
     }
+
+    // The schedule: night light goes on at "from" and off at "to"; a manual
+    // toggle holds until the next of those. The clock is looked at every
+    // 30 s while the schedule is on (Schedule.poll says why), and only once
+    // settings.json is loaded. A start (or a schedule change) applies the
+    // current state at once, so a restart inside the window turns it back on.
+    property var lastInWindow: null
+
+    function pollSchedule() {
+        if (!Settings.ready || !Settings.nightLightSchedule)
+            return;
+        const p = Schedule.poll(lastInWindow, Settings.nightLightFrom, Settings.nightLightTo, new Date());
+        lastInWindow = p.last;
+        if (p.set !== null)
+            Settings.nightLight = p.set;
+    }
+
+    function scheduleChanged() {
+        lastInWindow = null;
+        pollSchedule();
+    }
+
+    Timer {
+        interval: 30000
+        repeat: true
+        running: Settings.ready && Settings.nightLightSchedule
+        onTriggered: root.pollSchedule()
+    }
+
+    Connections {
+        target: Settings
+        function onReadyChanged() { root.scheduleChanged(); }
+        function onNightLightScheduleChanged() { root.scheduleChanged(); }
+        function onNightLightFromChanged() { root.scheduleChanged(); }
+        function onNightLightToChanged() { root.scheduleChanged(); }
+    }
+
+    Component.onCompleted: scheduleChanged()
 
     // Without hyprsunset there's no night light; the tile hides. Looked for
     // at start, and again whenever quick settings opens while it's still

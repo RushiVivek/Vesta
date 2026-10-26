@@ -25,9 +25,20 @@ Item {
     // takes over in place. A choreography snaps to `shown` when it gets its
     // target, so the order of the two assignments decides which happens.
     property bool _entered: false
+    // Under reduce motion everything counts as entered, so turning it off
+    // again takes over in place instead of replaying an entrance.
+    Binding {
+        target: root
+        property: "_entered"
+        value: true
+        when: Settings.reduceMotion
+        restoreMode: Binding.RestoreNone
+    }
 
     Loader {
         id: choreography
+        // Reduce motion: no choreography, so the instant path below runs.
+        active: !Settings.reduceMotion
         sourceComponent: Mode.choreography(root.kind)
         onLoaded: {
             item.anchorItem = Qt.binding(() => root.anchorItem);

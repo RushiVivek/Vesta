@@ -37,16 +37,16 @@ Choreography {
         id: show
         PropertyAction { target: root.target; property: "visible"; value: true }
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: root.inDuration; easing.type: Easing.OutCubic }
-            NumberAnimation { target: root.target; property: "y"; from: root.offset; to: 0; duration: root.inDuration; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: root.inDuration / root.speed; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "y"; from: root.offset; to: 0; duration: root.inDuration / root.speed; easing.type: Easing.OutCubic }
         }
     }
 
     SequentialAnimation {
         id: hide
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: root.outDuration; easing.type: Easing.InCubic }
-            NumberAnimation { target: root.target; property: "y"; to: root.offset; duration: root.outDuration; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: root.outDuration / root.speed; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "y"; to: root.offset; duration: root.outDuration / root.speed; easing.type: Easing.InCubic }
         }
         PropertyAction { target: root.target; property: "visible"; value: false }
     }

@@ -2,10 +2,12 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.core
 import "lib/notifs.js" as N
+import "lib/schedule.js" as Schedule
 
 // Vesta as the desktop's notification server: what pops up now, the saved
 // history (last 100, kept across reboots), do-not-disturb, and whether the
@@ -26,6 +28,8 @@ Singleton {
     readonly property string session: String(Date.now())
     // Saved entries, newest first (plain objects, see N.entryOf).
     property var history: []
+    // App names found in history, sorted (for the Settings mute list).
+    readonly property var appsSeen: N.appsSeen(history)
     property bool dnd: false
     // Arrived since the history panel was last opened.
     property int unread: 0
@@ -64,9 +68,22 @@ Singleton {
         return n.urgency === NotificationUrgency.Critical;
     }
 
+    // A fullscreen window on the monitor you're using.
+    readonly property bool fullscreen: Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false
+
+    // A hand edit could make it anything; a bad one mutes nothing.
+    readonly property var mutedApps: Array.isArray(Settings.mutedApps) ? Settings.mutedApps : []
+
+    // Quiet: no popup for this one (do-not-disturb, a muted app, or
+    // fullscreen when asked for). It still goes to history; critical ones
+    // still pop up, see N.showPopup.
+    function isQuiet(n): bool {
+        return dnd || mutedApps.indexOf(n.appName) !== -1 || (Settings.dndFullscreen && fullscreen);
+    }
+
     // `n` can briefly be null while a popup is torn down.
     function popupTimeout(n): int {
-        return n ? N.timeoutMs(n.expireTimeout, isCritical(n)) : 0;
+        return n ? N.timeoutMs(n.expireTimeout, isCritical(n), Settings.notifTimeout * 1000) : 0;
     }
 
     // Left click: run the default action (the app usually comes forward);
@@ -155,7 +172,7 @@ Singleton {
             root.save();
             if (!root.historyOpen)
                 root.unread++;
-            if (N.showPopup(root.dnd, root.isCritical(n)))
+            if (N.showPopup(root.isQuiet(n), root.isCritical(n)))
                 root.pop(key);
             n.closed.connect(() => root.unpop(key));
             // History keeps 100; notifications that fell off it are let go.
@@ -165,6 +182,43 @@ Singleton {
                     old.dismiss();
             }
         }
+    }
+
+    // The do-not-disturb schedule: DND goes on at "from" and off at "to"; a
+    // manual toggle holds until the next of those. Polled like night light's
+    // (services/NightLight.qml): every 30 s while on, once settings.json is
+    // loaded, and applied at once on a start or a schedule change.
+    property var lastInWindow: null
+
+    function pollSchedule() {
+        if (!Settings.ready || !Settings.dndSchedule)
+            return;
+        const p = Schedule.poll(lastInWindow, Settings.dndFrom, Settings.dndTo, new Date());
+        lastInWindow = p.last;
+        if (p.set !== null && dnd !== p.set) {
+            dnd = p.set;
+            save();
+        }
+    }
+
+    function scheduleChanged() {
+        lastInWindow = null;
+        pollSchedule();
+    }
+
+    Timer {
+        interval: 30000
+        repeat: true
+        running: Settings.ready && Settings.dndSchedule
+        onTriggered: root.pollSchedule()
+    }
+
+    Connections {
+        target: Settings
+        function onReadyChanged() { root.scheduleChanged(); }
+        function onDndScheduleChanged() { root.scheduleChanged(); }
+        function onDndFromChanged() { root.scheduleChanged(); }
+        function onDndToChanged() { root.scheduleChanged(); }
     }
 
     function save() {
@@ -188,5 +242,6 @@ Singleton {
         } catch (e) {
             dnd = false;
         }
+        scheduleChanged();
     }
 }

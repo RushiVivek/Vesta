@@ -32,4 +32,8 @@ TestCase {
     function test_idleIsAComponent() {
         compare(R.ALL_COMPONENTS.indexOf("idle") !== -1, true);
     }
+
+    function test_settingsIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("settings") !== -1, true);
+    }
 }

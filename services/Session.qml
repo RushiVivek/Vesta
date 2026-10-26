@@ -4,13 +4,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.core
+import "lib/idle.js" as Idle
 
 // Locking and sleeping: what components/idle does when the time comes.
 //
 // Test hooks, so no test ever locks or sleeps the real session:
 //   VESTA_LOCK_COMMAND   runs (through sh -c) instead of every Darwan lock
 //   VESTA_SLEEP_COMMAND  runs with "suspend"/"hibernate" appended instead
-//                        of systemctl
+//                        of the sleep command
+// The sleep command is Settings.suspendCommand / hibernateCommand (default
+// systemctl suspend / systemctl hibernate).
 Singleton {
     id: root
 
@@ -112,7 +115,7 @@ Singleton {
             }
             if (stillWanted && !stillWanted())
                 return;
-            Quickshell.execDetached(testSleep !== "" ? ["sh", "-c", testSleep + " " + action] : ["systemctl", action]);
+            Quickshell.execDetached(Idle.sleepCommand(action, Settings, testSleep));
         });
     }
 

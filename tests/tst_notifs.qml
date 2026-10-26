@@ -106,4 +106,12 @@ TestCase {
         compare(N.defaultAction([{ identifier: "delete" }]), null);
         compare(N.defaultAction([]), null);
     }
+
+    function test_timeoutDefaultArg() {
+        compare(N.timeoutMs(-1, false, 8000), 8000);
+    }
+
+    function test_appsSeen() {
+        compare(N.appsSeen([{ appName: "b" }, { appName: "a" }, { appName: "" }, { appName: "b" }, {}]), ["a", "b"]);
+    }
 }

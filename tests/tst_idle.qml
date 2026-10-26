@@ -133,4 +133,18 @@ TestCase {
         r = step(r.state, 5, false, "power-saver");
         compare(r.actions, ["critical"]);
     }
+
+    // ── sleepCommand ──
+    function test_sleepCommand() {
+        const s = { suspendCommand: "systemctl suspend", hibernateCommand: " my-hib " };
+        compare(I.sleepCommand("suspend", s, ""), ["sh", "-c", "systemctl suspend"]);
+        compare(I.sleepCommand("hibernate", s, ""), ["sh", "-c", "my-hib"]);
+    }
+    function test_sleepCommandEmpty() {
+        compare(I.sleepCommand("suspend", { suspendCommand: "  " }, ""), ["sh", "-c", "systemctl suspend"]);
+        compare(I.sleepCommand("hibernate", {}, ""), ["sh", "-c", "systemctl hibernate"]);
+    }
+    function test_sleepCommandTestHook() {
+        compare(I.sleepCommand("suspend", { suspendCommand: "x" }, "echo"), ["sh", "-c", "echo suspend"]);
+    }
 }

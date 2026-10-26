@@ -16,6 +16,7 @@ Needs Hyprland (Lua config) and an Arch-based system (dependencies come from `pa
 ```sh
 ./install.sh                          # everything
 ./install.sh --components bar         # only the bar
+./install.sh --components bar,settings # several parts: bar, notifications, osd, quicksettings, idle, settings
 ./install.sh --modes normal           # pick modes (Normal is always included)
 ./install.sh --dest DIR --no-deps     # somewhere else, without installing packages
 ```
@@ -37,6 +38,7 @@ Settings live in `~/.config/vesta/settings.json`. Edits apply immediately.
 - `scheme`: `"dark"` (default) or `"light"`
 - `normalLockTheme`: the [Darwan](https://github.com/mah3uz/darwan) theme to lock with in Normal mode; `""` (default) leaves Darwan's own choice alone
 - `nightLight`: night light (a warmer screen, needs `hyprsunset`) on or off
+- Settings window (the `settings` component; see [`docs/components/settings.md`](docs/components/settings.md)): open it from the gear in quick settings or `qs -c vesta ipc call settings toggle`. Its keys: `motionSpeed`, `reduceMotion`, `barPosition`, `clock24h`, `clockSeconds`, `barLayout`, `notifPosition`, `notifTimeout`, `dndSchedule`, `dndFrom`, `dndTo`, `dndFullscreen`, `mutedApps`, `suspendCommand`, `hibernateCommand`, `nightLightTemp`, `nightLightSchedule`, `nightLightFrom`, `nightLightTo`, `hyprOverrides`
 - idle and battery (the `idle` component; see [`docs/components/idle.md`](docs/components/idle.md)): `idleAcLock`, `idleBatteryLock`, `idleBatteryScreenOff`, `idleBatterySleep` (minutes, 0 = never), `idleSleepAction` and `lidAction` (`"suspend"` or `"hibernate"`), `smartCaffeineFullscreen`, `smartCaffeineMedia`, `batteryPowerSaverBelow`, `batteryLow`, `batteryCritical` (percent, 0 = never), `batteryCriticalAction` (`"hibernate"`, `"suspend"` or `"none"`)
 
 ## Lock screen

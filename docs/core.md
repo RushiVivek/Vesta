@@ -15,7 +15,7 @@ How the shell is put together. Read this before any component guide.
 ## Core singletons
 
 - **`Paths`**: config dir (`~/.config/vesta`), cache dir (`~/.cache/vesta`), the shell's own dir.
-- **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family), `scheme` (`"dark"`, the default, or `"light"`) `normalLockTheme` (Darwan theme for Normal; `""` leaves Darwan alone) `nightLight` (night light on/off), and the idle and battery keys listed in `docs/components/idle.md`. Hand edits apply live.
+- **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family), `scheme` (`"dark"`, the default, or `"light"`) `normalLockTheme` (Darwan theme for Normal; `""` leaves Darwan alone) `nightLight` (night light on/off), and the idle and battery keys listed in `docs/components/idle.md`. The keys the Settings window (`docs/components/settings.md`) owns: `motionSpeed` (0.5-2), `reduceMotion`, `barPosition` (`"top"`/`"bottom"`), `clock24h`, `clockSeconds`, `barLayout` (`{ left, center, right }`; `barHidden`, the older list of hidden items, is read only until it's saved), `notifPosition`, `notifTimeout` (seconds), `dndSchedule`/`dndFrom`/`dndTo`/`dndFullscreen`, `mutedApps` (list), `suspendCommand`, `hibernateCommand`, `nightLightTemp` (K), `nightLightSchedule`/`nightLightFrom`/`nightLightTo`, and `hyprOverrides` (`{ key: { value, base } }`, an object). Hand edits apply live.
 - **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
@@ -54,9 +54,10 @@ ModeSurface {
 
 - it animates only how things look (opacity, scale, a position offset);
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
+- it divides its durations by `speed` (the Motion speed setting, 0.5-2, on the `Choreography` base);
 - it never touches focus or `enabled`, so you can type and click mid-animation.
 
-Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly.
+Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly. The same happens for every kind while Reduce motion is on (`ModeSurface` loads no choreography); turning it on or off leaves whatever is showing in place.
 
 ## Hyprland
 
@@ -67,7 +68,8 @@ Something that appears already showing (a new popup, the bar at startup) plays i
 - Hyprland forgets eval'd settings on every reload (yours or ours), so on each `configreloaded` event the current mode's Lua is applied again. A reload is never answered with a reload, so there's no loop.
 - One rule is always applied, whatever the mode: Hyprland doesn't animate Vesta's own layers (namespace `vesta-*`), because the mode already animates them and the two ran on top of each other.
 - On startup the current mode is applied. The shell remembers the Lua it last applied (`~/.cache/vesta/applied.lua`), so if it stopped while a themed mode was active (crash, restart, settings edited while off) and that's no longer wanted, it reloads it away.
-- Commands to Hyprland and Darwan run one at a time, in order, so a quick switch there and back can't end with the wrong settings applied.
+- Commands to Hyprland and Darwan run one at a time, in order, so a quick switch there and back can't end with the wrong settings applied. A queue entry is `{ command, done }`; reads pass `done(stdout)`.
+- `Hypr` also owns the Settings window's **overrides** (`docs/components/settings.md`): `setOption(key, value, live)`, `setMonitor(description, value, live)`, `resetOverrides(prefix)`, `readOptions(keys, done)`, and `holdMonitor(description, previous)` / `releaseMonitor()` (a display change on trial: checks skip that monitor, and the old state is kept in `display-pending.json` and restored at the next start if the shell stops first; that undo waits for the startup check's read and is skipped if it would turn off the last screen that's on), with `Settings.hyprOverrides` as the record. One queued `hyprctl -j --batch` reads every overridden option plus `monitors all`; once the reply is in, re-applies are queued and `overridesChecked` is emitted. The check runs at startup (after the mode is applied), on `monitoraddedv2` (every monitor override, re-apply only) and on a hand edit of `hyprOverrides`. On `configreloaded` the read is queued **before** the mode's Lua, so it sees the config's own values; re-applies land after the Lua. A monitor override that would turn off the last monitor that is on is never re-applied, and one whose value isn't a whole monitor state (`overrides.validMonitorValue`) is dropped.
 - If the mode has a `lockTheme`, `darwan set lock.theme <id>` runs too. Failures (e.g. Darwan not installed) are logged, never fatal.
 
 The rules live in `hyprActions()` in `core/lib/modes.js` and are unit-tested.

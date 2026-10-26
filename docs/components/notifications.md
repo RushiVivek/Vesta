@@ -4,17 +4,17 @@ Vesta is the desktop's notification server (it replaces dunst).
 
 ## Popups
 
-Top-center on the monitor you're using, newest on top.
+Where `notifPosition` says (top-center by default; top/bottom left/right too) on the monitor you're using, newest nearest the screen edge.
 
 - **Left click** runs the notification's default action (usually brings the app forward). Notifications without a default action are just closed; Vesta never runs another action (like "Delete") on a click.
 - **Right click** dismisses the notification for good (the app is told). It stays in history as a record.
 - The timeout and `dismissLatest` only hide the popup: the notification stays in history, still clickable while the app is running.
-- Hovering pauses its timeout. Timeout: the app's own if it sets one, else 5 s; critical ones stay until dismissed.
-- Under do-not-disturb only critical notifications pop up; everything is still recorded in history.
+- Hovering pauses its timeout. Timeout: the app's own if it sets one, else `notifTimeout` (5 s); critical ones stay until dismissed.
+- Quiet notifications skip the popup but are still recorded in history and counted unread: under do-not-disturb (by hand or on a schedule), from a muted app, or while a window is fullscreen (if asked). Critical ones always pop up.
 
 ## History panel
 
-The bell in the bar opens it (or `toggleHistory`). It drops down at the top right under the bar.
+The bell in the bar opens it (or `toggleHistory`). It sits at the right next to the bar's edge (top or bottom; top when no bar is installed).
 
 - Last 100 notifications, newest first, kept across reboots.
 - Click one to run its action. That works while the app that sent it is still running, even after the popup is gone; after a restart of the shell, clicking old entries does nothing.

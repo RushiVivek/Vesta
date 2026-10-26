@@ -8,12 +8,18 @@ var DEFAULT_TIMEOUT_MS = 5000;
 // How long a popup stays, in ms (0 = until dismissed). Apps send seconds;
 // 0 means "never expire", and a negative value means "you decide".
 // Critical notifications always wait for the user.
-function timeoutMs(expireTimeoutSeconds, critical) {
+function timeoutMs(expireTimeoutSeconds, critical, defaultMs = DEFAULT_TIMEOUT_MS) {
     if (critical || expireTimeoutSeconds === 0)
         return 0;
     if (expireTimeoutSeconds > 0)
         return Math.round(expireTimeoutSeconds * 1000);
-    return DEFAULT_TIMEOUT_MS;
+    return defaultMs;
+}
+
+// The apps found in history, sorted, for the per-app mute list.
+function appsSeen(history) {
+    const names = history.map(e => e.appName).filter(n => typeof n === "string" && n !== "");
+    return Array.from(new Set(names)).sort();
 }
 
 // Ties a history entry to its live notification. Ids restart at 1 each
