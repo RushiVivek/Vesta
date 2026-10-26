@@ -37,7 +37,14 @@ Singleton {
         resort();
         nextHue();
     }
-    onFolderKeyChanged: list()
+    // Another folder: the old one is gone at once, not when the new one arrives.
+    onFolderKeyChanged: {
+        listed = [];
+        hues = ({});
+        items = [];
+        error = "";
+        list();
+    }
 
     Connections {
         target: WallpaperPanel
@@ -57,8 +64,16 @@ Singleton {
         }
     }
 
+    // The same files in the same order: the list is left alone, so nothing
+    // that shows it starts over.
+    function same(a: var, b: var): bool {
+        return a.length === b.length && a.every((it, i) => it.path === b[i].path && it.mtime === b[i].mtime);
+    }
+
     function resort() {
-        items = W.sortItems(listed, sort, hues);
+        const next = W.sortItems(listed, sort, hues);
+        if (!same(items, next))
+            items = next;
     }
 
     // ── listing ──
@@ -142,18 +157,39 @@ Singleton {
         hues = h;
     }
 
-    // The file whose hue is being worked out.
+    // The file whose hue is being worked out, and whether its job is still
+    // open (closed once, by exit or by the process stopping without one).
     property var current: null
+    property bool hueBusy: false
 
-    function nextHue() {
-        if (sort !== "colour" || hueProc.running)
-            return;
+    // True when a file was started.
+    function nextHue(): bool {
+        if (sort !== "colour" || hueBusy)
+            return false;
         const it = listed.find(i => cache[keyOf(i)] === undefined);
         if (!it)
-            return;
+            return false;
         current = it;
-        hueProc.command = ["sh", "-c", 'ffmpeg -nostdin -loglevel error -i "$1" -frames:v 1 -vf scale=1:1 -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tu1 -N3', "sh", it.path];
+        hueBusy = true;
+        // A file that takes over 10 s counts as unreadable.
+        hueProc.command = ["sh", "-c", 'timeout 10 ffmpeg -nostdin -loglevel error -i "$1" -frames:v 1 -vf scale=1:1 -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tu1 -N3', "sh", it.path];
         hueProc.running = true;
+        return true;
+    }
+
+    // Records the result for the current file and goes on to the next; the
+    // cache is saved when none is left.
+    function hueDone(text: string) {
+        if (!hueBusy)
+            return;
+        hueBusy = false;
+        const c = text.trim().split(/\s+/).map(Number);
+        const next = Object.assign({}, cache);
+        next[keyOf(current)] = c.length === 3 && c.every(n => n >= 0 && n <= 255) ? W.hueOf(c[0], c[1], c[2]) : false;
+        cache = next;
+        settle.restart();
+        if (!nextHue())
+            save();
     }
 
     Process {
@@ -161,14 +197,14 @@ Singleton {
         stdout: StdioCollector {
             id: hueOut
         }
-        onExited: {
-            const it = root.current;
-            const c = hueOut.text.trim().split(/\s+/).map(Number);
-            const next = Object.assign({}, root.cache);
-            next[root.keyOf(it)] = c.length === 3 && c.every(n => n >= 0 && n <= 255) ? W.hueOf(c[0], c[1], c[2]) : false;
-            root.cache = next;
-            settle.restart();
-            root.nextHue();
+        onExited: root.hueDone(hueOut.text)
+        // No exit is reported when it can't start: give up on that file.
+        onRunningChanged: {
+            if (!running)
+                Qt.callLater(() => {
+                    if (!hueProc.running)
+                        root.hueDone("");
+                });
         }
     }
 
@@ -180,29 +216,17 @@ Singleton {
         onTriggered: {
             root.pick();
             root.resort();
-            root.save();
         }
     }
 
-    property bool saveAgain: false
-
+    // Through the file, not a command line, which has a size limit.
     function save() {
-        if (saver.running) {
-            saveAgain = true;
-            return;
-        }
-        saver.command = ["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", hueFile, JSON.stringify(cache)];
-        saver.running = true;
+        hueView.setText(JSON.stringify(cache) + "\n");
     }
 
     Process {
-        id: saver
-        onExited: {
-            if (root.saveAgain) {
-                root.saveAgain = false;
-                root.save();
-            }
-        }
+        id: mkdir
+        command: ["mkdir", "-p", Paths.cacheDir + "/wallpaper"]
     }
 
     // Read before the first save, so a save never drops what was there.
@@ -228,6 +252,7 @@ Singleton {
         } catch (e) {
             // No cache yet, or an unreadable one: start empty.
         }
+        mkdir.running = true;
         list();
     }
 }
