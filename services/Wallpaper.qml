@@ -1,0 +1,251 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.core
+import "lib/wallpaper.js" as W
+
+// Sets the wallpaper. Steps run in order and stop at the first failure: the
+// user's command (sh -c), then the two ~/.cache/current_wallpaper* symlinks,
+// then matugen in the background. One set runs at a time; one asked for
+// meanwhile waits, and only the latest waiting one runs. It draws nothing and
+// knows no window: the component closes the picker on `done`.
+Singleton {
+    id: root
+
+    // The wallpaper in use (the resolved current_wallpaper_source), "" if none.
+    property string current: ""
+
+    // The set that is running; the one waiting behind it ({ path, fit } or null).
+    property var active: null
+    property var queued: null
+    readonly property bool busy: active !== null
+
+    signal failed(string message)
+    signal done(string path)
+    signal stillReady(string path)
+
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string stillDir: Paths.cacheDir + "/wallpaper/stills"
+    // Anything but light is dark.
+    readonly property string mode: Settings.scheme === "light" ? "light" : "dark"
+
+    // ── setting ──
+
+    // `fit` empty means the wallpaper's own saved fit, else the default one.
+    function set(path: string, fit: string) {
+        const job = { path: path, fit: fit === "" ? WallpaperState.fitOf(path) : fit };
+        if (active) {
+            queued = job;
+            return;
+        }
+        active = job;
+        cmd.command = ["sh", "-c", W.commandFor(WallpaperSettings.s.wallpaperCommand, job.path, job.fit)];
+        cmd.running = true;
+    }
+
+    // Ends the running set, then starts the one that was waiting.
+    function finish(message: string) {
+        const job = active;
+        active = null;
+        if (message !== "") {
+            console.warn("Wallpaper: " + message);
+            failed(message);
+        } else {
+            done(job.path);
+            readCurrent();
+        }
+        if (queued) {
+            const next = queued;
+            queued = null;
+            set(next.path, next.fit);
+        }
+    }
+
+    // Step 1: the user's command.
+    Process {
+        id: cmd
+        stderr: StdioCollector {
+            id: cmdErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                const tail = cmdErr.text.trim().split("\n").slice(-3).join("\n");
+                root.finish(tail !== "" ? tail : "The wallpaper command failed (exit " + code + ")");
+            } else {
+                root.link();
+            }
+        }
+    }
+
+    // Step 2: the symlinks, once the still exists.
+    function link() {
+        const path = active.path;
+        const still = stillOf(path);
+        // "" is a video whose still is being made: stillReady / failStill go on.
+        if (still !== "")
+            runLink(path, still);
+    }
+
+    function runLink(path: string, still: string) {
+        linker.still = still;
+        linker.command = ["sh", "-c", 'ln -sfn -- "$1" "$HOME/.cache/current_wallpaper_source" && ln -sfn -- "$2" "$HOME/.cache/current_wallpaper"', "sh", path, still];
+        linker.running = true;
+    }
+
+    Process {
+        id: linker
+        property string still: ""
+        onExited: code => {
+            if (code !== 0) {
+                root.finish("Couldn't update the current wallpaper links");
+                return;
+            }
+            // Step 3: the colours, in the background.
+            root.matugen(still);
+            root.finish("");
+        }
+    }
+
+    onStillReady: path => {
+        if (active && active.path === path && !linker.running)
+            runLink(path, stillOf(path));
+    }
+
+    function failStill(path: string) {
+        if (active && active.path === path)
+            finish("Couldn't make a still of the video");
+    }
+
+    // ── matugen ──
+
+    // Detached, at the lowest priority, and only when matugen is installed.
+    // --source-color-index keeps it from asking which colour to use.
+    function matugen(still: string) {
+        Quickshell.execDetached(["sh", "-c", 'command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", still, mode]);
+    }
+
+    // The colours again for the current wallpaper, in the current mode. Does
+    // nothing when no wallpaper has been set.
+    function rematugen() {
+        Quickshell.execDetached(["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", home + "/.cache/current_wallpaper", mode]);
+    }
+
+    // ── current ──
+
+    function readCurrent() {
+        reader.running = true;
+    }
+
+    Process {
+        id: reader
+        command: ["readlink", "-f", root.home + "/.cache/current_wallpaper_source"]
+        stdout: StdioCollector {
+            id: readerOut
+        }
+        onExited: root.current = readerOut.text.trim()
+    }
+
+    // ── random ──
+
+    // A wallpaper from the active folder other than the current one.
+    function random() {
+        finder.command = ["sh", "-c", 'find "$(readlink -f "$1")" -maxdepth 1 -type f -print0', "sh", WallpaperSettings.activeFolder];
+        finder.running = true;
+    }
+
+    Process {
+        id: finder
+        stdout: StdioCollector {
+            id: finderOut
+        }
+        onExited: {
+            const all = finderOut.text.split("\0").filter(p => p !== "" && W.isWallpaper(p.split("/").pop()));
+            const others = all.filter(p => p !== root.current);
+            if (others.length === 0) {
+                const m = (all.length === 0 ? "No wallpapers in " : "No other wallpaper in ") + WallpaperSettings.activeFolder;
+                console.warn("Wallpaper: " + m);
+                root.failed(m);
+                return;
+            }
+            root.set(others[Math.floor(Math.random() * others.length)], "");
+        }
+    }
+
+    // ── video stills ──
+
+    // The still files that exist, so asking again is cheap.
+    property var stills: ({})
+    // Videos waiting for ffmpeg, the first being made now.
+    property var stillQueue: []
+
+    function stillPath(path: string): string {
+        return stillDir + "/" + Qt.md5(path) + ".jpg";
+    }
+
+    // The picture for a file: itself for anything but a video; for a video its
+    // cached still, or "" while ffmpeg makes it (stillReady follows).
+    function stillOf(path: string): string {
+        if (!W.isVideo(path))
+            return path;
+        const out = stillPath(path);
+        if (stills[out])
+            return out;
+        if (stillQueue.indexOf(path) < 0) {
+            stillQueue = stillQueue.concat([path]);
+            nextStill();
+        }
+        return "";
+    }
+
+    function nextStill() {
+        if (ffmpeg.running || stillQueue.length === 0)
+            return;
+        const path = stillQueue[0];
+        ffmpeg.path = path;
+        ffmpeg.command = ["sh", "-c", 'mkdir -p "$3" && ffmpeg -nostdin -loglevel error -y -ss 0 -i "$1" -frames:v 1 "$2" && [ -s "$2" ] || { rm -f "$2"; exit 1; }', "sh", path, stillPath(path), stillDir];
+        ffmpeg.running = true;
+    }
+
+    Process {
+        id: ffmpeg
+        property string path: ""
+        onExited: code => {
+            const p = path;
+            root.stillQueue = root.stillQueue.filter(q => q !== p);
+            if (code === 0) {
+                const next = Object.assign({}, root.stills);
+                next[root.stillPath(p)] = true;
+                root.stills = next;
+                root.stillReady(p);
+            } else {
+                console.warn("Wallpaper: ffmpeg couldn't make a still of " + p);
+                root.failStill(p);
+            }
+            root.nextStill();
+        }
+    }
+
+    // What's already in the stills folder.
+    Process {
+        id: scan
+        command: ["sh", "-c", 'ls -1 "$1" 2>/dev/null', "sh", root.stillDir]
+        stdout: StdioCollector {
+            id: scanOut
+        }
+        onExited: {
+            const next = Object.assign({}, root.stills);
+            for (const f of scanOut.text.split("\n")) {
+                if (f.endsWith(".jpg"))
+                    next[root.stillDir + "/" + f] = true;
+            }
+            root.stills = next;
+        }
+    }
+
+    Component.onCompleted: {
+        scan.running = true;
+        readCurrent();
+    }
+}

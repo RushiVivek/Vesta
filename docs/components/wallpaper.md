@@ -5,7 +5,32 @@ service exist, the window follows in later steps.
 
 ```sh
 qs -c vesta ipc call wallpaper toggle
+qs -c vesta ipc call wallpaper set <path or name in the active folder>
+qs -c vesta ipc call wallpaper random
+qs -c vesta ipc call wallpaper current
 ```
+
+## Setting a wallpaper
+
+`Wallpaper` (`services/Wallpaper.qml`) runs these steps in order and stops at
+the first failure (`failed(message)`, with the command's stderr tail):
+
+1. The `wallpaperCommand` through `sh -c` (`{}` the quoted path, `{fit}` the
+   awww fit; no `{}` appends the path). A non-zero exit stops here.
+2. `~/.cache/current_wallpaper_source` -> the file and `~/.cache/current_wallpaper`
+   -> a still of it (the file itself, or a video's first frame).
+3. `nice -n 19 matugen image <still> -m <dark|light>` in the background, only
+   when matugen is installed. The mode is `Settings.scheme`; anything but
+   `light` is dark.
+
+One set runs at a time; sets asked for meanwhile queue and only the latest
+runs. `done(path)` follows a success; the component then closes the picker
+when `closeOnSet` is on. A light/dark change in Vesta re-runs step 3 on
+`current_wallpaper` (`rematugen()`, not at startup, and not before a wallpaper
+was ever set). `random()` picks a wallpaper in the active folder other than the
+current one. `stillOf(path)` is the file itself, or a video's cached still
+(`~/.cache/vesta/wallpaper/stills/<md5>.jpg`, made with ffmpeg; `""` until
+`stillReady(path)`).
 
 ## Settings
 
@@ -23,6 +48,6 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 
 ## Uses
 
-`WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
+`Wallpaper`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
 the decisions are in `services/lib/wallpaper.js`, tested in
 `tests/tst_wallpaper.qml`.
