@@ -13,8 +13,15 @@ Singleton {
     id: root
 
     readonly property string normalSource: P.source(Settings.normalPalette, Settings.scheme)
-    readonly property var fallback: parse(fallbackFile.text())
-    // The last good Normal palette and the source it came from.
+    // Re-read whenever its path (the scheme) changes; text() alone isn't
+    // something a binding notices.
+    readonly property var fallback: {
+        fallbackFile.path;
+        return parse(fallbackFile.text());
+    }
+    // The last good Normal palette and the source it came from; null while
+    // the source can't be read, so `palette` follows the fallback live (a
+    // copy taken then could still be the other scheme's).
     property var normalPalette: null
     property string normalPaletteSource: ""
 
@@ -96,7 +103,7 @@ Singleton {
     function take(parsed) {
         // Palette before source: onPaletteChanged reads the old source to
         // tell the first load (source "") from a real change.
-        normalPalette = P.next(normalPalette, normalPaletteSource, parsed, normalSource, fallback);
+        normalPalette = P.next(normalPalette, normalPaletteSource, parsed, normalSource, null);
         normalPaletteSource = normalSource;
     }
 

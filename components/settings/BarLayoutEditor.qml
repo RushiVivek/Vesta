@@ -111,8 +111,12 @@ Item {
             id: hover
             anchors.fill: parent
             keys: ["vesta-bar-item"]
+            // Saved just after the drop: saving rebuilds the lists, which
+            // would destroy the dragged chip before its release handler
+            // finishes (and it would stay greyed out).
             onDropped: drop => {
-                Settings.barLayout = B.move(root.layout, root.dragging, box.zone, box.indexAt(drop.x, drop.y));
+                const next = B.move(root.layout, root.dragging, box.zone, box.indexAt(drop.x, drop.y));
+                Qt.callLater(() => Settings.barLayout = next);
             }
         }
     }
