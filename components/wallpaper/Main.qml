@@ -15,10 +15,15 @@ Scope {
     readonly property var state: WallpaperState
     readonly property var wallpaper: Wallpaper
 
-    // A path, or a name inside the active profile's folder.
+    // A path, or a bare name inside the active profile's folder. "" for
+    // anything that could leave that folder (a name with / or ..).
     function resolve(name: string): string {
+        if (name.split("/").indexOf("..") >= 0)
+            return "";
         if (name.startsWith("/") || name.startsWith("~"))
             return name.replace(/^~(?=\/|$)/, Quickshell.env("HOME"));
+        if (name === "" || name === "." || name.indexOf("/") >= 0)
+            return "";
         return WallpaperSettings.activeFolder + "/" + name;
     }
 
@@ -30,7 +35,13 @@ Scope {
         }
 
         function set(name: string): void {
-            Wallpaper.set(resolve(name), "");
+            const path = resolve(name);
+            if (path === "") {
+                console.warn("Wallpaper: not a wallpaper name: " + name);
+                Wallpaper.failed("Not a wallpaper name: " + name);
+            } else {
+                Wallpaper.set(path, "");
+            }
         }
 
         function random(): void {

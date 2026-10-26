@@ -15,9 +15,12 @@ Singleton {
     id: root
 
     // The wallpaper in use (the resolved current_wallpaper_source), "" if none.
-    property string current: ""
+    readonly property string current: _current
+    property string _current: ""
 
-    // The set that is running; the one waiting behind it ({ path, fit } or null).
+    // The set that is running ({ path, fit, stage } or null) and the one
+    // waiting behind it. The stage is "check", "cmd", "still" or "link": each
+    // step only acts in its own stage, so none can run out of order.
     property var active: null
     property var queued: null
     readonly property bool busy: active !== null
@@ -28,21 +31,40 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string stillDir: Paths.cacheDir + "/wallpaper/stills"
-    // Anything but light is dark.
-    readonly property string mode: Settings.scheme === "light" ? "light" : "dark"
+
+    // Anything but light is dark; read when it's needed.
+    function modeNow(): string {
+        return Settings.scheme === "light" ? "light" : "dark";
+    }
 
     // ── setting ──
 
     // `fit` empty means the wallpaper's own saved fit, else the default one.
     function set(path: string, fit: string) {
-        const job = { path: path, fit: fit === "" ? WallpaperState.fitOf(path) : fit };
+        const job = { path: path, fit: fit === "" ? WallpaperState.fitOf(path) : fit, stage: "check" };
         if (active) {
             queued = job;
             return;
         }
         active = job;
-        cmd.command = ["sh", "-c", W.commandFor(WallpaperSettings.s.wallpaperCommand, job.path, job.fit)];
-        cmd.running = true;
+        checker.command = ["test", "-f", job.path];
+        checker.running = true;
+    }
+
+    // Step 0: the file is there; if not, the command never runs.
+    Process {
+        id: checker
+        onExited: code => {
+            if (!root.active || root.active.stage !== "check")
+                return;
+            if (code !== 0) {
+                root.finish(root.active.path + " not found");
+                return;
+            }
+            root.active.stage = "cmd";
+            cmd.command = ["sh", "-c", W.commandFor(WallpaperSettings.s.wallpaperCommand, root.active.path, root.active.fit)];
+            cmd.running = true;
+        }
     }
 
     // Ends the running set, then starts the one that was waiting.
@@ -53,7 +75,8 @@ Singleton {
             console.warn("Wallpaper: " + message);
             failed(message);
         } else {
-            done(job.path);
+            // done follows once `current` has been read again.
+            doneFor = job.path;
             readCurrent();
         }
         if (queued) {
@@ -70,6 +93,8 @@ Singleton {
             id: cmdErr
         }
         onExited: code => {
+            if (!root.active || root.active.stage !== "cmd")
+                return;
             if (code !== 0) {
                 const tail = cmdErr.text.trim().split("\n").slice(-3).join("\n");
                 root.finish(tail !== "" ? tail : "The wallpaper command failed (exit " + code + ")");
@@ -81,14 +106,20 @@ Singleton {
 
     // Step 2: the symlinks, once the still exists.
     function link() {
+        if (!active)
+            return;
         const path = active.path;
         const still = stillOf(path);
         // "" is a video whose still is being made: stillReady / failStill go on.
-        if (still !== "")
-            runLink(path, still);
+        if (still === "") {
+            active.stage = "still";
+            return;
+        }
+        runLink(path, still);
     }
 
     function runLink(path: string, still: string) {
+        active.stage = "link";
         linker.still = still;
         linker.command = ["sh", "-c", 'ln -sfn -- "$1" "$HOME/.cache/current_wallpaper_source" && ln -sfn -- "$2" "$HOME/.cache/current_wallpaper"', "sh", path, still];
         linker.running = true;
@@ -98,6 +129,8 @@ Singleton {
         id: linker
         property string still: ""
         onExited: code => {
+            if (!root.active || root.active.stage !== "link")
+                return;
             if (code !== 0) {
                 root.finish("Couldn't update the current wallpaper links");
                 return;
@@ -109,12 +142,12 @@ Singleton {
     }
 
     onStillReady: path => {
-        if (active && active.path === path && !linker.running)
+        if (active && active.stage === "still" && active.path === path)
             runLink(path, stillOf(path));
     }
 
     function failStill(path: string) {
-        if (active && active.path === path)
+        if (active && active.stage === "still" && active.path === path)
             finish("Couldn't make a still of the video");
     }
 
@@ -123,19 +156,26 @@ Singleton {
     // Detached, at the lowest priority, and only when matugen is installed.
     // --source-color-index keeps it from asking which colour to use.
     function matugen(still: string) {
-        Quickshell.execDetached(["sh", "-c", 'command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", still, mode]);
+        Quickshell.execDetached(["sh", "-c", 'command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", still, modeNow()]);
     }
 
     // The colours again for the current wallpaper, in the current mode. Does
     // nothing when no wallpaper has been set.
     function rematugen() {
-        Quickshell.execDetached(["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", home + "/.cache/current_wallpaper", mode]);
+        Quickshell.execDetached(["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", home + "/.cache/current_wallpaper", modeNow()]);
     }
 
     // ── current ──
 
+    // The path whose `done` waits for the next read of `current`.
+    property string doneFor: ""
+    property bool readAgain: false
+
     function readCurrent() {
-        reader.running = true;
+        if (reader.running)
+            readAgain = true;
+        else
+            reader.running = true;
     }
 
     Process {
@@ -144,7 +184,19 @@ Singleton {
         stdout: StdioCollector {
             id: readerOut
         }
-        onExited: root.current = readerOut.text.trim()
+        onExited: {
+            if (root.readAgain) {
+                root.readAgain = false;
+                running = true;
+                return;
+            }
+            root._current = readerOut.text.trim();
+            if (root.doneFor !== "") {
+                const p = root.doneFor;
+                root.doneFor = "";
+                root.done(p);
+            }
+        }
     }
 
     // ── random ──
