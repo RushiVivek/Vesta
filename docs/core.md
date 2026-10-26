@@ -20,6 +20,14 @@ How the shell is put together. Read this before any component guide.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
 
+## Services
+
+Plumbing in `services/` that components share. The wallpaper picker's three:
+
+- **`WallpaperSettings`**: `~/.config/vesta/wallpaper.json`, read as plain JSON and cleaned by `W.normalize` (`services/lib/wallpaper.js`), so junk or a bad hand edit never crashes anything. `s` is the cleaned settings, `activeFolder` the active profile's folder with `~` expanded, `set(key, value)` rewrites the whole file cleaned. First run writes the defaults; hand edits apply live; `ready` turns true once read.
+- **`WallpaperState`**: favourites (`{ profile: [path…] }`) and fits (`{ path: fit }`) in `~/.local/state/vesta/wallpaper-favourites.json` / `wallpaper-fits.json`. `isFavourite`, `toggleFavourite`, `fitOf` (saved fit or `defaultFit`), `setFit` (valid fits only). Read once at start; malformed content counts as empty.
+- **`WallpaperPanel`**: open state and `view` (`"browse"` or `"settings"`) with `toggle()`, `show(view)`, `close()` and the same 300 ms click-outside guard as `QuickSettings`.
+
 ## A mode pack
 
 `modes/<name>/ModePack.qml` is a `ModeDef`:

@@ -36,4 +36,8 @@ TestCase {
     function test_settingsIsAComponent() {
         compare(R.ALL_COMPONENTS.indexOf("settings") !== -1, true);
     }
+
+    function test_wallpaperIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("wallpaper") !== -1, true);
+    }
 }
