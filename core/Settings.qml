@@ -44,11 +44,14 @@ Singleton {
     // reduce motion = appear and disappear instantly.
     property alias motionSpeed: adapter.motionSpeed
     property alias reduceMotion: adapter.reduceMotion
-    // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; names of
-    // bar items the user hid.
+    // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
+    // items sit left, center and right ({ left, center, right }, lists of
+    // names; {} = the default bar). barHidden is the older list of hidden
+    // items, only read until barLayout is first saved.
     property alias barPosition: adapter.barPosition
     property alias clock24h: adapter.clock24h
     property alias clockSeconds: adapter.clockSeconds
+    property alias barLayout: adapter.barLayout
     property alias barHidden: adapter.barHidden
     // Notification popups: "top-center", "top-right", "top-left",
     // "bottom-right" or "bottom-left"; seconds before a popup goes away.
@@ -114,6 +117,7 @@ Singleton {
             property string barPosition: "top"
             property bool clock24h: true
             property bool clockSeconds: false
+            property var barLayout: ({})
             property var barHidden: []
             property string notifPosition: "top-center"
             property real notifTimeout: 5

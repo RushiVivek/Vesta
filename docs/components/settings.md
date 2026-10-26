@@ -57,7 +57,7 @@ Shown only when the bar is installed.
 
 - **Edge**: top or bottom (`barPosition`). Quick settings and the notification history follow it (top when no bar is installed); popups follow `notifPosition`, the OSD stays put.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
-- **Items**: switches for Media, Tray, Notification bell and Indicators; the hidden ones are listed in `barHidden`.
+- **Layout**: boxes for Left, Center and Right, and an Unused tray. Drag an item (Workspaces, Clock, Media, Tray, Notifications bell, Status icons) into a box to place it, up or down within a box to reorder it (top to bottom is left to right on the bar), or into Unused to take it off the bar. Saved as `barLayout` (`{ left, center, right }`, lists of item names). Until it's first saved the bar is the default one, minus anything the older `barHidden` list hid.
 
 ## Notifications
 
