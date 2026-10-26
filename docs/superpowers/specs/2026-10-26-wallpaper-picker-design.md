@@ -46,8 +46,31 @@ the user wants every component installable without the others.
   preview; videos show a still frame there.
 - **Top:** the profile switch (`Default ▾`), the source tabs (Folder,
   Favourites, Wallhaven, GitHub), search, and a gear (settings).
-- **Bottom:** the wallpaper's name and size, a heart (favourite), **Keep**
-  (copy to another profile) and **Set**.
+- **Bottom:** the wallpaper's name and size, a heart (favourite), the
+  **fit** dropdown (below), **Keep** (copy to another profile) and **Set**.
+
+### Fit (user-decided: a dropdown for how an image fills the screen)
+
+Wallpapers from Wallhaven and GitHub come in every size, so the bottom bar
+has a **Fit** dropdown with the four ways `awww` can place an image:
+
+| Choice | `awww --resize` | Looks like |
+|---|---|---|
+| **Fill** (default) | `crop` | covers the screen, edges cropped |
+| **Fit** | `fit` | whole image shown, bars around it |
+| **Stretch** | `stretch` | covers the screen, proportions ignored |
+| **Center** | `no` | original size in the middle |
+
+- The live preview shows the chosen fit, so the user sees the result before
+  pressing Set.
+- The choice is remembered **per wallpaper** (a portrait image can stay on
+  Fit while the rest use Fill); a wallpaper never set to anything uses the
+  default, `defaultFit` in settings *(Claude's call)*.
+- Bars (Fit, Center) use `awww`'s default black *(Claude's call)*.
+- It reaches the command through a `{fit}` placeholder: the default
+  wallpaper command becomes `awww img --resize {fit} -t none {}`. A custom
+  command without `{fit}` simply ignores the dropdown, and the dropdown
+  says so with a hint *(Claude's call)*.
 - **Middle:** the previews, in one of five **styles** (a setting, default
   **Flat** *(Claude's call)*):
   - **Flat:** a big preview in the middle, neighbours shrinking and fading
@@ -163,7 +186,8 @@ Every source is available in every profile.
 ### Setting a wallpaper
 
 1. Run the **wallpaper command** (a setting; default
-   `awww img --resize fit -t none {}`, the user's current one) through
+   `awww img --resize {fit} -t none {}`, the user's current one with the fit
+   made a placeholder) through
    `sh -c`, so pipes and `&&` work. `{}` is the file's path, shell-quoted for
    you; with no `{}` the path goes at the end. If it fails (non-zero exit),
    the picker says so and stops there: steps 2 and 3 are skipped
@@ -245,15 +269,17 @@ copy.
 | `style` | `"flat"` | `"flat"`, `"cover"`, `"arc"`, `"deck"`, `"slices"` |
 | `miniStrip` | `true` | |
 | `sort` | `"name"` | `"name"`, `"newest"`, `"colour"` |
-| `wallpaperCommand` | `"awww img --resize fit -t none {}"` | `{}` = the file |
+| `wallpaperCommand` | `"awww img --resize {fit} -t none {}"` | `{}` = the file, `{fit}` = `crop`/`fit`/`stretch`/`no` |
+| `defaultFit` | `"fill"` | `"fill"`, `"fit"`, `"stretch"`, `"center"` |
 | `closeOnSet` | `true` | |
 | `wallhavenApiKey` | `""` | |
 | `wallhaven` | today's filter defaults | categories, purity, sorting, topRange, ratios, atleast |
 | `githubRepos` | `[]` | `[{ "repo": "owner/repo", "folder": "" }]` |
 | `githubToken` | `""` | optional |
 
-Favourites are kept per profile in `~/.local/state/vesta/wallpaper-favourites.json`
-*(Claude's call)*. The GitHub lists and the preview cache live under
+Favourites are kept per profile in `~/.local/state/vesta/wallpaper-favourites.json`,
+and each wallpaper's fit choice in `~/.local/state/vesta/wallpaper-fits.json`
+(by path) *(Claude's call)*. The GitHub lists and the preview cache live under
 `~/.cache/vesta/wallpaper/`. A hand edit of `wallpaper.json` applies live,
 like Vesta's `settings.json`. Bad values fall back to defaults and never
 crash the picker.
