@@ -27,7 +27,8 @@ function xkbLayouts(text) {
 function darwanThemes(text) {
     const out = [];
     for (const line of String(text).split("\n")) {
-        const m = /^\s+(\S+)\s{2,}(\S.*?)(?:\s{2,}.*)?$/.exec(line);
+        // An "L" (lock theme) and/or "S" (login theme) may come before the id.
+        const m = /^\s+(?:[LS]{1,2}\s+)?(\S+)\s{2,}(\S.*?)(?:\s{2,}.*)?$/.exec(line);
         if (m)
             out.push({ id: m[1], name: m[2] });
     }

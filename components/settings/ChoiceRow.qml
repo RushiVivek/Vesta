@@ -194,9 +194,11 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        // Pick before closing: closing empties the list and
+                        // destroys this item mid-handler.
                         onClicked: {
-                            root.expanded = false;
                             root.picked(parent.modelData.id);
+                            root.expanded = false;
                         }
                     }
                 }

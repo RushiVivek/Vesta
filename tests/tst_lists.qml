@@ -17,4 +17,14 @@ TestCase {
         compare(r[2], { id: "pixel-coffee", name: "Coffee" });
         compare(r[3].name, "Dusk City");
     }
+    // `darwan list` marks the lock theme L and the SDDM theme S, before the id.
+    function test_darwanThemesMarked() {
+        const text = "Other · 3\n  L  nier-automata          NieR: Automata      light · dark\n   S rei                    Rei\n  LS forest                 Forest\n     osu                    osu!                1 font missing\n";
+        const r = L.darwanThemes(text);
+        compare(r.length, 4);
+        compare(r[0], { id: "nier-automata", name: "NieR: Automata" });
+        compare(r[1], { id: "rei", name: "Rei" });
+        compare(r[2], { id: "forest", name: "Forest" });
+        compare(r[3], { id: "osu", name: "osu!" });
+    }
 }
