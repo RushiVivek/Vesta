@@ -25,9 +25,20 @@ Singleton {
     }
     // False until the file has been read.
     property bool ready: false
+    // True while the file can't be parsed (a hand edit under way, or a
+    // mistake). The last good settings stay in use and the file is never
+    // overwritten until it parses again.
+    property bool broken: false
+    // The text Vesta wrote last; a change event that reads it back is our own.
+    property string lastWritten: ""
 
-    // Change one key; the whole file is rewritten cleaned.
+    // Change one key; the whole file is rewritten cleaned. Refused before the
+    // file has been read and while it is broken, so a hand edit is never lost.
     function set(key: string, value: var) {
+        if (!ready || broken) {
+            console.warn("WallpaperSettings: not saving " + key + " (" + (broken ? "wallpaper.json can't be parsed" : "not read yet") + ")");
+            return;
+        }
         const next = W.normalize(raw);
         next[key] = value;
         write(W.normalize(next));
@@ -35,7 +46,8 @@ Singleton {
 
     function write(obj: var) {
         raw = obj;
-        file.setText(JSON.stringify(obj, null, 4) + "\n");
+        lastWritten = JSON.stringify(obj, null, 4) + "\n";
+        file.setText(lastWritten);
     }
 
     FileView {
@@ -45,13 +57,21 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         onLoaded: {
-            try {
-                root.raw = JSON.parse(text());
-            } catch (e) {
-                // Mid-edit or broken: use the defaults, leave the file alone.
-                root.raw = ({});
-            }
+            const t = text();
             root.ready = true;
+            // Our own write read back: nothing new, and the file is good.
+            if (t === root.lastWritten) {
+                root.broken = false;
+                return;
+            }
+            try {
+                root.raw = JSON.parse(t);
+                root.broken = false;
+            } catch (e) {
+                // Mid-edit or broken: keep the last good settings, leave the
+                // file alone. (First read: raw is still empty = defaults.)
+                root.broken = true;
+            }
         }
         // First run: write the defaults so the user has a file to edit.
         onLoadFailed: error => {
