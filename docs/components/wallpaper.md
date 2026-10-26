@@ -32,6 +32,24 @@ current one. `stillOf(path)` is the file itself, or a video's cached still
 (`~/.cache/vesta/wallpaper/stills/<md5>.jpg`, made with ffmpeg; `""` until
 `stillReady(path)`).
 
+## Folder and favourites
+
+`WallpaperFolder` (`services/WallpaperFolder.qml`) lists the active profile's
+folder (`find -maxdepth 1`, hidden files and non-wallpapers skipped) into
+`items`: `{ path, name, mtime, size, kind }`, `kind` being `image`, `animated`
+or `video`, sorted by the `sort` setting. `error` is `missing` (no such
+folder), `empty` (no wallpapers) or `""`. It lists again when the active
+profile or its folder changes and whenever the picker opens (there is no file
+watch); a `sort` change only re-sorts. `favourites` is the part of `items` the
+active profile has hearted, in the same order.
+
+Colour order needs each file's average hue. While `sort` is `colour`, missing
+hues are worked out one file at a time in the background (`ffmpeg` scales the
+frame to 1x1) and the list re-sorts after they settle (300 ms), not on every
+file. They are kept in `~/.cache/vesta/wallpaper/hues.json`, keyed
+`path|mtime`; a file ffmpeg can't read is remembered too and not tried again
+until its mtime changes. Greys and files without a hue sort last.
+
 ## Settings
 
 `~/.config/vesta/wallpaper.json`, written with its defaults on first run.
@@ -48,6 +66,6 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 
 ## Uses
 
-`Wallpaper`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
+`Wallpaper`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
 the decisions are in `services/lib/wallpaper.js`, tested in
 `tests/tst_wallpaper.qml`.

@@ -14,6 +14,7 @@ Scope {
     readonly property var settings: WallpaperSettings
     readonly property var state: WallpaperState
     readonly property var wallpaper: Wallpaper
+    readonly property var folder: WallpaperFolder
 
     // A path, or a bare name inside the active profile's folder. "" for
     // anything that could leave that folder (a name with / or ..).
