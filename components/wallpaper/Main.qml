@@ -16,6 +16,8 @@ Scope {
     readonly property var wallpaper: Wallpaper
     readonly property var folder: WallpaperFolder
 
+    PickerWindow {}
+
     // A path, or a bare name inside the active profile's folder. "" for
     // anything that could leave that folder (a name with / or ..).
     function resolve(name: string): string {

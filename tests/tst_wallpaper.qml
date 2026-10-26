@@ -204,4 +204,9 @@ TestCase {
         compare(W.filterByName(items, "").length, 3);
         compare(W.filterByName(items, "zzz").length, 0);
     }
+    // Image sources: a path with #, ? or spaces must still name the file.
+    function test_fileUrl() {
+        compare(W.fileUrl("/home/u/a b/c#1?.png"), "file:///home/u/a%20b/c%231%3F.png");
+        compare(W.fileUrl(""), "");
+    }
 }

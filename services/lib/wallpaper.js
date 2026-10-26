@@ -126,6 +126,14 @@ function isAnimated(name) {
     return ext(name) === "gif";
 }
 
+// A file:// URL for an image source; each part encoded so #, ? and spaces
+// stay part of the name. "" stays "" (no image).
+function fileUrl(path) {
+    if (!path)
+        return "";
+    return "file://" + path.split("/").map(encodeURIComponent).join("/");
+}
+
 function isWallpaper(name) {
     return isVideo(name) || isAnimated(name) || ["jpg", "jpeg", "png", "webp", "bmp"].indexOf(ext(name)) >= 0;
 }

@@ -1,7 +1,6 @@
 # Wallpaper
 
-A wallpaper picker. This is the skeleton: settings, state and the open/close
-service exist, the window follows in later steps.
+A full-screen wallpaper picker.
 
 ```sh
 qs -c vesta ipc call wallpaper toggle
@@ -9,6 +8,59 @@ qs -c vesta ipc call wallpaper set <path or name in the active folder>
 qs -c vesta ipc call wallpaper random
 qs -c vesta ipc call wallpaper current
 ```
+
+## The picker
+
+`toggle` opens it over the whole focused screen (layer `vesta-wallpaper`, on
+the overlay layer, keyboard held exclusively while open). It opens on the
+wallpaper in use when that's in the list, else on the first one, and keeps
+the source between openings.
+
+- **Behind:** the middle wallpaper full-screen, drawn the way its Fit says and
+  dimmed 35 % (`Backdrop.qml`). The picker draws it itself: nothing is set
+  until Set. GIFs animate, videos show their still. A new one fades in over
+  the old once loaded; holding a key loads only the one stopped on. Closed,
+  it holds no picture.
+- **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
+  and the gear. Folder and Favourites work; Wallhaven and GitHub show dimmed
+  until those sources exist. The profile switch, search and gear do nothing
+  yet.
+- **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
+  setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
+  Only Flat exists so far, and any style draws as Flat: the middle card big,
+  two neighbours each side shrinking (×0.62, ×0.42) and fading. Each card is
+  the screen's shape and shows its whole picture fitted inside (a 512 px wide
+  preview), framed to the picture's own shape, with a "Video"/"GIF" badge and
+  "In use" on the wallpaper set now. Only cards within three of the middle
+  load a preview.
+- **Bottom** (`BottomBar.qml`): name, pixel size (once loaded), file size and
+  position; the heart; Fit; Keep (does nothing yet); Set. Hidden when there's
+  nothing to act on.
+- **Fit** (`FitMenu.qml`): Fill, Fit, Stretch, Center, remembered per
+  wallpaper (`WallpaperState.setFit`); the default one is marked. When the
+  `wallpaperCommand` has no `{fit}`, the menu says the choice only changes the
+  preview.
+- **Empty:** a missing folder, an empty one and no favourites each show a
+  short note (`EmptyNote.qml`) instead of the cards.
+- **Messages** (`Toast.qml`): a failed set shows the error for 4 s; a set
+  shows its name when `closeOnSet` is off.
+
+| Key | Does |
+|---|---|
+| `←` `→`, wheel, click a card | move |
+| `Home` / `End` | first / last |
+| `Enter`, click the middle card | Set |
+| `F` | favourite in the active profile |
+| `R` | jump to a random one |
+| `Tab` / `Shift+Tab` | next / previous source |
+| `/` | the search field (Esc leaves it) |
+| `K` / `P` | Keep / profiles (not yet) |
+| `?` | the keys |
+| `Esc` | close the Fit menu or keys first, else the picker |
+
+While the search field has the focus, every key is the field's. With the Fit
+menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
+speed setting and not at all with Reduce motion.
 
 ## Setting a wallpaper
 
@@ -68,4 +120,5 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 
 `Wallpaper`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
 the decisions are in `services/lib/wallpaper.js`, tested in
-`tests/tst_wallpaper.qml`.
+`tests/tst_wallpaper.qml`; card placement in `services/lib/carousel.js`
+(`tests/tst_carousel.qml`); file sizes from `units.js`.

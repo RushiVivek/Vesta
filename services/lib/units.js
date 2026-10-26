@@ -20,3 +20,18 @@ function duration(seconds) {
     const m = minutes % 60;
     return h > 0 ? h + " h " + m + " m" : m + " m";
 }
+
+// A file size as "512 B" / "4.2 MB" / "37 MB" (1024-based); "" for nonsense.
+function fileSize(bytes) {
+    let n = Number(bytes);
+    if (!isFinite(n) || n < 0)
+        return "";
+    const names = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    while (n >= 1024 && i < names.length - 1) {
+        n /= 1024;
+        i++;
+    }
+    const shown = i > 0 && n < 10 ? Math.round(n * 10) / 10 : Math.round(n);
+    return shown + " " + names[i];
+}
