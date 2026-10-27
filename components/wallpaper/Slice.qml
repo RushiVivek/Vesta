@@ -6,8 +6,8 @@ import qs.services
 import "../../services/lib/carousel.js" as C
 
 // One wallpaper in the Slices style: a tall slanted strip. The row of slices
-// is centred; the middle one is wide and shows its whole picture, the others
-// are narrow strips showing the middle part of theirs, and can be clicked.
+// is centred; the middle one is wide, the others narrow and clickable; each
+// fills its slant with a crop of its picture.
 // The slant is a Shape mask on a layer, which stays crisp at any size.
 Item {
     id: root
@@ -74,15 +74,14 @@ Item {
             color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)
         }
 
-        // The whole picture inside the slant when open; the middle part
-        // of it, filling the strip, when narrow.
+        // Slices are parts of wallpapers: every slice, the open one too,
+        // fills its slanted shape and crops the rest. (Wide enough a source
+        // that the open slice isn't soft.)
         Image {
-            x: root.middle ? root.slant : 0
-            width: root.middle ? parent.width - 2 * root.slant : parent.width
-            height: parent.height
+            anchors.fill: parent
             source: picture.url
-            sourceSize.width: 512
-            fillMode: root.middle ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+            sourceSize.width: 768
+            fillMode: Image.PreserveAspectCrop
             asynchronous: true
             opacity: status === Image.Ready ? 1 : 0
             Behavior on opacity {

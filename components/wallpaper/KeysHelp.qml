@@ -20,6 +20,7 @@ Rectangle {
         ["F5", "GitHub: list the repo again"],
         ["/", "Search"],
         ["Tab", "Next source (Shift+Tab: back)"],
+        ["H", "Hide everything but the wallpaper (H or Esc: back)"],
         ["?", "These keys"],
         ["Esc", "Close a menu or search, else the picker"]
     ]

@@ -88,8 +88,9 @@ it, else goes to its first. The window stays on the monitor it opened on.
   on a curve, tilted; Deck stacks and fans them behind, dimmed (values from
   the approved mockup, scaled to the card width). Any other value draws Flat.
   Slices (`Slice.qml`) is its own shape: 7 slanted strips across twice the
-  card width, the middle one wide with its whole picture, the others narrow
-  middle crops you can click; the slant is a Shape mask on a layer. Each card is
+  card width, the middle one wide, the others narrow ones you can click;
+  every slice fills its slanted shape and crops (they're parts of
+  wallpapers); the slant is a Shape mask on a layer. Each card is
   the screen's shape and shows its whole picture fitted inside (a 512 px wide
   preview), framed to the picture's own shape, with a "Video"/"GIF" badge and
   "In use" on the wallpaper set now. Cards exist only for what the style
@@ -127,8 +128,9 @@ it, else goes to its first. The window stays on the monitor it opened on.
 | `P` | the profile list |
 | `G` / `C` | GitHub: the repo list / the folder list |
 | `F5` | GitHub: list the repo again |
+| `H`, the eye button | hide everything but the wallpaper, undimmed, to see it as it would be set; every key above still works, and `H`, `Esc` or a click brings the rest back |
 | `?` | the keys (any key closes it) |
-| `Esc` | close an open list, the Fit menu or the keys first, else the picker (in the settings view: back) |
+| `Esc` | show a hidden picker, else close an open list, the Fit menu or the keys first, else the picker (in the settings view: back) |
 
 While the search field has the focus, every key is the field's. While the
 keys list is open, any key only closes it. With the Fit

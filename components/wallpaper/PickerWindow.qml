@@ -328,6 +328,18 @@ PanelWindow {
     property bool repoOpen: false
     property bool folderOpen: false
     property bool helpOpen: false
+    // H: everything but the wallpaper hidden, undimmed, to see it as it would
+    // be set. The keys still work; H, Esc or a click brings the rest back.
+    property bool uiHidden: false
+    readonly property bool chrome: browsing && !uiHidden
+
+    function toggleUi() {
+        closeMenus();
+        fitOpen = false;
+        helpOpen = false;
+        uiHidden = !uiHidden;
+        takeKeys();
+    }
 
     // Each opening starts on the wallpaper in use when it's in the list,
     // else on the first one.
@@ -339,6 +351,7 @@ PanelWindow {
                 return;
             root.closeMenus();
             root.helpOpen = false;
+            root.uiHidden = false;
             root.index = 0;
             root.wanted = Wallpaper.current;
             root.follow();
@@ -352,6 +365,7 @@ PanelWindow {
         function onViewChanged(): void {
             root.closeMenus();
             root.helpOpen = false;
+            root.uiHidden = false;
             if (!root.browsing) {
                 root.wallhavenSeen = root.wallhavenKey();
             } else if (Wallhaven.started && root.wallhavenKey() !== root.wallhavenSeen) {
@@ -449,6 +463,7 @@ PanelWindow {
                 // no full-size picture stays in memory.
                 path: !linger.active ? "" : root.item ? root.item.path : root.source === "wallhaven" || root.source === "github" ? "" : Wallpaper.current
                 fit: root.item ? root.fit : "fill"
+                dim: root.uiHidden ? 0 : 0.35
             }
 
             // The wheel and clicks on the empty backdrop.
@@ -456,6 +471,10 @@ PanelWindow {
                 anchors.fill: parent
                 property real wheel: 0
                 onClicked: {
+                    if (root.uiHidden) {
+                        root.toggleUi();
+                        return;
+                    }
                     root.closeMenus();
                     root.helpOpen = false;
                     root.takeKeys();
@@ -472,7 +491,7 @@ PanelWindow {
 
             TopBar {
                 id: topBar
-                visible: root.browsing
+                visible: root.chrome
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
                 anchors.topMargin: 24
@@ -501,7 +520,7 @@ PanelWindow {
             // width so two neighbours show on each side.
             Item {
                 id: stage
-                visible: root.browsing
+                visible: root.chrome
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: topBar.bottom
@@ -567,7 +586,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: topBar.bottom
                 anchors.topMargin: 8
-                visible: root.source === "github" && GithubWallpapers.truncated
+                visible: root.chrome && root.source === "github" && GithubWallpapers.truncated
                 text: "This repo is too big to list fully"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
@@ -589,7 +608,7 @@ PanelWindow {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 28
                 // Nothing to act on: no bar of greyed-out buttons.
-                visible: root.browsing && root.item !== null
+                visible: root.chrome && root.item !== null
                 item: root.item
                 resolution: root.item?.remote ? root.item.resolution.replace("x", "×") : backdrop.resolution
                 position: root.index + 1
@@ -611,9 +630,22 @@ PanelWindow {
                 onSetClicked: root.setCurrent()
             }
 
+            // Hide everything but the wallpaper (H), beside the keys button.
+            PillButton {
+                visible: root.chrome
+                anchors.right: keysButton.left
+                anchors.rightMargin: 8
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 36
+                icon: String.fromCodePoint(0xF0209)
+                label: "H"
+                onClicked: root.toggleUi()
+            }
+
             // The keys, at the bottom right, for anyone who doesn't know ?.
             PillButton {
-                visible: root.browsing
+                id: keysButton
+                visible: root.chrome
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 28
@@ -788,11 +820,18 @@ PanelWindow {
                 menu.accept();
             return;
         }
+        // Keys that open something on screen bring the rest back, then act.
+        if (uiHidden && [Qt.Key_Question, Qt.Key_Slash, Qt.Key_K, Qt.Key_P, Qt.Key_G, Qt.Key_C].indexOf(k) >= 0)
+            uiHidden = false;
         if (k === Qt.Key_Escape) {
-            if (fitOpen)
+            if (uiHidden)
+                toggleUi();
+            else if (fitOpen)
                 fitOpen = false;
             else
                 WallpaperPanel.close();
+        } else if (k === Qt.Key_H) {
+            toggleUi();
         } else if (k === Qt.Key_Question) {
             helpOpen = !helpOpen;
         } else if (fitOpen && (k === Qt.Key_Up || k === Qt.Key_Down)) {
