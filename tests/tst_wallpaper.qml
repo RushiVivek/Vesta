@@ -139,7 +139,9 @@ TestCase {
         verify(u.indexOf("page=1") >= 0);
         u = W.wallhavenUrl(f, "KEY", "", 2, "abc");
         verify(u.indexOf("purity=111") >= 0);
-        verify(u.indexOf("apikey=KEY") >= 0);
+        // The key goes in a header, never in the address.
+        verify(u.indexOf("apikey") < 0);
+        verify(u.indexOf("KEY") < 0);
         verify(u.indexOf("seed=abc") >= 0);
         verify(u.indexOf("q=") < 0);
         u = W.wallhavenUrl(wh(), "", "", 2, "abc");

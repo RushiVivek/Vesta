@@ -73,9 +73,17 @@ Singleton {
     function launch(r: var) {
         job = r;
         pending = null;
-        const url = W.wallhavenUrl(WallpaperSettings.s.wallhaven, WallpaperSettings.s.wallhavenApiKey, r.query, r.page, seed);
-        fetcher.command = ["curl", "-fsS", "--max-time", "20", "--url", url];
+        const key = WallpaperSettings.s.wallhavenApiKey.trim();
+        const url = W.wallhavenUrl(WallpaperSettings.s.wallhaven, key, r.query, r.page, seed);
+        // The key goes to curl on stdin as an X-API-Key header, never on the
+        // command line, where `ps` would show it.
+        fetcher.command = ["curl", "-fsS", "--max-time", "20"].concat(key !== "" ? ["-K", "-"] : [], ["--url", url]);
+        fetcher.stdinEnabled = key !== "";
         fetcher.running = true;
+        if (key !== "") {
+            fetcher.write('header = "X-API-Key: ' + key.replace(/[\\"\n\r]/g, "") + '"\n');
+            fetcher.stdinEnabled = false;
+        }
     }
 
     // Names are plain file names, or the item is dropped.

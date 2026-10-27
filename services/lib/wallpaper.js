@@ -241,6 +241,8 @@ function nextSource(sources, cur, step) {
 }
 
 // ── Wallhaven ──
+// The search address. The API key itself is never in it (it is sent as a
+// header); only whether there is one: without, purity is SFW only.
 function wallhavenUrl(filters, apiKey, query, page, seed) {
     const key = (apiKey || "").trim();
     const p = [];
@@ -258,8 +260,6 @@ function wallhavenUrl(filters, apiKey, query, page, seed) {
     if (filters.sorting === "random" && page > 1 && seed)
         p.push("seed=" + encodeURIComponent(seed));
     p.push("page=" + page);
-    if (key !== "")
-        p.push("apikey=" + encodeURIComponent(key));
     return "https://wallhaven.cc/api/v1/search?" + p.join("&");
 }
 
