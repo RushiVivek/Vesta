@@ -177,11 +177,16 @@ PanelWindow {
         Wallhaven.search(Wallhaven.query);
     }
 
-    // A switch of profile brings its own filters.
+    // A switch of profile brings its own filters (closed, a hand edit of the
+    // profile waits for the next opening).
     onProfileChanged: {
-        if (browsing)
+        if (WallpaperPanel.open && browsing)
             refreshWallhaven();
     }
+
+    // ← or → held down (auto-repeating): the backdrop shows only the small
+    // pictures until it's let go.
+    property bool holding: false
 
     // ── profiles and keep ──
 
@@ -372,8 +377,12 @@ PanelWindow {
         target: WallpaperPanel
 
         function onOpenChanged(): void {
+            root.holding = false;
             if (!WallpaperPanel.open)
                 return;
+            // The profile (or its filters) may have changed while closed.
+            if (root.browsing)
+                root.refreshWallhaven();
             root.closeMenus();
             root.helpOpen = false;
             root.uiHidden = false;
@@ -476,6 +485,11 @@ PanelWindow {
             focus: true
 
             Keys.onPressed: event => root.key(event)
+            // The held arrow let go: the one landed on loads.
+            Keys.onReleased: event => {
+                if (!event.isAutoRepeat && (event.key === Qt.Key_Left || event.key === Qt.Key_Right))
+                    root.holding = false;
+            }
 
             Backdrop {
                 id: backdrop
@@ -492,6 +506,9 @@ PanelWindow {
                 fit: root.item ? root.fit : "fill"
                 dim: root.uiHidden ? 0 : 0.35
                 quick: root.uiHidden
+                holding: root.holding
+                // What the cards load theirs at (Slice.qml / Card.qml).
+                lowWidth: WallpaperSettings.s.style === "slices" ? 768 : 512
             }
 
             // The wheel and clicks on the empty backdrop.
@@ -866,10 +883,10 @@ PanelWindow {
             fitMenu.step(k === Qt.Key_Up ? -1 : 1);
         } else if (fitOpen && (k === Qt.Key_Return || k === Qt.Key_Enter)) {
             fitOpen = false;
-        } else if (k === Qt.Key_Left) {
-            move(-1);
-        } else if (k === Qt.Key_Right) {
-            move(1);
+        } else if (k === Qt.Key_Left || k === Qt.Key_Right) {
+            // Set before the move, so the backdrop knows not to load.
+            holding = event.isAutoRepeat;
+            move(k === Qt.Key_Left ? -1 : 1);
         } else if (k === Qt.Key_Home) {
             go(0);
         } else if (k === Qt.Key_End) {

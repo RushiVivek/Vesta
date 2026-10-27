@@ -74,16 +74,18 @@ it, else goes to its first. The window stays on the monitor it opened on.
   dimmed 35 % (`Backdrop.qml`). The picker draws it itself: nothing is set
   until Set. GIFs and animated WebPs animate (every WebP goes through
   `AnimatedImage`; the badge stays GIF-only), videos show their still. A new one fades in over
-  the old once loaded; holding a key loads only the one stopped on (after a
-  90 ms settle). A Wallhaven or GitHub one shows its small picture (the
-  card's: the thumbnail, or the GitHub preview) full-screen at once, drawn
-  with the same Fit (for Center at the size the full picture will have,
-  `resolution` / device pixel ratio, so the framing doesn't jump; a GitHub
-  one, whose size isn't known, is drawn like Fill until then), and the full
-  picture fades in over it when loaded. With the picker hidden (`H`) there
-  is no settle (each new one takes the loading layer over at once, so an
-  earlier one still loading is dropped, never queued) and the fade is 80 ms
-  instead of 220 (none with Reduce motion). Closed, it holds no picture.
+  the old once loaded, after a 90 ms settle. While `←`/`→` is held down
+  (auto-repeating) no full picture loads at all; the one landed on loads
+  when the key is let go. A Wallhaven or GitHub one shows its small picture
+  (the card's, at the width the style's cards load it, so it comes from
+  the same cache: the thumbnail, or the GitHub preview) full-screen at once,
+  held key or not, drawn with the same Fit (for Center stretched to the
+  size the full picture will have, `resolution` / device pixel ratio, so
+  the framing doesn't jump; when that size isn't known, as for every GitHub
+  one, it is drawn like Fill, cropped, never out of shape), and the full
+  picture fades in over it when loaded. With the picker hidden (`H`) a
+  single press loads at once (no settle) and the fade is 80 ms instead of
+  220 (none with Reduce motion). Closed, it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
   and the gear. All four sources work. The profile switch opens the profile
   list; search runs on Enter for Wallhaven and GitHub (the other sources
@@ -156,7 +158,8 @@ previous / next profile the same way (wrapping round) and say "Profile:
 own style, mini strip, sort, default fit, Wallhaven filters and GitHub repos
 (see Settings), so all of these change with it: the Wallhaven results search
 again when the new profile's filters differ (at once if Wallhaven is
-showing, else when it is next picked), and the GitHub repo goes back to the
+showing, else when it is next picked; a hand edit while the picker is
+closed, on the next opening), and the GitHub repo goes back to the
 new profile's first when it doesn't have the chosen one. `K` or Keep copies the
 middle wallpaper into another profile: with one other profile it goes
 straight there, with more `KeepMenu` lists them (same keys), with none a toast

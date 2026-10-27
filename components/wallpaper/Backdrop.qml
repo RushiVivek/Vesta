@@ -24,6 +24,12 @@ Rectangle {
     // Quick (the picker hidden, only the wallpaper to look at): loads at once
     // and fades fast.
     property bool quick: false
+    // An arrow key held down (auto-repeating): no full picture loads, only
+    // the small ones show; the one landed on loads when it's let go.
+    property bool holding: false
+    // The width the cards load their small pictures at, so the backdrop's
+    // copy of one is the card's (no second download).
+    property int lowWidth: 512
     readonly property int fade: Settings.reduceMotion ? 0 : (quick ? 80 : 220) / Settings.motionSpeed
     // "3840×2160" once the wallpaper showing has loaded, else "".
     readonly property string resolution: {
@@ -38,18 +44,23 @@ Rectangle {
     // Which of the two layers is in front.
     property int front: 0
 
-    // Holding a key flips through many: only the one stopped on loads. The
-    // first picture after opening loads at once, and so does every one when
-    // quick: each new one takes the loading layer over, so an earlier one
-    // still loading is dropped, never queued.
+    // Holding a key flips through many: only the one stopped on loads (after
+    // the settle, or when the held key is let go). The first picture after
+    // opening loads at once, and so does every single press when quick.
     onPathChanged: {
         const f = layers.itemAt(front);
-        if (quick || (f && f.path === "")) {
+        if (holding && path !== "") {
+            settle.stop();
+        } else if (quick || (f && f.path === "")) {
             settle.stop();
             load();
         } else {
             settle.restart();
         }
+    }
+    onHoldingChanged: {
+        if (!holding)
+            load();
     }
     Timer {
         id: settle
@@ -193,10 +204,13 @@ Rectangle {
             anchors.centerIn: parent
             // The card's size, so the card's copy is used.
             source: lowPicture.url
-            sourceSize.width: 512
+            sourceSize.width: root.lowWidth
             asynchronous: true
             smooth: true
-            fillMode: root.fit === "center" ? Image.Stretch : root.fillMode
+            // Center with the full size known: stretched to it (the shapes
+            // agree); unknown: like Fill (root.fillMode for center), never
+            // pulled out of shape.
+            fillMode: root.fit === "center" && parent.size ? Image.Stretch : root.fillMode
             width: root.fit === "center" && parent.size ? parent.size.w : root.width
             height: root.fit === "center" && parent.size ? parent.size.h : root.height
         }

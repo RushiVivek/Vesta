@@ -28,7 +28,8 @@ Item {
     readonly property bool middle: d === 0
     // Slices past the last one shown wait just outside the row, unseen.
     readonly property bool shown: Math.abs(d) <= reach
-    readonly property var cell: C.slices(count, total, reach)[Math.max(0, Math.min(count - 1, d + reach))]
+    // (Briefly none while the style changes and the slices go away.)
+    readonly property var cell: C.slices(count, total, reach)[Math.max(0, Math.min(count - 1, d + reach))] ?? ({ x: 0, width: 0 })
 
     width: cell.width + slant
     height: cardH

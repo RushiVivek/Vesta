@@ -144,7 +144,9 @@ function forDisk(s) {
 
 // The file after `change` ({ key: value }) to the cleaned settings `s`. A
 // per-profile key goes to the active profile (the new one, when the change
-// switches profile too); the rest to the top.
+// switches profile too); the rest to the top. A `profiles` change should
+// carry whole entries: a missing or partial `settings` has its gaps filled
+// from the active profile's values, not that profile's own.
 function applyChange(s, change) {
     const next = copy(s);
     for (const k in change) {
