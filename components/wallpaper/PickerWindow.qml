@@ -15,11 +15,10 @@ PanelWindow {
 
     // ── what's shown ──
 
-    // Folder, Favourites and Wallhaven for now; GitHub joins later.
-    readonly property var enabledSources: ["folder", "favourites", "wallhaven"]
+    readonly property var enabledSources: ["folder", "favourites", "wallhaven", "github"]
     // Kept between openings.
     property string source: "folder"
-    readonly property var items: source === "favourites" ? WallpaperFolder.favourites : source === "wallhaven" ? Wallhaven.items : WallpaperFolder.items
+    readonly property var items: source === "favourites" ? WallpaperFolder.favourites : source === "wallhaven" ? Wallhaven.items : source === "github" ? GithubWallpapers.items : WallpaperFolder.items
     property int index: 0
     readonly property var item: items.length > 0 ? items[Math.max(0, Math.min(index, items.length - 1))] : null
     readonly property string profile: WallpaperSettings.s.activeProfile
@@ -158,6 +157,8 @@ PanelWindow {
             return;
         fitOpen = false;
         profileOpen = false;
+        repoOpen = false;
+        folderOpen = false;
         if (keepTargets.length === 0) {
             keepOpen = false;
             toast.show("Add another profile in settings to keep wallpapers there", false);
@@ -181,6 +182,8 @@ PanelWindow {
     function profiles() {
         fitOpen = false;
         keepOpen = false;
+        repoOpen = false;
+        folderOpen = false;
         profileOpen = !profileOpen;
     }
 
@@ -202,16 +205,75 @@ PanelWindow {
         fitOpen = false;
         keepOpen = false;
         profileOpen = false;
+        repoOpen = false;
+        folderOpen = false;
     }
 
-    // Search runs on Enter; only Wallhaven has anything to search.
+    // Search runs on Enter; Wallhaven and GitHub have something to search.
     function runSearch(text: string) {
-        if (source !== "wallhaven")
+        if (source !== "wallhaven" && source !== "github")
             return;
         wanted = "";
         index = 0;
-        Wallhaven.search(text);
+        if (source === "github")
+            GithubWallpapers.query = text;
+        else
+            Wallhaven.search(text);
     }
+
+    // ── GitHub ──
+
+    // True when the chosen repo has no list yet (nothing is asked for on its
+    // own; the user presses refresh).
+    readonly property bool needsRefresh: source === "github" && GithubWallpapers.repo !== "" && GithubWallpapers.list === null
+
+    function refreshRepo() {
+        if (source === "github")
+            GithubWallpapers.refresh(GithubWallpapers.repo);
+    }
+
+    // The repo list opens when there is a choice to make.
+    function repos() {
+        if (source !== "github" || GithubWallpapers.entries.length < 2)
+            return;
+        fitOpen = false;
+        keepOpen = false;
+        profileOpen = false;
+        folderOpen = false;
+        repoOpen = !repoOpen;
+    }
+
+    function folders() {
+        if (source !== "github" || GithubWallpapers.folders.length === 0)
+            return;
+        fitOpen = false;
+        keepOpen = false;
+        profileOpen = false;
+        repoOpen = false;
+        folderOpen = !folderOpen;
+    }
+
+    function pickRepo(name: string) {
+        repoOpen = false;
+        if (name === GithubWallpapers.repo)
+            return;
+        wanted = "";
+        index = 0;
+        GithubWallpapers.pickRepo(name);
+    }
+
+    function pickFolder(name: string) {
+        folderOpen = false;
+        // The first entry stands for every folder.
+        const f = name === allFolders ? "" : name;
+        if (f === GithubWallpapers.shownFolder)
+            return;
+        wanted = "";
+        index = 0;
+        GithubWallpapers.folder = f;
+    }
+
+    readonly property string allFolders: "All folders"
 
     // The settings view. Arrives in Task 10.
     function openSettings() {
@@ -227,6 +289,8 @@ PanelWindow {
     property bool fitOpen: false
     property bool keepOpen: false
     property bool profileOpen: false
+    property bool repoOpen: false
+    property bool folderOpen: false
     property bool helpOpen: false
 
     // Each opening starts on the wallpaper in use when it's in the list,
@@ -263,6 +327,17 @@ PanelWindow {
             // With closeOnSet the picker is closing anyway.
             if (WallpaperPanel.open && !WallpaperSettings.s.closeOnSet)
                 toast.show("Set " + path.slice(path.lastIndexOf("/") + 1), false);
+        }
+    }
+
+    // A refresh that fails, said once; with nothing listed the empty note
+    // says it instead.
+    Connections {
+        target: GithubWallpapers
+
+        function onFailed(message: string): void {
+            if (WallpaperPanel.open && root.source === "github" && root.items.length > 0)
+                toast.show(message, true);
         }
     }
 
@@ -319,7 +394,7 @@ PanelWindow {
                 anchors.fill: parent
                 // Nothing to show: the wallpaper in use. Closed: nothing, so
                 // no full-size picture stays in memory.
-                path: !linger.active ? "" : root.item ? root.item.path : root.source === "wallhaven" ? "" : Wallpaper.current
+                path: !linger.active ? "" : root.item ? root.item.path : root.source === "wallhaven" || root.source === "github" ? "" : Wallpaper.current
                 fit: root.item ? root.fit : "fill"
             }
 
@@ -351,6 +426,16 @@ PanelWindow {
                 profileOpen: root.profileOpen
                 source: root.source
                 enabledSources: root.enabledSources
+                repoName: GithubWallpapers.repo
+                repoCount: GithubWallpapers.entries.length
+                folderName: GithubWallpapers.shownFolder === "" ? root.allFolders : GithubWallpapers.shownFolder
+                hasFolders: GithubWallpapers.folders.length > 0
+                repoOpen: root.repoOpen
+                folderOpen: root.folderOpen
+                refreshing: GithubWallpapers.refreshing !== ""
+                onRepoClicked: root.repos()
+                onFolderClicked: root.folders()
+                onRefreshClicked: root.refreshRepo()
                 onProfileClicked: root.profiles()
                 onSourcePicked: id => root.pickSource(id)
                 onSearchRun: text => root.runSearch(text)
@@ -406,13 +491,30 @@ PanelWindow {
                 EmptyNote {
                     anchors.centerIn: parent
                     readonly property bool wh: root.source === "wallhaven"
-                    visible: root.items.length === 0 && (wh || root.source === "favourites" || WallpaperFolder.error !== "")
-                    icon: String.fromCodePoint(wh ? (Wallhaven.error !== "" ? 0xF0976 : 0xF059F) : root.source === "favourites" ? 0xF02D5 : WallpaperFolder.error === "missing" ? 0xF0256 : 0xF024B)
-                    title: wh ? (Wallhaven.error !== "" ? Wallhaven.error : Wallhaven.loading ? "Loading..." : "Nothing found")
+                    readonly property bool gh: root.source === "github"
+                    visible: root.items.length === 0 && (wh || gh || root.source === "favourites" || WallpaperFolder.error !== "")
+                    icon: gh ? String.fromCodePoint(GithubWallpapers.error !== "" ? 0xF0976 : 0xF02A4) : String.fromCodePoint(wh ? (Wallhaven.error !== "" ? 0xF0976 : 0xF059F) : root.source === "favourites" ? 0xF02D5 : WallpaperFolder.error === "missing" ? 0xF0256 : 0xF024B)
+                    title: gh ? root.githubTitle()
+                        : wh ? (Wallhaven.error !== "" ? Wallhaven.error : Wallhaven.loading ? "Loading..." : "Nothing found")
                         : root.source === "favourites" ? "No favourites in this profile yet"
                         : WallpaperFolder.error === "missing" ? "This folder doesn't exist" : "No wallpapers here yet"
-                    detail: wh ? (Wallhaven.error !== "" ? "Folders and favourites still work." : "") : root.source === "favourites" ? "Press F on a wallpaper to add it here." : WallpaperSettings.activeFolder
+                    action: gh && root.githubCanRefresh() ? (GithubWallpapers.error !== "" ? "Try again" : "Refresh") : ""
+                    onActed: root.refreshRepo()
+                    detail: gh ? root.githubDetail()
+                        : wh ? (Wallhaven.error !== "" ? "Folders and favourites still work." : "") : root.source === "favourites" ? "Press F on a wallpaper to add it here." : WallpaperSettings.activeFolder
                 }
+            }
+
+            // A repo too big for GitHub's listing is shown part-way.
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: topBar.bottom
+                anchors.topMargin: 8
+                visible: root.source === "github" && GithubWallpapers.truncated
+                text: "This repo is too big to list fully"
+                color: Theme.subtext
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
             }
 
             Toast {
@@ -444,6 +546,8 @@ PanelWindow {
                 onFitClicked: {
                     root.keepOpen = false;
                     root.profileOpen = false;
+                    root.repoOpen = false;
+                    root.folderOpen = false;
                     root.fitOpen = !root.fitOpen;
                 }
                 onKeepClicked: root.keep()
@@ -488,6 +592,26 @@ PanelWindow {
                 onChosen: name => root.pickProfile(name)
             }
 
+            RepoMenu {
+                id: repoMenu
+                visible: root.repoOpen && root.source === "github"
+                names: GithubWallpapers.entries.map(e => e.repo)
+                marked: GithubWallpapers.repo
+                x: root.menuX(topBar.repoAnchor, width)
+                y: topBar.y + topBar.height + 8
+                onChosen: name => root.pickRepo(name)
+            }
+
+            FolderMenu {
+                id: folderMenu
+                visible: root.folderOpen && root.source === "github"
+                names: [root.allFolders].concat(GithubWallpapers.folders)
+                marked: GithubWallpapers.shownFolder === "" ? root.allFolders : GithubWallpapers.shownFolder
+                x: root.menuX(topBar.folderAnchor, width)
+                y: topBar.y + topBar.height + 8
+                onChosen: name => root.pickFolder(name)
+            }
+
             KeepMenu {
                 id: keepMenu
                 visible: root.keepOpen && root.item !== null
@@ -521,6 +645,41 @@ PanelWindow {
         }
     }
 
+    // Where a menu opens: centred under its button, kept on screen.
+    function menuX(anchor: Item, w: real): real {
+        // Named so the binding follows the bar's layout.
+        topBar.x + topBar.width;
+        const p = anchor.mapToItem(keys, anchor.width / 2, 0);
+        return Math.max(16, Math.min(keys.width - w - 16, p.x - w / 2));
+    }
+
+    // What the empty note says for GitHub.
+    function githubTitle(): string {
+        const g = GithubWallpapers;
+        if (g.entries.length === 0)
+            return "No GitHub repos yet";
+        if (g.refreshing !== "")
+            return "Listing " + g.repo + "...";
+        if (g.error !== "")
+            return g.error;
+        if (g.list === null)
+            return "Refresh to list this repo";
+        return g.query.trim() !== "" ? "Nothing found" : "No wallpapers in this folder";
+    }
+
+    function githubDetail(): string {
+        const g = GithubWallpapers;
+        if (g.entries.length === 0)
+            return "Add owner/repo to githubRepos in wallpaper.json.";
+        if (g.list === null && g.refreshing === "" && g.error === "")
+            return g.repo + "  ·  one request to GitHub, then it's kept";
+        return "";
+    }
+
+    function githubCanRefresh(): bool {
+        return GithubWallpapers.repo !== "" && GithubWallpapers.refreshing === "" && GithubWallpapers.list === null;
+    }
+
     // ── keys ──
 
     function key(event: var) {
@@ -539,7 +698,7 @@ PanelWindow {
         }
         // An open list takes the keys: arrows and Enter are its, Esc puts it
         // away, the rest (letters included) does nothing.
-        const menu = profileOpen ? profileMenu : keepOpen ? keepMenu : null;
+        const menu = profileOpen ? profileMenu : keepOpen ? keepMenu : repoOpen ? repoMenu : folderOpen ? folderMenu : null;
         if (menu) {
             if (k === Qt.Key_Escape)
                 closeMenus();
@@ -569,7 +728,10 @@ PanelWindow {
         } else if (k === Qt.Key_End) {
             go(items.length - 1);
         } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
-            setCurrent();
+            if (needsRefresh)
+                refreshRepo();
+            else
+                setCurrent();
         } else if (k === Qt.Key_Tab) {
             nextSource(1);
         } else if (k === Qt.Key_Backtab) {
@@ -586,6 +748,12 @@ PanelWindow {
             keep();
         } else if (k === Qt.Key_P) {
             profiles();
+        } else if (k === Qt.Key_G) {
+            repos();
+        } else if (k === Qt.Key_C) {
+            folders();
+        } else if (k === Qt.Key_F5) {
+            refreshRepo();
         } else {
             event.accepted = false;
         }

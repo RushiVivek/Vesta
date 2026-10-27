@@ -17,6 +17,16 @@ Rectangle {
     // Up/Down from the window.
     function step(by: int) {
         selected = Math.max(0, Math.min(names.length - 1, selected + by));
+        keepInView();
+    }
+
+    // A long list scrolls: the selected row stays in view.
+    function keepInView() {
+        const top = heading.height + selected * 40;
+        if (top < flick.contentY)
+            flick.contentY = top - heading.height;
+        else if (top + 40 > flick.contentY + flick.height)
+            flick.contentY = top + 40 - flick.height;
     }
 
     // Enter from the window.
@@ -27,12 +37,17 @@ Rectangle {
 
     // Opens on the marked one, else the first.
     onVisibleChanged: {
-        if (visible)
+        if (visible) {
             selected = Math.max(0, names.indexOf(marked));
+            flick.contentY = 0;
+            keepInView();
+        }
     }
 
     width: 280
-    implicitHeight: column.implicitHeight + 12
+    // Taller than this scrolls.
+    property real maxHeight: 520
+    implicitHeight: Math.min(column.implicitHeight + 12, maxHeight)
     radius: 16
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.94)
     border.width: 1
@@ -43,71 +58,78 @@ Rectangle {
         anchors.fill: parent
     }
 
-    Column {
-        id: column
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+    Flickable {
+        id: flick
+        anchors.fill: parent
         anchors.margins: 6
+        contentHeight: column.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
 
-        Text {
-            width: column.width
-            topPadding: 6
-            bottomPadding: 6
-            leftPadding: 14
-            text: root.title
-            color: Theme.subtext
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-        }
+        Column {
+            id: column
+            width: flick.width
 
-        Repeater {
-            model: root.names
-
-            Rectangle {
-                id: row
-
-                required property string modelData
-                required property int index
-                readonly property bool on: root.selected === index
-
+            Text {
+                id: heading
                 width: column.width
-                height: 40
-                radius: 11
-                color: on ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18) : hover.containsMouse ? Theme.surface : "transparent"
+                topPadding: 6
+                bottomPadding: 6
+                leftPadding: 14
+                text: root.title
+                color: Theme.subtext
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.right: tick.left
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData
-                    elide: Text.ElideRight
-                    color: row.on ? Theme.accent : Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                }
+            Repeater {
+                model: root.names
 
-                Text {
-                    id: tick
-                    anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: row.modelData === root.marked
-                    text: String.fromCodePoint(0xF012C)
-                    color: Theme.accent
-                    font.family: Theme.iconFont
-                    font.pixelSize: 18
-                }
+                Rectangle {
+                    id: row
 
-                MouseArea {
-                    id: hover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.chosen(row.modelData)
+                    required property string modelData
+                    required property int index
+                    readonly property bool on: root.selected === index
+
+                    width: column.width
+                    height: 40
+                    radius: 11
+                    color: on ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18) : hover.containsMouse ? Theme.surface : "transparent"
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
+                        anchors.right: tick.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.modelData
+                        elide: Text.ElideRight
+                        color: row.on ? Theme.accent : Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                    }
+
+                    Text {
+                        id: tick
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: row.modelData === root.marked
+                        text: String.fromCodePoint(0xF012C)
+                        color: Theme.accent
+                        font.family: Theme.iconFont
+                        font.pixelSize: 18
+                    }
+
+                    MouseArea {
+                        id: hover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.chosen(row.modelData)
+                    }
                 }
             }
         }

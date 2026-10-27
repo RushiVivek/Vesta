@@ -25,10 +25,10 @@ it, else goes to its first. The window stays on the monitor it opened on.
   the old once loaded; holding a key loads only the one stopped on. Closed,
   it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
-  and the gear. Folder, Favourites and Wallhaven work; GitHub shows dimmed
-  until it exists. The profile switch opens the profile list; search runs on
-  Enter for Wallhaven only (the other sources ignore it); the gear does
-  nothing yet.
+  and the gear. All four sources work. The profile switch opens the profile
+  list; search runs on Enter for Wallhaven and GitHub (the other sources
+  ignore it); the gear does nothing yet. On the GitHub tab a bar of choosers
+  joins the row: the repo (only with more than one), the folder and refresh.
 - **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
   setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
   Flat: the middle card big, two neighbours each side shrinking (×0.62,
@@ -120,6 +120,54 @@ into place: a file that appeared meanwhile is never overwritten, and the temp
 is removed on any failure. `kept(name, profile)` follows a success; "Already
 kept in X" comes as `failed`. One keep runs at a time.
 
+## GitHub
+
+`GithubWallpapers` (`services/GithubWallpapers.qml`) lists the repos in
+`githubRepos` (`[{ repo: "owner/repo", folder: "" }]`; the first entry of a
+repo name counts). Nothing is ever asked of GitHub by itself: a repo's list
+is read only by `refresh(repo)`, one `curl -fsS --max-time 30 --url
+<git/trees/HEAD?recursive=1>`, from the refresh button, `F5`, or `Enter` /
+the button on the "Refresh to list this repo" note shown while a repo has no
+list. With a `githubToken` the `Authorization: Bearer` header goes to curl on
+stdin (`-K -`), never on the command line. The reply is parsed by
+`W.parseGithubTree(text, pin, repo)` and saved, with the pin and the time, in
+`<cache>/wallpaper/github/<owner>__<repo>.json`, only on success; a failed
+refresh leaves the old file and list. A cache made for another pin is
+ignored. curl's `-f` hides the body, so its status picks the message: 403 or
+429 "GitHub's hourly limit is used up — try later or add a token in
+settings", 404 "Repo not found: owner/repo", 401 "GitHub didn't accept the
+token in settings", no reply "Couldn't reach GitHub", anything else "GitHub
+sent something unexpected". With no list the message is the empty note (with
+"Try again"); with one it is a toast. A `truncated` tree shows "This repo is
+too big to list fully" under the top bar.
+
+`items` is the chosen folder of the chosen repo (the folder list is the
+repo's top-level folders, or the pin's subfolders; "All folders" is every
+file), or, while the search field holds text (run on Enter), every file of
+the repo whose name or folder matches (`W.filterByName`). An item is
+`{ path, url, name, folder, kind, remote: "github", size: 0, resolution: "" }`;
+`path` and `url` are the raw address (`W.rawUrl`), `name` the file's basename,
+so the picker, Set, `F` and Keep treat it like a Wallhaven item (download
+into the active folder on demand, fit kept until then).
+
+Choosers: `G` opens the repo list, `C` the folder list (also clickable;
+`RepoMenu.qml` and `FolderMenu.qml`, thin wrappers of `ListMenu.qml`, which
+scrolls when taller than 520 px). Picking a repo clears the folder.
+
+**Previews.** GitHub has no thumbnails. `Picture.qml` recognises a raw
+address and shows `previewOf(url)`, `<cache>/wallpaper/previews/<md5(url)>.jpg`,
+once it exists; until then the card shows its neutral placeholder. Each
+`Picture` calls `want(url)` while it exists and `drop(url)` when it goes, so
+only cards in the carousel's window, the strip's visible thumbs and the
+backdrop ask. A wanted preview that is missing is made, at most three at a
+time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
+`ffmpeg -vf scale=512:-1 -frames:v 1` to a `.part.jpg`, `mv` into place; the
+temp and the part are removed on every exit path, and any left by a killed
+shell are removed when the service starts. A failed one is not retried until
+the shell restarts. The full image is only downloaded by Set, `F` or Keep.
+
+Keys of the source: `G`, `C`, `F5` (see `KeysHelp.qml`).
+
 While the search field has the focus, every key is the field's. While the
 keys list is open, any key only closes it. With the Fit
 menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
@@ -181,7 +229,7 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 
 ## Uses
 
-`Wallpaper`, `Wallhaven`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
+`Wallpaper`, `Wallhaven`, `GithubWallpapers`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
 the decisions are in `services/lib/wallpaper.js`, tested in
 `tests/tst_wallpaper.qml`; card placement in `services/lib/carousel.js`
 (`tests/tst_carousel.qml`); file sizes from `units.js`.

@@ -9,6 +9,9 @@ Rectangle {
     property string icon
     property string title
     property string detail
+    // A button under the text, when there is something to do about it.
+    property string action
+    signal acted
 
     implicitWidth: 520
     implicitHeight: column.implicitHeight + 56
@@ -33,7 +36,9 @@ Rectangle {
         }
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
             text: root.title
             color: Theme.text
             font.family: Theme.fontFamily
@@ -50,6 +55,14 @@ Rectangle {
             color: Theme.subtext
             font.family: Theme.fontFamily
             font.pixelSize: 12
+        }
+
+        PillButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.action !== ""
+            accent: true
+            label: root.action
+            onClicked: root.acted()
         }
     }
 }

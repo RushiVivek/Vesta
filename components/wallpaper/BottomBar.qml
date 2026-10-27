@@ -67,7 +67,9 @@ Rectangle {
                     const parts = [];
                     if (root.resolution !== "")
                         parts.push(root.resolution);
-                    parts.push(U.fileSize(root.item.size));
+                    // GitHub lists no sizes.
+                    if (root.item.size > 0)
+                        parts.push(U.fileSize(root.item.size));
                     parts.push(root.position + " of " + root.count);
                     return parts.join("  ·  ");
                 }

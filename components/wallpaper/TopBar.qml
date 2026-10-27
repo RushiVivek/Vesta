@@ -1,8 +1,8 @@
 import QtQuick
 import qs.core
 
-// The picker's top row: the profile switch, the source tabs, search and the
-// gear. It only shows things and reports clicks; the window acts on them.
+// The picker's top row: the profile switch, the source tabs, search, (for
+// GitHub) the repo and folder choosers and refresh, and the gear. It only shows things and reports clicks; the window acts on them.
 Row {
     id: root
 
@@ -11,6 +11,17 @@ Row {
     property string source: "folder"
     // The sources that can be picked; the others show dimmed.
     property var enabledSources: []
+    // GitHub: the repo and folder shown, how many repos there are, whether the
+    // repo has folders, which list is open, and a refresh under way.
+    property string repoName
+    property int repoCount: 0
+    property string folderName
+    property bool hasFolders: false
+    property bool repoOpen: false
+    property bool folderOpen: false
+    property bool refreshing: false
+    readonly property Item repoAnchor: repoButton
+    readonly property Item folderAnchor: folderButton
     readonly property bool searching: field.activeFocus
     property alias query: field.text
 
@@ -20,6 +31,9 @@ Row {
     // Esc in the search field: the window takes the keys back.
     signal searchLeft
     signal gearClicked
+    signal repoClicked
+    signal folderClicked
+    signal refreshClicked
 
     readonly property var sources: [
         { id: "folder", label: "Folder", icon: String.fromCodePoint(0xF024B) },
@@ -27,6 +41,11 @@ Row {
         { id: "wallhaven", label: "Wallhaven", icon: String.fromCodePoint(0xF059F) },
         { id: "github", label: "GitHub", icon: String.fromCodePoint(0xF02A4) }
     ]
+
+    // A name cut to fit a button.
+    function short(text: string, n: int): string {
+        return text.length > n ? text.slice(0, n - 1) + "…" : text;
+    }
 
     function focusSearch() {
         field.forceActiveFocus();
@@ -158,6 +177,36 @@ Row {
                     mouse.accepted = false;
                 }
             }
+        }
+    }
+
+    // The GitHub source's choices, next to search.
+    Bar {
+        visible: root.source === "github"
+
+        PillButton {
+            id: repoButton
+            visible: root.repoCount > 1
+            icon: String.fromCodePoint(0xF02A4)
+            active: root.repoOpen
+            label: root.short(root.repoName, 26) + "  " + String.fromCodePoint(0x25BE)
+            onClicked: root.repoClicked()
+        }
+
+        PillButton {
+            id: folderButton
+            visible: root.hasFolders
+            icon: String.fromCodePoint(0xF024B)
+            active: root.folderOpen
+            label: root.short(root.folderName, 24) + "  " + String.fromCodePoint(0x25BE)
+            onClicked: root.folderClicked()
+        }
+
+        PillButton {
+            icon: String.fromCodePoint(0xF0450)
+            label: root.refreshing ? "Listing..." : ""
+            enabled: !root.refreshing && root.repoName !== ""
+            onClicked: root.refreshClicked()
         }
     }
 
