@@ -2,7 +2,7 @@ import QtQuick
 import "../../services/lib/carousel.js" as C
 
 // The wallpapers as cards around the current one, placed by the style
-// (carousel.js). Only the cards the style shows exist, plus one waiting just
+// (carousel.js), as cards or, for the Slices style, slanted strips. Only the cards the style shows exist, plus one waiting just
 // past each edge, so a folder of thousands stays light. A card keeps its
 // wallpaper's index while it stays in that window, so moving by one slides
 // the same cards along instead of building new ones. Clicking a card emits
@@ -64,8 +64,23 @@ Item {
         id: cards
     }
 
+    // Slices are a different shape of delegate; only one repeater has a model.
     Repeater {
-        model: cards
+        model: root.style === "slices" ? cards : null
+
+        Slice {
+            required property int i
+            itemIndex: i
+            item: root.items[i] ?? null
+            current: root.current
+            cardW: root.cardW
+            cardH: root.cardH
+            onPicked: n => root.picked(n)
+        }
+    }
+
+    Repeater {
+        model: root.style === "slices" ? null : cards
 
         Card {
             required property int i

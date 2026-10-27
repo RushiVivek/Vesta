@@ -239,8 +239,12 @@ PanelWindow {
                 readonly property real aspect: root.width / Math.max(1, root.height)
                 readonly property real cardW: Math.min(width * 0.4, (height - 80) * aspect)
 
+                readonly property bool strip: WallpaperSettings.s.miniStrip && root.items.length > 0
+
                 Carousel {
                     anchors.fill: parent
+                    // Lifted 20 px to make room for the mini strip.
+                    anchors.bottomMargin: stage.strip ? 40 : 0
                     visible: root.items.length > 0
                     // No cards at all while closed.
                     active: linger.active
@@ -255,6 +259,18 @@ PanelWindow {
                         else
                             root.go(i);
                     }
+                }
+
+                MiniStrip {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 4
+                    visible: stage.strip
+                    // Nothing built while closed.
+                    items: linger.active ? root.items : []
+                    current: root.index
+                    onPicked: i => root.go(i)
                 }
 
                 EmptyNote {

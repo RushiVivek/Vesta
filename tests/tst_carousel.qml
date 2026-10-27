@@ -58,4 +58,79 @@ TestCase {
         compare(C.visible("nope", 2), true);
         compare(C.visible("nope", 3), false);
     }
+    // Cover flow: the two sides mirror each other, turned away; the middle faces you.
+    function test_coverSymmetric() {
+        for (const d of [1, 2, 3]) {
+            const l = C.place("cover", -d, 600);
+            const r = C.place("cover", d, 600);
+            compare(l.x, -r.x);
+            compare(l.rotY, -r.rotY);
+            compare(l.opacity, r.opacity);
+            verify(r.rotY !== 0);
+        }
+        const m = C.place("cover", 0, 600);
+        compare(m.x, 0);
+        compare(m.rotY, 0);
+        compare(m.opacity, 1);
+        compare(C.place("cover", 1, 300).x, 205);
+        compare(C.place("cover", 1, 600).x, 410);
+        compare(C.place("cover", 40, 600).opacity, 0);
+    }
+    // Arc: the further out, the lower and the more tilted.
+    function test_arcCurve() {
+        let last = -1;
+        for (const d of [0, 1, 2]) {
+            const y = C.place("arc", d, 600).y;
+            verify(y > last);
+            last = y;
+            compare(C.place("arc", -d, 600).y, y);
+        }
+        compare(C.place("arc", 0, 600).y, 0);
+        compare(C.place("arc", 1, 300).y, 18);
+        compare(C.place("arc", 2, 300).scale, 0.5);
+        compare(C.place("arc", -1, 300).rot, -16);
+        compare(C.place("arc", 40, 600).opacity, 0);
+    }
+    // Deck: each card further out sits lower in the stack and is dimmed.
+    function test_deckStacks() {
+        let last = Infinity;
+        for (const d of [0, 1, 2, 3]) {
+            const z = C.place("deck", d, 600).z;
+            verify(z < last);
+            last = z;
+        }
+        compare(C.place("deck", 0, 600).dim, 0);
+        verify(C.place("deck", 1, 600).dim > 0);
+        compare(C.place("deck", -2, 300).x, -92);
+        compare(C.place("deck", 1, 300).y, -8);
+        compare(C.place("deck", 40, 600).opacity, 0);
+    }
+    // One wide slice, the rest narrow; together they fill the row.
+    function test_slicesOneWide() {
+        const s = C.slices(7, 1680, 3);
+        compare(s.length, 7);
+        let open = 0, sum = 0;
+        for (let i = 0; i < s.length; i++) {
+            if (s[i].open) {
+                open++;
+                compare(i, 3);
+            }
+            sum += s[i].width;
+            if (i > 0)
+                fuzzyCompare(s[i].x, s[i - 1].x + s[i - 1].width, 1e-9);
+        }
+        compare(open, 1);
+        verify(sum <= 1680 + 1e-9);
+        fuzzyCompare(s[3].width, 840, 1e-9);
+        fuzzyCompare(s[0].width, 140, 1e-9);
+        fuzzyCompare(C.slant(1680, 7), 80, 1e-9);
+    }
+    // Wider styles show more cards.
+    function test_reachPerStyle() {
+        compare(C.reach("cover"), 3);
+        compare(C.reach("deck"), 3);
+        compare(C.reach("slices"), 3);
+        compare(C.reach("arc"), 2);
+        verify(!C.visible("cover", 4));
+    }
 }

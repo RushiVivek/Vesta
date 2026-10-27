@@ -31,6 +31,7 @@ Item {
     y: (parent ? parent.height : 0) / 2 - height / 2 + place.y
     z: place.z
     scale: place.scale
+    rotation: place.rot
     opacity: place.opacity
     visible: opacity > 0.01
 
@@ -39,6 +40,35 @@ Item {
         NumberAnimation {
             duration: root.moveMs
             easing.type: Easing.OutQuint
+        }
+    }
+    Behavior on y {
+        NumberAnimation {
+            duration: root.moveMs
+            easing.type: Easing.OutQuint
+        }
+    }
+    Behavior on rotation {
+        NumberAnimation {
+            duration: root.moveMs
+            easing.type: Easing.OutQuint
+        }
+    }
+    // The 3D turn (cover flow) about the card's vertical middle.
+    transform: Rotation {
+        origin.x: root.width / 2
+        origin.y: root.height / 2
+        axis {
+            x: 0
+            y: 1
+            z: 0
+        }
+        angle: root.place.rotY
+        Behavior on angle {
+            NumberAnimation {
+                duration: root.moveMs
+                easing.type: Easing.OutQuint
+            }
         }
     }
     Behavior on scale {
@@ -121,6 +151,19 @@ Item {
             font.family: Theme.iconFont
             font.pixelSize: 40
             opacity: 0.6
+        }
+    }
+
+    // Cards behind the middle one are darker (deck).
+    Rectangle {
+        anchors.fill: frame
+        radius: frame.radius
+        color: "black"
+        opacity: root.place.dim
+        Behavior on opacity {
+            NumberAnimation {
+                duration: root.moveMs
+            }
         }
     }
 

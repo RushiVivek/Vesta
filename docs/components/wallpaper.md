@@ -30,15 +30,24 @@ it, else goes to its first. The window stays on the monitor it opened on.
   yet.
 - **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
   setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
-  Only Flat exists so far, and any style draws as Flat: the middle card big,
-  two neighbours each side shrinking (×0.62, ×0.42) and fading. Each card is
+  Flat: the middle card big, two neighbours each side shrinking (×0.62,
+  ×0.42) and fading. Cover flow turns the neighbours 55° away; Arc rides them
+  on a curve, tilted; Deck stacks and fans them behind, dimmed (values from
+  the approved mockup, scaled to the card width). Any other value draws Flat.
+  Slices (`Slice.qml`) is its own shape: 7 slanted strips across twice the
+  card width, the middle one wide with its whole picture, the others narrow
+  middle crops you can click; the slant is a Shape mask on a layer. Each card is
   the screen's shape and shows its whole picture fitted inside (a 512 px wide
   preview), framed to the picture's own shape, with a "Video"/"GIF" badge and
   "In use" on the wallpaper set now. Cards exist only for what the style
-  shows plus one waiting past each edge (`C.reach(style) + 1` a side, so 7
-  for Flat), and none while closed, so a folder of thousands stays light; a
+  shows plus one waiting past each edge (`C.reach(style) + 1` a side: 7 for
+  Flat and Arc, 9 for the others), and none while closed, so a folder of thousands stays light; a
   card keeps its wallpaper while it stays in that window, so a move by one
   slides the same cards along.
+- **Mini strip** (`MiniStrip.qml`, `miniStrip` setting): a row of 96 px
+  thumbnails of every wallpaper in a `ListView` (only the ones in view are
+  built), the current one outlined and kept centred; click jumps. The cards
+  lift 20 px while it shows.
 - **Bottom** (`BottomBar.qml`): name, pixel size (once loaded), file size and
   position; the heart; Fit; Keep (does nothing yet); Set. Hidden when there's
   nothing to act on.

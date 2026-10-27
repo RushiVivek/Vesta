@@ -5,8 +5,10 @@ Carousel 1.0 Carousel.qml
 EmptyNote 1.0 EmptyNote.qml
 FitMenu 1.0 FitMenu.qml
 KeysHelp 1.0 KeysHelp.qml
+MiniStrip 1.0 MiniStrip.qml
 PickerWindow 1.0 PickerWindow.qml
 Picture 1.0 Picture.qml
 PillButton 1.0 PillButton.qml
+Slice 1.0 Slice.qml
 Toast 1.0 Toast.qml
 TopBar 1.0 TopBar.qml
