@@ -276,13 +276,30 @@ PanelWindow {
 
     readonly property string allFolders: "All folders"
 
-    // The settings view. Arrives in Task 10.
+    // The settings view takes the place of the picker.
+    readonly property bool browsing: WallpaperPanel.view === "browse"
+    // The Wallhaven choices as they were on the way in: a different set on
+    // the way out searches again.
+    property string wallhavenSeen: ""
+
+    function wallhavenKey(): string {
+        return JSON.stringify([WallpaperSettings.s.wallhaven, WallpaperSettings.s.wallhavenApiKey]);
+    }
+
     function openSettings() {
+        WallpaperPanel.view = "settings";
+    }
+
+    function leaveSettings() {
+        WallpaperPanel.view = "browse";
     }
 
     // Back from the search field (or a menu) to the picker's keys.
     function takeKeys() {
-        keys.forceActiveFocus();
+        if (browsing)
+            keys.forceActiveFocus();
+        else
+            settingsLoader.item?.take();
     }
 
     // ── opening ──
@@ -307,6 +324,23 @@ PanelWindow {
             root.index = 0;
             root.wanted = Wallpaper.current;
             root.follow();
+            root.takeKeys();
+        }
+    }
+
+    Connections {
+        target: WallpaperPanel
+
+        function onViewChanged(): void {
+            root.closeMenus();
+            root.helpOpen = false;
+            if (!root.browsing) {
+                root.wallhavenSeen = root.wallhavenKey();
+            } else if (Wallhaven.started && root.wallhavenKey() !== root.wallhavenSeen) {
+                root.wanted = "";
+                root.index = 0;
+                Wallhaven.search(Wallhaven.query);
+            }
             root.takeKeys();
         }
     }
@@ -337,7 +371,7 @@ PanelWindow {
         target: GithubWallpapers
 
         function onFailed(message: string): void {
-            if (WallpaperPanel.open && root.source === "github" && root.items.length > 0)
+            if (WallpaperPanel.open && root.browsing && root.source === "github" && root.items.length > 0)
                 toast.show(message, true);
         }
     }
@@ -348,7 +382,7 @@ PanelWindow {
         target: Wallhaven
 
         function onErrorChanged(): void {
-            if (WallpaperPanel.open && root.source === "wallhaven" && Wallhaven.error !== "" && Wallhaven.items.length > 0)
+            if (WallpaperPanel.open && root.browsing && root.source === "wallhaven" && Wallhaven.error !== "" && Wallhaven.items.length > 0)
                 toast.show(Wallhaven.error, true);
         }
     }
@@ -420,6 +454,7 @@ PanelWindow {
 
             TopBar {
                 id: topBar
+                visible: root.browsing
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
                 anchors.topMargin: 24
@@ -448,6 +483,7 @@ PanelWindow {
             // width so two neighbours show on each side.
             Item {
                 id: stage
+                visible: root.browsing
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: topBar.bottom
@@ -533,7 +569,7 @@ PanelWindow {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 28
                 // Nothing to act on: no bar of greyed-out buttons.
-                visible: root.item !== null
+                visible: root.browsing && root.item !== null
                 item: root.item
                 resolution: root.item?.remote ? root.item.resolution.replace("x", "×") : backdrop.resolution
                 position: root.index + 1
@@ -557,6 +593,7 @@ PanelWindow {
 
             // The keys, at the bottom right, for anyone who doesn't know ?.
             PillButton {
+                visible: root.browsing
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 28
@@ -627,6 +664,17 @@ PanelWindow {
                 onChosen: name => root.keepIn(name)
             }
 
+            // The settings, in place of the picker; built only while shown.
+            Loader {
+                id: settingsLoader
+                anchors.fill: parent
+                active: !root.browsing
+
+                sourceComponent: SettingsView {
+                    onBack: root.leaveSettings()
+                }
+            }
+
             // The keys over a darker picker; a click anywhere hides them.
             Rectangle {
                 anchors.fill: parent
@@ -687,6 +735,15 @@ PanelWindow {
         // Typing in the search field is the field's (it handles Esc itself).
         if (topBar.searching)
             return;
+        // The settings view: Esc goes back, every other key is the focused
+        // field's (Tab moves on) and never the picker's.
+        if (!browsing) {
+            if (event.key === Qt.Key_Escape) {
+                event.accepted = true;
+                settingsLoader.item?.leave();
+            }
+            return;
+        }
         // Shortcuts of other programs, never the picker's.
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return;

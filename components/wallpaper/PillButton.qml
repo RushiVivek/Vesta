@@ -20,6 +20,16 @@ Rectangle {
     radius: height / 2
     color: accent || active ? Theme.accent : mouse.containsMouse ? Theme.surface : "transparent"
     opacity: enabled ? 1 : 0.35
+    // Reachable with Tab where a view asks for it (the settings view).
+    border.width: activeFocus ? 2 : 0
+    border.color: Theme.text
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            event.accepted = true;
+            clicked();
+        }
+    }
 
     Behavior on color {
         ColorAnimation {

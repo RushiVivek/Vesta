@@ -28,6 +28,8 @@ The sidebar lists the pages in the order below. A page whose component isn't ins
 - Open state and the current page live in `services/SettingsPanel.qml`, like `QuickSettings`, so other components can open it.
 - **Adding a page:** one line in `SettingsWindow.pages` (`{ id, name, icon, shown, file }`; `shown` is false when what the page needs isn't installed, which hides it from the sidebar) and a `<Name>Page.qml` next to it, listed in `qmldir`.
 
+The sidebar's last entry, **Wallpaper**, is not a page: shown when the `wallpaper` component is installed, it closes this window and opens the picker on its settings view (`SettingsPanel.close(); WallpaperPanel.show("settings")`). The current page doesn't change.
+
 ## Row widgets
 
 All plain items; the page wires each signal to `Settings.<key>`.

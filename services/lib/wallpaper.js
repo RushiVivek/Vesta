@@ -215,6 +215,24 @@ function removeProfile(list, name) {
     return { list: list.filter(p => p.name !== name), error: "" };
 }
 
+// A renamed profile keeps its favourites and its downloaded remote files
+// (keys "profile|url"). Returns new copies; a name already holding
+// favourites gets the old ones added, without repeats.
+function renameKeys(favourites, remoteFiles, oldName, newName) {
+    const fav = Object.assign({}, favourites);
+    if (oldName !== newName && Array.isArray(fav[oldName])) {
+        const kept = Array.isArray(fav[newName]) ? fav[newName] : [];
+        fav[newName] = kept.concat(fav[oldName].filter(p => kept.indexOf(p) < 0));
+        delete fav[oldName];
+    }
+    const remote = {};
+    for (const k in remoteFiles) {
+        const moved = oldName !== newName && k.indexOf(oldName + "|") === 0;
+        remote[moved ? newName + k.slice(oldName.length) : k] = remoteFiles[k];
+    }
+    return { favourites: fav, remoteFiles: remote };
+}
+
 // The source `step` away from `cur`, wrapping round.
 function nextSource(sources, cur, step) {
     const i = sources.indexOf(cur);

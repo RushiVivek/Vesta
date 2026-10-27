@@ -37,6 +37,10 @@ Scope {
             WallpaperPanel.toggle();
         }
 
+        function settings(): void {
+            WallpaperPanel.show("settings");
+        }
+
         function set(name: string): void {
             const path = resolve(name);
             if (path === "") {

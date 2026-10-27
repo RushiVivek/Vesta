@@ -32,6 +32,15 @@ Singleton {
         remoteView.setText(JSON.stringify(next, null, 4) + "\n");
     }
 
+    // A profile was renamed: its favourites and remote files go with it.
+    function renameProfile(oldName: string, newName: string) {
+        const r = W.renameKeys(favourites, remoteFiles, oldName, newName);
+        favourites = r.favourites;
+        remoteFiles = r.remoteFiles;
+        favFile.setText(JSON.stringify(favourites, null, 4) + "\n");
+        remoteView.setText(JSON.stringify(remoteFiles, null, 4) + "\n");
+    }
+
     function isFavourite(profile: string, path: string): bool {
         const list = favourites[profile];
         return Array.isArray(list) && list.indexOf(path) >= 0;

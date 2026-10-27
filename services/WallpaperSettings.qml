@@ -32,15 +32,29 @@ Singleton {
     // The text Vesta wrote last; a change event that reads it back is our own.
     property string lastWritten: ""
 
+    // Why a change would be refused, "" when it won't be.
+    function refusal(): string {
+        return broken ? "Couldn't save — wallpaper.json has an error" : !ready ? "Couldn't save — wallpaper.json is still loading" : "";
+    }
+
     // Change one key; the whole file is rewritten cleaned. Refused before the
     // file has been read and while it is broken, so a hand edit is never lost.
     function set(key: string, value: var) {
-        if (!ready || broken) {
-            console.warn("WallpaperSettings: not saving " + key + " (" + (broken ? "wallpaper.json can't be parsed" : "not read yet") + ")");
+        const change = ({});
+        change[key] = value;
+        setMany(change);
+    }
+
+    // Several keys in one write (a rename changes the profiles and the
+    // active one together).
+    function setMany(change: var) {
+        if (refusal() !== "") {
+            console.warn("WallpaperSettings: not saving " + Object.keys(change).join(", ") + " (" + refusal() + ")");
             return;
         }
         const next = W.normalize(raw);
-        next[key] = value;
+        for (const k in change)
+            next[k] = change[k];
         write(W.normalize(next));
     }
 

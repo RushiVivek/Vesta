@@ -109,6 +109,14 @@ TestCase {
         compare(W.renameProfile(r.list, "A", "").error, "empty");
         compare(W.renameProfile(r.list, "A", "C").list[0], { name: "C", folder: "/a" });
     }
+    function test_renameKeys() {
+        let r = W.renameKeys({ A: ["/x", "/y"], B: ["/y", "/z"] }, { "A|u1": "/x", "AB|u2": "/q", "B|u3": "/z" }, "A", "C");
+        compare(r.favourites, { B: ["/y", "/z"], C: ["/x", "/y"] });
+        compare(r.remoteFiles, { "C|u1": "/x", "AB|u2": "/q", "B|u3": "/z" });
+        r = W.renameKeys({ A: ["/x", "/y"], B: ["/y", "/z"] }, {}, "A", "B");
+        compare(r.favourites, { B: ["/y", "/z", "/x"] });
+        compare(W.renameKeys({ A: ["/x"] }, { "A|u": "/x" }, "A", "A").favourites, { A: ["/x"] });
+    }
     function test_nextSource() {
         let s = ["folder", "favourites", "wallhaven", "github"];
         compare(W.nextSource(s, "folder", 1), "favourites");

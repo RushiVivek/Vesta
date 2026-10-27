@@ -22,10 +22,22 @@ PanelWindow {
         // Everything on it is read by the idle component.
         { id: "power", name: "Power", icon: String.fromCodePoint(0xF0425), shown: Registry.components.includes("idle"), file: "PowerPage.qml" },
         { id: "nightlight", name: "Night light", icon: String.fromCodePoint(0xF0594), shown: true, file: "NightLightPage.qml" },
-        { id: "keyboard", name: "Keyboard & touchpad", icon: String.fromCodePoint(0xF030C), shown: true, file: "KeyboardPage.qml" }
+        { id: "keyboard", name: "Keyboard & touchpad", icon: String.fromCodePoint(0xF030C), shown: true, file: "KeyboardPage.qml" },
+        // Not a page: picking it opens the wallpaper picker on its settings.
+        { id: "wallpaper", name: "Wallpaper", icon: String.fromCodePoint(0xF02E9), shown: Registry.components.includes("wallpaper"), file: "" }
     ]
     // The page asked for, or Look when there is no such page (or it's hidden).
-    readonly property var page: pages.find(p => p.id === SettingsPanel.page && p.shown) ?? pages[0]
+    readonly property var page: pages.find(p => p.id === SettingsPanel.page && p.shown && p.file !== "") ?? pages[0]
+
+    // A sidebar entry: a page, or (Wallpaper) the picker's own settings.
+    function pick(id: string) {
+        if (id === "wallpaper") {
+            SettingsPanel.close();
+            WallpaperPanel.show("settings");
+        } else {
+            SettingsPanel.page = id;
+        }
+    }
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     // Stays mapped a moment after closing so the mode's exit animation plays.
@@ -91,7 +103,7 @@ PanelWindow {
                 width: 170
                 entries: root.pages
                 current: root.page.id
-                onPicked: id => SettingsPanel.page = id
+                onPicked: id => root.pick(id)
             }
 
             Rectangle {

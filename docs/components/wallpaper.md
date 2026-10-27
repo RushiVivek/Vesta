@@ -6,6 +6,7 @@ A full-screen wallpaper picker.
 qs -c vesta ipc call wallpaper toggle
 qs -c vesta ipc call wallpaper set <path or name in the active folder>
 qs -c vesta ipc call wallpaper random
+qs -c vesta ipc call wallpaper settings
 qs -c vesta ipc call wallpaper current
 ```
 
@@ -27,7 +28,7 @@ it, else goes to its first. The window stays on the monitor it opened on.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
   and the gear. All four sources work. The profile switch opens the profile
   list; search runs on Enter for Wallhaven and GitHub (the other sources
-  ignore it); the gear does nothing yet. On the GitHub tab a bar of choosers
+  ignore it); the gear opens the settings view. On the GitHub tab a bar of choosers
   joins the row: the repo (only with more than one), the folder and refresh.
 - **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
   setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
@@ -184,6 +185,28 @@ While the search field has the focus, every key is the field's. While the
 keys list is open, any key only closes it. With the Fit
 menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
 speed setting and not at all with Reduce motion.
+
+## The settings view
+
+The gear, `ipc call wallpaper settings` or the Wallpaper entry in the Settings
+window (`WallpaperPanel.show("settings")`) opens `SettingsView.qml` in place of
+the carousel; Esc or Back returns to browsing. One scrolling column:
+Profiles (add, rename, change folder, remove), Look (style, mini strip, sort,
+default fit), Setting a wallpaper (command, close after setting), Wallhaven
+(API key, categories, purity, sorting, top range, ratios, minimum resolution)
+and GitHub (repos with a pinned folder, refresh and remove each; token). Tab
+moves between fields and buttons, Enter or Space presses one; letter keys never
+reach the picker. Text fields commit on Enter or when focus leaves and then show
+what was saved; the API key and token are masked with a show/hide button. NSFW
+and Sketchy turn on only with an API key. Renaming a profile moves its
+favourites and downloaded-file records to the new name
+(`WallpaperState.renameProfile`) and the active mark with it; removing one only
+drops it from the list (the folder and files stay) and the last can't be
+removed. A change Wallhaven's filters or key made searches again on leaving.
+Every change goes through `WallpaperSettings.setMany` (the whole file, cleaned);
+when that's refused (loading, or the file has an error) a toast says
+"Couldn't save". The rows are `Opt*.qml` (own copies; components can't share
+the Settings window's).
 
 ## Setting a wallpaper
 
