@@ -234,12 +234,23 @@ Singleton {
     property var keeping: null
 
     function keep(item: var, profileName: string) {
+        start(item, profileName, null);
+    }
+
+    // A remote wallpaper into the active profile's folder, then `then(path)`
+    // with the file's path. A file of that name already there is the same
+    // wallpaper: used as it is, nothing downloaded.
+    function fetch(item: var, then: var) {
+        start(item, WallpaperSettings.s.activeProfile, then);
+    }
+
+    function start(item: var, profileName: string, then: var) {
         const p = WallpaperSettings.s.profiles.find(q => q.name === profileName);
         if (keeping || !item || !p) {
             failed(keeping ? "Still keeping the last one" : "No such profile");
             return;
         }
-        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list" };
+        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list", then: then };
         lister.command = ["sh", "-c", 'ls -1A -- "$1" 2>/dev/null', "sh", keeping.folder];
         lister.running = true;
     }
@@ -247,7 +258,9 @@ Singleton {
     function endKeep(message: string) {
         const job = keeping;
         keeping = null;
-        if (message === "") {
+        if (message === "" && job.then) {
+            job.then(job.folder + "/" + job.item.name);
+        } else if (message === "") {
             kept(job.item.name, job.profile);
         } else {
             console.warn("Wallpaper: " + message);
@@ -266,7 +279,7 @@ Singleton {
             if (!job || job.stage !== "list")
                 return;
             if (!W.keepPlan(job.item.name, listerOut.text.split("\n")).ok) {
-                root.endKeep("Already kept in " + job.profile);
+                root.endKeep(job.then ? "" : "Already kept in " + job.profile);
                 return;
             }
             job.stage = "copy";
@@ -290,7 +303,11 @@ Singleton {
             if (!root.keeping || root.keeping.stage !== "copy")
                 return;
             const p = root.keeping.profile;
-            root.endKeep(code === 0 ? "" : code === 3 ? "Already kept in " + p : "Couldn't keep it in " + p);
+            const job = root.keeping;
+            if (job.then)
+                root.endKeep(code === 0 || code === 3 ? "" : "Couldn't download " + job.item.name);
+            else
+                root.endKeep(code === 0 ? "" : code === 3 ? "Already kept in " + p : "Couldn't keep it in " + p);
         }
     }
 

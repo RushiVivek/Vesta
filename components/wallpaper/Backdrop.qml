@@ -108,7 +108,8 @@ Rectangle {
 
             // Centred and sized by its picture (the Loader follows it): the
             // whole screen for every fit but Center, which is the picture's
-            // own size.
+            // own size. (Not layer.width: inside an Item, `layer` is the Item's
+            // own layer property.)
             Loader {
                 id: loader
                 anchors.centerIn: parent
@@ -123,8 +124,8 @@ Rectangle {
                     smooth: true
                     mipmap: true
                     fillMode: root.fillMode
-                    width: root.fit === "center" ? implicitWidth / Screen.devicePixelRatio : layer.width
-                    height: root.fit === "center" ? implicitHeight / Screen.devicePixelRatio : layer.height
+                    width: root.fit === "center" ? implicitWidth / Screen.devicePixelRatio : root.width
+                    height: root.fit === "center" ? implicitHeight / Screen.devicePixelRatio : root.height
                 }
             }
 
@@ -134,8 +135,8 @@ Rectangle {
                     source: picture.url
                     asynchronous: true
                     fillMode: root.fillMode
-                    width: root.fit === "center" ? implicitWidth / Screen.devicePixelRatio : layer.width
-                    height: root.fit === "center" ? implicitHeight / Screen.devicePixelRatio : layer.height
+                    width: root.fit === "center" ? implicitWidth / Screen.devicePixelRatio : root.width
+                    height: root.fit === "center" ? implicitHeight / Screen.devicePixelRatio : root.height
                 }
             }
         }

@@ -15,15 +15,20 @@ PanelWindow {
 
     // ── what's shown ──
 
-    // Folder and Favourites for now; Wallhaven and GitHub join later.
-    readonly property var enabledSources: ["folder", "favourites"]
+    // Folder, Favourites and Wallhaven for now; GitHub joins later.
+    readonly property var enabledSources: ["folder", "favourites", "wallhaven"]
     // Kept between openings.
     property string source: "folder"
-    readonly property var items: source === "favourites" ? WallpaperFolder.favourites : WallpaperFolder.items
+    readonly property var items: source === "favourites" ? WallpaperFolder.favourites : source === "wallhaven" ? Wallhaven.items : WallpaperFolder.items
     property int index: 0
     readonly property var item: items.length > 0 ? items[Math.max(0, Math.min(index, items.length - 1))] : null
     readonly property string profile: WallpaperSettings.s.activeProfile
-    readonly property string fit: item ? WallpaperState.fitOf(item.path) : WallpaperSettings.s.defaultFit
+    // A remote one has no file yet: its fit is kept here until it's set.
+    property var remoteFits: ({})
+    readonly property string fit: !item ? WallpaperSettings.s.defaultFit
+        : item.remote ? (remoteFits[item.path] ?? WallpaperSettings.s.defaultFit) : WallpaperState.fitOf(item.path)
+    // Where a remote one lands once downloaded: the active folder, by its name.
+    readonly property string localPath: item && item.remote ? WallpaperSettings.activeFolder + "/" + item.name : ""
 
     // The wallpaper the picker means to be on, kept when the list changes
     // under it (a re-list, a sort, an unfavourite) and when it's still empty.
@@ -39,7 +44,17 @@ PanelWindow {
         index = i >= 0 ? i : Math.max(0, Math.min(index, items.length - 1));
     }
 
-    onItemsChanged: follow()
+    onItemsChanged: {
+        follow();
+        loadMore();
+    }
+    onIndexChanged: loadMore()
+
+    // Near the end of Wallhaven's results: the next page.
+    function loadMore() {
+        if (source === "wallhaven" && items.length > 0 && index >= items.length - 5)
+            Wallhaven.more();
+    }
 
     function go(i: int) {
         if (items.length === 0)
@@ -61,18 +76,40 @@ PanelWindow {
     }
 
     function setCurrent() {
-        if (item && !Wallpaper.busy)
-            Wallpaper.set(item.path, fit);
+        if (!item || Wallpaper.busy || Wallpaper.keeping)
+            return;
+        const f = fit;
+        if (item.remote)
+            Wallpaper.fetch(item, path => Wallpaper.set(path, f));
+        else
+            Wallpaper.set(item.path, f);
     }
 
     function toggleFavourite() {
-        if (item)
-            WallpaperState.toggleFavourite(profile, item.path);
+        if (!item)
+            return;
+        const p = profile;
+        if (!item.remote)
+            WallpaperState.toggleFavourite(p, item.path);
+        else if (WallpaperState.isFavourite(p, localPath))
+            WallpaperState.toggleFavourite(p, localPath);
+        else if (!Wallpaper.keeping)
+            Wallpaper.fetch(item, path => {
+                if (!WallpaperState.isFavourite(p, path))
+                    WallpaperState.toggleFavourite(p, path);
+            });
     }
 
     function setFit(f: string) {
-        if (item)
+        if (!item)
+            return;
+        if (item.remote) {
+            const next = Object.assign({}, remoteFits);
+            next[item.path] = f;
+            remoteFits = next;
+        } else {
             WallpaperState.setFit(item.path, f);
+        }
     }
 
     function nextSource(step: int) {
@@ -88,6 +125,9 @@ PanelWindow {
             wanted = item.path;
         index = 0;
         source = id;
+        // Wallhaven loads its first page the first time it's looked at.
+        if (id === "wallhaven" && !Wallhaven.started)
+            Wallhaven.search("");
     }
 
     // ── profiles and keep ──
@@ -145,8 +185,13 @@ PanelWindow {
         profileOpen = false;
     }
 
-    // Search runs on Enter. Arrives with Wallhaven (Task 8).
+    // Search runs on Enter; only Wallhaven has anything to search.
     function runSearch(text: string) {
+        if (source !== "wallhaven")
+            return;
+        wanted = "";
+        index = 0;
+        Wallhaven.search(text);
     }
 
     // The settings view. Arrives in Task 10.
@@ -202,6 +247,17 @@ PanelWindow {
         }
     }
 
+    // A later page that fails is said once; with nothing listed the empty
+    // note says it instead.
+    Connections {
+        target: Wallhaven
+
+        function onErrorChanged(): void {
+            if (WallpaperPanel.open && root.source === "wallhaven" && Wallhaven.error !== "" && Wallhaven.items.length > 0)
+                toast.show(Wallhaven.error, true);
+        }
+    }
+
     // ── the window ──
 
     // The focused monitor, followed only while closed: open, it stays put.
@@ -244,7 +300,7 @@ PanelWindow {
                 anchors.fill: parent
                 // Nothing to show: the wallpaper in use. Closed: nothing, so
                 // no full-size picture stays in memory.
-                path: !linger.active ? "" : root.item ? root.item.path : Wallpaper.current
+                path: !linger.active ? "" : root.item ? root.item.path : root.source === "wallhaven" ? "" : Wallpaper.current
                 fit: root.item ? root.fit : "fill"
             }
 
@@ -330,11 +386,13 @@ PanelWindow {
 
                 EmptyNote {
                     anchors.centerIn: parent
-                    visible: root.items.length === 0 && (root.source === "favourites" || WallpaperFolder.error !== "")
-                    icon: String.fromCodePoint(root.source === "favourites" ? 0xF02D5 : WallpaperFolder.error === "missing" ? 0xF0256 : 0xF024B)
-                    title: root.source === "favourites" ? "No favourites in this profile yet"
+                    readonly property bool wh: root.source === "wallhaven"
+                    visible: root.items.length === 0 && (wh || root.source === "favourites" || WallpaperFolder.error !== "")
+                    icon: String.fromCodePoint(wh ? (Wallhaven.error !== "" ? 0xF0976 : 0xF059F) : root.source === "favourites" ? 0xF02D5 : WallpaperFolder.error === "missing" ? 0xF0256 : 0xF024B)
+                    title: wh ? (Wallhaven.error !== "" ? Wallhaven.error : Wallhaven.loading ? "Loading..." : "Nothing found")
+                        : root.source === "favourites" ? "No favourites in this profile yet"
                         : WallpaperFolder.error === "missing" ? "This folder doesn't exist" : "No wallpapers here yet"
-                    detail: root.source === "favourites" ? "Press F on a wallpaper to add it here." : WallpaperSettings.activeFolder
+                    detail: wh ? (Wallhaven.error !== "" ? "Folders and favourites still work." : "") : root.source === "favourites" ? "Press F on a wallpaper to add it here." : WallpaperSettings.activeFolder
                 }
             }
 
@@ -355,14 +413,14 @@ PanelWindow {
                 // Nothing to act on: no bar of greyed-out buttons.
                 visible: root.item !== null
                 item: root.item
-                resolution: backdrop.resolution
+                resolution: root.item?.remote ? root.item.resolution.replace("x", "×") : backdrop.resolution
                 position: root.index + 1
                 count: root.items.length
-                favourite: root.item !== null && WallpaperState.isFavourite(root.profile, root.item.path)
+                favourite: root.item !== null && WallpaperState.isFavourite(root.profile, root.item.remote ? root.localPath : root.item.path)
                 fit: root.fit
                 fitOpen: root.fitOpen
                 keepOpen: root.keepOpen
-                busy: Wallpaper.busy
+                busy: Wallpaper.busy || Wallpaper.keeping !== null
                 onHeartClicked: root.toggleFavourite()
                 onFitClicked: {
                     root.keepOpen = false;

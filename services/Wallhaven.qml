@@ -1,0 +1,122 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "lib/wallpaper.js" as W
+
+// Wallhaven search results for the picker, a page at a time. Nothing loads
+// until the first search(); more() asks for the next page. The filters and
+// API key come from wallpaper.json. A failed request leaves what's already
+// listed alone and sets `error`; the next search clears it.
+Singleton {
+    id: root
+
+    // [{ id, url, thumb, name, resolution, size, remote, path, kind }]. `path`
+    // is the thumbnail's address: it names the item in the picker like a
+    // file's path does for a folder.
+    property var items: []
+    property bool loading: false
+    // Short text for the user, "" when all is well.
+    property string error: ""
+    property string query: ""
+    // True once the first search has been asked for.
+    property bool started: false
+
+    property int page: 0
+    property int lastPage: 1
+    // Wallhaven's seed for random sorting, kept so later pages agree.
+    property string seed: ""
+
+    // The request running (or waiting for the last one to stop).
+    property var job: null
+    property var pending: null
+
+    // Page 1 of a new search; the list is cleared at once.
+    function search(text: string) {
+        started = true;
+        query = text.trim();
+        items = [];
+        error = "";
+        page = 0;
+        lastPage = 1;
+        seed = "";
+        request({ query: query, page: 1 });
+    }
+
+    // The next page, if there is one and nothing is loading.
+    function more() {
+        if (!started || loading || error !== "" || page >= lastPage)
+            return;
+        request({ query: query, page: page + 1 });
+    }
+
+    function request(r: var) {
+        loading = true;
+        // An older request still running is stopped first; its exit starts this.
+        if (job) {
+            pending = r;
+            fetcher.running = false;
+            return;
+        }
+        launch(r);
+    }
+
+    function launch(r: var) {
+        job = r;
+        pending = null;
+        const url = W.wallhavenUrl(WallpaperSettings.s.wallhaven, WallpaperSettings.s.wallhavenApiKey, r.query, r.page, seed);
+        fetcher.command = ["curl", "-fsS", "--max-time", "20", "--url", url];
+        fetcher.running = true;
+    }
+
+    // Names are plain file names, or the item is dropped.
+    function clean(list: var): var {
+        const seen = {};
+        for (const it of items)
+            seen[it.id] = true;
+        const out = [];
+        for (const it of list) {
+            const name = it.url.split("/").pop();
+            if (!/^[\w.-]+$/.test(name) || seen[it.id])
+                continue;
+            seen[it.id] = true;
+            out.push(Object.assign({}, it, { name: name, path: it.thumb, kind: "image" }));
+        }
+        return out;
+    }
+
+    Process {
+        id: fetcher
+        stdout: StdioCollector {
+            id: out
+        }
+        onExited: code => {
+            const j = root.job;
+            root.job = null;
+            if (root.pending) {
+                root.launch(root.pending);
+                return;
+            }
+            root.loading = false;
+            if (!j)
+                return;
+            if (code !== 0) {
+                root.error = "Couldn't reach Wallhaven";
+                console.warn("Wallhaven: curl exited " + code);
+                return;
+            }
+            const r = W.parseWallhaven(out.text);
+            if (r.error) {
+                root.error = r.error === "bad-reply" ? "Wallhaven sent a reply that makes no sense" : "Wallhaven: " + r.error;
+                console.warn("Wallhaven: " + r.error);
+                return;
+            }
+            root.page = j.page;
+            root.lastPage = r.lastPage;
+            if (r.seed !== "")
+                root.seed = r.seed;
+            root.items = root.items.concat(root.clean(r.items));
+        }
+    }
+}

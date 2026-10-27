@@ -25,9 +25,10 @@ it, else goes to its first. The window stays on the monitor it opened on.
   the old once loaded; holding a key loads only the one stopped on. Closed,
   it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
-  and the gear. Folder and Favourites work; Wallhaven and GitHub show dimmed
-  until those sources exist. The profile switch opens the profile list;
-  search and the gear do nothing yet.
+  and the gear. Folder, Favourites and Wallhaven work; GitHub shows dimmed
+  until it exists. The profile switch opens the profile list; search runs on
+  Enter for Wallhaven only (the other sources ignore it); the gear does
+  nothing yet.
 - **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
   setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
   Flat: the middle card big, two neighbours each side shrinking (×0.62,
@@ -84,6 +85,33 @@ straight there, with more `KeepMenu` lists them (same keys), with none a toast
 says to add one in settings. An open list swallows every key but its own and
 `Esc`, so letters never reach the carousel. Both lists are thin wrappers of
 `ListMenu.qml`. `F` hearts for the active profile only.
+
+## Wallhaven
+
+`Wallhaven` (`services/Wallhaven.qml`) holds the results: `search(query)`
+(page 1, clears the list), `more()` (the next page, if `page < lastPage` and
+nothing is loading or has failed), `items`, `loading`, `error` (short text,
+cleared by the next search), `query`. It asks
+`curl -fsS --max-time 20 --url <url>` (the URL from `W.wallhavenUrl` with the
+filters and API key in `wallpaper.json`, the random-sort seed kept across
+pages) and parses with `W.parseWallhaven`. An item's `name` is the basename of
+its `url`; one that isn't plain `[\w.-]+` is dropped. Each item's `path` is
+its thumbnail's address, so the picker names it the way it names a file.
+Nothing loads until the Wallhaven tab is first picked.
+
+The cards, mini strip and backdrop show the thumbnail (`Picture.qml` passes an
+`https://` path through as the URL); the backdrop is scaled by the Fit, which
+is kept in memory for a remote item until it is set. The window asks for
+another page when the middle one is within 5 of the end of what's loaded.
+A failure shows as the empty note (no results) or a toast (a later page);
+Folder and Favourites are never blocked.
+
+Set, `F` and Keep on a remote item download it first.
+`Wallpaper.fetch(item, then)` puts it in the active profile's folder under
+`name` (the same temp file and `mv -n` as Keep) and calls `then(localPath)`; a
+file of that name already there is the same Wallhaven id and is used as it is.
+Set then runs `Wallpaper.set(localPath, fit)`; `F` hearts the local file (and
+a second `F` on an already hearted one just removes the heart).
 
 `Wallpaper.keep(item, profileName)` (`{ name, path }`, or `{ name, url }` for a
 remote one) lists the target folder, asks `keepPlan`, then copies (`cp`, or
@@ -153,7 +181,7 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 
 ## Uses
 
-`Wallpaper`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
+`Wallpaper`, `Wallhaven`, `WallpaperFolder`, `WallpaperSettings`, `WallpaperState`, `WallpaperPanel` (all in `services/`);
 the decisions are in `services/lib/wallpaper.js`, tested in
 `tests/tst_wallpaper.qml`; card placement in `services/lib/carousel.js`
 (`tests/tst_carousel.qml`); file sizes from `units.js`.
