@@ -41,7 +41,7 @@ Singleton {
     readonly property string repo: entries.some(e => e.repo === picked) ? picked : entries.length > 0 ? entries[0].repo : ""
     // The chosen category: a folder of the list, "" for all.
     property string folder: ""
-    // Typed in the search field: matches names and folders in the whole repo.
+    // Typed in the search field: matches names and folders.
     property string query: ""
 
     // Cached lists by repo: { items, folders, truncated, fetched } (items shaped
@@ -56,15 +56,14 @@ Singleton {
     readonly property var folders: list ? list.folders : []
     readonly property bool truncated: list ? list.truncated : false
     readonly property string shownFolder: folders.indexOf(folder) >= 0 ? folder : ""
-    // What the picker lists: a search looks through the whole repo, else the
-    // chosen category.
+    // What the picker lists: the chosen folder (the whole repo when none is
+    // chosen), narrowed by what's searched for.
     readonly property var items: {
         if (!list)
             return [];
-        if (query.trim() !== "")
-            return W.filterByName(list.items, query);
         const f = shownFolder;
-        return f === "" ? list.items : list.items.filter(it => it.folder === f || it.folder.indexOf(f + "/") === 0);
+        const inFolder = f === "" ? list.items : list.items.filter(it => it.folder === f || it.folder.indexOf(f + "/") === 0);
+        return query.trim() !== "" ? W.filterByName(inFolder, query) : inFolder;
     }
 
     signal failed(string message)
@@ -154,7 +153,7 @@ Singleton {
         setError(name, "");
         const token = WallpaperSettings.s.githubToken.trim();
         console.log("GithubWallpapers: listing " + name);
-        fetcher.command = ["curl", "-fsS", "--max-time", "30"].concat(token !== "" ? ["-K", "-"] : [], ["--url", W.githubTreeUrl(name)]);
+        fetcher.command = ["curl", "-fsS", "--max-time", "30", "-D", "/dev/stderr"].concat(token !== "" ? ["-K", "-"] : [], ["--url", W.githubTreeUrl(name)]);
         fetcher.stdinEnabled = token !== "";
         fetcher.running = true;
         if (token !== "") {
@@ -168,11 +167,35 @@ Singleton {
             return "GitHub's hourly limit is used up — try later or add a token in settings";
         if (kind === "not-found")
             return "Repo not found: " + name;
+        if (kind === "forbidden")
+            return "No access to " + name;
         if (kind === "bad-token")
             return "GitHub didn't accept the token in settings";
         if (kind === "offline")
             return "Couldn't reach GitHub";
         return "GitHub sent something unexpected";
+    }
+
+    // What a failed curl means, from the status of the last reply in its
+    // stderr: a 403 is the hourly limit only when GitHub says so.
+    function failKind(m: string): string {
+        let status = 0;
+        const re = /^HTTP\/\S+ (\d{3})/gm;
+        let x;
+        while ((x = re.exec(m)) !== null)
+            status = parseInt(x[1]);
+        if (status === 0)
+            status = parseInt((/returned error: (\d{3})/.exec(m) || [0, 0])[1]);
+        const limited = /^x-ratelimit-remaining:\s*0\s*$/im.test(m) || /^retry-after:/im.test(m);
+        if (status === 429 || (status === 403 && limited))
+            return "rate-limit";
+        if (status === 403)
+            return "forbidden";
+        if (status === 404)
+            return "not-found";
+        if (status === 401)
+            return "bad-token";
+        return "offline";
     }
 
     function fail(name: string, kind: string) {
@@ -197,9 +220,10 @@ Singleton {
                 return;
             if (code !== 0) {
                 // curl -f hides the body: the status in its message tells.
+                // (stderr holds the reply's headers too, from -D.)
                 const m = err.text;
-                console.warn("GithubWallpapers: curl exited " + code + " " + m.trim());
-                root.fail(name, /\b(403|429)\b/.test(m) ? "rate-limit" : /\b404\b/.test(m) ? "not-found" : /\b401\b/.test(m) ? "bad-token" : "offline");
+                console.warn("GithubWallpapers: curl exited " + code + " " + m.trim().split("\n").pop());
+                root.fail(name, root.failKind(m));
                 return;
             }
             const pin = root.pinOf(name);

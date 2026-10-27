@@ -16,6 +16,21 @@ Singleton {
     property var favourites: ({})
     // { path: fit }
     property var fits: ({})
+    // Where each remote wallpaper ended up: { "profile|url": path }. Names
+    // aren't unique across a repo, so the URL is what identifies one.
+    property var remoteFiles: ({})
+
+    // The local file of a remote wallpaper in a profile, "" if none yet.
+    function remoteFile(profile: string, url: string): string {
+        return remoteFiles[profile + "|" + url] ?? "";
+    }
+
+    function setRemoteFile(profile: string, url: string, path: string) {
+        const next = Object.assign({}, remoteFiles);
+        next[profile + "|" + url] = path;
+        remoteFiles = next;
+        remoteView.setText(JSON.stringify(next, null, 4) + "\n");
+    }
 
     function isFavourite(profile: string, path: string): bool {
         const list = favourites[profile];
@@ -77,6 +92,13 @@ Singleton {
     }
 
     FileView {
+        id: remoteView
+        path: Paths.stateDir + "/wallpaper-remote.json"
+        blockLoading: true
+        printErrors: false
+    }
+
+    FileView {
         id: fitFile
         path: Paths.stateDir + "/wallpaper-fits.json"
         blockLoading: true
@@ -86,5 +108,6 @@ Singleton {
     Component.onCompleted: {
         favourites = parse(favFile.text(), v => Array.isArray(v) && v.every(p => typeof p === "string"));
         fits = parse(fitFile.text(), v => W.FITS.indexOf(v) >= 0);
+        remoteFiles = parse(remoteView.text(), v => typeof v === "string");
     }
 }

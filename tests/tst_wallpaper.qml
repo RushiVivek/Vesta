@@ -109,10 +109,6 @@ TestCase {
         compare(W.renameProfile(r.list, "A", "").error, "empty");
         compare(W.renameProfile(r.list, "A", "C").list[0], { name: "C", folder: "/a" });
     }
-    function test_keepPlanExisting() {
-        compare(W.keepPlan("a.png", ["a.png", "b.png"]), { ok: false, reason: "exists" });
-        compare(W.keepPlan("c.png", ["a.png"]), { ok: true });
-    }
     function test_nextSource() {
         let s = ["folder", "favourites", "wallhaven", "github"];
         compare(W.nextSource(s, "folder", 1), "favourites");

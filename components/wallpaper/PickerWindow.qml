@@ -26,8 +26,9 @@ PanelWindow {
     property var remoteFits: ({})
     readonly property string fit: !item ? WallpaperSettings.s.defaultFit
         : item.remote ? (remoteFits[item.path] ?? WallpaperSettings.s.defaultFit) : WallpaperState.fitOf(item.path)
-    // Where a remote one lands once downloaded: the active folder, by its name.
-    readonly property string localPath: item && item.remote ? WallpaperSettings.activeFolder + "/" + item.name : ""
+    // The file a remote one became in this profile ("" if it hasn't been
+    // downloaded): names aren't unique, so it is looked up by the URL.
+    readonly property string localPath: item && item.remote ? WallpaperState.remoteFile(profile, item.url) : ""
 
     // The wallpaper the picker means to be on, kept when the list changes
     // under it (a re-list, a sort, an unfavourite) and when it's still empty.
@@ -106,7 +107,7 @@ PanelWindow {
         const own = ownFit();
         if (!item.remote)
             WallpaperState.toggleFavourite(p, item.path);
-        else if (WallpaperState.isFavourite(p, localPath))
+        else if (localPath !== "" && WallpaperState.isFavourite(p, localPath))
             WallpaperState.toggleFavourite(p, localPath);
         else if (!Wallpaper.keeping)
             Wallpaper.fetch(item, path => {
@@ -537,7 +538,7 @@ PanelWindow {
                 resolution: root.item?.remote ? root.item.resolution.replace("x", "×") : backdrop.resolution
                 position: root.index + 1
                 count: root.items.length
-                favourite: root.item !== null && WallpaperState.isFavourite(root.profile, root.item.remote ? root.localPath : root.item.path)
+                favourite: root.item !== null && (root.item.remote ? root.localPath !== "" && WallpaperState.isFavourite(root.profile, root.localPath) : WallpaperState.isFavourite(root.profile, root.item.path))
                 fit: root.fit
                 fitOpen: root.fitOpen
                 keepOpen: root.keepOpen

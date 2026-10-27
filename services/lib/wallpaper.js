@@ -215,13 +215,6 @@ function removeProfile(list, name) {
     return { list: list.filter(p => p.name !== name), error: "" };
 }
 
-// Keeping a remote wallpaper never overwrites a file of the same name.
-function keepPlan(name, existingNames) {
-    if (existingNames.indexOf(name) >= 0)
-        return { ok: false, reason: "exists" };
-    return { ok: true };
-}
-
 // The source `step` away from `cur`, wrapping round.
 function nextSource(sources, cur, step) {
     const i = sources.indexOf(cur);

@@ -108,17 +108,27 @@ Folder and Favourites are never blocked.
 
 Set, `F` and Keep on a remote item download it first.
 `Wallpaper.fetch(item, then)` puts it in the active profile's folder under
-`name` (the same temp file and `mv -n` as Keep) and calls `then(localPath)`; a
-file of that name already there is the same Wallhaven id and is used as it is.
+`name` (the same way as Keep, below) and calls `then(path)` with the file it
+became. A remote one already placed in the profile (see below) isn't
+downloaded again.
 A fit picked for the remote item is saved for the local file (`WallpaperState.setFit`) after Set, `F` or Keep. Set then runs `Wallpaper.set(localPath, fit)`; `F` hearts the local file (and
 a second `F` on an already hearted one just removes the heart).
 
 `Wallpaper.keep(item, profileName)` (`{ name, path }`, or `{ name, url }` for a
-remote one) lists the target folder, asks `keepPlan`, then copies (`cp`, or
-`curl -fL --max-time 120`) to a hidden temp file in that folder and `mv -n`s it
-into place: a file that appeared meanwhile is never overwritten, and the temp
-is removed on any failure. `kept(name, profile)` follows a success; "Already
-kept in X" comes as `failed`. One keep runs at a time.
+remote one) copies (`cp`, or `curl -fL --max-time 120`) to a hidden temp file
+in the target folder first, then: a free name is taken with `mv -n` (a file
+made meanwhile is never overwritten); a taken name whose file has the same
+contents (`cmp -s`) means it is already there (Set uses it, Keep says
+"Already kept in X", which comes as `failed`); a taken name with different
+contents puts it under the next free `name (2).ext`, `(3)`... The temp is
+removed on every exit path. `kept(name, profile)` follows a new copy. One
+keep runs at a time. Names are only file names, not identities (a GitHub repo
+has many `1.jpg`), so every remote item's local file is recorded in
+`WallpaperState.remoteFiles` (`~/.local/state/vesta/wallpaper-remote.json`,
+`{ "profile|url": path }`): the heart, a repeated Set and "already kept" go by
+that record, not by the name. (Wallhaven no longer has a name-only shortcut:
+a wallpaper placed before the record existed is downloaded once more and
+found identical.)
 
 ## GitHub
 
@@ -134,8 +144,9 @@ stdin (`-K -`), never on the command line. The reply is parsed by
 `<cache>/wallpaper/github/<owner>__<repo>.json`, only on success; a failed
 refresh leaves the old file and list. A cache made for another pin is
 ignored. curl's `-f` hides the body, so its status picks the message: 403 or
-429 "GitHub's hourly limit is used up — try later or add a token in
-settings", 404 "Repo not found: owner/repo", 401 "GitHub didn't accept the
+429, or a 403 with `x-ratelimit-remaining: 0` or `retry-after` (the headers
+come from `-D /dev/stderr`), "GitHub's hourly limit is used up — try later or
+add a token in settings"; any other 403 "No access to owner/repo"; 404 "Repo not found: owner/repo", 401 "GitHub didn't accept the
 token in settings", no reply "Couldn't reach GitHub", anything else "GitHub
 sent something unexpected". With no list the message is the empty note (with
 "Try again"); with one it is a toast. A `truncated` tree shows "This repo is
@@ -143,8 +154,9 @@ too big to list fully" under the top bar.
 
 `items` is the chosen folder of the chosen repo (the folder list is the
 repo's top-level folders, or the pin's subfolders; "All folders" is every
-file), or, while the search field holds text (run on Enter), every file of
-the repo whose name or folder matches (`W.filterByName`). An item is
+file), narrowed by the search field's text (run on Enter): names and folders
+matching within the chosen folder, or the whole repo when none is chosen
+(`W.filterByName`). An item is
 `{ path, url, name, folder, kind, remote: "github", size: 0, resolution: "" }`;
 `path` and `url` are the raw address (`W.rawUrl`), `name` the file's basename,
 so the picker, Set, `F` and Keep treat it like a Wallhaven item (download
@@ -164,7 +176,7 @@ time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
 `ffmpeg -vf scale=512:-1 -frames:v 1` to a `.part.jpg`, `mv` into place; the
 temp and the part are removed on every exit path, and any left by a killed
 shell are removed when the service starts. A failed one is not retried until
-the shell restarts. The full image is only downloaded by Set, `F` or Keep.
+the shell restarts. The preview cache is never pruned. The full image is only downloaded by Set, `F` or Keep.
 
 Keys of the source: `G`, `C`, `F5` (see `KeysHelp.qml`).
 
@@ -225,7 +237,7 @@ and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
 ## State
 
 `~/.local/state/vesta/wallpaper-favourites.json` (`{ profile: [path…] }`) and
-`wallpaper-fits.json` (`{ path: fit }`).
+`wallpaper-fits.json` (`{ path: fit }`). `wallpaper-remote.json` (`{ "profile|url": path }`: where each remote wallpaper landed).
 
 ## Uses
 

@@ -228,9 +228,9 @@ Singleton {
 
     // ── keep ──
 
-    // Copies a wallpaper into a profile's folder, never over a file of the same
-    // name. { item, profile, folder, stage } of the one running, or null.
-    // `item` is { name, path } or, for a remote one, { name, url }.
+    // Copies a wallpaper into a profile's folder, never over another file.
+    // { item, profile, folder }, or null. `item` is { name, path } or, for a
+    // remote one, { name, url }.
     property var keeping: null
 
     // `after(path)`, if given, runs once the copy is in place.
@@ -239,8 +239,7 @@ Singleton {
     }
 
     // A remote wallpaper into the active profile's folder, then `then(path)`
-    // with the file's path. A file of that name already there is the same
-    // wallpaper: used as it is, nothing downloaded.
+    // with the file it is now (see start).
     function fetch(item: var, then: var) {
         start(item, WallpaperSettings.s.activeProfile, then);
     }
@@ -251,66 +250,73 @@ Singleton {
             failed(keeping ? "Still keeping the last one" : "No such profile");
             return;
         }
-        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list", then: then, after: after };
-        lister.command = ["sh", "-c", 'ls -1A -- "$1" 2>/dev/null', "sh", keeping.folder];
-        lister.running = true;
+        const folder = W.expandHome(p.folder, home);
+        keeping = { item: item, profile: profileName, folder: folder, then: then, after: after };
+        const remote = item.url !== undefined;
+        // A remote one already placed in this profile isn't fetched again.
+        const known = remote ? WallpaperState.remoteFile(profileName, item.url) : "";
+        // The download goes to a hidden temp file in the folder first. A free
+        // name is then taken with mv -n (so a file made meanwhile is never
+        // overwritten); a taken name with the same contents means it's already
+        // there (exit 3); one with different contents goes to the next free
+        // "name (2).ext". The final path is printed.
+        copier.command = ["sh", "-c", 'dir=$1; name=$2; src=$3; mode=$4; known=$5\n'
+            + 'if [ -n "$known" ] && [ -e "$known" ]; then printf %s "$known"; exit 3; fi\n'
+            + 'mkdir -p -- "$dir" && tmp=$(mktemp "$dir/.keep.XXXXXX") || exit 1\n'
+            + 'trap \'rm -f "$tmp"\' EXIT\n'
+            + 'if [ "$mode" = url ]; then curl -fL --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || exit 1\n'
+            + 'chmod 644 "$tmp"\n'
+            + 'stem=${name%.*}; ext=""; case $name in *.*) ext=.${name##*.};; esac\n'
+            + 'cand=$name; n=1\n'
+            + 'while [ $n -lt 500 ]; do\n'
+            + '  if [ ! -e "$dir/$cand" ]; then\n'
+            + '    mv -n -- "$tmp" "$dir/$cand"\n'
+            + '    if [ ! -e "$tmp" ]; then printf %s "$dir/$cand"; exit 0; fi\n'
+            + '  fi\n'
+            + '  if [ -e "$dir/$cand" ] && cmp -s -- "$tmp" "$dir/$cand"; then printf %s "$dir/$cand"; exit 3; fi\n'
+            + '  n=$((n + 1)); cand="$stem ($n)$ext"\n'
+            + 'done\n'
+            + 'exit 1', "sh",
+            folder, item.name, remote ? item.url : item.path, remote ? "url" : "file", known];
+        copier.running = true;
     }
 
-    function endKeep(message: string) {
+    function endKeep(message: string, path: string, already: bool) {
         const job = keeping;
         keeping = null;
-        if (message === "" && job.then) {
-            job.then(job.folder + "/" + job.item.name);
-        } else if (message === "") {
-            kept(job.item.name, job.profile);
-            if (job.after)
-                job.after(job.folder + "/" + job.item.name);
-        } else {
+        if (message !== "") {
             console.warn("Wallpaper: " + message);
             failed(message);
+            return;
         }
-    }
-
-    // Is the name taken in that folder (a missing folder has nothing)?
-    Process {
-        id: lister
-        stdout: StdioCollector {
-            id: listerOut
-        }
-        onExited: {
-            const job = root.keeping;
-            if (!job || job.stage !== "list")
-                return;
-            if (!W.keepPlan(job.item.name, listerOut.text.split("\n")).ok) {
-                root.endKeep(job.then ? "" : "Already kept in " + job.profile);
-                return;
-            }
-            job.stage = "copy";
-            // The copy goes to a hidden temp file in the folder, then mv -n
-            // puts it in place, so a file made meanwhile is never overwritten
-            // (the temp is still there then: exit 3).
-            const remote = job.item.url !== undefined;
-            copier.command = ["sh", "-c", 'dir=$1; name=$2; src=$3; mode=$4\n'
-                + 'mkdir -p -- "$dir" && tmp=$(mktemp "$dir/.keep.XXXXXX") || exit 1\n'
-                + 'if [ "$mode" = url ]; then curl -fL --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || { rm -f "$tmp"; exit 1; }\n'
-                + 'chmod 644 "$tmp"; mv -n -- "$tmp" "$dir/$name"\n'
-                + 'if [ -e "$tmp" ]; then rm -f "$tmp"; [ -e "$dir/$name" ] && exit 3; exit 1; fi', "sh",
-                job.folder, job.item.name, remote ? job.item.url : job.item.path, remote ? "url" : "file"];
-            copier.running = true;
+        // Where this remote one is in this profile, for its heart and the next Set.
+        if (job.item.url !== undefined)
+            WallpaperState.setRemoteFile(job.profile, job.item.url, path);
+        if (job.then) {
+            job.then(path);
+        } else if (already) {
+            failed("Already kept in " + job.profile);
+        } else {
+            kept(job.item.name, job.profile);
+            if (job.after)
+                job.after(path);
         }
     }
 
     Process {
         id: copier
+        stdout: StdioCollector {
+            id: copierOut
+        }
         onExited: code => {
-            if (!root.keeping || root.keeping.stage !== "copy")
-                return;
-            const p = root.keeping.profile;
             const job = root.keeping;
-            if (job.then)
-                root.endKeep(code === 0 || code === 3 ? "" : "Couldn't download " + job.item.name);
+            if (!job)
+                return;
+            const path = copierOut.text;
+            if ((code === 0 || code === 3) && path !== "")
+                root.endKeep("", path, code === 3);
             else
-                root.endKeep(code === 0 ? "" : code === 3 ? "Already kept in " + p : "Couldn't keep it in " + p);
+                root.endKeep(job.then ? "Couldn't download " + job.item.name : "Couldn't keep it in " + job.profile, "", false);
         }
     }
 
