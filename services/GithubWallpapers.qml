@@ -151,6 +151,10 @@ Singleton {
             return;
         refreshing = name;
         setError(name, "");
+        // Previews that failed get another go, the ones on screen now.
+        gaveUp = ({});
+        for (const url in wants)
+            enqueue(url);
         const token = WallpaperSettings.s.githubToken.trim();
         console.log("GithubWallpapers: listing " + name);
         fetcher.command = ["curl", "-fsS", "--max-time", "30", "-D", "/dev/stderr"].concat(token !== "" ? ["-K", "-"] : [], ["--url", W.githubTreeUrl(name)]);
@@ -250,7 +254,10 @@ Singleton {
     property var wants: ({})
     property var queue: []
     property var active: ({})
+    // When each failed preview failed: not tried again for a minute, or
+    // until the next refresh.
     property var gaveUp: ({})
+    readonly property int retryAfter: 60000
 
     signal previewReady(string url)
 
@@ -284,8 +291,11 @@ Singleton {
     }
 
     function enqueue(url: string) {
-        if (!indexed || made[Qt.md5(url)] || gaveUp[url] || active[url] || queue.indexOf(url) >= 0)
+        if (!indexed || made[Qt.md5(url)] || active[url] || queue.indexOf(url) >= 0)
             return;
+        if (gaveUp[url] && Date.now() - gaveUp[url] < retryAfter)
+            return;
+        delete gaveUp[url];
         queue.push(url);
         pump();
     }
@@ -320,7 +330,7 @@ Singleton {
                     root.previewReady(url);
                 } else {
                     console.warn("GithubWallpapers: no preview for " + url + " (exit " + code + ")");
-                    root.gaveUp[url] = true;
+                    root.gaveUp[url] = Date.now();
                 }
                 root.pump();
                 destroy();
