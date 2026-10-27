@@ -31,6 +31,10 @@ Plumbing in `services/` that components share. The wallpaper picker's three:
 - **`GithubWallpapers`**: the picker's GitHub repos: a cached list per repo, refreshed only by the user (`refresh`), folders, search, and the previews (`want`, `drop`, `previewOf`). See `docs/components/wallpaper.md`.
 - **`WallpaperPanel`**: open state and `view` (`"browse"` or `"settings"`) with `toggle()`, `show(view)`, `close()` and the same 300 ms click-outside guard as `QuickSettings`.
 
+Also:
+
+- **`AppFocus`**: `bringForward(desktopEntry, appName)` brings an app's window forward and Hyprland switches to its workspace: the window that turns urgent within 0.8 s, else the most recently used one of that app (`N.appWindow`), else the app started from its desktop entry. Notifications use it on a click (`docs/components/notifications.md`).
+
 ## A mode pack
 
 `modes/<name>/ModePack.qml` is a `ModeDef`:

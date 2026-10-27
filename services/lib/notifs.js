@@ -92,3 +92,38 @@ function canInvoke(liveKeys, key) {
 function defaultAction(actions) {
     return actions.find(a => a.identifier === "default") ?? null;
 }
+
+// A name and its last dotted part, lower case: "org.kde.okular" also
+// answers to "okular". A ".desktop" ending is dropped.
+function nameForms(name) {
+    const n = String(name || "").toLowerCase().replace(/\.desktop$/, "");
+    if (n === "")
+        return [];
+    const last = n.split(".").pop();
+    return last !== n ? [n, last] : [n];
+}
+
+// The window to bring forward for a notification's app, by its desktop
+// entry or app name against each window's class (`hyprctl clients -j`):
+// the most recently used match, or "" when no window matches.
+function appWindow(clients, desktopEntry, appName) {
+    const wanted = nameForms(desktopEntry).concat(nameForms(appName));
+    if (!Array.isArray(clients) || wanted.length === 0)
+        return "";
+    let best = null;
+    for (const c of clients) {
+        const forms = nameForms(c.class).concat(nameForms(c.initialClass));
+        if (!forms.some(f => wanted.indexOf(f) >= 0))
+            continue;
+        if (best === null || c.focusHistoryID < best.focusHistoryID)
+            best = c;
+    }
+    return best ? String(best.address) : "";
+}
+
+// A window address from Hyprland's urgent event ("55a9…", no 0x) as the
+// focus dispatcher wants it; "" for anything that isn't hex.
+function windowAddress(raw) {
+    const hex = String(raw || "").replace(/^0x/, "");
+    return /^[0-9a-fA-F]+$/.test(hex) ? "0x" + hex : "";
+}

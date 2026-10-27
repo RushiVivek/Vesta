@@ -114,4 +114,42 @@ TestCase {
     function test_appsSeen() {
         compare(N.appsSeen([{ appName: "b" }, { appName: "a" }, { appName: "" }, { appName: "b" }, {}]), ["a", "b"]);
     }
+
+    // The window to bring forward for a notification's app: the most
+    // recently used one whose class matches (hyprctl clients -j shape).
+    function clients() {
+        return [
+            { address: "0xa", class: "kitty", initialClass: "kitty", focusHistoryID: 3 },
+            { address: "0xb", class: "kitty", initialClass: "kitty", focusHistoryID: 1 },
+            { address: "0xc", class: "org.kde.okular", initialClass: "org.kde.okular", focusHistoryID: 0 },
+            { address: "0xd", class: "Ferdium", initialClass: "Ferdium", focusHistoryID: 2 }
+        ];
+    }
+    function test_appWindowMostRecent() {
+        compare(N.appWindow(clients(), "", "kitty"), "0xb");
+    }
+    function test_appWindowDesktopEntry() {
+        compare(N.appWindow(clients(), "org.kde.okular", "Okular"), "0xc");
+        compare(N.appWindow(clients(), "org.kde.okular.desktop", ""), "0xc");
+    }
+    function test_appWindowShortName() {
+        // "Okular" matches the last part of a reverse-DNS class.
+        compare(N.appWindow(clients(), "", "Okular"), "0xc");
+    }
+    function test_appWindowCaseInsensitive() {
+        compare(N.appWindow(clients(), "", "ferdium"), "0xd");
+    }
+    function test_appWindowNone() {
+        compare(N.appWindow(clients(), "", "notify-send"), "");
+        compare(N.appWindow(clients(), "", ""), "");
+        compare(N.appWindow([], "", "kitty"), "");
+        compare(N.appWindow(null, "", "kitty"), "");
+    }
+    // Hyprland's urgent event gives the address without 0x.
+    function test_windowAddress() {
+        compare(N.windowAddress("55a91adcc290"), "0x55a91adcc290");
+        compare(N.windowAddress("0x55a91adcc290"), "0x55a91adcc290");
+        compare(N.windowAddress(""), "");
+        compare(N.windowAddress("zz;rm"), "");
+    }
 }

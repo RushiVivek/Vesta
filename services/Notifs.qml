@@ -86,17 +86,33 @@ Singleton {
         return n ? N.timeoutMs(n.expireTimeout, isCritical(n), Settings.notifTimeout * 1000) : 0;
     }
 
-    // Left click: run the default action (the app usually comes forward);
-    // then the notification is done. Without a default action it's just
-    // closed: other actions may be "Delete" or "Decline".
+    // Left click: run the default action, bring the app's window forward
+    // (and its workspace, see AppFocus), and the notification is done.
+    // Without a default action it's just closed: other actions may be
+    // "Delete" or "Decline". An old history entry (from before a restart)
+    // can't run its action any more, but still brings its app forward.
     function invoke(key: string) {
-        if (!N.canInvoke(live.map(n => keyOf(n)), key))
+        if (!N.canInvoke(live.map(n => keyOf(n)), key)) {
+            const entry = history.find(e => e.key === key);
+            if (entry)
+                AppFocus.bringForward("", entry.appName);
             return;
+        }
         const n = find(key);
+        // Read before the action runs: it may close the notification.
+        const entry = n.desktopEntry;
+        const app = n.appName;
+        AppFocus.bringForward(entry, app);
         N.defaultAction(n.actions)?.invoke();
         // Some actions leave the notification open (resident ones).
         if (find(key))
             n.dismiss();
+    }
+
+    // The keybind / IPC: like clicking the newest notification still live.
+    function invokeLatest() {
+        if (live.length > 0)
+            invoke(keyOf(live[live.length - 1]));
     }
 
     // Timeout: the popup goes; the notification stays clickable in history.

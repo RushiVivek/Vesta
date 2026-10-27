@@ -1,0 +1,76 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import qs.core
+import "lib/notifs.js" as N
+
+// Brings a notification's app forward when it's clicked, and Hyprland
+// switches to its workspace. Apps can't focus themselves on Wayland without
+// an activation token, which a notification click doesn't give them: when
+// one tries, Hyprland only marks that window urgent. So after a click:
+//   1. the window that turns urgent within a moment is focused (the exact
+//      one, e.g. the kitty window that sent it among several);
+//   2. else the most recently used window of that app;
+//   3. else the app is started from its desktop entry, if it named one.
+Singleton {
+    id: root
+
+    // What the last click asked for, while waiting to see a window turn urgent.
+    property string desktopEntry: ""
+    property string appName: ""
+
+    function bringForward(entry: string, app: string) {
+        desktopEntry = entry ?? "";
+        appName = app ?? "";
+        waiting.restart();
+    }
+
+    function focus(address: string) {
+        Hypr.dispatch('hl.dsp.focus({ window = "address:' + address + '" })');
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            if (!waiting.running || event.name !== "urgent")
+                return;
+            const address = N.windowAddress(event.data);
+            if (address === "")
+                return;
+            waiting.stop();
+            root.focus(address);
+        }
+    }
+
+    // Long enough for an app to answer the click and ask to be shown.
+    Timer {
+        id: waiting
+        interval: 800
+        onTriggered: clients.running = true
+    }
+
+    Process {
+        id: clients
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let list = [];
+                try {
+                    list = JSON.parse(text);
+                } catch (e) {}
+                const address = N.appWindow(list, root.desktopEntry, root.appName);
+                if (address !== "") {
+                    root.focus(address);
+                    return;
+                }
+                const entry = root.desktopEntry !== "" ? DesktopEntries.byId(root.desktopEntry) : null;
+                if (entry)
+                    entry.execute();
+            }
+        }
+    }
+}

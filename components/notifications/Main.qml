@@ -17,6 +17,10 @@ Scope {
         function dismissLatest(): void {
             Notifs.dismissLatest();
         }
+        // Like clicking the newest notification: its app comes forward.
+        function invokeLatest(): void {
+            Notifs.invokeLatest();
+        }
         function toggleHistory(): void {
             Notifs.toggleHistory();
         }
