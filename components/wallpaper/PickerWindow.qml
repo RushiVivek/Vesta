@@ -79,22 +79,39 @@ PanelWindow {
         if (!item || Wallpaper.busy || Wallpaper.keeping)
             return;
         const f = fit;
+        const own = ownFit();
         if (item.remote)
-            Wallpaper.fetch(item, path => Wallpaper.set(path, f));
+            Wallpaper.fetch(item, path => {
+                rememberFit(path, own);
+                Wallpaper.set(path, f);
+            });
         else
             Wallpaper.set(item.path, f);
+    }
+
+    // The fit picked for a remote item, "" if none was.
+    function ownFit(): string {
+        return item && item.remote ? (remoteFits[item.path] ?? "") : "";
+    }
+
+    // The picked fit goes with the downloaded file.
+    function rememberFit(path: string, f: string) {
+        if (f !== "")
+            WallpaperState.setFit(path, f);
     }
 
     function toggleFavourite() {
         if (!item)
             return;
         const p = profile;
+        const own = ownFit();
         if (!item.remote)
             WallpaperState.toggleFavourite(p, item.path);
         else if (WallpaperState.isFavourite(p, localPath))
             WallpaperState.toggleFavourite(p, localPath);
         else if (!Wallpaper.keeping)
             Wallpaper.fetch(item, path => {
+                rememberFit(path, own);
                 if (!WallpaperState.isFavourite(p, path))
                     WallpaperState.toggleFavourite(p, path);
             });
@@ -154,8 +171,10 @@ PanelWindow {
 
     function keepIn(name: string) {
         keepOpen = false;
-        if (item)
-            Wallpaper.keep(item, name);
+        if (!item)
+            return;
+        const own = ownFit();
+        Wallpaper.keep(item, name, path => rememberFit(path, own));
     }
 
     // The profile list.

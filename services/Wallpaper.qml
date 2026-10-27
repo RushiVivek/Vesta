@@ -233,8 +233,9 @@ Singleton {
     // `item` is { name, path } or, for a remote one, { name, url }.
     property var keeping: null
 
-    function keep(item: var, profileName: string) {
-        start(item, profileName, null);
+    // `after(path)`, if given, runs once the copy is in place.
+    function keep(item: var, profileName: string, after: var) {
+        start(item, profileName, null, after);
     }
 
     // A remote wallpaper into the active profile's folder, then `then(path)`
@@ -244,13 +245,13 @@ Singleton {
         start(item, WallpaperSettings.s.activeProfile, then);
     }
 
-    function start(item: var, profileName: string, then: var) {
+    function start(item: var, profileName: string, then: var, after: var) {
         const p = WallpaperSettings.s.profiles.find(q => q.name === profileName);
         if (keeping || !item || !p) {
             failed(keeping ? "Still keeping the last one" : "No such profile");
             return;
         }
-        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list", then: then };
+        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list", then: then, after: after };
         lister.command = ["sh", "-c", 'ls -1A -- "$1" 2>/dev/null', "sh", keeping.folder];
         lister.running = true;
     }
@@ -262,6 +263,8 @@ Singleton {
             job.then(job.folder + "/" + job.item.name);
         } else if (message === "") {
             kept(job.item.name, job.profile);
+            if (job.after)
+                job.after(job.folder + "/" + job.item.name);
         } else {
             console.warn("Wallpaper: " + message);
             failed(message);

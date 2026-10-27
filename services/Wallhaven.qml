@@ -8,7 +8,8 @@ import "lib/wallpaper.js" as W
 // Wallhaven search results for the picker, a page at a time. Nothing loads
 // until the first search(); more() asks for the next page. The filters and
 // API key come from wallpaper.json. A failed request leaves what's already
-// listed alone and sets `error`; the next search clears it.
+// listed alone and sets `error`; the next search clears it, and more() tries
+// again after a few seconds.
 Singleton {
     id: root
 
@@ -20,6 +21,7 @@ Singleton {
     // Short text for the user, "" when all is well.
     property string error: ""
     property string query: ""
+    property double errorAt: 0
     // True once the first search has been asked for.
     property bool started: false
 
@@ -46,8 +48,14 @@ Singleton {
 
     // The next page, if there is one and nothing is loading.
     function more() {
-        if (!started || loading || error !== "" || page >= lastPage)
+        if (!started || loading || page >= lastPage)
             return;
+        // After a failed page, asking again waits a few seconds.
+        if (error !== "") {
+            if (Date.now() - errorAt < 4000)
+                return;
+            error = "";
+        }
         request({ query: query, page: page + 1 });
     }
 
@@ -102,12 +110,14 @@ Singleton {
             if (!j)
                 return;
             if (code !== 0) {
+                root.errorAt = Date.now();
                 root.error = "Couldn't reach Wallhaven";
                 console.warn("Wallhaven: curl exited " + code);
                 return;
             }
             const r = W.parseWallhaven(out.text);
             if (r.error) {
+                root.errorAt = Date.now();
                 root.error = r.error === "bad-reply" ? "Wallhaven sent a reply that makes no sense" : "Wallhaven: " + r.error;
                 console.warn("Wallhaven: " + r.error);
                 return;

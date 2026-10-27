@@ -90,7 +90,7 @@ says to add one in settings. An open list swallows every key but its own and
 
 `Wallhaven` (`services/Wallhaven.qml`) holds the results: `search(query)`
 (page 1, clears the list), `more()` (the next page, if `page < lastPage` and
-nothing is loading or has failed), `items`, `loading`, `error` (short text,
+nothing is loading; after a failed page it waits 4 s before trying again), `items`, `loading`, `error` (short text,
 cleared by the next search), `query`. It asks
 `curl -fsS --max-time 20 --url <url>` (the URL from `W.wallhavenUrl` with the
 filters and API key in `wallpaper.json`, the random-sort seed kept across
@@ -110,7 +110,7 @@ Set, `F` and Keep on a remote item download it first.
 `Wallpaper.fetch(item, then)` puts it in the active profile's folder under
 `name` (the same temp file and `mv -n` as Keep) and calls `then(localPath)`; a
 file of that name already there is the same Wallhaven id and is used as it is.
-Set then runs `Wallpaper.set(localPath, fit)`; `F` hearts the local file (and
+A fit picked for the remote item is saved for the local file (`WallpaperState.setFit`) after Set, `F` or Keep. Set then runs `Wallpaper.set(localPath, fit)`; `F` hearts the local file (and
 a second `F` on an already hearted one just removes the heart).
 
 `Wallpaper.keep(item, profileName)` (`{ name, path }`, or `{ name, url }` for a
