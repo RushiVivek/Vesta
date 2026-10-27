@@ -63,7 +63,12 @@ Singleton {
                 return;
             }
             root.active.stage = "cmd";
-            cmd.command = ["sh", "-c", W.commandFor(WallpaperSettings.s.wallpaperCommand, root.active.path, root.active.fit)];
+            // timeout puts the command in a process group of its own and, after
+            // cmdLimit seconds, stops the whole group (KILL 5 s later if it
+            // must): a command that stays in the foreground can't hold up
+            // every later set.
+            cmd.startedAt = Date.now();
+            cmd.command = ["timeout", "-k", "5", String(root.cmdLimit), "sh", "-c", W.commandFor(WallpaperSettings.s.wallpaperCommand, root.active.path, root.active.fit)];
             cmd.running = true;
         }
     }
@@ -87,16 +92,24 @@ Singleton {
         }
     }
 
+    // Seconds the command may take.
+    readonly property int cmdLimit: 30
+
     // Step 1: the user's command.
     Process {
         id: cmd
+        property double startedAt: 0
         stderr: StdioCollector {
             id: cmdErr
         }
         onExited: code => {
             if (!root.active || root.active.stage !== "cmd")
                 return;
-            if (code !== 0) {
+            // timeout's own codes (stopped, or killed), counted only once the
+            // time is up, so a command's own exit 124 still reads as failed.
+            if ((code === 124 || code === 137) && Date.now() - startedAt >= root.cmdLimit * 1000 - 1000) {
+                root.finish("The wallpaper command didn't finish — does it stay in the foreground?");
+            } else if (code !== 0) {
                 const tail = cmdErr.text.trim().split("\n").slice(-3).join("\n");
                 root.finish(tail !== "" ? tail : "The wallpaper command failed (exit " + code + ")");
             } else {
@@ -114,6 +127,7 @@ Singleton {
         // "" is a video whose still is being made: stillReady / failStill go on.
         if (still === "") {
             active.stage = "still";
+            hurryStill(path);
             return;
         }
         runLink(path, still);
@@ -154,16 +168,42 @@ Singleton {
 
     // ── matugen ──
 
-    // Detached, at the lowest priority, and only when matugen is installed.
-    // --source-color-index keeps it from asking which colour to use.
+    // In the background, at the lowest priority, and only when matugen is
+    // installed. One run at a time: a run is never stopped part-way through
+    // writing, and a run asked for meanwhile waits for it, only the latest
+    // waiting one running, so the colours always end up the last wallpaper's.
     function matugen(still: string) {
-        Quickshell.execDetached(["sh", "-c", 'command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", still, modeNow()]);
+        runMatugen([still, modeNow()]);
     }
 
     // The colours again for the current wallpaper, in the current mode. Does
     // nothing when no wallpaper has been set.
     function rematugen() {
-        Quickshell.execDetached(["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh", home + "/.cache/current_wallpaper", modeNow()]);
+        runMatugen([home + "/.cache/current_wallpaper", modeNow()]);
+    }
+
+    // [still, mode] waiting for the running matugen, or null.
+    property var matugenNext: null
+
+    function runMatugen(args: var) {
+        if (matugenProc.running) {
+            matugenNext = args;
+            return;
+        }
+        // --source-color-index keeps it from asking which colour to use.
+        matugenProc.command = ["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh"].concat(args);
+        matugenProc.running = true;
+    }
+
+    Process {
+        id: matugenProc
+        onExited: {
+            if (!root.matugenNext)
+                return;
+            const next = root.matugenNext;
+            root.matugenNext = null;
+            root.runMatugen(next);
+        }
     }
 
     // ── current ──
@@ -232,6 +272,7 @@ Singleton {
     // { item, profile, folder }, or null. `item` is { name, path } or, for a
     // remote one, { name, url }.
     property var keeping: null
+    readonly property string keepScript: decodeURIComponent(Qt.resolvedUrl("lib/keep.sh").toString().replace(/^file:\/\//, ""))
 
     // `after(path)`, if given, runs once the copy is in place.
     function keep(item: var, profileName: string, after: var) {
@@ -253,31 +294,12 @@ Singleton {
         const folder = W.expandHome(p.folder, home);
         keeping = { item: item, profile: profileName, folder: folder, then: then, after: after };
         const remote = item.url !== undefined;
-        // A remote one already placed in this profile isn't fetched again.
+        // A remote one already placed in this profile's folder isn't fetched
+        // again (keep.sh only trusts the record inside the folder).
         const known = remote ? WallpaperState.remoteFile(profileName, item.url) : "";
-        // The download goes to a hidden temp file in the folder first. A free
-        // name is then taken with mv -n (so a file made meanwhile is never
-        // overwritten); a taken name with the same contents means it's already
-        // there (exit 3); one with different contents goes to the next free
-        // "name (2).ext". The final path is printed.
-        copier.command = ["sh", "-c", 'dir=$1; name=$2; src=$3; mode=$4; known=$5\n'
-            + 'if [ -n "$known" ] && [ -e "$known" ]; then printf %s "$known"; exit 3; fi\n'
-            + 'mkdir -p -- "$dir" && tmp=$(mktemp "$dir/.keep.XXXXXX") || exit 1\n'
-            + 'trap \'rm -f "$tmp"\' EXIT\n'
-            + 'if [ "$mode" = url ]; then curl -fL --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || exit 1\n'
-            + 'chmod 644 "$tmp"\n'
-            + 'stem=${name%.*}; ext=""; case $name in *.*) ext=.${name##*.};; esac\n'
-            + 'cand=$name; n=1\n'
-            + 'while [ $n -lt 500 ]; do\n'
-            + '  if [ ! -e "$dir/$cand" ]; then\n'
-            + '    mv -n -- "$tmp" "$dir/$cand"\n'
-            + '    if [ ! -e "$tmp" ]; then printf %s "$dir/$cand"; exit 0; fi\n'
-            + '  fi\n'
-            + '  if [ -e "$dir/$cand" ] && cmp -s -- "$tmp" "$dir/$cand"; then printf %s "$dir/$cand"; exit 3; fi\n'
-            + '  n=$((n + 1)); cand="$stem ($n)$ext"\n'
-            + 'done\n'
-            + 'exit 1', "sh",
-            folder, item.name, remote ? item.url : item.path, remote ? "url" : "file", known];
+        // lib/keep.sh never copies over another file: it prints the final
+        // path and exits 0 (a new copy), 3 (already there) or 1.
+        copier.command = ["sh", keepScript, folder, item.name, remote ? item.url : item.path, remote ? "url" : "file", known];
         copier.running = true;
     }
 
@@ -292,6 +314,9 @@ Singleton {
         // Where this remote one is in this profile, for its heart and the next Set.
         if (job.item.url !== undefined)
             WallpaperState.setRemoteFile(job.profile, job.item.url, path);
+        // A new file in the folder on show: listed now, not on the next opening.
+        if (!already && job.folder === WallpaperSettings.activeFolder)
+            WallpaperFolder.list();
         if (job.then) {
             job.then(path);
         } else if (already) {
@@ -351,8 +376,20 @@ Singleton {
             return;
         const path = stillQueue[0];
         ffmpeg.path = path;
-        ffmpeg.command = ["sh", "-c", 'mkdir -p "$3" && ffmpeg -nostdin -loglevel error -y -ss 0 -i "$1" -frames:v 1 "$2" && [ -s "$2" ] || { rm -f "$2"; exit 1; }', "sh", path, stillPath(path), stillDir];
+        // At most 20 s each, so one bad file can't hold up the rest.
+        ffmpeg.command = ["sh", "-c", 'mkdir -p "$3" && timeout -k 5 20 ffmpeg -nostdin -loglevel error -y -ss 0 -i "$1" -frames:v 1 "$2" && [ -s "$2" ] || { rm -f "$2"; exit 1; }', "sh", path, stillPath(path), stillDir];
         ffmpeg.running = true;
+    }
+
+    // A video being set goes before the ones only browsed past (right after
+    // the one being made now).
+    function hurryStill(path: string) {
+        const busyWith = ffmpeg.running ? ffmpeg.path : "";
+        if (busyWith === path)
+            return;
+        const rest = stillQueue.filter(q => q !== path && q !== busyWith);
+        stillQueue = (busyWith !== "" ? [busyWith] : []).concat([path], rest);
+        nextStill();
     }
 
     Process {

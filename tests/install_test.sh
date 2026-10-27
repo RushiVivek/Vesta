@@ -13,6 +13,7 @@ dest="$(mktemp -d)"
 ./install.sh --components bar --modes normal --dest "$dest" --no-deps >/dev/null
 check "bar installed"            test -f "$dest/components/bar/Main.qml"
 check "core installed"           test -f "$dest/core/Mode.qml"
+check "keep script installed"    test -f "$dest/services/lib/keep.sh"
 check "debug mode not installed" test ! -e "$dest/modes/debug"
 check "matugen templates installed" test -f "$dest/extras/matugen/vesta-dark.json" -a -f "$dest/extras/matugen/vesta-light.json"
 check "tests not installed"      test ! -e "$dest/tests"
