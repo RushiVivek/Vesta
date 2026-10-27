@@ -10,6 +10,51 @@ qs -c vesta ipc call wallpaper settings
 qs -c vesta ipc call wallpaper current
 ```
 
+## Setup
+
+The picker works on its own. Vesta's "Wallpaper" colours (the `wallpaper`
+palette, `normalPalette`) additionally need matugen to write the palette files
+whenever a wallpaper is set. Do these once, in your own files:
+
+1. **Palette templates.** Add to `~/.config/matugen/config.toml` (the paths are
+   the repo's `extras/matugen/`, or wherever you keep a copy; the templates read
+   `colors.<role>.dark.hex` / `.light.hex` explicitly, so both files are written
+   on every run):
+
+   ```toml
+   [templates.vesta-dark]
+   input_path  = "~/path/to/vesta/extras/matugen/vesta-dark.json"
+   output_path = "~/.cache/vesta/palette-dark.json"
+
+   [templates.vesta-light]
+   input_path  = "~/path/to/vesta/extras/matugen/vesta-light.json"
+   output_path = "~/.cache/vesta/palette-light.json"
+   ```
+
+   Each file holds Vesta's eight roles: `base` (surface), `surface`
+   (surface_container_high), `overlay` (surface_container_highest), `text`
+   (on_surface), `subtext` (on_surface_variant), `accent` (primary), `onAccent`
+   (on_primary), `urgent` (error). Vesta picks `palette-<scheme>.json` by its
+   own dark/light switch.
+2. **Light and dark of other apps** follows Vesta's switch: the picker runs
+   `matugen image <still> -m <scheme>`, so a template using `.default` changes
+   with it. To keep an app always dark, use `.dark` in its template, e.g. for
+   kitty `background {{ colors.surface.dark.hex }}` instead of
+   `{{ colors.surface.default.hex }}`.
+3. **Open it** with a bind in your Hyprland config:
+
+   ```lua
+   hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -c vesta ipc call wallpaper toggle"))
+   ```
+
+4. **Retire the old picker** (`qs-wallpaperpicker`) if you had it: remove its
+   autostart line and its old `SUPER + W` bind, and its template entry
+   (`[templates.qs-wallpaperpicker]`) from the matugen config.
+5. **Video wallpapers.** `awww` (the default `wallpaperCommand`) doesn't play
+   video; for videos set the command to a player, e.g.
+   `wallpaperCommand = "pkill mpvpaper; mpvpaper -o 'no-audio loop' '*' {}"`.
+   Image-only setups keep the default.
+
 ## The picker
 
 `toggle` opens it over the whole focused screen (layer `vesta-wallpaper`, on
@@ -66,15 +111,22 @@ it, else goes to its first. The window stays on the monitor it opened on.
 |---|---|
 | `←` `→`, wheel, click a card | move |
 | `Home` / `End` | first / last |
-| `Enter`, click the middle card | Set |
+| `Enter`, click the middle card | Set (on a repo with no list: refresh it) |
 | `F` | favourite in the active profile |
 | `R` | jump to a random one |
 | `Tab` / `Shift+Tab` | next / previous source |
 | `/` | the search field (Esc leaves it) |
 | `K` | Keep: copy to another profile |
 | `P` | the profile list |
-| `?` | the keys |
-| `Esc` | close the Fit menu first, else the picker |
+| `G` / `C` | GitHub: the repo list / the folder list |
+| `F5` | GitHub: list the repo again |
+| `?` | the keys (any key closes it) |
+| `Esc` | close an open list, the Fit menu or the keys first, else the picker (in the settings view: back) |
+
+While the search field has the focus, every key is the field's. While the
+keys list is open, any key only closes it. With the Fit
+menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
+speed setting and not at all with Reduce motion.
 
 ## Profiles and Keep
 
@@ -178,13 +230,6 @@ time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
 temp and the part are removed on every exit path, and any left by a killed
 shell are removed when the service starts. A failed one is not retried until
 the shell restarts. The preview cache is never pruned. The full image is only downloaded by Set, `F` or Keep.
-
-Keys of the source: `G`, `C`, `F5` (see `KeysHelp.qml`).
-
-While the search field has the focus, every key is the field's. While the
-keys list is open, any key only closes it. With the Fit
-menu open, `↑`/`↓` pick and `Enter` closes it. Moves animate with the Motion
-speed setting and not at all with Reduce motion.
 
 ## The settings view
 

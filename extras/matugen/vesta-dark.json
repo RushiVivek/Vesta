@@ -1,0 +1,10 @@
+{
+    "base": "{{ colors.surface.dark.hex }}",
+    "surface": "{{ colors.surface_container_high.dark.hex }}",
+    "overlay": "{{ colors.surface_container_highest.dark.hex }}",
+    "text": "{{ colors.on_surface.dark.hex }}",
+    "subtext": "{{ colors.on_surface_variant.dark.hex }}",
+    "accent": "{{ colors.primary.dark.hex }}",
+    "onAccent": "{{ colors.on_primary.dark.hex }}",
+    "urgent": "{{ colors.error.dark.hex }}"
+}
