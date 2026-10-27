@@ -157,7 +157,7 @@ Singleton {
             enqueue(url);
         const token = WallpaperSettings.s.githubToken.trim();
         console.log("GithubWallpapers: listing " + name);
-        fetcher.command = ["curl", "-fsS", "--max-time", "30", "-D", "/dev/stderr"].concat(token !== "" ? ["-K", "-"] : [], ["--url", W.githubTreeUrl(name)]);
+        fetcher.command = ["curl", "-fsS", "--proto", "=https", "--proto-redir", "=https", "--max-time", "30", "-D", "/dev/stderr"].concat(token !== "" ? ["-K", "-"] : [], ["--url", W.githubTreeUrl(name)]);
         fetcher.stdinEnabled = token !== "";
         fetcher.running = true;
         if (token !== "") {
@@ -310,7 +310,8 @@ Singleton {
     }
 
     // Download, shrink, delete the download. Whatever happens the download is
-    // deleted, and the preview appears whole or not at all.
+    // deleted, and the preview appears whole or not at all. The url comes
+    // from GitHub's reply, so curl takes https only.
     Component {
         id: job
 
@@ -319,7 +320,7 @@ Singleton {
             command: ["sh", "-c", 'dir=$1; src=$2; dst=$3\n'
                 + 'tmp=$(mktemp "$dir/.dl.XXXXXX") || exit 1\n'
                 + 'trap \'rm -f "$tmp" "$dst.part.jpg"\' EXIT HUP INT TERM\n'
-                + 'curl -fsS --max-time 60 -o "$tmp" --url "$src" || exit 1\n'
+                + 'curl -fsS --proto =https --proto-redir =https --max-time 60 -o "$tmp" --url "$src" || exit 1\n'
                 + 'ffmpeg -nostdin -loglevel error -y -i "$tmp" -vf scale=512:-1 -frames:v 1 "$dst.part.jpg" || exit 1\n'
                 + 'mv -f -- "$dst.part.jpg" "$dst"', "sh", root.previewDir, url, root.previewPath(url)]
             running: true

@@ -77,7 +77,7 @@ Singleton {
         const url = W.wallhavenUrl(WallpaperSettings.s.wallhaven, key, r.query, r.page, seed);
         // The key goes to curl on stdin as an X-API-Key header, never on the
         // command line, where `ps` would show it.
-        fetcher.command = ["curl", "-fsS", "--max-time", "20"].concat(key !== "" ? ["-K", "-"] : [], ["--url", url]);
+        fetcher.command = ["curl", "-fsS", "--proto", "=https", "--proto-redir", "=https", "--max-time", "20"].concat(key !== "" ? ["-K", "-"] : [], ["--url", url]);
         fetcher.stdinEnabled = key !== "";
         fetcher.running = true;
         if (key !== "") {
@@ -86,7 +86,7 @@ Singleton {
         }
     }
 
-    // Names are plain file names, or the item is dropped.
+    // Names are plain file names and addresses https, or the item is dropped.
     function clean(list: var): var {
         const seen = {};
         for (const it of items)
@@ -94,7 +94,8 @@ Singleton {
         const out = [];
         for (const it of list) {
             const name = it.url.split("/").pop();
-            if (!/^[\w.-]+$/.test(name) || seen[it.id])
+            // Addresses from the reply must be https (never a local file).
+            if (!/^[\w.-]+$/.test(name) || seen[it.id] || !it.url.startsWith("https://") || !it.thumb.startsWith("https://"))
                 continue;
             seen[it.id] = true;
             out.push(Object.assign({}, it, { name: name, path: it.thumb, kind: "image" }));

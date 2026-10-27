@@ -13,7 +13,9 @@ case $known in
 esac
 mkdir -p -- "$dir" && tmp=$(mktemp "$dir/.keep.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT
-if [ "$mode" = url ]; then curl -fL --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || exit 1
+# A url comes from a remote reply: https only, redirects included, so it
+# can't read a local file:// or reach another protocol.
+if [ "$mode" = url ]; then curl -fL --proto =https --proto-redir =https --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || exit 1
 chmod 644 "$tmp"
 stem=${name%.*}; ext=""; case $name in *.*) ext=.${name##*.};; esac
 cand=$name; n=1

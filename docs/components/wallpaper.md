@@ -157,7 +157,8 @@ filters in `wallpaper.json`, the random-sort seed kept across pages; without
 an API key purity is forced to SFW). The `wallhavenApiKey` goes to curl on
 stdin (`-K -`) as an `X-API-Key` header, never in the URL or on the command
 line; a key Wallhaven refuses (401) shows as "Couldn't reach Wallhaven". It parses with `W.parseWallhaven`. An item's `name` is the basename of
-its `url`; one that isn't plain `[\w.-]+` is dropped. Each item's `path` is
+its `url`; one that isn't plain `[\w.-]+`, or whose `url` or thumbnail isn't
+`https://`, is dropped. Each item's `path` is
 its thumbnail's address, so the picker names it the way it names a file.
 Nothing loads until the Wallhaven tab is first picked.
 
@@ -182,7 +183,8 @@ and Favourites at once.
 remote one) runs `services/lib/keep.sh` (`sh keep.sh <dir> <name> <src>
 <file|url> <known>`, every value its own argument; tests:
 `tests/keep_test.sh`). It makes the target folder if it's missing, copies
-(`cp`, or `curl -fL --max-time 120`) to a hidden temp file in it first, then:
+(`cp`, or `curl -fL --max-time 120`, https only) to a hidden temp file in it
+first, then:
 a free name is taken with `mv -n` (a file made meanwhile is never
 overwritten); a taken name whose file has the same contents (`cmp -s`) means
 it is already there (exit 3: Set uses it, Keep says "Already kept in X", which
@@ -245,7 +247,10 @@ backdrop ask. A wanted preview that is missing is made, at most three at a
 time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
 `ffmpeg -vf scale=512:-1 -frames:v 1` to a `.part.jpg`, `mv` into place; the
 temp and the part are removed on every exit path, and any left by a killed
-shell are removed when the service starts. A failed one is tried again only
+shell are removed when the service starts. Every curl here, Wallhaven's and
+Keep's takes `--proto =https --proto-redir =https`: an address from a reply
+can't read a local `file://` or reach another protocol. A failed preview is
+tried again only
 when a picture asks for it a minute later or more, or after a refresh (which
 also retries the ones on screen). The preview cache is never pruned. The full image is only downloaded by Set, `F` or Keep.
 

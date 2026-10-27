@@ -82,5 +82,14 @@ run "$dir" bad.jpg "$src/missing.jpg" file "" 2>/dev/null
 check "failed copy exits 1"         test "$code" -eq 1 -a ! -e "$dir/bad.jpg"
 check "no temp left (1)"            test -z "$(find "$dir" -name '.keep.*')"
 
+# A url is https only: a file:// one (from a crafted reply) reads nothing.
+printf 'secret' > "$src/secret"
+run "$dir" stolen.jpg "file://$src/secret" url "" 2>/dev/null
+check "file:// url fails"           test "$code" -ne 0 -a -z "$out"
+check "file:// url made nothing"    test ! -e "$dir/stolen.jpg"
+check "no temp left (file://)"      test -z "$(find "$dir" -name '.keep.*')"
+run "$dir" hostname url file:///etc/hostname url "" 2>/dev/null
+check "file:///etc/hostname fails"  test "$code" -ne 0 -a ! -e "$dir/hostname"
+
 [[ $fail -eq 0 ]] && echo "keep: ok"
 exit $fail
