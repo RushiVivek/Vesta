@@ -27,8 +27,12 @@ PanelWindow {
     readonly property string fit: !item ? WallpaperSettings.s.defaultFit
         : item.remote ? (remoteFits[item.path] ?? WallpaperSettings.s.defaultFit) : WallpaperState.fitOf(item.path)
     // The file a remote one became in this profile ("" if it hasn't been
-    // downloaded): names aren't unique, so it is looked up by the URL.
-    readonly property string localPath: item && item.remote ? WallpaperState.remoteFile(profile, item.url) : ""
+    // downloaded): names aren't unique, so it is looked up by the URL. Only a
+    // record inside the profile's folder counts (the folder may have changed).
+    readonly property string localPath: {
+        const p = item && item.remote ? WallpaperState.remoteFile(profile, item.url) : "";
+        return p.startsWith(WallpaperSettings.activeFolder + "/") ? p : "";
+    }
 
     // The wallpaper the picker means to be on, kept when the list changes
     // under it (a re-list, a sort, an unfavourite) and when it's still empty.
@@ -49,6 +53,13 @@ PanelWindow {
         loadMore();
     }
     onIndexChanged: loadMore()
+    // Nothing left to keep or fit: their menus, hidden, close too.
+    onItemChanged: {
+        if (item === null) {
+            keepOpen = false;
+            fitOpen = false;
+        }
+    }
 
     // Near the end of Wallhaven's results: the next page.
     function loadMore() {
@@ -89,9 +100,15 @@ PanelWindow {
             Wallpaper.set(item.path, f);
     }
 
-    // The fit picked for a remote item, "" if none was.
+    // The fit picked for this item (a remote one's in memory, a file's
+    // saved), "" if none was.
     function ownFit(): string {
-        return item && item.remote ? (remoteFits[item.path] ?? "") : "";
+        if (!item)
+            return "";
+        if (item.remote)
+            return remoteFits[item.path] ?? "";
+        const f = WallpaperState.fits[item.path];
+        return W.FITS.indexOf(f) >= 0 ? f : "";
     }
 
     // The picked fit goes with the downloaded file.
@@ -175,6 +192,7 @@ PanelWindow {
         keepOpen = false;
         if (!item)
             return;
+        // The fit picked for it (a file's saved one too) goes with the copy.
         const own = ownFit();
         Wallpaper.keep(item, name, path => rememberFit(path, own));
     }
@@ -519,8 +537,10 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 4
                     visible: stage.strip
-                    // Nothing built while closed.
-                    items: linger.active ? root.items : []
+                    // Nothing built while closed or switched off: a hidden
+                    // ListView still builds its thumbnails, and they'd still
+                    // ask for stills and GitHub previews.
+                    items: linger.active && stage.strip ? root.items : []
                     current: root.index
                     onPicked: i => root.go(i)
                 }
@@ -735,12 +755,13 @@ PanelWindow {
         // Typing in the search field is the field's (it handles Esc itself).
         if (topBar.searching)
             return;
-        // The settings view: Esc goes back, every other key is the focused
-        // field's (Tab moves on) and never the picker's.
+        // The settings view: Esc leaves a text field, else goes back; every
+        // other key is the focused field's (Tab moves on) and never the
+        // picker's.
         if (!browsing) {
             if (event.key === Qt.Key_Escape) {
                 event.accepted = true;
-                settingsLoader.item?.leave();
+                settingsLoader.item?.esc();
             }
             return;
         }
@@ -756,7 +777,8 @@ PanelWindow {
         }
         // An open list takes the keys: arrows and Enter are its, Esc puts it
         // away, the rest (letters included) does nothing.
-        const menu = profileOpen ? profileMenu : keepOpen ? keepMenu : repoOpen ? repoMenu : folderOpen ? folderMenu : null;
+        // (Keep's list only while there is a wallpaper to keep, as it shows.)
+        const menu = profileOpen ? profileMenu : keepOpen && item !== null ? keepMenu : repoOpen ? repoMenu : folderOpen ? folderMenu : null;
         if (menu) {
             if (k === Qt.Key_Escape)
                 closeMenus();

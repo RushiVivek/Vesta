@@ -37,6 +37,8 @@ Rectangle {
 
     TextInput {
         id: input
+        // How the settings view knows Esc came from a field.
+        readonly property bool settingsField: true
         anchors.left: parent.left
         anchors.leftMargin: 14
         anchors.right: eye.visible ? eye.left : parent.right
@@ -65,6 +67,12 @@ Rectangle {
             if (t !== root.value)
                 root.committed(t);
             text = root.value;
+        }
+        // Esc throws away what was typed; the key goes on to the settings
+        // view, which then takes the focus out of the field.
+        Keys.onEscapePressed: event => {
+            text = root.value;
+            event.accepted = false;
         }
 
         Text {

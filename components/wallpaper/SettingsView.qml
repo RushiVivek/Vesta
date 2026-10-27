@@ -27,6 +27,15 @@ Item {
         back();
     }
 
+    // Esc: in a text field it only leaves the field (which has already put
+    // back the saved text); otherwise back to browsing.
+    function esc() {
+        if (root.Window.window?.activeFocusItem?.settingsField === true)
+            take();
+        else
+            leave();
+    }
+
     function say(message: string) {
         toast.show(message, true);
     }

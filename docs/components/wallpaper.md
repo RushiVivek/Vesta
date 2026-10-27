@@ -52,8 +52,12 @@ whenever a wallpaper is set. Do these once, in your own files:
    autostart line and its old `SUPER + W` bind, and its template entry
    (`[templates.qs-wallpaperpicker]`) from the matugen config.
 5. **Video wallpapers.** `awww` (the default `wallpaperCommand`) doesn't play
-   video; for videos set the command to a player, e.g.
-   `wallpaperCommand = "pkill mpvpaper; mpvpaper -o 'no-audio loop' '*' {}"`.
+   video; for videos set the command to a player, started in the background
+   with its output closed, e.g.
+   `wallpaperCommand = "pkill mpvpaper; setsid -f mpvpaper -o 'no-audio loop' '*' {} >/dev/null 2>&1"`.
+   The command must finish: one still running after 30 s is stopped (with
+   everything it started in its process group) and the set fails with "The
+   wallpaper command didn't finish — does it stay in the foreground?".
    Switching back to images needs the command changed back, or mpvpaper keeps
    running. Image-only setups keep the default.
 
@@ -95,8 +99,9 @@ it, else goes to its first. The window stays on the monitor it opened on.
   slides the same cards along.
 - **Mini strip** (`MiniStrip.qml`, `miniStrip` setting): a row of 96 px
   thumbnails of every wallpaper in a `ListView` (only the ones in view are
-  built), the current one outlined and kept centred; click jumps. The cards
-  lift 20 px while it shows.
+  built, and none while it's switched off or the picker is closed), the
+  current one outlined and kept centred; click jumps. The cards lift 20 px
+  while it shows.
 - **Bottom** (`BottomBar.qml`): name, pixel size (once loaded), file size and
   position; the heart; Fit; Keep; Set. Hidden when there's
   nothing to act on.
@@ -148,8 +153,10 @@ says to add one in settings. An open list swallows every key but its own and
 nothing is loading; after a failed page it waits 4 s before trying again), `items`, `loading`, `error` (short text,
 cleared by the next search), `query`. It asks
 `curl -fsS --max-time 20 --url <url>` (the URL from `W.wallhavenUrl` with the
-filters and API key in `wallpaper.json`, the random-sort seed kept across
-pages) and parses with `W.parseWallhaven`. An item's `name` is the basename of
+filters in `wallpaper.json`, the random-sort seed kept across pages; without
+an API key purity is forced to SFW). The `wallhavenApiKey` goes to curl on
+stdin (`-K -`) as an `X-API-Key` header, never in the URL or on the command
+line; a key Wallhaven refuses (401) shows as "Couldn't reach Wallhaven". It parses with `W.parseWallhaven`. An item's `name` is the basename of
 its `url`; one that isn't plain `[\w.-]+` is dropped. Each item's `path` is
 its thumbnail's address, so the picker names it the way it names a file.
 Nothing loads until the Wallhaven tab is first picked.
@@ -167,21 +174,29 @@ Set, `F` and Keep on a remote item download it first.
 became. A remote one already placed in the profile (see below) isn't
 downloaded again.
 A fit picked for the remote item is saved for the local file (`WallpaperState.setFit`) after Set, `F` or Keep. Set then runs `Wallpaper.set(localPath, fit)`; `F` hearts the local file (and
-a second `F` on an already hearted one just removes the heart).
+a second `F` on an already hearted one just removes the heart). A download
+that lands in the active folder lists the folder again, so it shows in Folder
+and Favourites at once.
 
 `Wallpaper.keep(item, profileName)` (`{ name, path }`, or `{ name, url }` for a
-remote one) copies (`cp`, or `curl -fL --max-time 120`) to a hidden temp file
-in the target folder first, then: a free name is taken with `mv -n` (a file
-made meanwhile is never overwritten); a taken name whose file has the same
-contents (`cmp -s`) means it is already there (Set uses it, Keep says
-"Already kept in X", which comes as `failed`); a taken name with different
-contents puts it under the next free `name (2).ext`, `(3)`... The temp is
-removed on every exit path. `kept(name, profile)` follows a new copy. One
-keep runs at a time. Names are only file names, not identities (a GitHub repo
-has many `1.jpg`), so every remote item's local file is recorded in
-`WallpaperState.remoteFiles` (`~/.local/state/vesta/wallpaper-remote.json`,
-`{ "profile|url": path }`): the heart, a repeated Set and "already kept" go by
-that record, not by the name. (Wallhaven no longer has a name-only shortcut:
+remote one) runs `services/lib/keep.sh` (`sh keep.sh <dir> <name> <src>
+<file|url> <known>`, every value its own argument; tests:
+`tests/keep_test.sh`). It makes the target folder if it's missing, copies
+(`cp`, or `curl -fL --max-time 120`) to a hidden temp file in it first, then:
+a free name is taken with `mv -n` (a file made meanwhile is never
+overwritten); a taken name whose file has the same contents (`cmp -s`) means
+it is already there (exit 3: Set uses it, Keep says "Already kept in X", which
+comes as `failed`); a taken name with different contents puts it under the
+next free `name (2).ext`, `(3)`... The temp is removed on every exit path.
+`kept(name, profile)` follows a new copy; a file's own saved fit goes with
+the copy. One keep runs at a time. Names are only file names, not identities
+(a GitHub repo has many `1.jpg`), so every remote item's local file is
+recorded in `WallpaperState.remoteFiles`
+(`~/.local/state/vesta/wallpaper-remote.json`, `{ "profile|url": path }`):
+the heart, a repeated Set and "already kept" go by that record, not by the
+name, and only while the recorded file is still there inside the profile's
+folder (after the folder changes, or a removed profile is added again with
+another folder, it is fetched anew). (Wallhaven no longer has a name-only shortcut:
 a wallpaper placed before the record existed is downloaded once more and
 found identical.)
 
@@ -230,8 +245,9 @@ backdrop ask. A wanted preview that is missing is made, at most three at a
 time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
 `ffmpeg -vf scale=512:-1 -frames:v 1` to a `.part.jpg`, `mv` into place; the
 temp and the part are removed on every exit path, and any left by a killed
-shell are removed when the service starts. A failed one is not retried until
-the shell restarts. The preview cache is never pruned. The full image is only downloaded by Set, `F` or Keep.
+shell are removed when the service starts. A failed one is tried again only
+when a picture asks for it a minute later or more, or after a refresh (which
+also retries the ones on screen). The preview cache is never pruned. The full image is only downloaded by Set, `F` or Keep.
 
 ## The settings view
 
@@ -244,7 +260,8 @@ default fit), Setting a wallpaper (command, close after setting), Wallhaven
 and GitHub (repos with a pinned folder, refresh and remove each; token). Tab
 moves between fields and buttons, Enter or Space presses one; letter keys never
 reach the picker. Text fields commit on Enter or when focus leaves and then show
-what was saved; the API key and token are masked with a show/hide button. NSFW
+what was saved; Esc in a field puts the saved text back and leaves the field
+(a second Esc leaves settings). The API key and token are masked with a show/hide button. NSFW
 and Sketchy turn on only with an API key. Renaming a profile moves its
 favourites and downloaded-file records to the new name
 (`WallpaperState.renameProfile`) and the active mark with it; removing one only
@@ -261,12 +278,18 @@ the Settings window's).
 the first failure (`failed(message)`, with the command's stderr tail):
 
 1. The `wallpaperCommand` through `sh -c` (`{}` the quoted path, `{fit}` the
-   awww fit; no `{}` appends the path). A non-zero exit stops here.
+   awww fit; no `{}` appends the path), under `timeout -k 5 30`. A non-zero
+   exit stops here. A command still running after 30 s is stopped with its
+   whole process group and the set fails with "The wallpaper command didn't
+   finish — does it stay in the foreground?", so later sets aren't stuck
+   behind it; a player must background itself (see Setup).
 2. `~/.cache/current_wallpaper_source` -> the file and `~/.cache/current_wallpaper`
    -> a still of it (the file itself, or a video's first frame).
 3. `nice -n 19 matugen image <still> -m <dark|light>` in the background, only
    when matugen is installed. The mode is `Settings.scheme`; anything but
-   `light` is dark.
+   `light` is dark. One matugen runs at a time and is never stopped part-way;
+   one asked for meanwhile (another set, `rematugen()`) waits and only the
+   latest waiting one runs, so the colours end up the last wallpaper's.
 
 One set runs at a time; sets asked for meanwhile queue and only the latest
 runs. `done(path)` follows a success; the component then closes the picker
@@ -275,7 +298,8 @@ when `closeOnSet` is on. A light/dark change in Vesta re-runs step 3 on
 was ever set). `random()` picks a wallpaper in the active folder other than the
 current one. `stillOf(path)` is the file itself, or a video's cached still
 (`~/.cache/vesta/wallpaper/stills/<md5>.jpg`, made with ffmpeg; `""` until
-`stillReady(path)`).
+`stillReady(path)`). Stills are made one at a time, at most 20 s each
+(`timeout`); a video being set goes ahead of the ones only browsed past.
 
 ## Folder and favourites
 
