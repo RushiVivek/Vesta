@@ -279,7 +279,8 @@ function parseWallhaven(text) {
         items.push({
             id: String(d.id),
             url: d.path,
-            thumb: (d.thumbs && d.thumbs.large) || d.path,
+            // "original" keeps the picture's shape ("large" is cut to 16:9).
+            thumb: (d.thumbs && (d.thumbs.original || d.thumbs.large)) || d.path,
             name: d.path.split("/").pop(),
             resolution: d.resolution || "",
             size: d.file_size || 0,

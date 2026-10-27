@@ -104,6 +104,7 @@ Rectangle {
             Picture {
                 id: picture
                 path: layer.path
+                full: true
             }
 
             // Centred and sized by its picture (the Loader follows it): the

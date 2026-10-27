@@ -161,12 +161,17 @@ stdin (`-K -`) as an `X-API-Key` header, never in the URL or on the command
 line; a key Wallhaven refuses (401) shows as "Couldn't reach Wallhaven". It parses with `W.parseWallhaven`. An item's `name` is the basename of
 its `url`; one that isn't plain `[\w.-]+`, or whose `url` or thumbnail isn't
 `https://`, is dropped. Each item's `path` is
-its thumbnail's address, so the picker names it the way it names a file.
+its thumbnail's address, so the picker names it the way it names a file. The
+thumbnail is Wallhaven's `original` one, which keeps the picture's shape
+(its `large` one is always cut to 16:9, so every picture looked cropped).
 Nothing loads until the Wallhaven tab is first picked.
 
-The cards, mini strip and backdrop show the thumbnail (`Picture.qml` passes an
-`https://` path through as the URL); the backdrop is scaled by the Fit, which
-is kept in memory for a remote item until it is set. The window asks for
+The cards and mini strip show the thumbnail (`Picture.qml` passes an
+`https://` path through as the URL). The backdrop loads the full picture of
+the one stopped on (its `url`, in memory only, after the usual short settle),
+so every Fit, Center included, looks as it will once set; files are saved
+only by Set, Keep or a heart. The Fit is kept in memory for a remote item
+until it is set. The window asks for
 another page when the middle one is within 5 of the end of what's loaded.
 A failure shows as the empty note (no results) or a toast (a later page);
 Folder and Favourites are never blocked.
@@ -244,8 +249,8 @@ scrolls when taller than 520 px). Picking a repo clears the folder.
 address and shows `previewOf(url)`, `<cache>/wallpaper/previews/<md5(url)>.jpg`,
 once it exists; until then the card shows its neutral placeholder. Each
 `Picture` calls `want(url)` while it exists and `drop(url)` when it goes, so
-only cards in the carousel's window, the strip's visible thumbs and the
-backdrop ask. A wanted preview that is missing is made, at most three at a
+only cards in the carousel's window and the strip's visible thumbs ask (the
+backdrop loads the raw image itself, `Picture { full: true }`). A wanted preview that is missing is made, at most three at a
 time, by one `sh`: `curl -fsS --max-time 60 -o <hidden temp> --url <raw>`,
 `ffmpeg -vf scale=512:-1 -frames:v 1` to a `.part.jpg`, `mv` into place; the
 temp and the part are removed on every exit path, and any left by a killed

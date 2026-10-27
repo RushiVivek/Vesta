@@ -461,7 +461,10 @@ PanelWindow {
                 anchors.fill: parent
                 // Nothing to show: the wallpaper in use. Closed: nothing, so
                 // no full-size picture stays in memory.
-                path: !linger.active ? "" : root.item ? root.item.path : root.source === "wallhaven" || root.source === "github" ? "" : Wallpaper.current
+                // A Wallhaven or GitHub one: its full picture (in memory only;
+                // files are saved only by Set, Keep or a heart), so every Fit
+                // looks as it will once set.
+                path: !linger.active ? "" : root.item ? (root.item.remote ? root.item.url : root.item.path) : root.source === "wallhaven" || root.source === "github" ? "" : Wallpaper.current
                 fit: root.item ? root.fit : "fill"
                 dim: root.uiHidden ? 0 : 0.35
             }

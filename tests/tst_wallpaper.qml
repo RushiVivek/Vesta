@@ -157,7 +157,8 @@ TestCase {
         ], meta: { current_page: 1, last_page: 7, seed: "xyz" } });
         let r = W.parseWallhaven(text);
         compare(r.items.length, 2);
-        compare(r.items[0], { id: "abc", url: "https://w.wallhaven.cc/full/ab/wallhaven-abc.jpg", thumb: "https://th/l1.jpg",
+        // "original" keeps the picture's shape; "large" is always cut to 16:9.
+        compare(r.items[0], { id: "abc", url: "https://w.wallhaven.cc/full/ab/wallhaven-abc.jpg", thumb: "https://th/o1.jpg",
                               name: "wallhaven-abc.jpg", resolution: "1920x1080", size: 100, remote: "wallhaven" });
         compare(r.lastPage, 7);
         compare(r.seed, "xyz");
