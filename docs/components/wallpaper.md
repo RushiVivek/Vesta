@@ -16,18 +16,19 @@ The picker works on its own. Vesta's "Wallpaper" colours (the `wallpaper`
 palette, `normalPalette`) additionally need matugen to write the palette files
 whenever a wallpaper is set. Do these once, in your own files:
 
-1. **Palette templates.** Add to `~/.config/matugen/config.toml` (the paths are
-   the repo's `extras/matugen/`, or wherever you keep a copy; the templates read
+1. **Palette templates.** Add to `~/.config/matugen/config.toml` (the installer puts the
+   templates in `~/.config/quickshell/vesta/extras/matugen/`; from a clone use its
+   `extras/matugen/`. The templates read
    `colors.<role>.dark.hex` / `.light.hex` explicitly, so both files are written
    on every run):
 
    ```toml
    [templates.vesta-dark]
-   input_path  = "~/path/to/vesta/extras/matugen/vesta-dark.json"
+   input_path  = "~/.config/quickshell/vesta/extras/matugen/vesta-dark.json"
    output_path = "~/.cache/vesta/palette-dark.json"
 
    [templates.vesta-light]
-   input_path  = "~/path/to/vesta/extras/matugen/vesta-light.json"
+   input_path  = "~/.config/quickshell/vesta/extras/matugen/vesta-light.json"
    output_path = "~/.cache/vesta/palette-light.json"
    ```
 
@@ -53,7 +54,8 @@ whenever a wallpaper is set. Do these once, in your own files:
 5. **Video wallpapers.** `awww` (the default `wallpaperCommand`) doesn't play
    video; for videos set the command to a player, e.g.
    `wallpaperCommand = "pkill mpvpaper; mpvpaper -o 'no-audio loop' '*' {}"`.
-   Image-only setups keep the default.
+   Switching back to images needs the command changed back, or mpvpaper keeps
+   running. Image-only setups keep the default.
 
 ## The picker
 

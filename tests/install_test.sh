@@ -14,6 +14,7 @@ dest="$(mktemp -d)"
 check "bar installed"            test -f "$dest/components/bar/Main.qml"
 check "core installed"           test -f "$dest/core/Mode.qml"
 check "debug mode not installed" test ! -e "$dest/modes/debug"
+check "matugen templates installed" test -f "$dest/extras/matugen/vesta-dark.json" -a -f "$dest/extras/matugen/vesta-light.json"
 check "tests not installed"      test ! -e "$dest/tests"
 check "installed.json (bar)"     test "$(json "$dest/installed.json")" = '{"components":["bar"],"modes":["normal"]}'
 

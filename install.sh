@@ -122,9 +122,9 @@ fi
 # Replace only what this script owns, so a reinstall also removes
 # components you no longer picked.
 mkdir -p "$dest"
-rm -rf "$dest/core" "$dest/services" "$dest/palettes" "$dest/components" "$dest/modes" \
+rm -rf "$dest/core" "$dest/services" "$dest/palettes" "$dest/components" "$dest/modes" "$dest/extras" \
        "$dest/shell.qml" "$dest/installed.json"
-cp -r "$repo/shell.qml" "$repo/core" "$repo/services" "$repo/palettes" "$dest/"
+cp -r "$repo/shell.qml" "$repo/core" "$repo/services" "$repo/palettes" "$repo/extras" "$dest/"
 mkdir -p "$dest/components" "$dest/modes"
 for c in $components; do cp -r "$repo/components/$c" "$dest/components/"; done
 for m in $modes; do cp -r "$repo/modes/$m" "$dest/modes/"; done
