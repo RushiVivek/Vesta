@@ -82,7 +82,7 @@ PanelWindow {
     function pickSource(id: string) {
         if (enabledSources.indexOf(id) < 0 || id === source)
             return;
-        fitOpen = false;
+        closeMenus();
         // On the same wallpaper if the new source has it, else its first.
         if (item)
             wanted = item.path;
@@ -90,12 +90,59 @@ PanelWindow {
         source = id;
     }
 
-    // Keep: copy to another profile. Arrives with profiles (Task 7).
+    // ── profiles and keep ──
+
+    // The profiles Keep can copy to: all but the active one.
+    readonly property var keepTargets: WallpaperSettings.s.profiles.map(p => p.name).filter(n => n !== profile)
+
+    // Keep: with one other profile straight there, with more a list opens.
     function keep() {
+        if (!item)
+            return;
+        fitOpen = false;
+        profileOpen = false;
+        if (keepTargets.length === 0) {
+            keepOpen = false;
+            toast.show("Add another profile in settings to keep wallpapers there", false);
+        } else if (keepTargets.length === 1) {
+            keepOpen = false;
+            keepIn(keepTargets[0]);
+        } else {
+            keepOpen = !keepOpen;
+        }
     }
 
-    // The profile list. Arrives with profiles (Task 7).
+    function keepIn(name: string) {
+        keepOpen = false;
+        if (item)
+            Wallpaper.keep(item, name);
+    }
+
+    // The profile list.
     function profiles() {
+        fitOpen = false;
+        keepOpen = false;
+        profileOpen = !profileOpen;
+    }
+
+    // Switch profile: remembered, and the folder lists again.
+    function pickProfile(name: string) {
+        profileOpen = false;
+        if (name === profile)
+            return;
+        if (!WallpaperSettings.ready || WallpaperSettings.broken) {
+            toast.show("Can't save: wallpaper.json is " + (WallpaperSettings.broken ? "broken" : "not read yet"), true);
+            return;
+        }
+        wanted = "";
+        index = 0;
+        WallpaperSettings.set("activeProfile", name);
+    }
+
+    function closeMenus() {
+        fitOpen = false;
+        keepOpen = false;
+        profileOpen = false;
     }
 
     // Search runs on Enter. Arrives with Wallhaven (Task 8).
@@ -114,6 +161,8 @@ PanelWindow {
     // ── opening ──
 
     property bool fitOpen: false
+    property bool keepOpen: false
+    property bool profileOpen: false
     property bool helpOpen: false
 
     // Each opening starts on the wallpaper in use when it's in the list,
@@ -124,7 +173,7 @@ PanelWindow {
         function onOpenChanged(): void {
             if (!WallpaperPanel.open)
                 return;
-            root.fitOpen = false;
+            root.closeMenus();
             root.helpOpen = false;
             root.index = 0;
             root.wanted = Wallpaper.current;
@@ -139,6 +188,11 @@ PanelWindow {
         function onFailed(message: string): void {
             if (WallpaperPanel.open)
                 toast.show(message, true);
+        }
+
+        function onKept(name: string, profile: string): void {
+            if (WallpaperPanel.open)
+                toast.show("Kept " + name + " in " + profile, false);
         }
 
         function onDone(path: string): void {
@@ -199,7 +253,7 @@ PanelWindow {
                 anchors.fill: parent
                 property real wheel: 0
                 onClicked: {
-                    root.fitOpen = false;
+                    root.closeMenus();
                     root.helpOpen = false;
                     root.takeKeys();
                 }
@@ -219,6 +273,7 @@ PanelWindow {
                 anchors.top: parent.top
                 anchors.topMargin: 24
                 profile: root.profile
+                profileOpen: root.profileOpen
                 source: root.source
                 enabledSources: root.enabledSources
                 onProfileClicked: root.profiles()
@@ -306,9 +361,14 @@ PanelWindow {
                 favourite: root.item !== null && WallpaperState.isFavourite(root.profile, root.item.path)
                 fit: root.fit
                 fitOpen: root.fitOpen
+                keepOpen: root.keepOpen
                 busy: Wallpaper.busy
                 onHeartClicked: root.toggleFavourite()
-                onFitClicked: root.fitOpen = !root.fitOpen
+                onFitClicked: {
+                    root.keepOpen = false;
+                    root.profileOpen = false;
+                    root.fitOpen = !root.fitOpen;
+                }
                 onKeepClicked: root.keep()
                 onSetClicked: root.setCurrent()
             }
@@ -339,6 +399,30 @@ PanelWindow {
                 }
                 y: bottomBar.y - height - 10
                 onChosen: f => root.setFit(f)
+            }
+
+            ProfileMenu {
+                id: profileMenu
+                visible: root.profileOpen
+                names: WallpaperSettings.s.profiles.map(q => q.name)
+                marked: root.profile
+                x: Math.max(16, Math.min(keys.width - width - 16, topBar.x))
+                y: topBar.y + topBar.height + 8
+                onChosen: name => root.pickProfile(name)
+            }
+
+            KeepMenu {
+                id: keepMenu
+                visible: root.keepOpen && root.item !== null
+                names: root.keepTargets
+                x: {
+                    const b = bottomBar.keepAnchor;
+                    bottomBar.x + bottomBar.width + b.x + b.width;
+                    const p = b.mapToItem(keys, b.width / 2, 0);
+                    return Math.max(16, Math.min(keys.width - width - 16, p.x - width / 2));
+                }
+                y: bottomBar.y - height - 10
+                onChosen: name => root.keepIn(name)
             }
 
             // The keys over a darker picker; a click anywhere hides them.
@@ -374,6 +458,18 @@ PanelWindow {
         // The keys list is only read: any key puts it away, nothing else.
         if (helpOpen) {
             helpOpen = false;
+            return;
+        }
+        // An open list takes the keys: arrows and Enter are its, Esc puts it
+        // away, the rest (letters included) does nothing.
+        const menu = profileOpen ? profileMenu : keepOpen ? keepMenu : null;
+        if (menu) {
+            if (k === Qt.Key_Escape)
+                closeMenus();
+            else if (k === Qt.Key_Up || k === Qt.Key_Down)
+                menu.step(k === Qt.Key_Up ? -1 : 1);
+            else if (k === Qt.Key_Return || k === Qt.Key_Enter)
+                menu.accept();
             return;
         }
         if (k === Qt.Key_Escape) {

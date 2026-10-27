@@ -26,8 +26,8 @@ it, else goes to its first. The window stays on the monitor it opened on.
   it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
   and the gear. Folder and Favourites work; Wallhaven and GitHub show dimmed
-  until those sources exist. The profile switch, search and gear do nothing
-  yet.
+  until those sources exist. The profile switch opens the profile list;
+  search and the gear do nothing yet.
 - **Middle** (`Carousel.qml`, `Card.qml`): the cards, placed by the `style`
   setting through `services/lib/carousel.js` (tests: `tests/tst_carousel.qml`).
   Flat: the middle card big, two neighbours each side shrinking (×0.62,
@@ -49,7 +49,7 @@ it, else goes to its first. The window stays on the monitor it opened on.
   built), the current one outlined and kept centred; click jumps. The cards
   lift 20 px while it shows.
 - **Bottom** (`BottomBar.qml`): name, pixel size (once loaded), file size and
-  position; the heart; Fit; Keep (does nothing yet); Set. Hidden when there's
+  position; the heart; Fit; Keep; Set. Hidden when there's
   nothing to act on.
 - **Fit** (`FitMenu.qml`): Fill, Fit, Stretch, Center, remembered per
   wallpaper (`WallpaperState.setFit`); the default one is marked. When the
@@ -69,9 +69,28 @@ it, else goes to its first. The window stays on the monitor it opened on.
 | `R` | jump to a random one |
 | `Tab` / `Shift+Tab` | next / previous source |
 | `/` | the search field (Esc leaves it) |
-| `K` / `P` | Keep / profiles (not yet) |
+| `K` | Keep: copy to another profile |
+| `P` | the profile list |
 | `?` | the keys |
 | `Esc` | close the Fit menu first, else the picker |
+
+## Profiles and Keep
+
+`P` or a click on the profile name opens `ProfileMenu` (all profiles, the
+active one ticked); `Up`/`Down`/`Enter` or a click picks, and the choice is
+saved as `activeProfile` and the folder lists again. `K` or Keep copies the
+middle wallpaper into another profile: with one other profile it goes
+straight there, with more `KeepMenu` lists them (same keys), with none a toast
+says to add one in settings. An open list swallows every key but its own and
+`Esc`, so letters never reach the carousel. Both lists are thin wrappers of
+`ListMenu.qml`. `F` hearts for the active profile only.
+
+`Wallpaper.keep(item, profileName)` (`{ name, path }`, or `{ name, url }` for a
+remote one) lists the target folder, asks `keepPlan`, then copies (`cp`, or
+`curl -fL --max-time 120`) to a hidden temp file in that folder and `mv -n`s it
+into place: a file that appeared meanwhile is never overwritten, and the temp
+is removed on any failure. `kept(name, profile)` follows a success; "Already
+kept in X" comes as `failed`. One keep runs at a time.
 
 While the search field has the focus, every key is the field's. While the
 keys list is open, any key only closes it. With the Fit

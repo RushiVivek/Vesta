@@ -1,0 +1,115 @@
+import QtQuick
+import qs.core
+
+// A small list of profile names in a popover: Up/Down and Enter work while it's
+// open (the window passes them on), clicks pick too. `marked` gets a tick.
+// ProfileMenu and KeepMenu are this with their own title.
+Rectangle {
+    id: root
+
+    property string title
+    property var names: []
+    property string marked
+    // The row Enter would pick.
+    property int selected: 0
+    signal chosen(string name)
+
+    // Up/Down from the window.
+    function step(by: int) {
+        selected = Math.max(0, Math.min(names.length - 1, selected + by));
+    }
+
+    // Enter from the window.
+    function accept() {
+        if (selected < names.length)
+            chosen(names[selected]);
+    }
+
+    // Opens on the marked one, else the first.
+    onVisibleChanged: {
+        if (visible)
+            selected = Math.max(0, names.indexOf(marked));
+    }
+
+    width: 280
+    implicitHeight: column.implicitHeight + 12
+    radius: 16
+    color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.94)
+    border.width: 1
+    border.color: Qt.rgba(1, 1, 1, 0.1)
+
+    // Clicks inside never fall through to the backdrop (which closes it).
+    MouseArea {
+        anchors.fill: parent
+    }
+
+    Column {
+        id: column
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 6
+
+        Text {
+            width: column.width
+            topPadding: 6
+            bottomPadding: 6
+            leftPadding: 14
+            text: root.title
+            color: Theme.subtext
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+        }
+
+        Repeater {
+            model: root.names
+
+            Rectangle {
+                id: row
+
+                required property string modelData
+                required property int index
+                readonly property bool on: root.selected === index
+
+                width: column.width
+                height: 40
+                radius: 11
+                color: on ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18) : hover.containsMouse ? Theme.surface : "transparent"
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
+                    anchors.right: tick.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: row.modelData
+                    elide: Text.ElideRight
+                    color: row.on ? Theme.accent : Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                }
+
+                Text {
+                    id: tick
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: row.modelData === root.marked
+                    text: String.fromCodePoint(0xF012C)
+                    color: Theme.accent
+                    font.family: Theme.iconFont
+                    font.pixelSize: 18
+                }
+
+                MouseArea {
+                    id: hover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.chosen(row.modelData)
+                }
+            }
+        }
+    }
+}

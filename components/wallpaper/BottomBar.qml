@@ -17,9 +17,11 @@ Rectangle {
     property bool favourite: false
     property string fit: "fill"
     property bool fitOpen: false
+    property bool keepOpen: false
     property bool busy: false
     // The Fit button, for placing its menu.
     readonly property Item fitAnchor: fitButton
+    readonly property Item keepAnchor: keepButton
 
     signal heartClicked
     signal fitClicked
@@ -102,8 +104,10 @@ Rectangle {
         }
 
         PillButton {
+            id: keepButton
             anchors.verticalCenter: parent.verticalCenter
             enabled: root.item !== null
+            active: root.keepOpen
             icon: String.fromCodePoint(0xF01DA)
             label: "Keep"
             onClicked: root.keepClicked()

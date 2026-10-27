@@ -28,6 +28,7 @@ Singleton {
     signal failed(string message)
     signal done(string path)
     signal stillReady(string path)
+    signal kept(string name, string profile)
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string stillDir: Paths.cacheDir + "/wallpaper/stills"
@@ -222,6 +223,74 @@ Singleton {
                 return;
             }
             root.set(others[Math.floor(Math.random() * others.length)], "");
+        }
+    }
+
+    // ── keep ──
+
+    // Copies a wallpaper into a profile's folder, never over a file of the same
+    // name. { item, profile, folder, stage } of the one running, or null.
+    // `item` is { name, path } or, for a remote one, { name, url }.
+    property var keeping: null
+
+    function keep(item: var, profileName: string) {
+        const p = WallpaperSettings.s.profiles.find(q => q.name === profileName);
+        if (keeping || !item || !p) {
+            failed(keeping ? "Still keeping the last one" : "No such profile");
+            return;
+        }
+        keeping = { item: item, profile: profileName, folder: W.expandHome(p.folder, home), stage: "list" };
+        lister.command = ["sh", "-c", 'ls -1A -- "$1" 2>/dev/null', "sh", keeping.folder];
+        lister.running = true;
+    }
+
+    function endKeep(message: string) {
+        const job = keeping;
+        keeping = null;
+        if (message === "") {
+            kept(job.item.name, job.profile);
+        } else {
+            console.warn("Wallpaper: " + message);
+            failed(message);
+        }
+    }
+
+    // Is the name taken in that folder (a missing folder has nothing)?
+    Process {
+        id: lister
+        stdout: StdioCollector {
+            id: listerOut
+        }
+        onExited: {
+            const job = root.keeping;
+            if (!job || job.stage !== "list")
+                return;
+            if (!W.keepPlan(job.item.name, listerOut.text.split("\n")).ok) {
+                root.endKeep("Already kept in " + job.profile);
+                return;
+            }
+            job.stage = "copy";
+            // The copy goes to a hidden temp file in the folder, then mv -n
+            // puts it in place, so a file made meanwhile is never overwritten
+            // (the temp is still there then: exit 3).
+            const remote = job.item.url !== undefined;
+            copier.command = ["sh", "-c", 'dir=$1; name=$2; src=$3; mode=$4\n'
+                + 'mkdir -p -- "$dir" && tmp=$(mktemp "$dir/.keep.XXXXXX") || exit 1\n'
+                + 'if [ "$mode" = url ]; then curl -fL --max-time 120 -o "$tmp" --url "$src"; else cp -- "$src" "$tmp"; fi || { rm -f "$tmp"; exit 1; }\n'
+                + 'chmod 644 "$tmp"; mv -n -- "$tmp" "$dir/$name"\n'
+                + 'if [ -e "$tmp" ]; then rm -f "$tmp"; [ -e "$dir/$name" ] && exit 3; exit 1; fi', "sh",
+                job.folder, job.item.name, remote ? job.item.url : job.item.path, remote ? "url" : "file"];
+            copier.running = true;
+        }
+    }
+
+    Process {
+        id: copier
+        onExited: code => {
+            if (!root.keeping || root.keeping.stage !== "copy")
+                return;
+            const p = root.keeping.profile;
+            root.endKeep(code === 0 ? "" : code === 3 ? "Already kept in " + p : "Couldn't keep it in " + p);
         }
     }
 

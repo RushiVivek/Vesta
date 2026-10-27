@@ -7,6 +7,7 @@ Row {
     id: root
 
     property string profile
+    property bool profileOpen: false
     property string source: "folder"
     // The sources that can be picked; the others show dimmed.
     property var enabledSources: []
@@ -52,7 +53,9 @@ Row {
 
     Bar {
         PillButton {
+            id: profileButton
             icon: String.fromCodePoint(0xF0004)
+            active: root.profileOpen
             label: root.profile + "  " + String.fromCodePoint(0x25BE)
             onClicked: root.profileClicked()
         }
