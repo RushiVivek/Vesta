@@ -24,6 +24,20 @@ Singleton {
     property double errorAt: 0
     // True once the first search has been asked for.
     property bool started: false
+    // The active profile's filters and the key as they were at the last
+    // search: they differ after a settings change or a profile switch.
+    property string searchedKey: ""
+
+    // Worked out when asked (a binding read from a change handler can still
+    // hold the old value).
+    function filtersKey(): string {
+        return JSON.stringify([WallpaperSettings.s.wallhaven, WallpaperSettings.s.wallhavenApiKey]);
+    }
+
+    // True when the results are for other filters or another key.
+    function stale(): bool {
+        return started && filtersKey() !== searchedKey;
+    }
 
     property int page: 0
     property int lastPage: 1
@@ -37,6 +51,7 @@ Singleton {
     // Page 1 of a new search; the list is cleared at once.
     function search(text: string) {
         started = true;
+        searchedKey = filtersKey();
         query = text.trim();
         items = [];
         error = "";

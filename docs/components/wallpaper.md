@@ -74,8 +74,16 @@ it, else goes to its first. The window stays on the monitor it opened on.
   dimmed 35 % (`Backdrop.qml`). The picker draws it itself: nothing is set
   until Set. GIFs and animated WebPs animate (every WebP goes through
   `AnimatedImage`; the badge stays GIF-only), videos show their still. A new one fades in over
-  the old once loaded; holding a key loads only the one stopped on. Closed,
-  it holds no picture.
+  the old once loaded; holding a key loads only the one stopped on (after a
+  90 ms settle). A Wallhaven or GitHub one shows its small picture (the
+  card's: the thumbnail, or the GitHub preview) full-screen at once, drawn
+  with the same Fit (for Center at the size the full picture will have,
+  `resolution` / device pixel ratio, so the framing doesn't jump; a GitHub
+  one, whose size isn't known, is drawn like Fill until then), and the full
+  picture fades in over it when loaded. With the picker hidden (`H`) there
+  is no settle (each new one takes the loading layer over at once, so an
+  earlier one still loading is dropped, never queued) and the fade is 80 ms
+  instead of 220 (none with Reduce motion). Closed, it holds no picture.
 - **Top** (`TopBar.qml`): the profile (`Default ▾`), the source tabs, search
   and the gear. All four sources work. The profile switch opens the profile
   list; search runs on Enter for Wallhaven and GitHub (the other sources
@@ -126,6 +134,7 @@ it, else goes to its first. The window stays on the monitor it opened on.
 | `/` | the search field (Esc leaves it) |
 | `K` | Keep: copy to another profile |
 | `P` | the profile list |
+| `[` / `]` | previous / next profile (wraps; also while hidden, which it stays) |
 | `G` / `C` | GitHub: the repo list / the folder list |
 | `F5` | GitHub: list the repo again |
 | `H`, the eye button | hide everything but the wallpaper, undimmed, to see it as it would be set; every key above still works, and `H`, `Esc` or a click brings the rest back |
@@ -141,7 +150,14 @@ speed setting and not at all with Reduce motion.
 
 `P` or a click on the profile name opens `ProfileMenu` (all profiles, the
 active one ticked); `Up`/`Down`/`Enter` or a click picks, and the choice is
-saved as `activeProfile` and the folder lists again. `K` or Keep copies the
+saved as `activeProfile` and the folder lists again. `[` and `]` step to the
+previous / next profile the same way (wrapping round) and say "Profile:
+<name>"; with one profile a toast says to add another. Each profile has its
+own style, mini strip, sort, default fit, Wallhaven filters and GitHub repos
+(see Settings), so all of these change with it: the Wallhaven results search
+again when the new profile's filters differ (at once if Wallhaven is
+showing, else when it is next picked), and the GitHub repo goes back to the
+new profile's first when it doesn't have the chosen one. `K` or Keep copies the
 middle wallpaper into another profile: with one other profile it goes
 straight there, with more `KeepMenu` lists them (same keys), with none a toast
 says to add one in settings. An open list swallows every key but its own and
@@ -153,9 +169,10 @@ says to add one in settings. An open list swallows every key but its own and
 `Wallhaven` (`services/Wallhaven.qml`) holds the results: `search(query)`
 (page 1, clears the list), `more()` (the next page, if `page < lastPage` and
 nothing is loading; after a failed page it waits 4 s before trying again), `items`, `loading`, `error` (short text,
-cleared by the next search), `query`. It asks
+cleared by the next search), `query`, and `stale()` (true when the active
+profile's filters or the key differ from the last search's). It asks
 `curl -fsS --max-time 20 --url <url>` (the URL from `W.wallhavenUrl` with the
-filters in `wallpaper.json`, the random-sort seed kept across pages; without
+active profile's filters, the random-sort seed kept across pages; without
 an API key purity is forced to SFW). The `wallhavenApiKey` goes to curl on
 stdin (`-K -`) as an `X-API-Key` header, never in the URL or on the command
 line; a key Wallhaven refuses (401) shows as "Couldn't reach Wallhaven". It parses with `W.parseWallhaven`. An item's `name` is the basename of
@@ -212,7 +229,7 @@ found identical.)
 ## GitHub
 
 `GithubWallpapers` (`services/GithubWallpapers.qml`) lists the repos in
-`githubRepos` (`[{ repo: "owner/repo", folder: "" }]`; the first entry of a
+the active profile's `githubRepos` (`[{ repo: "owner/repo", folder: "" }]`; the first entry of a
 repo name counts). Nothing is ever asked of GitHub by itself: a repo's list
 is read only by `refresh(repo)`, one `curl -fsS --max-time 30 --url
 <git/trees/HEAD?recursive=1>`, from the refresh button, `F5`, or `Enter` /
@@ -265,11 +282,14 @@ also retries the ones on screen). The preview cache is never pruned. The full im
 
 The gear, `ipc call wallpaper settings` or the Wallpaper entry in the Settings
 window (`WallpaperPanel.show("settings")`) opens `SettingsView.qml` in place of
-the carousel; Esc or Back returns to browsing. One scrolling column:
-Profiles (add, rename, change folder, remove), Look (style, mini strip, sort,
-default fit), Setting a wallpaper (command, close after setting), Wallhaven
-(API key, categories, purity, sorting, top range, ratios, minimum resolution)
-and GitHub (repos with a pinned folder, refresh and remove each; token). Tab
+the carousel; Esc or Back returns to browsing. One scrolling column in two
+groups. **This profile — <name>** (the active one's own settings): Look
+(style, mini strip, sort, default fit), Wallhaven filters (categories,
+purity, sorting, top range, ratios, minimum resolution) and GitHub repos
+(each with a pinned folder, refresh and remove). **All profiles**: Profiles
+(add, rename, change folder, remove; a new one starts with a copy of the
+active profile's settings), Setting a wallpaper (command, close after
+setting), Wallhaven (API key) and GitHub (token). Tab
 moves between fields and buttons, Enter or Space presses one; letter keys never
 reach the picker. Text fields commit on Enter or when focus leaves and then show
 what was saved; Esc in a field puts the saved text back and leaves the field
@@ -278,7 +298,9 @@ and Sketchy turn on only with an API key. Renaming a profile moves its
 favourites and downloaded-file records to the new name
 (`WallpaperState.renameProfile`) and the active mark with it; removing one only
 drops it from the list (the folder and files stay) and the last can't be
-removed. A change Wallhaven's filters or key made searches again on leaving.
+removed; a profile's settings go with it through a rename or a new folder.
+A change Wallhaven's filters or key made searches again on leaving (when
+Wallhaven is showing; else when it is next picked).
 Every change goes through `WallpaperSettings.setMany` (the whole file, cleaned);
 when that's refused (loading, or the file has an error) a toast says
 "Couldn't save". The rows are `Opt*.qml` (own copies; components can't share
@@ -335,10 +357,40 @@ until its mtime changes. Greys and files without a hue sort last.
 
 `~/.config/vesta/wallpaper.json`, written with its defaults on first run.
 Hand edits apply live; anything invalid is replaced by its default in memory
-and the file is cleaned the next time Vesta writes it. Keys: `profiles`,
-`activeProfile`, `style`, `miniStrip`, `sort`, `wallpaperCommand`,
-`defaultFit`, `closeOnSet`, `wallhavenApiKey`, `wallhaven`, `githubRepos`,
-`githubToken`.
+and the file is cleaned the next time Vesta writes it.
+
+```json
+{
+    "profiles": [
+        { "name": "Default", "folder": "~/Pictures/wallpapers",
+          "settings": { "style": "flat", "miniStrip": true, "sort": "name", "defaultFit": "fill",
+                        "wallhaven": { "categories": "111", "purity": "100", "sorting": "toplist",
+                                       "topRange": "1M", "ratios": "", "atleast": "" },
+                        "githubRepos": [] } }
+    ],
+    "activeProfile": "Default",
+    "wallpaperCommand": "awww img --resize {fit} -t none {}",
+    "closeOnSet": true,
+    "wallhavenApiKey": "",
+    "githubToken": ""
+}
+```
+
+| Key | Where |
+|---|---|
+| `style`, `miniStrip`, `sort`, `defaultFit`, `wallhaven` (the filters), `githubRepos` | per profile, in its `settings` (`W.PROFILE_KEYS`) |
+| `wallpaperCommand`, `closeOnSet`, `wallhavenApiKey`, `githubToken`, `profiles`, `activeProfile` | top level, shared by all profiles |
+
+`W.normalize` cleans each profile's `settings` key by key; a missing or
+invalid one takes the top-level value of the same name when that is valid,
+else the default. That is the migration from the older flat file (those keys
+at the top): every existing profile starts with what it said, so nothing
+changes until a profile is changed. The cleaned settings also repeat the
+active profile's values at the top (`WallpaperSettings.s.style` and so on
+follow a profile switch); `W.forDisk` leaves those out of the file.
+`set`/`setMany` (`W.applyChange`) put a per-profile key into the active
+profile's `settings` (the new one when the same change switches profile) and
+the rest at the top.
 
 ## State
 

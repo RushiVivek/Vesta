@@ -164,13 +164,9 @@ Item {
 
                 OptSection {
                     width: parent.width
-                    title: "Profiles"
-                    note: "Each profile has a folder. Removing one only takes it off this list; its folder and files stay."
-                }
-
-                ProfilesBlock {
-                    width: parent.width
-                    view: root
+                    group: true
+                    title: "This profile — " + root.s.activeProfile
+                    note: "Each profile keeps its own look, Wallhaven filters and GitHub repos. A new profile starts with a copy of these."
                 }
 
                 OptSection {
@@ -210,36 +206,8 @@ Item {
 
                 OptSection {
                     width: parent.width
-                    title: "Setting a wallpaper"
-                    note: "{} is the file and {fit} is crop, fit, stretch or no (for awww). Without {} the file is added at the end."
-                }
-
-                OptField {
-                    width: parent.width
-                    label: "Wallpaper command"
-                    value: root.s.wallpaperCommand
-                    onCommitted: text => root.save("wallpaperCommand", text)
-                }
-
-                OptSwitch {
-                    label: "Close after setting"
-                    checked: root.s.closeOnSet
-                    onToggled: on => root.save("closeOnSet", on)
-                }
-
-                OptSection {
-                    width: parent.width
-                    title: "Wallhaven"
-                    note: "Sketchy and NSFW need an API key. Changes apply when you leave settings."
-                }
-
-                OptField {
-                    width: parent.width
-                    label: "API key"
-                    value: root.s.wallhavenApiKey
-                    secret: true
-                    placeholder: "Optional"
-                    onCommitted: text => root.save("wallhavenApiKey", text)
+                    title: "Wallhaven filters"
+                    note: "Sketchy and NSFW need the API key (under All profiles). Changes apply when you leave settings."
                 }
 
                 OptFlags {
@@ -291,13 +259,70 @@ Item {
 
                 OptSection {
                     width: parent.width
-                    title: "GitHub"
-                    note: "Repos are listed once, when you press refresh. A token raises GitHub's rate limit."
+                    title: "GitHub repos"
+                    note: "Repos are listed once, when you press refresh."
                 }
 
                 ReposBlock {
                     width: parent.width
                     view: root
+                }
+
+                OptSection {
+                    width: parent.width
+                    group: true
+                    title: "All profiles"
+                }
+
+                OptSection {
+                    width: parent.width
+                    title: "Profiles"
+                    note: "Each profile has a folder. Removing one only takes it off this list; its folder and files stay."
+                }
+
+                ProfilesBlock {
+                    width: parent.width
+                    view: root
+                }
+
+                OptSection {
+                    width: parent.width
+                    title: "Setting a wallpaper"
+                    note: "{} is the file and {fit} is crop, fit, stretch or no (for awww). Without {} the file is added at the end."
+                }
+
+                OptField {
+                    width: parent.width
+                    label: "Wallpaper command"
+                    value: root.s.wallpaperCommand
+                    onCommitted: text => root.save("wallpaperCommand", text)
+                }
+
+                OptSwitch {
+                    label: "Close after setting"
+                    checked: root.s.closeOnSet
+                    onToggled: on => root.save("closeOnSet", on)
+                }
+
+                OptSection {
+                    width: parent.width
+                    title: "Wallhaven"
+                    note: "Sketchy and NSFW need an API key. A change applies when you leave settings."
+                }
+
+                OptField {
+                    width: parent.width
+                    label: "API key"
+                    value: root.s.wallhavenApiKey
+                    secret: true
+                    placeholder: "Optional"
+                    onCommitted: text => root.save("wallhavenApiKey", text)
+                }
+
+                OptSection {
+                    width: parent.width
+                    title: "GitHub"
+                    note: "A token raises GitHub's rate limit."
                 }
 
                 OptField {

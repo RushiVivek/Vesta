@@ -21,9 +21,11 @@ Column {
         return code === "exists" ? "A profile with that name already exists" : code === "empty" ? "A profile needs a name and a folder" : "";
     }
 
-    // Add the profile in the two boxes; they empty when it was saved.
+    // Add the profile in the two boxes, starting with a copy of this
+    // profile's settings; the boxes empty when it was saved.
     function addNew() {
-        const r = W.addProfile(list, newName.typed, newFolder.typed);
+        const active = list.find(p => p.name === WallpaperSettings.s.activeProfile);
+        const r = W.addProfile(list, newName.typed, newFolder.typed, active ? active.settings : null);
         if (r.error !== "") {
             view.say(say(r.error));
         } else if (view.save("profiles", r.list)) {
@@ -53,7 +55,7 @@ Column {
             view.say("A profile needs a folder");
             return;
         }
-        view.save("profiles", list.map(p => p.name === name ? { name: p.name, folder: folder } : p));
+        view.save("profiles", W.refolderProfile(list, name, folder));
     }
 
     function remove(name: string) {

@@ -16,6 +16,7 @@ Rectangle {
         ["R", "Jump to a random one"],
         ["K", "Keep: copy to another profile"],
         ["P", "Switch profile"],
+        ["[  ]", "Previous / next profile"],
         ["G  C", "GitHub: repo, folder"],
         ["F5", "GitHub: list the repo again"],
         ["/", "Search"],

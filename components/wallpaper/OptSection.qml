@@ -2,21 +2,32 @@ import QtQuick
 import qs.core
 
 // A heading in the settings view, with an optional line of help under it.
+// A `group` heading (This profile / All profiles) is bigger, with a rule
+// above it.
 Column {
     id: root
 
     property string title
     property string note
+    property bool group: false
 
-    topPadding: 10
+    topPadding: group ? 16 : 10
     spacing: 4
 
+    Rectangle {
+        visible: root.group
+        width: root.width
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.12)
+    }
+
     Text {
+        topPadding: root.group ? 6 : 0
         text: root.title
-        color: Theme.accent
+        color: root.group ? Theme.text : Theme.accent
         font.family: Theme.fontFamily
-        font.pixelSize: 15
-        font.weight: Font.DemiBold
+        font.pixelSize: root.group ? 18 : 15
+        font.weight: root.group ? Font.Bold : Font.DemiBold
     }
 
     Text {

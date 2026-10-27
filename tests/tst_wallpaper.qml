@@ -18,7 +18,7 @@ TestCase {
     function test_normalizeJunk() {
         let s = W.normalize({ profiles: "x", activeProfile: "Nope", style: "wobble", defaultFit: 3,
                               githubRepos: [{ repo: "bad repo" }, { repo: "a/b.c", folder: "x" }, { repo: "c/d" }] });
-        compare(s.profiles, W.DEFAULTS.profiles);
+        compare(s.profiles.map(p => [p.name, p.folder]), [["Default", "~/Pictures/wallpapers"]]);
         compare(s.activeProfile, "Default");
         compare(s.style, "flat");
         compare(s.defaultFit, "fill");
@@ -27,11 +27,110 @@ TestCase {
     function test_normalizeProfiles() {
         let s = W.normalize({ profiles: [{ name: "A", folder: "/a" }, { name: "A", folder: "/b" }, { name: "", folder: "/c" },
                                          { name: "B", folder: "" }, { name: "C", folder: "/c" }], activeProfile: "Zed" });
-        compare(s.profiles, [{ name: "A", folder: "/a" }, { name: "C", folder: "/c" }]);
+        compare(s.profiles.map(p => [p.name, p.folder]), [["A", "/a"], ["C", "/c"]]);
         compare(s.activeProfile, "A");
         s = W.normalize({ profiles: [{ name: "A", folder: "/a" }, { name: "B", folder: "/b" }], activeProfile: "B" });
         compare(s.activeProfile, "B");
         compare(W.normalize({ profiles: [] }).profiles, W.DEFAULTS.profiles);
+    }
+
+    // ── per-profile settings ──
+    function two(extraA, extraB) {
+        return { profiles: [{ name: "A", folder: "/a", settings: extraA }, { name: "B", folder: "/b", settings: extraB }] };
+    }
+    function test_migratesFlatFile() {
+        const old = { profiles: [{ name: "Default", folder: "/d" }, { name: "Play", folder: "/p" }], activeProfile: "Default",
+                      style: "deck", miniStrip: false, sort: "newest", defaultFit: "center",
+                      wallhaven: { sorting: "random", purity: "110" }, githubRepos: [{ repo: "a/b", folder: "x" }],
+                      wallpaperCommand: "echo {}", closeOnSet: false, wallhavenApiKey: "k", githubToken: "t" };
+        const s = W.normalize(old);
+        const want = { style: "deck", miniStrip: false, sort: "newest", defaultFit: "center",
+                       wallhaven: wh({ sorting: "random", purity: "110" }), githubRepos: [{ repo: "a/b", folder: "x" }] };
+        compare(s.profiles[0].settings, want);
+        compare(s.profiles[1].settings, want);
+        compare(s.style, "deck");
+        compare(s.wallhaven, want.wallhaven);
+        compare(s.wallpaperCommand, "echo {}");
+        compare(s.closeOnSet, false);
+        compare(s.wallhavenApiKey, "k");
+        compare(s.githubToken, "t");
+        // Each profile its own copy.
+        verify(s.profiles[0].settings.wallhaven !== s.profiles[1].settings.wallhaven);
+    }
+    function test_profileIsolation() {
+        const raw = two({ style: "arc", wallhaven: wh({ sorting: "hot" }), githubRepos: [{ repo: "a/a", folder: "" }] },
+                        { style: "slices", miniStrip: false, wallhaven: wh({ purity: "010" }), githubRepos: [{ repo: "b/b", folder: "w" }] });
+        raw.activeProfile = "A";
+        let s = W.normalize(raw);
+        compare(s.style, "arc");
+        compare(s.miniStrip, true);
+        compare(s.wallhaven.sorting, "hot");
+        compare(s.githubRepos, [{ repo: "a/a", folder: "" }]);
+        raw.activeProfile = "B";
+        s = W.normalize(raw);
+        compare(s.style, "slices");
+        compare(s.miniStrip, false);
+        compare(s.wallhaven, wh({ purity: "010" }));
+        compare(s.githubRepos, [{ repo: "b/b", folder: "w" }]);
+        compare(s.profiles[0].settings.style, "arc");
+    }
+    function test_perProfileJunkFallsBack() {
+        // To the old top-level value when that is valid, else the default.
+        const raw = two({ style: "wobble", sort: 4, wallhaven: "x", githubRepos: "y", miniStrip: "no" },
+                        { style: "wobble", defaultFit: "huge" });
+        raw.style = "cover";
+        raw.sort = "zzz";
+        raw.githubRepos = [{ repo: "o/r" }];
+        const s = W.normalize(raw);
+        compare(s.profiles[0].settings.style, "cover");
+        compare(s.profiles[0].settings.sort, "name");
+        compare(s.profiles[0].settings.miniStrip, true);
+        compare(s.profiles[0].settings.wallhaven, wh());
+        compare(s.profiles[0].settings.githubRepos, [{ repo: "o/r", folder: "" }]);
+        compare(s.profiles[1].settings.defaultFit, "fill");
+        compare(W.normalize(two("junk", null)).profiles[1].settings, W.DEFAULTS.profiles[0].settings);
+    }
+    function test_addProfileCopiesSettings() {
+        const from = W.normalize(two({ style: "deck", githubRepos: [{ repo: "a/b", folder: "" }] }, {})).profiles[0].settings;
+        const r = W.addProfile([{ name: "A", folder: "/a", settings: from }], "N", "/n", from);
+        compare(r.error, "");
+        compare(r.list[1].settings, from);
+        verify(r.list[1].settings !== from);
+        verify(r.list[1].settings.githubRepos !== from.githubRepos);
+        verify(r.list[1].settings.wallhaven !== from.wallhaven);
+    }
+    function test_renameAndRefolderKeepSettings() {
+        const l = [{ name: "A", folder: "/a", settings: { style: "arc" } }, { name: "B", folder: "/b" }];
+        compare(W.renameProfile(l, "A", "C").list[0], { name: "C", folder: "/a", settings: { style: "arc" } });
+        compare(W.refolderProfile(l, "A", "/z")[0], { name: "A", folder: "/z", settings: { style: "arc" } });
+        compare(W.refolderProfile(l, "A", "/z")[1], l[1]);
+    }
+    function test_applyChangeRoutesProfileKeys() {
+        const s = W.normalize(Object.assign(two({ style: "arc" }, { style: "deck" }), { activeProfile: "B" }));
+        const out = W.applyChange(s, { style: "flat", closeOnSet: false, wallhaven: wh({ sorting: "views" }) });
+        compare(out.profiles[1].settings.style, "flat");
+        compare(out.profiles[1].settings.wallhaven.sorting, "views");
+        compare(out.profiles[0].settings.style, "arc");
+        compare(out.profiles[0].settings.wallhaven.sorting, "toplist");
+        compare(out.closeOnSet, false);
+        // A switch and a change together: the change lands in the new one.
+        const out2 = W.applyChange(s, { activeProfile: "A", sort: "colour" });
+        compare(out2.activeProfile, "A");
+        compare(out2.profiles[0].settings.sort, "colour");
+        compare(out2.profiles[1].settings.sort, "name");
+    }
+    function test_writerHasNoTopLevelProfileKeys() {
+        const old = { style: "deck", wallhaven: { sorting: "hot" }, githubRepos: [{ repo: "a/b" }], closeOnSet: false };
+        const out = W.applyChange(W.normalize(old), { wallpaperCommand: "echo {}" });
+        for (const k of W.PROFILE_KEYS)
+            verify(!(k in out), k);
+        compare(out.closeOnSet, false);
+        compare(out.wallpaperCommand, "echo {}");
+        compare(out.profiles[0].settings.style, "deck");
+        compare(W.forDisk(W.normalize({})).style, undefined);
+        // Read back, it is the same settings.
+        compare(W.normalize(out).style, "deck");
+        compare(W.normalize(out).githubRepos, [{ repo: "a/b", folder: "" }]);
     }
     function test_normalizeWallhaven() {
         let s = W.normalize({ wallhaven: { sorting: "random", purity: 5, topRange: "1w", bogus: 1 }, closeOnSet: false, miniStrip: "yes" });
@@ -122,6 +221,9 @@ TestCase {
         compare(W.nextSource(s, "folder", 1), "favourites");
         compare(W.nextSource(s, "github", 1), "folder");
         compare(W.nextSource(s, "folder", -1), "github");
+        // [ and ] cycle the profile names the same way.
+        compare(W.nextSource(["A", "B", "C"], "C", 1), "A");
+        compare(W.nextSource(["A", "B", "C"], "A", -1), "C");
     }
 
     // ── wallhaven ──

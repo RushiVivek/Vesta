@@ -82,7 +82,13 @@ Singleton {
         folder = "";
     }
 
+    // Another profile (or a settings change) without the chosen repo: back to
+    // the first one, all folders.
     onEntriesKeyChanged: {
+        if (picked !== "" && !entries.some(e => e.repo === picked)) {
+            picked = "";
+            folder = "";
+        }
         lists = ({});
         load();
     }

@@ -10,24 +10,32 @@ const SORTS = ["name", "newest", "colour"];
 const FITS = ["fill", "fit", "stretch", "center"];
 const SOURCES = ["folder", "favourites", "wallhaven", "github"];
 
-const DEFAULTS = {
-    profiles: [{ name: "Default", folder: "~/Pictures/wallpapers" }],
-    activeProfile: "Default",
+// Each profile has its own of these (in its `settings`); the rest are shared.
+const PROFILE_KEYS = ["style", "miniStrip", "sort", "defaultFit", "wallhaven", "githubRepos"];
+
+const PROFILE_DEFAULTS = {
     style: "flat",
     miniStrip: true,
     sort: "name",
-    wallpaperCommand: "awww img --resize {fit} -t none {}",
     defaultFit: "fill",
-    closeOnSet: true,
-    wallhavenApiKey: "",
     wallhaven: { categories: "111", purity: "100", sorting: "toplist", topRange: "1M", ratios: "", atleast: "" },
-    githubRepos: [],
-    githubToken: ""
+    githubRepos: []
 };
 
-function copyDefaults() {
-    return JSON.parse(JSON.stringify(DEFAULTS));
+function copy(v) {
+    return JSON.parse(JSON.stringify(v));
 }
+
+// The shared keys, the profiles, and the active profile's settings repeated
+// at the top (the shape normalize returns).
+const DEFAULTS = Object.assign({
+    profiles: [{ name: "Default", folder: "~/Pictures/wallpapers", settings: copy(PROFILE_DEFAULTS) }],
+    activeProfile: "Default",
+    wallpaperCommand: "awww img --resize {fit} -t none {}",
+    closeOnSet: true,
+    wallhavenApiKey: "",
+    githubToken: ""
+}, copy(PROFILE_DEFAULTS));
 
 function oneOf(v, list, def) {
     return list.indexOf(v) >= 0 ? v : def;
@@ -41,10 +49,61 @@ function bool(v, def) {
     return typeof v === "boolean" ? v : def;
 }
 
-// Every key valid or its default; never the input itself.
+function isObject(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v);
+}
+
+// One per-profile key cleaned; undefined when `v` isn't usable at all.
+function profileValue(key, v) {
+    if (key === "style")
+        return oneOf(v, STYLES, undefined);
+    if (key === "sort")
+        return oneOf(v, SORTS, undefined);
+    if (key === "defaultFit")
+        return oneOf(v, FITS, undefined);
+    if (key === "miniStrip")
+        return bool(v, undefined);
+    if (key === "wallhaven") {
+        if (!isObject(v))
+            return undefined;
+        const out = {};
+        for (const k in PROFILE_DEFAULTS.wallhaven)
+            out[k] = str(v[k], PROFILE_DEFAULTS.wallhaven[k]);
+        return out;
+    }
+    if (key === "githubRepos") {
+        if (!Array.isArray(v))
+            return undefined;
+        const out = [];
+        for (const g of v) {
+            if (g && typeof g.repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(g.repo))
+                out.push({ repo: g.repo, folder: str(g.folder, "") });
+        }
+        return out;
+    }
+    return undefined;
+}
+
+// A profile's settings: its own value, else the top-level one (a file from
+// before profiles had settings: every profile starts with what it said),
+// else the default.
+function profileSettings(own, top) {
+    const o = isObject(own) ? own : {};
+    const out = {};
+    for (const k of PROFILE_KEYS) {
+        let v = profileValue(k, o[k]);
+        if (v === undefined)
+            v = profileValue(k, top[k]);
+        out[k] = v === undefined ? copy(PROFILE_DEFAULTS[k]) : v;
+    }
+    return out;
+}
+
+// Every key valid or its default; never the input itself. The active
+// profile's settings are repeated at the top (s.style, s.wallhaven...).
 function normalize(raw) {
-    const r = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
-    const out = copyDefaults();
+    const r = isObject(raw) ? raw : {};
+    const out = copy(DEFAULTS);
 
     const profiles = [];
     if (Array.isArray(r.profiles)) {
@@ -55,33 +114,50 @@ function normalize(raw) {
                 continue;
             if (profiles.some(q => q.name === p.name))
                 continue;
-            profiles.push({ name: p.name, folder: p.folder });
+            profiles.push({ name: p.name, folder: p.folder, settings: profileSettings(p.settings, r) });
         }
     }
     if (profiles.length > 0)
         out.profiles = profiles;
+    else
+        out.profiles[0].settings = profileSettings(null, r);
     out.activeProfile = out.profiles.some(p => p.name === r.activeProfile) ? r.activeProfile : out.profiles[0].name;
 
-    out.style = oneOf(r.style, STYLES, DEFAULTS.style);
-    out.miniStrip = bool(r.miniStrip, DEFAULTS.miniStrip);
-    out.sort = oneOf(r.sort, SORTS, DEFAULTS.sort);
     out.wallpaperCommand = (typeof r.wallpaperCommand === "string" && r.wallpaperCommand.trim() !== "") ? r.wallpaperCommand : DEFAULTS.wallpaperCommand;
-    out.defaultFit = oneOf(r.defaultFit, FITS, DEFAULTS.defaultFit);
     out.closeOnSet = bool(r.closeOnSet, DEFAULTS.closeOnSet);
     out.wallhavenApiKey = str(r.wallhavenApiKey, "");
     out.githubToken = str(r.githubToken, "");
 
-    const w = (r.wallhaven && typeof r.wallhaven === "object") ? r.wallhaven : {};
-    for (const k in DEFAULTS.wallhaven)
-        out.wallhaven[k] = str(w[k], DEFAULTS.wallhaven[k]);
-
-    if (Array.isArray(r.githubRepos)) {
-        for (const g of r.githubRepos) {
-            if (g && typeof g.repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(g.repo))
-                out.githubRepos.push({ repo: g.repo, folder: str(g.folder, "") });
-        }
-    }
+    // A copy, so changing s.wallhaven never changes the profile's.
+    Object.assign(out, copy(out.profiles.find(p => p.name === out.activeProfile).settings));
     return out;
+}
+
+// What goes in the file: the settings without the active profile's
+// repeated at the top.
+function forDisk(s) {
+    const out = copy(s);
+    for (const k of PROFILE_KEYS)
+        delete out[k];
+    return out;
+}
+
+// The file after `change` ({ key: value }) to the cleaned settings `s`. A
+// per-profile key goes to the active profile (the new one, when the change
+// switches profile too); the rest to the top.
+function applyChange(s, change) {
+    const next = copy(s);
+    for (const k in change) {
+        if (PROFILE_KEYS.indexOf(k) < 0)
+            next[k] = change[k];
+    }
+    const n = normalize(next);
+    const p = n.profiles.find(q => q.name === n.activeProfile);
+    for (const k in change) {
+        if (PROFILE_KEYS.indexOf(k) >= 0)
+            p.settings[k] = copy(change[k]);
+    }
+    return forDisk(normalize(n));
 }
 
 // "~/x" -> home + "/x".
@@ -191,22 +267,32 @@ function hueOf(r, g, b) {
 }
 
 // ── profiles: each returns { list, error } (error "" when fine) ──
-function addProfile(list, name, folder) {
+// A new profile starts with a copy of `settings` (the active profile's).
+function addProfile(list, name, folder, settings) {
     const n = String(name).trim();
     if (n === "" || String(folder).trim() === "")
         return { list: list, error: "empty" };
     if (list.some(p => p.name === n))
         return { list: list, error: "exists" };
-    return { list: list.concat([{ name: n, folder: folder }]), error: "" };
+    const p = { name: n, folder: folder };
+    if (settings)
+        p.settings = copy(settings);
+    return { list: list.concat([p]), error: "" };
 }
 
+// Its settings go with it.
 function renameProfile(list, oldName, newName) {
     const n = String(newName).trim();
     if (n === "")
         return { list: list, error: "empty" };
     if (n !== oldName && list.some(p => p.name === n))
         return { list: list, error: "exists" };
-    return { list: list.map(p => p.name === oldName ? { name: n, folder: p.folder } : p), error: "" };
+    return { list: list.map(p => p.name === oldName ? Object.assign({}, p, { name: n }) : p), error: "" };
+}
+
+// A new list with `name` in `folder`, its settings kept.
+function refolderProfile(list, name, folder) {
+    return list.map(p => p.name === name ? Object.assign({}, p, { folder: folder }) : p);
 }
 
 function removeProfile(list, name) {

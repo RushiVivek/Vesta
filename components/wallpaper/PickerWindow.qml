@@ -159,9 +159,28 @@ PanelWindow {
             wanted = item.path;
         index = 0;
         source = id;
-        // Wallhaven loads its first page the first time it's looked at.
+        // Wallhaven loads its first page the first time it's looked at, and
+        // again if the filters changed (another profile) while away.
         if (id === "wallhaven" && !Wallhaven.started)
             Wallhaven.search("");
+        else
+            refreshWallhaven();
+    }
+
+    // Wallhaven's results are for other filters or another key (settings
+    // changed, or another profile): search again, only while it's showing.
+    function refreshWallhaven() {
+        if (source !== "wallhaven" || !Wallhaven.stale())
+            return;
+        wanted = "";
+        index = 0;
+        Wallhaven.search(Wallhaven.query);
+    }
+
+    // A switch of profile brings its own filters.
+    onProfileChanged: {
+        if (browsing)
+            refreshWallhaven();
     }
 
     // ── profiles and keep ──
@@ -218,6 +237,19 @@ PanelWindow {
         wanted = "";
         index = 0;
         WallpaperSettings.set("activeProfile", name);
+    }
+
+    // [ / ]: the previous / next profile, wrapping round.
+    function cycleProfile(step: int) {
+        const names = WallpaperSettings.s.profiles.map(p => p.name);
+        if (names.length < 2) {
+            toast.show("Add another profile in settings to switch", false);
+            return;
+        }
+        const name = W.nextSource(names, profile, step);
+        pickProfile(name);
+        if (profile === name)
+            toast.show("Profile: " + name, false);
     }
 
     function closeMenus() {
@@ -296,13 +328,6 @@ PanelWindow {
 
     // The settings view takes the place of the picker.
     readonly property bool browsing: WallpaperPanel.view === "browse"
-    // The Wallhaven choices as they were on the way in: a different set on
-    // the way out searches again.
-    property string wallhavenSeen: ""
-
-    function wallhavenKey(): string {
-        return JSON.stringify([WallpaperSettings.s.wallhaven, WallpaperSettings.s.wallhavenApiKey]);
-    }
 
     function openSettings() {
         WallpaperPanel.view = "settings";
@@ -366,13 +391,9 @@ PanelWindow {
             root.closeMenus();
             root.helpOpen = false;
             root.uiHidden = false;
-            if (!root.browsing) {
-                root.wallhavenSeen = root.wallhavenKey();
-            } else if (Wallhaven.started && root.wallhavenKey() !== root.wallhavenSeen) {
-                root.wanted = "";
-                root.index = 0;
-                Wallhaven.search(Wallhaven.query);
-            }
+            // Filters or the key changed in settings: search again.
+            if (root.browsing)
+                root.refreshWallhaven();
             root.takeKeys();
         }
     }
@@ -465,8 +486,12 @@ PanelWindow {
                 // files are saved only by Set, Keep or a heart), so every Fit
                 // looks as it will once set.
                 path: !linger.active ? "" : root.item ? (root.item.remote ? root.item.url : root.item.path) : root.source === "wallhaven" || root.source === "github" ? "" : Wallpaper.current
+                // Until then, its small picture (the card's) at once.
+                lowPath: linger.active && root.item?.remote ? root.item.path : ""
+                lowResolution: root.item?.remote ? root.item.resolution : ""
                 fit: root.item ? root.fit : "fill"
                 dim: root.uiHidden ? 0 : 0.35
+                quick: root.uiHidden
             }
 
             // The wheel and clicks on the empty backdrop.
@@ -870,6 +895,8 @@ PanelWindow {
             keep();
         } else if (k === Qt.Key_P) {
             profiles();
+        } else if (k === Qt.Key_BracketRight || k === Qt.Key_BracketLeft) {
+            cycleProfile(k === Qt.Key_BracketRight ? 1 : -1);
         } else if (k === Qt.Key_G) {
             repos();
         } else if (k === Qt.Key_C) {

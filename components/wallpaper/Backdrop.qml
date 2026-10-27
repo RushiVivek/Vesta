@@ -6,14 +6,25 @@ import qs.core
 // its Fit says, on black like awww's bars, dimmed so the controls read. The
 // picker draws it itself and never runs the wallpaper command while browsing.
 // A new wallpaper fades in over the old one once it has loaded, so flipping
-// fast never flashes black.
+// fast never flashes black. A remote one's small preview (`lowPath`, the
+// card's picture) shows at once, over the old one, until its full picture is
+// in.
 Rectangle {
     id: root
 
     property string path
+    // The small picture to show while `path` loads ("" for none: a file).
+    property string lowPath
+    // "3840x2160", the full picture's size when known: Center draws the
+    // small one that big, so the framing doesn't jump when the full one lands.
+    property string lowResolution
     // fill, fit, stretch or center.
     property string fit: "fill"
     property real dim: 0.35
+    // Quick (the picker hidden, only the wallpaper to look at): loads at once
+    // and fades fast.
+    property bool quick: false
+    readonly property int fade: Settings.reduceMotion ? 0 : (quick ? 80 : 220) / Settings.motionSpeed
     // "3840×2160" once the wallpaper showing has loaded, else "".
     readonly property string resolution: {
         const l = layers.itemAt(front);
@@ -28,13 +39,17 @@ Rectangle {
     property int front: 0
 
     // Holding a key flips through many: only the one stopped on loads. The
-    // first picture after opening loads at once.
+    // first picture after opening loads at once, and so does every one when
+    // quick: each new one takes the loading layer over, so an earlier one
+    // still loading is dropped, never queued.
     onPathChanged: {
         const f = layers.itemAt(front);
-        if (f && f.path === "")
+        if (quick || (f && f.path === "")) {
+            settle.stop();
             load();
-        else
+        } else {
             settle.restart();
+        }
     }
     Timer {
         id: settle
@@ -86,12 +101,23 @@ Rectangle {
 
             anchors.fill: parent
             clip: true
+            // The one for the current path over the small preview, the old
+            // one under it.
+            z: path === root.path ? 2 : 0
             opacity: root.front === index ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Settings.reduceMotion ? 0 : 220 / Settings.motionSpeed
+                    duration: root.fade
                     easing.type: Easing.InOutQuad
                 }
+            }
+
+            // Black bars of its own, so the preview under it never shows
+            // through them.
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+                visible: layer.ready
             }
 
             onReadyChanged: maybeShow()
@@ -143,8 +169,42 @@ Rectangle {
         }
     }
 
+    // The small preview of a remote one, drawn the way its Fit says, between
+    // the old picture and the loading one; shown only once it is in itself.
+    Item {
+        anchors.fill: parent
+        clip: true
+        z: 1
+        visible: root.lowPath !== "" && low.status === Image.Ready && low.source !== "" && String(low.source) === String(Qt.resolvedUrl(lowPicture.url))
+
+        Picture {
+            id: lowPicture
+            path: root.lowPath
+        }
+
+        // The full picture's size, when known, for Center.
+        readonly property var size: {
+            const m = /^(\d+)x(\d+)$/.exec(root.lowResolution);
+            return m ? { w: Number(m[1]) / Screen.devicePixelRatio, h: Number(m[2]) / Screen.devicePixelRatio } : null;
+        }
+
+        Image {
+            id: low
+            anchors.centerIn: parent
+            // The card's size, so the card's copy is used.
+            source: lowPicture.url
+            sourceSize.width: 512
+            asynchronous: true
+            smooth: true
+            fillMode: root.fit === "center" ? Image.Stretch : root.fillMode
+            width: root.fit === "center" && parent.size ? parent.size.w : root.width
+            height: root.fit === "center" && parent.size ? parent.size.h : root.height
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
+        z: 3
         color: "black"
         opacity: root.dim
     }

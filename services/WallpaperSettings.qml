@@ -10,7 +10,9 @@ import "lib/wallpaper.js" as W
 // is read as plain JSON (not a JsonAdapter, whose fixed typed properties can't
 // hold hand-edited junk) and cleaned by W.normalize, so a bad key never
 // crashes anything. Vesta always writes the cleaned object back. Hand edits
-// apply live.
+// apply live. Each profile keeps its own look, Wallhaven filters and GitHub
+// repos (W.PROFILE_KEYS, in its `settings`); `s` repeats the active one's at
+// the top, so s.style etc. follow a profile switch.
 Singleton {
     id: root
 
@@ -37,8 +39,9 @@ Singleton {
         return broken ? "Couldn't save — wallpaper.json has an error" : !ready ? "Couldn't save — wallpaper.json is still loading" : "";
     }
 
-    // Change one key; the whole file is rewritten cleaned. Refused before the
-    // file has been read and while it is broken, so a hand edit is never lost.
+    // Change one key; the whole file is rewritten cleaned. A per-profile key
+    // changes the active profile's. Refused before the file has been read and
+    // while it is broken, so a hand edit is never lost.
     function set(key: string, value: var) {
         const change = ({});
         change[key] = value;
@@ -52,10 +55,7 @@ Singleton {
             console.warn("WallpaperSettings: not saving " + Object.keys(change).join(", ") + " (" + refusal() + ")");
             return;
         }
-        const next = W.normalize(raw);
-        for (const k in change)
-            next[k] = change[k];
-        write(W.normalize(next));
+        write(W.applyChange(W.normalize(raw), change));
     }
 
     function write(obj: var) {
@@ -90,7 +90,7 @@ Singleton {
         // First run: write the defaults so the user has a file to edit.
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
-                root.write(W.normalize({}));
+                root.write(W.forDisk(W.normalize({})));
             root.ready = true;
         }
     }
