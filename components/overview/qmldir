@@ -1,1 +1,5 @@
-# No extra types yet; the views come in later tasks.
+Backdrop 1.0 Backdrop.qml
+FocusView 1.0 FocusView.qml
+WindowDrag 1.0 WindowDrag.qml
+WindowTile 1.0 WindowTile.qml
+WorkspaceCard 1.0 WorkspaceCard.qml

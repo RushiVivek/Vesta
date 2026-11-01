@@ -102,22 +102,47 @@ Singleton {
                     root.order = O.touch(root.order, address);
                 break;
             }
+            case "windowtitlev2":
+                burst.restart();
+                break;
             case "openwindow":
             case "closewindow":
             case "movewindowv2":
             case "changefloatingmode":
-            case "windowtitlev2":
             case "workspacev2":
             case "fullscreen":
-                refresh.restart();
+                burst.restart();
+                // Not restarted: a steady stream of events still gets its
+                // late read.
+                if (!late.running)
+                    late.start();
                 break;
             }
         }
     }
 
+    // Floating windows moved or resized send no event: a view that shows
+    // geometry asks for a fresh read when it opens.
+    function refresh() {
+        Hyprland.refreshToplevels();
+        settle.restart();
+    }
+
     Timer {
-        id: refresh
+        id: burst
         interval: 40
+        onTriggered: {
+            Hyprland.refreshToplevels();
+            settle.restart();
+        }
+    }
+
+    // Hyprland reports a window's geometry mid-animation: read once more
+    // after its animations have had time to finish, so the overview
+    // doesn't keep a half-resized window.
+    Timer {
+        id: late
+        interval: 800
         onTriggered: {
             Hyprland.refreshToplevels();
             settle.restart();

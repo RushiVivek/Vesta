@@ -33,7 +33,7 @@ Plumbing in `services/` that components share. The wallpaper picker's three:
 
 The overview's two (`docs/components/overview.md`):
 
-- **`Windows`**: every open window (`list`: `{ address, title, appClass, workspace, monitor, x, y, w, h, toplevel }`, `monitor` a name, `x`/`y` relative to it), `order` (addresses, most recently focused first), `workspaces()` (every monitor's regular workspaces as `{ id, monitor, windows }`), `focus(address)`, `moveTo(address, workspace)` (silent) and `goTo(workspace)`.
+- **`Windows`**: every open window (`list`: `{ address, title, appClass, workspace, monitor, x, y, w, h, toplevel }`, `monitor` a name, `x`/`y` relative to it), `order` (addresses, most recently focused first), `workspaces()` (every monitor's regular workspaces as `{ id, monitor, windows }`), `focus(address)`, `moveTo(address, workspace)` (silent), `goTo(workspace)` and `refresh()` (a fresh read of every window's geometry: moving or resizing a floating window sends no event).
 - **`OverviewPanel`**: which view is open (`view`: `""`, `"focus"`, `"grid"`, `"alttab"`), the monitor it opened on, `toggle(view)` and `close()`.
 
 Also:
@@ -47,7 +47,7 @@ Also:
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`) | Normal's, per kind |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 
@@ -76,6 +76,8 @@ ModeSurface {
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
 - it divides its durations by `speed` (the Motion speed setting, 0.5-2, on the `Choreography` base);
 - it never touches focus or `enabled`, so you can type and click mid-animation.
+
+The `overview` kind gets the whole full-screen view as its target and, as `anchorItem`, the workspace card it opens from or goes to; Normal's (`Zoom`) scales the view up until that card covers the screen and back, so the desktop seems to shrink into its card.
 
 Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly. The same happens for every kind while Reduce motion is on (`ModeSurface` loads no choreography); turning it on or off leaves whatever is showing in place.
 

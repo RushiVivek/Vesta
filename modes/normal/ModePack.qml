@@ -16,5 +16,7 @@ ModeDef {
     // a longer, softer move, so a popup that wasn't asked for doesn't snap.
     readonly property Component drop: Component { FadeSlide { offset: -24; inDuration: 260; outDuration: 180 } }
     readonly property Component rise: Component { FadeSlide { offset: 16; inDuration: 200; outDuration: 160 } }
-    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise })
+    // The overview zooms out of the desktop into its card and back.
+    readonly property Component zoom: Component { Zoom {} }
+    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise, overview: zoom })
 }

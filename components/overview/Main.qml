@@ -15,6 +15,8 @@ Scope {
     readonly property var windows: Windows
     readonly property var panel: OverviewPanel
 
+    FocusView {}
+
     IpcHandler {
         target: "overview"
 

@@ -1,6 +1,6 @@
 # Overview
 
-Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Part of this is built so far: the services and the commands; the views come in later tasks.
+Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Built so far: the services, the commands and the focus view; the grid and Alt+Tab come in later tasks.
 
 ## Commands
 
@@ -12,6 +12,29 @@ qs -c vesta ipc call overview alttabBack # Alt+Tab backwards (not built yet, onl
 ```
 
 Asking for the other view while one is open switches to it. The overview opens on the monitor that has focus.
+
+## Focus view
+
+`qs -c vesta ipc call overview focus` (bind it to SUPER+TAB, say). The desktop zooms out into a card in the middle of the focused monitor, over the wallpaper dimmed. The workspaces above and below peek in at the top and bottom. The strip is this monitor's workspaces in number order, plus one empty workspace at the end (numbered one past the highest in use on any monitor), so there's always somewhere to drop a window. Special workspaces are left out.
+
+| Key / action | Does |
+|---|---|
+| ↑ / ↓, k / j, the wheel | select the workspace above / below (one per notch) |
+| Enter | go to the selected workspace |
+| click a window | go to it and focus it |
+| click a card | go to that workspace |
+| Esc, or the open command again | close, back where you were |
+| Shift+↑ / Shift+↓ | move the selected workspace's most recently used window to the workspace above / below (the selection stays) |
+| drag a window onto another card | move it there (Hyprland's layout places it) |
+| hold a dragged window near the top or bottom edge | the strip slides along, one workspace per 0.45 s |
+
+It takes the keyboard while open. Keys and clicks work mid-animation, and a new step retargets a slide already moving. Windows on the workspace that's showing are live pictures; the others are the last frame they drew (Hyprland stops drawing hidden windows), or their app icon if they've never been shown.
+
+Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are first guesses, to be tuned.
+
+## How a mode hooks in
+
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic (what's listed, selection, keys, drags, Hyprland commands) is in `FocusView.qml`; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`, which the grid view will reuse.
 
 ## Settings
 
