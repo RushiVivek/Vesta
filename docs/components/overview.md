@@ -1,6 +1,34 @@
 # Overview
 
-The full guide comes with the component. These are the findings from the two spikes that decided how it is built.
+Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Part of this is built so far: the services and the commands; the views come in later tasks.
+
+## Commands
+
+```sh
+qs -c vesta ipc call overview focus      # open the focus view, or close it
+qs -c vesta ipc call overview grid       # open the grid view, or close it
+qs -c vesta ipc call overview alttab     # Alt+Tab forwards (not built yet, only logs)
+qs -c vesta ipc call overview alttabBack # Alt+Tab backwards (not built yet, only logs)
+```
+
+Asking for the other view while one is open switches to it. The overview opens on the monitor that has focus.
+
+## Settings
+
+In `~/.config/vesta/settings.json`; anything invalid falls back to its default.
+
+- `overviewGridMode`: `"auto"` (default; the grid fits your windows) or `"fixed"`
+- `overviewGridCols`, `overviewGridRows`: the fixed grid, 1-6 by 1-4 (default 3 by 2)
+- `altTabScope`: `"all"` (default; every workspace on the monitor) or `"workspace"` (only the current one)
+- `hotCorners`: see [`hotcorners.md`](hotcorners.md)
+
+## Services
+
+`Windows` lists every open window (`list`, with `x`/`y` relative to its monitor), keeps them in most-recently-used order (`order`), and can `focus`, `moveTo` a workspace without following, and `goTo` a workspace. `OverviewPanel` holds which view is open and on which monitor.
+
+## Findings from the spikes
+
+These decided how it is built.
 
 ## How Alt+Tab catches Alt
 

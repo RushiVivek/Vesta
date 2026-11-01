@@ -16,7 +16,7 @@ Needs Hyprland (Lua config) and an Arch-based system (dependencies come from `pa
 ```sh
 ./install.sh                          # everything
 ./install.sh --components bar         # only the bar
-./install.sh --components bar,settings # several parts: bar, notifications, osd, quicksettings, idle, settings, wallpaper
+./install.sh --components bar,settings # several parts: bar, notifications, osd, quicksettings, idle, settings, wallpaper, overview, hotcorners
 ./install.sh --modes normal           # pick modes (Normal is always included)
 ./install.sh --dest DIR --no-deps     # somewhere else, without installing packages
 ```
@@ -40,6 +40,7 @@ Settings live in `~/.config/vesta/settings.json`. Edits apply immediately.
 - `nightLight`: night light (a warmer screen, needs `hyprsunset`) on or off
 - Settings window (the `settings` component; see [`docs/components/settings.md`](docs/components/settings.md)): open it from the gear in quick settings or `qs -c vesta ipc call settings toggle`. Its keys: `motionSpeed`, `reduceMotion`, `barPosition`, `clock24h`, `clockSeconds`, `barLayout`, `notifPosition`, `notifTimeout`, `dndSchedule`, `dndFrom`, `dndTo`, `dndFullscreen`, `mutedApps`, `suspendCommand`, `hibernateCommand`, `nightLightTemp`, `nightLightSchedule`, `nightLightFrom`, `nightLightTo`, `hyprOverrides`
 - Wallpaper picker (the `wallpaper` component; see [`docs/components/wallpaper.md`](docs/components/wallpaper.md)): its own settings live in `~/.config/vesta/wallpaper.json` (look, Wallhaven filters and GitHub repos per profile), favourites and per-wallpaper fits in `~/.local/state/vesta/`. `./install.sh --components wallpaper` installs it alone; `qs -c vesta ipc call wallpaper toggle` opens the picker. The `wallpaper` colours of `normalPalette` come from the matugen templates in `extras/matugen/` (setup in the doc)
+- Overview and Alt+Tab (the `overview` component; see [`docs/components/overview.md`](docs/components/overview.md); the views are still being built): `overviewGridMode` (`"auto"` or `"fixed"`), `overviewGridCols`, `overviewGridRows`, `altTabScope` (`"all"` or `"workspace"`) and `hotCorners` (the `hotcorners` component; see [`docs/components/hotcorners.md`](docs/components/hotcorners.md)). `qs -c vesta ipc call overview focus` opens the focus view
 - idle and battery (the `idle` component; see [`docs/components/idle.md`](docs/components/idle.md)): `idleAcLock`, `idleBatteryLock`, `idleBatteryScreenOff`, `idleBatterySleep` (minutes, 0 = never), `idleSleepAction` and `lidAction` (`"suspend"` or `"hibernate"`), `smartCaffeineFullscreen`, `smartCaffeineMedia`, `batteryPowerSaverBelow`, `batteryLow`, `batteryCritical` (percent, 0 = never), `batteryCriticalAction` (`"hibernate"`, `"suspend"` or `"none"`)
 
 ## Lock screen

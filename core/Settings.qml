@@ -133,6 +133,16 @@ Singleton {
             property string nightLightFrom: "20:00"
             property string nightLightTo: "07:00"
             property var hyprOverrides: ({})
+            // Overview grid: "auto" (fits the windows) or "fixed" (cols x rows).
+            property string overviewGridMode: "auto"
+            // Fixed grid columns (1-6).
+            property int overviewGridCols: 3
+            // Fixed grid rows (1-4).
+            property int overviewGridRows: 2
+            // Alt+Tab offers windows of "all" workspaces or just this "workspace".
+            property string altTabScope: "all"
+            // Hot corners: { topLeft, topRight, bottomLeft, bottomRight } of { action, arg }; {} = the defaults.
+            property var hotCorners: ({})
         }
     }
 }
