@@ -18,6 +18,25 @@ PanelWindow {
     // Turned on only once the cards for this opening exist, so the zoom
     // finds the card it starts from.
     property bool showing: false
+    // The first opening maps the window before it has a size, and the zoom
+    // reads its start pose (the card's size) the moment it starts showing,
+    // so it waits for the real size first. Keys already work meanwhile.
+    property bool waitingForSize: false
+
+    function show() {
+        if (width > 0)
+            showing = true;
+        else
+            waitingForSize = true;
+    }
+
+    onWidthChanged: {
+        if (waitingForSize && width > 0) {
+            waitingForSize = false;
+            if (open)
+                showing = true;
+        }
+    }
 
     // ── what's shown ──
 
@@ -133,9 +152,12 @@ PanelWindow {
                 // the cards, the start pose, and only then the zoom.
                 root.sync();
                 control.begin();
-                root.showing = true;
+                root.show();
                 keys.forceActiveFocus();
-            } else if (!root.open && root.showing) {
+            } else if (!root.open) {
+                root.waitingForSize = false;
+            }
+            if (!root.open && root.showing) {
                 drag.cancel();
                 root.showing = false;
             }
@@ -168,7 +190,7 @@ PanelWindow {
 
     Linger {
         id: linger
-        when: root.showing
+        when: root.showing || root.waitingForSize
         // Outlasts the zoom out (240 ms at speed 1).
         duration: Math.ceil(280 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
         // Gone: the cards (and their pictures) go too.

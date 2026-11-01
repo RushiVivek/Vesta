@@ -111,6 +111,7 @@ Singleton {
             switch (event.name) {
             case "activewindowv2":
                 root.active = N.windowAddress(event.data);
+                root.focusSeen = true;
                 root.touch(root.active);
                 break;
             case "openwindow":
@@ -189,12 +190,31 @@ Singleton {
         }
     }
 
+    // Hyprland.activeToplevel is still null this early, so the focused window
+    // at startup is asked for once; a focus event that beats the reply wins.
+    property bool focusSeen: false
+
+    Process {
+        id: activeNow
+        command: ["hyprctl", "activewindow", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (root.focusSeen)
+                    return;
+                let w = null;
+                try {
+                    w = JSON.parse(text);
+                } catch (e) {}
+                root.active = w ? N.windowAddress(w.address) : "";
+                root.touch(root.active);
+            }
+        }
+    }
+
     Component.onCompleted: {
         Hyprland.refreshToplevels();
         settle.restart();
-        const active = Hyprland.activeToplevel;
-        root.active = active ? N.windowAddress(active.address) : "";
-        touch(root.active);
+        activeNow.running = true;
         history.running = true;
     }
 }
