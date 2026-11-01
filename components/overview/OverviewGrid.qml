@@ -30,15 +30,28 @@ PanelWindow {
     readonly property int count: control.ids.length
     readonly property var shape: fixed ? { cols: cfg.gridCols, rows: cfg.gridRows } : O.gridShape(count)
     readonly property int cols: shape.cols
-    readonly property int rows: Math.max(shape.rows, Math.ceil(count / cols))
+    // Auto's shape already has rows for every card (gridShape grows downwards),
+    // and Fixed never lists more than cols x rows, so the shape's rows are enough.
+    readonly property int rows: shape.rows
 
     // The selection, the keys and the Hyprland commands.
     OverviewControl {
         id: control
         // monitorName is set on opening and kept until the view has gone,
         // so the exit still has its cards after OverviewPanel forgets it.
-        ids: root.fixed ? O.fixedList(Windows.workspaces(), control.monitorName, root.cfg.gridCols, root.cfg.gridRows) : O.autoList(Windows.workspaces(), control.monitorName, control.activeId)
         stepper: (i, dir) => O.gridStep(i, control.ids.length, root.cols, dir)
+    }
+
+    // The list follows the workspaces only while the view is showing. Once it
+    // starts closing it is frozen, so the exit zooms into the layout the user
+    // saw: going to another workspace 60 ms in would otherwise drop a card or
+    // change the shape under the zoom. Opening again re-reads it.
+    Binding {
+        target: control
+        property: "ids"
+        when: root.showing
+        restoreMode: Binding.RestoreNone
+        value: root.fixed ? O.fixedList(Windows.workspaces(), control.monitorName, root.cfg.gridCols, root.cfg.gridRows) : O.autoList(Windows.workspaces(), control.monitorName, control.activeId)
     }
 
     // Bumped per opening, so the wallpaper is read again (it may have
@@ -101,8 +114,6 @@ PanelWindow {
         return i < cards.count ? cards.get(i).wid : 0;
     }
 
-    // ── dragging a window ──
-
     // ── opening and closing ──
 
     Connections {
@@ -118,10 +129,11 @@ PanelWindow {
                     root.openCount++;
                 }
                 Windows.refresh();
+                // Showing first: that re-reads the list (see the Binding).
+                root.showing = true;
                 root.sync();
                 control.begin();
                 keys.forceActiveFocus();
-                root.showing = true;
             } else if (!root.open && root.showing) {
                 drag.cancel();
                 root.showing = false;
