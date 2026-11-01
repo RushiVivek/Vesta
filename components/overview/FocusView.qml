@@ -27,8 +27,18 @@ PanelWindow {
         id: control
         // monitorName is set on opening and kept until the view has gone,
         // so the exit still has its cards after OverviewPanel forgets it.
-        ids: O.focusList(Windows.workspaces(), control.monitorName)
         stepper: (i, dir) => dir === "up" ? O.stripStep(i, control.ids.length, -1) : dir === "down" ? O.stripStep(i, control.ids.length, 1) : i
+    }
+
+    // The list is read when the view opens and then held until it has gone:
+    // an empty workspace Hyprland removes 60 ms into the exit would
+    // otherwise slide a card while the zoom heads for its start pose.
+    Binding {
+        target: control
+        property: "ids"
+        when: root.showing || root.open
+        restoreMode: Binding.RestoreNone
+        value: O.focusList(Windows.workspaces(), control.monitorName)
     }
 
     // Bumped per opening, so the wallpaper is read again (it may have
@@ -158,7 +168,7 @@ PanelWindow {
         id: linger
         when: root.showing
         // Outlasts the zoom out (240 ms at speed 1).
-        duration: Math.ceil(280 / Math.max(0.5, Settings.motionSpeed))
+        duration: Math.ceil(280 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
         // Gone: the cards (and their pictures) go too.
         onActiveChanged: {
             if (!active)

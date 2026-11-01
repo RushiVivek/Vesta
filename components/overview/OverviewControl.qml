@@ -45,7 +45,15 @@ QtObject {
     // A new opening: on the workspace showing, nothing left over from the
     // last one.
     function begin() {
-        released.stop();
+        // A click's switch still waiting happens now, so this opening
+        // starts from it (as AltTabControl does).
+        if (released.running) {
+            released.stop();
+            const f = afterClose;
+            afterClose = null;
+            if (f)
+                f();
+        }
         afterClose = null;
         startId = activeId > 0 && ids.indexOf(activeId) >= 0 ? activeId : (ids[0] ?? 0);
         selectedId = startId;

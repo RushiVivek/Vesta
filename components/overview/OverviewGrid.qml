@@ -49,7 +49,7 @@ PanelWindow {
     Binding {
         target: control
         property: "ids"
-        when: root.showing
+        when: root.showing || root.open
         restoreMode: Binding.RestoreNone
         value: root.fixed ? O.fixedList(Windows.workspaces(), control.monitorName, root.cfg.gridCols, root.cfg.gridRows) : O.autoList(Windows.workspaces(), control.monitorName, control.activeId)
     }
@@ -129,10 +129,11 @@ PanelWindow {
                     root.openCount++;
                 }
                 Windows.refresh();
-                // Showing first: that re-reads the list (see the Binding).
-                root.showing = true;
+                // The Binding reads the list as soon as the view opens; then
+                // the cards, the start pose, and only then the zoom.
                 root.sync();
                 control.begin();
+                root.showing = true;
                 keys.forceActiveFocus();
             } else if (!root.open && root.showing) {
                 drag.cancel();
@@ -169,7 +170,7 @@ PanelWindow {
         id: linger
         when: root.showing
         // Outlasts the zoom out (240 ms at speed 1).
-        duration: Math.ceil(280 / Math.max(0.5, Settings.motionSpeed))
+        duration: Math.ceil(280 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
         // Gone: the cards (and their pictures) go too.
         onActiveChanged: {
             if (!active)

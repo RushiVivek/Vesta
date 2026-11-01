@@ -94,7 +94,10 @@ QtObject {
         scope = startScope;
         addresses = list;
         // Backwards from closed: start from the least recently used.
-        index = step < 0 ? O.cycle(0, list.length, -1) : O.firstPick(list);
+        // firstPick skips the window in use. From an empty workspace there is
+        // none: list[0] is the window just left, and is the right pick.
+        const inUse = Windows.active;
+        index = step < 0 ? O.cycle(0, list.length, -1) : list[0] === inUse ? O.firstPick(list) : 0;
         OverviewPanel.toggle("alttab");
         started();
     }

@@ -33,3 +33,4 @@ A corner set to `focus` or `grid` toggles: touching it again closes the view. It
 ## Known limits
 
 - A corner on an edge shared with another monitor can probably be crossed into the neighbouring screen without touching it. This is a guess; it has not been measured.
+- The corners cannot tell a held mouse button. Dragging something into a corner and letting go there will probably fire the corner on release. This is likely behaviour, not yet measured.

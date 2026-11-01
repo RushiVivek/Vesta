@@ -128,7 +128,7 @@ PanelWindow {
         id: linger
         when: root.open
         // Outlasts the panel exit (120 ms at speed 1).
-        duration: Math.ceil(160 / Math.max(0.5, Settings.motionSpeed))
+        duration: Math.ceil(160 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
         onActiveChanged: {
             if (!active)
                 root.drawn = false;

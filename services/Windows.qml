@@ -44,6 +44,11 @@ Singleton {
         }).filter(w => w.address !== "");
     }
 
+    // The focused window ("" on an empty workspace). From the raw event:
+    // Hyprland.activeToplevel keeps the window just left when the new
+    // workspace is empty.
+    property string active: ""
+
     // Window addresses, most recently focused first.
     property var order: []
 
@@ -105,10 +110,8 @@ Singleton {
         function onRawEvent(event) {
             switch (event.name) {
             case "activewindowv2":
-                root.touch(N.windowAddress(event.data));
-                break;
-            case "windowtitlev2":
-                burst.restart();
+                root.active = N.windowAddress(event.data);
+                root.touch(root.active);
                 break;
             case "openwindow":
             case "closewindow":
@@ -116,6 +119,11 @@ Singleton {
             case "changefloatingmode":
             case "workspacev2":
             case "fullscreen":
+            // Quickshell itself refreshes its monitor list on these two (it
+            // handles them in its Hyprland IPC), so only the windows need a
+            // re-read: docking moves them and changes the origins x/y use.
+            case "monitoraddedv2":
+            case "monitorremoved":
                 burst.restart();
                 // Not restarted: a steady stream of events still gets its
                 // late read.
@@ -185,7 +193,8 @@ Singleton {
         Hyprland.refreshToplevels();
         settle.restart();
         const active = Hyprland.activeToplevel;
-        touch(active ? N.windowAddress(active.address) : "");
+        root.active = active ? N.windowAddress(active.address) : "";
+        touch(root.active);
         history.running = true;
     }
 }
