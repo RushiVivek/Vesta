@@ -61,6 +61,15 @@ Shown only when the bar is installed.
 - **Clock**: 24-hour (`clock24h`) and Show seconds (`clockSeconds`; `3:04:05 PM` in 12-hour).
 - **Layout**: boxes for Left, Center and Right, and an Unused tray. Drag an item (Workspaces, Clock, Media, Tray, Notifications bell, Status icons) into a box to place it, up or down within a box to reorder it (top to bottom is left to right on the bar), or into Unused to take it off the bar. Saved as `barLayout` (`{ left, center, right }`, lists of item names). Until it's first saved the bar is the default one, minus anything the older `barHidden` list hid.
 
+## Overview
+
+Shown when the overview or hotcorners component is installed; each section only with its own component.
+
+- **Grid** (overview): Auto or Fixed (`overviewGridMode`); Fixed adds Columns 1-6 and Rows 1-4 (`overviewGridCols`, `overviewGridRows`). The views follow at once.
+- **Alt+Tab** (overview): starts with All workspaces or This workspace (`altTabScope`).
+- **Hot corners** (hotcorners): per corner an action (Nothing, Focus view, Grid view, Special workspace, App, Command; Focus and Grid only with the overview installed) and, for the last three, a text field for the workspace name, desktop entry or command. Saved as `hotCorners` (`{ corner: { action, arg } }`, always the whole object). An action that needs an argument is held on the page until one is typed, since it reads back as Nothing while empty; clearing the field later switches the corner off.
+- Values shown go through the components' own normalising, so a hand-edited bad value shows the defaults.
+
 ## Notifications
 
 Shown only when the notifications component is installed.

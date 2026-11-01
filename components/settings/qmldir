@@ -10,6 +10,7 @@ LookPage 1.0 LookPage.qml
 NightLightPage 1.0 NightLightPage.qml
 NotificationsPage 1.0 NotificationsPage.qml
 NumberRow 1.0 NumberRow.qml
+OverviewPage 1.0 OverviewPage.qml
 Page 1.0 Page.qml
 PowerPage 1.0 PowerPage.qml
 Section 1.0 Section.qml

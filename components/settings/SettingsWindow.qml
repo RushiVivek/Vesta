@@ -17,6 +17,7 @@ PanelWindow {
         { id: "look", name: "Look", icon: String.fromCodePoint(0xF03D8), shown: true, file: "LookPage.qml" },
         { id: "bar", name: "Bar", icon: String.fromCodePoint(0xF0C9), shown: Registry.components.includes("bar"), file: "BarPage.qml" },
         { id: "notifications", name: "Notifications", icon: String.fromCodePoint(0xF009C), shown: Registry.components.includes("notifications"), file: "NotificationsPage.qml" },
+        { id: "overview", name: "Overview", icon: String.fromCodePoint(0xF0570), shown: Registry.components.includes("overview") || Registry.components.includes("hotcorners"), file: "OverviewPage.qml" },
         { id: "displays", name: "Displays", icon: String.fromCodePoint(0xF0379), shown: true, file: "DisplaysPage.qml" },
         { id: "audio", name: "Audio", icon: String.fromCodePoint(0xF057E), shown: true, file: "AudioPage.qml" },
         // Everything on it is read by the idle component.

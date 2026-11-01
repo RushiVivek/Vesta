@@ -52,6 +52,9 @@ Singleton {
     // Alt+Tab's starting scope: "all" (this monitor) or "workspace". Read
     // through normalize() in overview.js.
     property alias altTabScope: adapter.altTabScope
+    // Hot corners (components/hotcorners): an object of corner -> { action,
+    // arg }; {} = the defaults. Read through normalizeCorners() in hotcorners.js.
+    property alias hotCorners: adapter.hotCorners
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
