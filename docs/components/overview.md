@@ -34,7 +34,7 @@ Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are f
 
 ## How a mode hooks in
 
-The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic (what's listed, selection, keys, drags, Hyprland commands) is in `FocusView.qml`; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`, which the grid view will reuse.
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `FocusView.qml` is only the window, the strip and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`.
 
 ## Settings
 

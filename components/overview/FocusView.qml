@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
@@ -9,9 +8,10 @@ import "../../services/lib/overview.js" as O
 // The focus view (niri-style): this monitor's workspaces as a vertical strip
 // of cards, the selected one in the middle, the next ones peeking in above
 // and below, an empty one always last. It holds the keyboard while open.
-// What the keys and clicks mean lives here, a drag in WindowDrag; how a card
-// looks lives in WorkspaceCard and WindowTile; how it opens and closes is
-// the mode's `overview` choreography.
+// This file is the window, the strip and the wiring. What the keys and clicks
+// mean lives in OverviewControl, a drag in WindowDrag; how a card looks in
+// WorkspaceCard and WindowTile; how it opens and closes is the mode's
+// `overview` choreography.
 PanelWindow {
     id: root
 
@@ -22,27 +22,19 @@ PanelWindow {
 
     // ── what's shown ──
 
-    // Kept from opening until the view has gone, so the exit animation
-    // still has its cards after OverviewPanel forgets the monitor.
-    property string monitorName: ""
-    readonly property var ids: O.focusList(Windows.workspaces(), monitorName)
-    readonly property int activeId: Hyprland.monitors.values.find(m => m.name === root.monitorName)?.activeWorkspace?.id ?? 0
-    // The workspace that was showing when it opened (Esc goes back to it).
-    property int startId: 0
-    property int selectedId: 0
-    // The card the exit zooms into: where you're going, else where you were.
-    property int landingId: 0
+    // The selection, the keys and the Hyprland commands.
+    OverviewControl {
+        id: control
+        // monitorName is set on opening and kept until the view has gone,
+        // so the exit still has its cards after OverviewPanel forgets it.
+        ids: O.focusList(Windows.workspaces(), control.monitorName)
+        stepper: (i, dir) => dir === "up" ? O.stripStep(i, control.ids.length, -1) : dir === "down" ? O.stripStep(i, control.ids.length, 1) : i
+    }
+
     // Bumped per opening, so the wallpaper is read again (it may have
     // changed while closed; the image cache would keep the old one).
     property int openCount: 0
     readonly property string wallpaper: linger.active ? "file://" + Quickshell.env("HOME") + "/.cache/current_wallpaper?" + openCount : ""
-
-    // The selected card's place; a workspace that has gone (emptied and
-    // removed) leaves the selection on the next one.
-    readonly property int index: {
-        const i = ids.findIndex(id => id >= selectedId);
-        return i < 0 ? ids.length - 1 : i;
-    }
 
     // ── sizes (to tune with the user) ──
 
@@ -58,7 +50,7 @@ PanelWindow {
     }
 
     function sync() {
-        const next = ids;
+        const next = control.ids;
         for (let i = cards.count - 1; i >= 0; i--)
             if (next.indexOf(cards.get(i).wid) < 0)
                 cards.remove(i);
@@ -66,9 +58,13 @@ PanelWindow {
             if (i >= cards.count || cards.get(i).wid !== next[i])
                 cards.insert(i, { wid: next[i] });
     }
-    onIdsChanged: {
-        if (linger.active)
-            sync();
+    Connections {
+        target: control
+
+        function onIdsChanged() {
+            if (linger.active)
+                root.sync();
+        }
     }
 
     function cardItem(id: int): Item {
@@ -93,89 +89,6 @@ PanelWindow {
         return cards.get(i).wid;
     }
 
-    // ── what the keys and clicks do ──
-
-    function step(d: int) {
-        if (ids.length > 0)
-            selectedId = ids[O.stripStep(index, ids.length, d)];
-    }
-
-    function go(id: int) {
-        landingId = id;
-        closeThen(id !== activeId ? () => Windows.goTo(id) : null);
-    }
-
-    function openWindow(address: string, id: int) {
-        landingId = id;
-        closeThen(() => Windows.focus(address));
-    }
-
-    // When the overview lets go of the keyboard, Hyprland hands it back to
-    // the window that had it and follows that window to its workspace,
-    // undoing a switch asked for just before. So the switch is asked for
-    // once the keyboard has been let go.
-    property var afterClose: null
-
-    function closeThen(action) {
-        afterClose = action;
-        OverviewPanel.close();
-        if (action)
-            released.restart();
-    }
-
-    Timer {
-        id: released
-        interval: 60
-        onTriggered: {
-            const f = root.afterClose;
-            root.afterClose = null;
-            if (f)
-                f();
-        }
-    }
-
-    function cancel() {
-        landingId = startId;
-        OverviewPanel.close();
-    }
-
-    // Shift+↑/↓: the selected workspace's most recently used window goes to
-    // the workspace above/below. The selection stays.
-    function moveRecent(d: int) {
-        const to = index + d;
-        if (to < 0 || to >= ids.length || ids[index] !== selectedId)
-            return;
-        const here = Windows.list.filter(w => w.workspace === selectedId && w.monitor === monitorName);
-        if (here.length === 0)
-            return;
-        const recent = Windows.order.find(a => here.some(w => w.address === a)) ?? here[0].address;
-        Windows.moveTo(recent, ids[to]);
-    }
-
-    function key(event) {
-        const shift = event.modifiers & Qt.ShiftModifier;
-        switch (event.key) {
-        case Qt.Key_Up:
-        case Qt.Key_K:
-            shift ? moveRecent(-1) : step(-1);
-            break;
-        case Qt.Key_Down:
-        case Qt.Key_J:
-            shift ? moveRecent(1) : step(1);
-            break;
-        case Qt.Key_Return:
-        case Qt.Key_Enter:
-            go(selectedId);
-            break;
-        case Qt.Key_Escape:
-            cancel();
-            break;
-        default:
-            return;
-        }
-        event.accepted = true;
-    }
-
     // ── dragging a window ──
 
     // Held near the top or bottom edge, the strip slides along.
@@ -183,7 +96,7 @@ PanelWindow {
         interval: 450
         repeat: true
         running: drag.dragging && (drag.pointer.y < 60 || drag.pointer.y > root.height - 60)
-        onTriggered: root.step(drag.pointer.y < 60 ? -1 : 1)
+        onTriggered: control.step(drag.pointer.y < 60 ? "up" : "down")
     }
 
     // ── opening and closing ──
@@ -196,18 +109,17 @@ PanelWindow {
 
         function onViewChanged(): void {
             if (root.open && !root.showing) {
-                // Re-opened mid-close: carry on from where it is.
-                const fresh = !linger.active;
+                // Re-opened mid-close on the same monitor: carry on from
+                // where it is. Anything else starts afresh.
+                const fresh = !linger.active || OverviewPanel.monitor !== control.monitorName;
                 root.slide = !fresh;
                 if (fresh) {
-                    root.monitorName = OverviewPanel.monitor;
+                    control.monitorName = OverviewPanel.monitor;
                     root.openCount++;
                 }
                 Windows.refresh();
-                root.startId = root.activeId > 0 ? root.activeId : (root.ids[0] ?? 0);
-                root.selectedId = root.startId;
-                root.landingId = root.startId;
                 root.sync();
+                control.begin();
                 root.slide = true;
                 keys.forceActiveFocus();
                 root.showing = true;
@@ -220,7 +132,7 @@ PanelWindow {
 
     // ── the window ──
 
-    screen: Quickshell.screens.find(s => s.name === root.monitorName) ?? Quickshell.screens[0]
+    screen: Quickshell.screens.find(s => s.name === control.monitorName) ?? Quickshell.screens[0]
     visible: linger.active
     anchors.top: true
     anchors.bottom: true
@@ -254,13 +166,13 @@ PanelWindow {
         id: keys
         anchors.fill: parent
         focus: true
-        Keys.onPressed: event => root.key(event)
+        Keys.onPressed: event => control.key(event)
 
         ModeSurface {
             anchors.fill: parent
             kind: "overview"
             shown: root.showing
-            anchorItem: root.cardItem(root.landingId)
+            anchorItem: root.cardItem(control.landingId)
 
             Backdrop {
                 anchors.fill: parent
@@ -270,7 +182,7 @@ PanelWindow {
             Item {
                 id: strip
                 x: (root.width - root.cardW) / 2
-                y: root.height / 2 - root.cardH / 2 - root.index * root.pitch
+                y: root.height / 2 - root.cardH / 2 - control.index * root.pitch
                 width: root.cardW
                 height: cards.count * root.pitch
 
@@ -293,16 +205,16 @@ PanelWindow {
                         width: root.cardW
                         height: root.cardH
                         workspace: wid
-                        monitor: root.monitorName
+                        monitor: control.monitorName
                         monitorWidth: root.width
                         monitorHeight: root.height
-                        selected: wid === root.selectedId
+                        selected: wid === control.selectedId
                         dropTarget: wid === drag.dropId
-                        live: wid === root.activeId
+                        live: wid === control.activeId
                         wallpaper: root.wallpaper
                         hiddenAddress: drag.pendingAddress
-                        onClicked: root.go(wid)
-                        onTileClicked: address => root.openWindow(address, wid)
+                        onClicked: control.go(wid)
+                        onTileClicked: address => control.openWindow(address, wid)
                         onTileDragStarted: (tile, pos) => drag.start(wid, tile, pos)
                         onTileDragMoved: pos => drag.move(pos)
                         onTileDragEnded: (address, pos) => drag.end(address, pos)
@@ -333,12 +245,12 @@ PanelWindow {
                     if (Math.abs(wheel) < 120)
                         return;
                     const now = Date.now();
-                    const d = wheel > 0 ? -1 : 1;
+                    const d = wheel > 0 ? "up" : "down";
                     wheel = 0;
                     if (now - last < 120)
                         return;
                     last = now;
-                    root.step(d);
+                    control.step(d);
                 }
             }
         }
