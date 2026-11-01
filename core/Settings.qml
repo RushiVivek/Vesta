@@ -44,6 +44,11 @@ Singleton {
     // reduce motion = appear and disappear instantly.
     property alias motionSpeed: adapter.motionSpeed
     property alias reduceMotion: adapter.reduceMotion
+    // Overview grid (components/overview): "auto" or "fixed", and the fixed
+    // grid's columns and rows. Read through normalize() in overview.js.
+    property alias overviewGridMode: adapter.overviewGridMode
+    property alias overviewGridCols: adapter.overviewGridCols
+    property alias overviewGridRows: adapter.overviewGridRows
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden

@@ -16,6 +16,7 @@ Scope {
     readonly property var panel: OverviewPanel
 
     FocusView {}
+    OverviewGrid {}
 
     IpcHandler {
         target: "overview"

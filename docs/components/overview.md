@@ -1,6 +1,6 @@
 # Overview
 
-Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Built so far: the services, the commands and the focus view; the grid and Alt+Tab come in later tasks.
+Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Built so far: the services, the commands, the focus view and the grid; Alt+Tab comes in a later task.
 
 ## Commands
 
@@ -32,9 +32,29 @@ It takes the keyboard while open. Keys and clicks work mid-animation, and a new 
 
 Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are first guesses, to be tuned.
 
+## Grid view
+
+`qs -c vesta ipc call overview grid`. The same zoom as the focus view, but this monitor's workspaces are laid out as a grid of cards, each the shape of the screen, centred, with a small gap (2 % of the screen). Special workspaces are left out.
+
+Two modes, set in Settings (see below):
+
+- Auto (default): the occupied workspaces on this monitor, the one you're on, and one empty one at the end. The grid is 2 by 2 for up to 4, 3 by 2 for 5 or 6, 3 by 3 for up to 9, then 3 wide and as many rows as needed. It follows workspaces coming and going.
+- Fixed: workspaces 1 to cols times rows, empty ones included. A workspace that lives on another monitor is skipped.
+
+| Key / action | Does |
+|---|---|
+| arrows, h j k l | move the selection (stops at an edge or an empty cell) |
+| Enter, click a card | go to that workspace |
+| click a window | go to it and focus it |
+| Esc, or the open command again | close, back where you were |
+| Shift + arrows | move the selected workspace's most recently used window to the neighbouring card (nothing at an edge) |
+| drag a window onto another card | move it there |
+
+The keyboard is taken while open; opening the other view switches to it. The selection, keys and Hyprland commands are the same `OverviewControl.qml` the focus view uses, with a 2-D stepping (`gridStep`). `OverviewGrid.qml` is the window, the grid and the wiring. It can't be called `GridView`: that name is a QtQuick type and would win.
+
 ## How a mode hooks in
 
-The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `FocusView.qml` is only the window, the strip and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`.
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`.
 
 ## Settings
 

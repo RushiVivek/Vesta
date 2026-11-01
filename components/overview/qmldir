@@ -1,5 +1,6 @@
 Backdrop 1.0 Backdrop.qml
 FocusView 1.0 FocusView.qml
+OverviewGrid 1.0 OverviewGrid.qml
 OverviewControl 1.0 OverviewControl.qml
 WindowDrag 1.0 WindowDrag.qml
 WindowTile 1.0 WindowTile.qml
