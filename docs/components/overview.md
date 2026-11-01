@@ -73,11 +73,16 @@ A quick tap goes straight back to the window you were on before, and nothing is 
 
 Shift+Alt+Tab from closed starts on the least recently used window. Windows in special workspaces are left out. The scope it starts in is the `altTabScope` setting; the backtick only changes it until it closes. Alt+Tab does nothing while the focus view or the grid is open.
 
-How it catches Alt (see the findings below): the bind opens a see-through window that takes the keyboard and waits for Alt to be released; the popup is drawn only if Alt is still held when 150 ms are up. A very fast flick (Alt held under about 60 ms) can release Alt before that window has the keyboard, so the release is missed: the popup then shows and waits, and the next key you press finishes the switch and is used up.
+How it catches Alt (see the findings below): the bind opens a see-through window that takes the keyboard and waits for Alt to be released; the popup is drawn only if Alt is still held when 150 ms are up.
 
 Only windows on the workspace that's showing are live pictures; the others are stills, or their app icon if they have never been shown. The pictures are made when the popup appears. The recently used order comes from Hyprland's focus events, and from its focus history when the shell starts.
 
-`AltTab.qml` is the window, the keys and the switching; `SwitcherItem.qml` draws one window in the row (reusing `WindowTile.qml` for the picture).
+`AltTabControl.qml` holds what it does: the list, the pick, the keys and the switch (the re-pick when windows close is `prunePick` in `overview.js`). `AltTab.qml` is only the window, the 150 ms delay and the drawing, and `SwitcherItem.qml` draws one window in the row (reusing `WindowTile.qml` for the picture), so a mode could redraw it without touching the logic.
+
+### Known limits
+
+- A very fast flick (Alt down for under about 60 ms) can let go of Alt before Alt+Tab has the keyboard, and Vesta can't read whether Alt is still held. The popup then stays up until your next key: Esc closes it without switching, any other key finishes the switch (and is used up).
+- While Alt+Tab holds the keyboard, Hyprland has no active window. If your config dims inactive windows (for example `decoration.inactive_opacity`, your own choice), the window you're leaving can dim for a moment on each tap.
 
 ## How a mode hooks in
 
@@ -112,7 +117,7 @@ What was measured (Alt+Tab simulated with a virtual keyboard, 20 presses each):
 
 - Alt held 90 ms or longer: Alt release seen every time, and the previous window kept focus. 20 out of 20 at about 110 ms and at 0.5 s, plus 80 more presses at about 90, 120, 160 ms and 0.5 s with no misses. Between about 60 and 90 ms was not measured.
 - Pressing Tab again while Alt is held reaches the Hyprland bind (20 out of 20), not the window, so the bind can step the selection.
-- A very fast flick, Alt down for about 60 ms, missed the release 19 times out of 20: Alt is already up before the window has focus, so it never sees the release. The window then stays open until you press any key. The fix to build in: the window treats any key press that arrives without Alt held as "Alt was released" and closes. That was tested and works. That rule is built in. Measured on the build: Alt held about 70, 90 and 160 ms was seen 10, 10 and 20 times out of as many; about 50 ms was missed 9 times out of 10.
+- A very fast flick, Alt down for about 60 ms, missed the release 19 times out of 20: Alt is already up before the window has focus, so it never sees the release. The window then stays open until you press any key. The fix to build in: the window treats any key press that arrives without Alt held as "Alt was released" and closes (Esc closes without switching). That was tested and works. That rule is built in. Measured on the build: Alt held about 70, 90 and 160 ms was seen 10, 10 and 20 times out of as many; about 50 ms was missed 9 times out of 10.
 
 The submap fallback (a release bind on `Alt_L`) does not work and is not needed. Hyprland does not fire a release bind for Alt once another key (Tab) was pressed while Alt was held. This was tried with `ALT_L`, `Alt_L`, `code:64`, `ignore_mods` and a catchall, in and out of a submap.
 

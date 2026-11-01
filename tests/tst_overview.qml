@@ -107,6 +107,19 @@ TestCase {
         compare(O.firstPick(["a", "b"]), 1);
     }
 
+    function test_prunePick() {
+        let r = O.prunePick(["a", "b", "c"], 2, ["a", "c"]);
+        compare(r.list.join(), "a,c");
+        compare(r.index, 1);
+        r = O.prunePick(["a", "b", "c"], 1, ["a", "c"]);
+        compare(r.index, 1);
+        r = O.prunePick(["a", "b", "c"], 2, ["a"]);
+        compare(r.index, 0);
+        r = O.prunePick(["a"], 0, []);
+        compare(r.list.length, 0);
+        compare(r.index, 0);
+    }
+
     function test_cycle() {
         compare(O.cycle(0, 3, 1), 1);
         compare(O.cycle(2, 3, 1), 0);

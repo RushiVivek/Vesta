@@ -1,25 +1,19 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
-import "../../services/lib/overview.js" as O
 
-// The Alt+Tab window switcher. Hyprland's ALT+TAB bind calls next() over
-// IPC. The window maps at once, see-through and with nothing drawn, only to
-// take the keyboard and hear Alt being released; the popup is drawn only if
-// Alt is still held 150 ms later. So a quick tap goes straight back to the
-// previous window without anything ever showing.
-//
-// Tab pressed again while Alt is held reaches the Hyprland bind (next()
-// again), not this window. A very fast flick can let go of Alt before this
-// window has the keyboard, so it never hears the release: the first key
-// press that arrives without Alt held counts as the release (and is used up).
+// The Alt+Tab window switcher's window and drawing. What it does (the list,
+// the pick, the keys, the switch) is AltTabControl. Hyprland's ALT+TAB bind
+// opens it over IPC. The window maps at once, see-through and with nothing
+// drawn, only to take the keyboard and hear Alt being released; the popup is
+// drawn only if Alt is still held 150 ms later. So a quick tap goes straight
+// back to the previous window without anything ever showing.
 PanelWindow {
     id: root
 
-    readonly property bool open: OverviewPanel.view === "alttab"
+    readonly property bool open: control.open
     // The popup is drawn (Alt held past the delay).
     property bool showing: false
     // The popup's items exist. Made when it first shows, kept through its
@@ -27,14 +21,31 @@ PanelWindow {
     // pictures.
     property bool drawn: false
     onDrawnChanged: sync()
-    onAddressesChanged: sync()
-    onIndexChanged: reveal()
+
+    // Called over IPC (Main.qml).
+    function next() {
+        control.next();
+    }
+    function back() {
+        control.back();
+    }
+
+    AltTabControl {
+        id: control
+        onStarting: root.drawn = false
+        onStarted: {
+            keys.forceActiveFocus();
+            delay.restart();
+        }
+        onAddressesChanged: root.sync()
+        onIndexChanged: root.reveal()
+    }
 
     // Scrolls the row to the picked one, once the items for it exist.
     function reveal() {
         Qt.callLater(() => {
-            if (index < items.count)
-                row.positionViewAtIndex(index, ListView.Contain);
+            if (control.index < items.count)
+                row.positionViewAtIndex(control.index, ListView.Contain);
         });
     }
 
@@ -46,7 +57,7 @@ PanelWindow {
     }
 
     function sync() {
-        const next = drawn ? addresses : [];
+        const next = drawn ? control.addresses : [];
         for (let i = items.count - 1; i >= 0; i--)
             if (next.indexOf(items.get(i).address) < 0)
                 items.remove(i);
@@ -64,90 +75,8 @@ PanelWindow {
         }
     }
 
-    // Set on opening and kept until the window has gone, so the exit still
-    // draws on the same screen after OverviewPanel forgets it.
-    property string monitorName: ""
-    // "all" (every window on this monitor) or "workspace"; starts from the
-    // setting on every opening, backtick flips it for this opening only.
-    property string scope: "all"
-    // The windows offered, most recently used first, taken when it opens
-    // (and again when the scope flips), and which one is picked.
-    property var addresses: []
-    property int index: 0
-
-    readonly property int activeId: Hyprland.monitors.values.find(m => m.name === root.monitorName)?.activeWorkspace?.id ?? 0
-
     function windowOf(address: string): var {
         return Windows.list.find(w => w.address === address) ?? null;
-    }
-
-    function snapshot() {
-        addresses = O.switcherList(Windows.order, Windows.list, monitorName, activeId, scope);
-        index = O.firstPick(addresses);
-    }
-
-    // ── called over IPC ──
-
-    function next() {
-        if (open)
-            index = O.cycle(index, addresses.length, 1);
-        else
-            start(1);
-    }
-
-    function back() {
-        if (open)
-            index = O.cycle(index, addresses.length, -1);
-        else
-            start(-1);
-    }
-
-    // Switches to the picked window and closes.
-    function release() {
-        if (!open)
-            return;
-        const address = addresses[index] ?? "";
-        // In the order at once, so Alt+Tab pressed again straight away
-        // already sees this switch.
-        Windows.touch(address);
-        closeThen(address !== "" ? () => Windows.focus(address) : null);
-    }
-
-    function cancel() {
-        if (open)
-            closeThen(null);
-    }
-
-    function flipScope() {
-        scope = scope === "all" ? "workspace" : "all";
-        snapshot();
-    }
-
-    // ── opening and closing ──
-
-    function start(step: int) {
-        // The focus view or the grid holds the screen: leave it be.
-        if (OverviewPanel.view !== "")
-            return;
-        // A switch still waiting to be made happens now, so this opening
-        // starts from it.
-        if (released.running) {
-            released.stop();
-            root.runAfterClose();
-        }
-        // A popup still fading out from the last opening goes at once.
-        drawn = false;
-        monitorName = Hyprland.focusedMonitor?.name ?? "";
-        scope = O.normalize({ altTabScope: Settings.altTabScope }).altTabScope;
-        snapshot();
-        if (addresses.length === 0)
-            return;
-        // Backwards from closed: start from the least recently used.
-        if (step < 0)
-            index = O.cycle(0, addresses.length, -1);
-        OverviewPanel.toggle("alttab");
-        keys.forceActiveFocus();
-        delay.restart();
     }
 
     // Alt still held this long after the press: draw the popup.
@@ -162,7 +91,8 @@ PanelWindow {
         }
     }
 
-    // Closed from anywhere (another view opened, say): nothing more to draw.
+    // Closed (picked, cancelled, or another view opened): nothing more to
+    // draw.
     onOpenChanged: {
         if (!open) {
             delay.stop();
@@ -170,54 +100,9 @@ PanelWindow {
         }
     }
 
-    // A window that goes while it's open leaves the list; the pick stays on
-    // the same window when it can.
-    Connections {
-        target: Windows
-
-        function onListChanged() {
-            if (!root.open)
-                return;
-            const picked = root.addresses[root.index];
-            const next = O.prune(root.addresses, Windows.list.map(w => w.address));
-            if (next.length === root.addresses.length)
-                return;
-            root.addresses = next;
-            root.index = Math.max(0, Math.min(next.length - 1, next.indexOf(picked) >= 0 ? next.indexOf(picked) : root.index));
-        }
-    }
-
-    // When this window lets go of the keyboard, Hyprland hands it back to
-    // the window that had it, which would undo a switch asked for just
-    // before. So the switch is asked for once the keyboard has been let go
-    // (as in OverviewControl).
-    property var afterClose: null
-
-    function closeThen(action) {
-        afterClose = action;
-        delay.stop();
-        showing = false;
-        OverviewPanel.close();
-        if (action)
-            released.restart();
-    }
-
-    function runAfterClose() {
-        const f = afterClose;
-        afterClose = null;
-        if (f)
-            f();
-    }
-
-    Timer {
-        id: released
-        interval: 60
-        onTriggered: root.runAfterClose()
-    }
-
     // ── the window ──
 
-    screen: Quickshell.screens.find(s => s.name === root.monitorName) ?? Quickshell.screens[0]
+    screen: Quickshell.screens.find(s => s.name === control.monitorName) ?? Quickshell.screens[0]
     visible: linger.active
     anchors.top: true
     anchors.bottom: true
@@ -258,33 +143,15 @@ PanelWindow {
     readonly property real itemW: thumbW + 20
     readonly property real itemH: thumbH + 50
     readonly property real itemGap: 6
-    readonly property real rowW: Math.min(Math.max(1, addresses.length) * (itemW + itemGap) - itemGap, width * 0.9)
+    readonly property real rowW: Math.min(Math.max(1, control.addresses.length) * (itemW + itemGap) - itemGap, width * 0.9)
 
     Item {
         id: keys
         anchors.fill: parent
         focus: true
 
-        Keys.onPressed: event => {
-            event.accepted = true;
-            // Alt is up: the release was missed (a very fast flick).
-            if (!(event.modifiers & Qt.AltModifier))
-                root.release();
-            else if (event.key === Qt.Key_Tab)
-                root.next();
-            else if (event.key === Qt.Key_Backtab)
-                root.back();
-            else if (event.key === Qt.Key_QuoteLeft)
-                root.flipScope();
-            else if (event.key === Qt.Key_Escape)
-                root.cancel();
-        }
-        Keys.onReleased: event => {
-            if (event.key === Qt.Key_Alt) {
-                event.accepted = true;
-                root.release();
-            }
-        }
+        Keys.onPressed: event => control.key(event)
+        Keys.onReleased: event => control.keyReleased(event)
 
         ModeSurface {
             anchors.centerIn: parent
@@ -319,21 +186,21 @@ PanelWindow {
                         required property int index
                         required property string address
                         window: root.windowOf(address)
-                        selected: index === root.index
-                        live: (window?.workspace ?? 0) === root.activeId
+                        selected: index === control.index
+                        live: (window?.workspace ?? 0) === control.activeId
                         thumbW: root.thumbW
                         thumbH: root.thumbH
                         onClicked: {
-                            root.index = index;
-                            root.release();
+                            control.index = index;
+                            control.release();
                         }
                     }
                 }
 
                 Text {
                     anchors.centerIn: parent
-                    visible: root.addresses.length === 0
-                    text: "No windows on this workspace"
+                    visible: control.addresses.length === 0
+                    text: control.scope === "workspace" ? "No windows on this workspace" : "No windows on this screen"
                     color: Theme.subtext
                     font.family: Theme.fontFamily
                     font.pixelSize: 13

@@ -1,4 +1,5 @@
 AltTab 1.0 AltTab.qml
+AltTabControl 1.0 AltTabControl.qml
 Backdrop 1.0 Backdrop.qml
 FocusView 1.0 FocusView.qml
 OverviewControl 1.0 OverviewControl.qml

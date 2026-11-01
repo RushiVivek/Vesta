@@ -120,6 +120,16 @@ function switcherList(order, windows, monitor, workspace, scope) {
         .map(e => e.w.address);
 }
 
+// Alt+Tab's list after windows closed: the gone ones leave, the pick stays
+// on the same window, or on the same place (clamped) if that one went.
+function prunePick(list, index, alive) {
+    const next = prune(list, alive);
+    let i = next.indexOf(list[index]);
+    if (i < 0)
+        i = Math.min(index, next.length - 1);
+    return { list: next, index: Math.max(0, i) };
+}
+
 // A quick tap goes to the previous window, which is second in the list.
 function firstPick(list) {
     return list.length > 1 ? 1 : 0;
