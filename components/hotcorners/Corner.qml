@@ -72,11 +72,21 @@ PanelWindow {
         // Never takes clicks: they go to whatever is beneath.
         acceptedButtons: Qt.NoButton
         onEntered: {
+            rearm.stop();
             if (!root.armed || root.setting.action === "none" || root.fullscreen())
                 return;
             root.armed = false;
             root.run();
         }
-        onExited: root.armed = true
+        onExited: rearm.restart()
+    }
+
+    // Armed again only once the pointer has really been away: when a view
+    // opens or closes over a resting pointer, the compositor sends a quick
+    // leave and enter to the corner, which must not count as a new touch.
+    Timer {
+        id: rearm
+        interval: 300
+        onTriggered: root.armed = true
     }
 }

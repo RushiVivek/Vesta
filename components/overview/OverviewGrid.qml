@@ -156,7 +156,11 @@ PanelWindow {
     color: "transparent"
     // Closing, the pointer passes through to the desktop while the exit
     // plays, so the next click isn't swallowed.
-    mask: root.showing ? null : noInput
+    mask: root.showing ? full : noInput
+    FullRegion {
+        id: full
+        target: root.contentItem
+    }
     Region {
         id: noInput
     }

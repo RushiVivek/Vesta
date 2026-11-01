@@ -22,6 +22,9 @@ Actions:
 
 Nothing fires while the screen's active workspace has a fullscreen window, so a game or video isn't interrupted by a stray touch.
 
-## Known limits
+## Views
 
-While the overview is open its window covers the corners, so the corner can't close it; use Escape or a click. A drag from another app doesn't send hover to the surface in normal use, but this hasn't been tried by hand.
+A corner set to `focus` or `grid` toggles: touching it again closes the view. It stays at one fire per touch because the pointer must be away for 300 ms before the corner re-arms.
+
+
+While a view is open its input region leaves the four corner squares out, so touching the corner again closes it (and a view closing under a resting pointer does not reopen).

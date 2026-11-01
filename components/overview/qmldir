@@ -2,6 +2,7 @@ AltTab 1.0 AltTab.qml
 AltTabControl 1.0 AltTabControl.qml
 Backdrop 1.0 Backdrop.qml
 FocusView 1.0 FocusView.qml
+FullRegion 1.0 FullRegion.qml
 OverviewControl 1.0 OverviewControl.qml
 OverviewGrid 1.0 OverviewGrid.qml
 SwitcherItem 1.0 SwitcherItem.qml
