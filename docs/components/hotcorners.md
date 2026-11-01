@@ -24,7 +24,13 @@ Nothing fires while the screen's active workspace has a fullscreen window, so a 
 
 ## Views
 
-A corner set to `focus` or `grid` toggles: touching it again closes the view. It stays at one fire per touch because the pointer must be away for 300 ms before the corner re-arms.
+A corner set to `focus` or `grid` toggles: touching it again closes the view. It stays at one fire per touch because the pointer must be away for 300 ms before the corner re-arms. While a view is open its input region leaves the four corner squares out, so touching the corner again closes it (and a view closing under a resting pointer does not reopen).
 
+## Install
 
-While a view is open its input region leaves the four corner squares out, so touching the corner again closes it (and a view closing under a resting pointer does not reopen).
+`./install.sh --components hotcorners` works on its own. Without the `overview` component the `focus` and `grid` actions are not offered in Settings and do nothing; the other actions work.
+
+## Known limits
+
+- The corner is a 2 px square, so a pointer that jumps past it (a very fast flick, or across monitors) can miss it.
+- It is not a Hyprland bind: a corner does nothing while a fullscreen window is up (by design).

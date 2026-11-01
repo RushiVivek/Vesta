@@ -40,5 +40,12 @@ check "foreign dest untouched"   test -f "$dest/core/mine"
 ./install.sh --dest "$dest" --no-deps --force >/dev/null 2>&1
 check "--force installs anyway"  test -f "$dest/installed.json"
 
+for c in overview hotcorners; do
+    dest="$(mktemp -d)"
+    ./install.sh --components "$c" --dest "$dest" --no-deps >/dev/null
+    check "$c installed"         test -d "$dest/components/$c"
+    check "installed.json ($c)"  test "$(json "$dest/installed.json")" = "{\"components\":[\"$c\"],\"modes\":[\"normal\"]}"
+done
+
 [[ $fail -eq 0 ]] && echo "install: ok"
 exit $fail

@@ -13,9 +13,24 @@ qs -c vesta ipc call overview alttabBack # Shift+Alt+Tab: open it, or step backw
 
 Asking for the other view while one is open switches to it. The overview opens on the monitor that has focus.
 
+## Binds
+
+Paste into your Hyprland Lua (the keys are your choice; these are the suggestions):
+
+```lua
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview focus"))
+hl.bind("SUPER + SHIFT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview grid"))
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttab"))
+hl.bind("SHIFT + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttabBack"))
+```
+
+### Old overview plugins
+
+On Hyprland 0.57 hyprexpo, Hyprspace and hyprtasking no longer load, so they can go. Remove their `require` lines and bind files from your config, and run `hyprpm remove <plugin>` for any you installed with hyprpm. Make sure SUPER+TAB is not still bound to hyprexpo, or it will clash with the bind above.
+
 ## Focus view
 
-`qs -c vesta ipc call overview focus` (bind it to SUPER+TAB, say). The desktop zooms out into a card in the middle of the focused monitor, over the wallpaper dimmed. The workspaces above and below peek in at the top and bottom. The strip is this monitor's workspaces in number order, plus one empty workspace at the end (numbered one past the highest in use on any monitor), so there's always somewhere to drop a window. Special workspaces are left out.
+Bound to SUPER+TAB above. The desktop zooms out into a card in the middle of the focused monitor, over the wallpaper dimmed. The workspaces above and below peek in at the top and bottom. The strip is this monitor's workspaces in number order, plus one empty workspace at the end (numbered one past the highest in use on any monitor), so there's always somewhere to drop a window. Special workspaces are left out.
 
 | Key / action | Does |
 |---|---|
@@ -34,7 +49,7 @@ Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are f
 
 ## Grid view
 
-`qs -c vesta ipc call overview grid`. The same zoom as the focus view, but this monitor's workspaces are laid out as a grid of cards, each the shape of the screen, centred, with a small gap (2 % of the screen). Special workspaces are left out.
+Bound to SUPER+SHIFT+TAB above (your pick). The same zoom as the focus view, but this monitor's workspaces are laid out as a grid of cards, each the shape of the screen, centred, with a small gap (2 % of the screen). Special workspaces are left out.
 
 Two modes, set in Settings (see below):
 
@@ -54,14 +69,7 @@ The keyboard is taken while open; opening the other view switches to it. The sel
 
 ## Alt+Tab
 
-Paste into your Hyprland Lua:
-
-```lua
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttab"))
-hl.bind("SHIFT + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttabBack"))
-```
-
-A quick tap goes straight back to the window you were on before, and nothing is drawn. Hold Alt and after 150 ms a row of this monitor's windows appears, most recently used first, each with its picture, app icon and title; the previous window is picked.
+Bound to ALT+TAB and SHIFT+ALT+TAB above. A quick tap goes straight back to the window you were on before, and nothing is drawn. Hold Alt and after 150 ms a row of this monitor's windows appears, most recently used first, each with its picture, app icon and title; the previous window is picked.
 
 | Key, with Alt held | Does |
 |---|---|
@@ -105,11 +113,11 @@ In `~/.config/vesta/settings.json`; anything invalid falls back to its default.
 
 These decided how it is built.
 
-## How Alt+Tab catches Alt
+### How Alt+Tab catches Alt
 
 Use one bind and let the Alt+Tab window take the keyboard while it is open. No submap.
 
-The bind lines are in the Alt+Tab section above.
+Both lines are in the Binds section above, and work as written (tested through the finished component).
 
 In the spike the window was a 1x1 transparent overlay layer; the built one covers the screen, see-through and letting clicks through until the popup shows. While Alt+Tab is open it asks for exclusive keyboard focus (`WlrKeyboardFocus.Exclusive`) and watches for Alt being released. When it closes, focus goes back to the window you were on.
 
@@ -121,7 +129,7 @@ What was measured (Alt+Tab simulated with a virtual keyboard, 20 presses each):
 
 The submap fallback (a release bind on `Alt_L`) does not work and is not needed. Hyprland does not fire a release bind for Alt once another key (Tab) was pressed while Alt was held. This was tried with `ALT_L`, `Alt_L`, `code:64`, `ignore_mods` and a catchall, in and out of a submap.
 
-## Previews
+### Previews
 
 Live window pictures come from `ScreencopyView { captureSource: toplevel.wayland }`, and they work for windows on other workspaces, but a hidden window is a still, not live.
 
