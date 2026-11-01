@@ -9,10 +9,14 @@
 
 // The id of the empty workspace offered last: one past the highest regular
 // workspace in use on ANY monitor, so it can't collide with another screen's.
+// A workspace Hyprland has only just made has no monitor yet for a moment
+// (it is listed before it's placed): it doesn't count until it has one.
+// Otherwise a window moved to the extra one would see that id vanish and
+// a new extra appear in between, and the selection would jump.
 function extraId(workspaces) {
     let top = 0;
     for (const w of workspaces)
-        if (w.id > top)
+        if (w.monitor && w.id > top)
             top = w.id;
     return top + 1;
 }
@@ -41,11 +45,12 @@ function autoList(workspaces, monitor, current) {
     return ids;
 }
 
-// 1..cols*rows, minus the ones that live on another monitor.
+// 1..cols*rows, minus the ones that live on another monitor (one not
+// placed yet isn't known to be elsewhere).
 function fixedList(workspaces, monitor, cols, rows) {
     const elsewhere = {};
     for (const w of workspaces)
-        if (w.monitor !== monitor)
+        if (w.monitor && w.monitor !== monitor)
             elsewhere[w.id] = true;
     const ids = [];
     for (let i = 1; i <= cols * rows; i++)
@@ -83,6 +88,40 @@ function gridStep(index, count, cols, dir) {
 // Scrolling through the focus strip: clamped, no wrap.
 function stripStep(index, count, step) {
     return Math.max(0, Math.min(count - 1, index + step));
+}
+
+// A workspace's windows in the order they're seen: left to right, then top
+// to bottom (x first, then y). The overview steps its picked window
+// through this order.
+function byPosition(windows) {
+    return windows.slice()
+        .sort((a, b) => a.x - b.x || a.y - b.y || (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))
+        .map(w => w.address);
+}
+
+// The picked window one step along `list` (wrapping, or stopping at the
+// ends). A pick not in the list starts at the first.
+function stepPick(list, address, step, wrap) {
+    if (list.length === 0)
+        return "";
+    const i = list.indexOf(address);
+    if (i < 0)
+        return list[0];
+    return list[wrap ? cycle(i, list.length, step) : Math.max(0, Math.min(list.length - 1, i + step))];
+}
+
+// The pick after the list changed: the same window if it's still there,
+// else its nearest neighbour from before (the next one, then the one
+// before, and so on outwards), else the first.
+function keepPick(before, address, after) {
+    if (after.indexOf(address) >= 0)
+        return address;
+    const i = before.indexOf(address);
+    for (let d = 1; i >= 0 && d < before.length; d++)
+        for (const j of [i + d, i - d])
+            if (j >= 0 && j < before.length && after.indexOf(before[j]) >= 0)
+                return before[j];
+    return after.length > 0 ? after[0] : "";
 }
 
 // Most-recently-used order of window addresses.

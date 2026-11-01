@@ -24,6 +24,15 @@ TestCase {
         compare(O.focusList([ws(1, "A", 1), ws(2, "A", 1), ws(7, "B", 1)], "A").join(), "1,2,8");
     }
 
+    function test_unplacedWorkspaceIgnored() {
+        // ws 4 was just made (a window moved to the extra one) and has no
+        // monitor yet: the list stays as it was, 4 still the extra
+        const w = [ws(1, "A", 1), ws(3, "A", 1), ws(4, "", 0)];
+        compare(O.focusList(w, "A").join(), "1,3,4");
+        compare(O.autoList(w, "A", 1).join(), "1,3,4");
+        compare(O.fixedList(w, "A", 2, 2).join(), "1,2,3,4");
+    }
+
     function test_focusList() {
         const w = [ws(3, "A", 1), ws(1, "A", 0), ws(-98, "A", 1), ws(2, "B", 1)];
         compare(O.focusList(w, "A").join(), "1,3,4");
@@ -75,6 +84,38 @@ TestCase {
         compare(O.stripStep(3, 4, 1), 3);
         compare(O.stripStep(1, 4, 1), 2);
         compare(O.stripStep(0, 0, 1), 0);
+    }
+
+    function at(address, x, y) {
+        return { address: address, x: x, y: y };
+    }
+
+    function test_byPosition() {
+        // master on the left, two stacked on the right
+        compare(O.byPosition([at("r2", 960, 540), at("m", 0, 0), at("r1", 960, 0)]).join(), "m,r1,r2");
+        compare(O.byPosition([at("b", 0, 0), at("a", 0, 0)]).join(), "a,b");
+        compare(O.byPosition([]).length, 0);
+    }
+
+    function test_stepPick() {
+        const l = ["a", "b", "c"];
+        compare(O.stepPick(l, "a", 1, false), "b");
+        compare(O.stepPick(l, "c", 1, false), "c");
+        compare(O.stepPick(l, "a", -1, false), "a");
+        compare(O.stepPick(l, "c", 1, true), "a");
+        compare(O.stepPick(l, "a", -1, true), "c");
+        compare(O.stepPick(l, "z", 1, true), "a");
+        compare(O.stepPick([], "a", 1, true), "");
+    }
+
+    function test_keepPick() {
+        compare(O.keepPick(["a", "b", "c"], "b", ["a", "b", "c", "d"]), "b");
+        compare(O.keepPick(["a", "b", "c"], "b", ["a", "c"]), "c");
+        compare(O.keepPick(["a", "b", "c"], "c", ["a", "b"]), "b");
+        compare(O.keepPick(["a", "b", "c", "d"], "b", ["d"]), "d");
+        compare(O.keepPick(["a"], "a", []), "");
+        compare(O.keepPick([], "", ["x", "y"]), "x");
+        compare(O.keepPick(["a"], "a", ["x"]), "x");
     }
 
     function test_touchAndPrune() {

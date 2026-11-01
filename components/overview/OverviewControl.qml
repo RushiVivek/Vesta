@@ -1,12 +1,14 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.services
+import "../../services/lib/overview.js" as O
 
 // What an overview view does, apart from how it's drawn: which workspace is
-// selected (by id, so it survives the list changing), what the keys mean,
-// and the Hyprland commands for going, focusing and moving. The focus view
-// and the grid share it; each gives its own list (`ids`) and its own
-// stepping (`stepper`), so a mode could redraw a view without touching this.
+// selected (by id, so it survives the list changing), which of its windows
+// is picked (by address, the same way), what the keys mean, and the
+// Hyprland commands for going, focusing and moving. The focus view and the
+// grid share it; each gives its own list (`ids`) and its own stepping
+// (`stepper`), so a mode could redraw a view without touching this.
 QtObject {
     id: root
 
@@ -17,6 +19,15 @@ QtObject {
     // (index, direction) => index: how "up", "down", "left" and "right"
     // move through `ids`. A direction that goes nowhere returns `index`.
     property var stepper: (i, dir) => i
+    // Directions that step the pick instead of the selection (the focus
+    // view's left and right, which have no workspace to go to).
+    property var pickDirs: []
+    // Whether hovering a window on another card selects that card too. The
+    // grid does; in the focus view it would slide the strip under the pointer.
+    property bool hoverSelects: false
+    // (address, done): called before a window is moved, so the view can
+    // keep its picture (WindowStills); `done` does the move.
+    property var beforeMove: (address, done) => done()
 
     readonly property int activeId: Hyprland.monitors.values.find(m => m.name === root.monitorName)?.activeWorkspace?.id ?? 0
     // The workspace that was showing when it opened (Esc goes back to it).
@@ -37,7 +48,7 @@ QtObject {
         if (ids.length === 0)
             return;
         if (ids.indexOf(selectedId) < 0)
-            selectedId = nearest(selectedId);
+            select(nearest(selectedId));
         if (landingId !== 0 && ids.indexOf(landingId) < 0)
             landingId = nearest(landingId);
     }
@@ -56,13 +67,68 @@ QtObject {
         }
         afterClose = null;
         startId = activeId > 0 && ids.indexOf(activeId) >= 0 ? activeId : (ids[0] ?? 0);
-        selectedId = startId;
+        following = "";
+        hoverFrom = null;
+        select(startId);
         landingId = startId;
+    }
+
+    // A workspace newly selected starts with its most recently used window
+    // picked.
+    function select(id: int) {
+        selectedId = id;
+        pickedAddress = recentWindow(id);
     }
 
     function step(dir: string) {
         if (ids.length > 0)
-            selectedId = ids[stepper(index, dir)];
+            select(ids[stepper(index, dir)]);
+    }
+
+    // ── the picked window ──
+
+    property string pickedAddress: ""
+    // The selected workspace's windows in the order they're seen, so
+    // stepping the pick goes the way the eye does.
+    readonly property var here: O.byPosition(Windows.list.filter(w => w.workspace === selectedId && w.monitor === monitorName))
+    // `here` as it was, to find a gone window's neighbour.
+    property var hereBefore: []
+    // A window just moved, which the selection followed: picked though the
+    // list doesn't show it in its new place yet.
+    property string following: ""
+
+    onHereChanged: {
+        if (following !== "" && here.indexOf(following) >= 0)
+            following = "";
+        if (following === "" || pickedAddress !== following)
+            pickedAddress = O.keepPick(hereBefore, pickedAddress, here);
+        hereBefore = here;
+    }
+
+    function stepPick(step: int, wrap: bool) {
+        pickedAddress = O.stepPick(here, pickedAddress, step, wrap);
+        following = "";
+    }
+
+    // Where the pointer was last seen (window coordinates), null until it
+    // is. The view also reports a pointer that's still when the cards move
+    // under it; only a real move picks.
+    property var hoverFrom: null
+
+    // Whether the pointer really moved since it was last seen.
+    function pointerMoved(pos: point): bool {
+        const moved = hoverFrom !== null && (pos.x !== hoverFrom.x || pos.y !== hoverFrom.y);
+        hoverFrom = pos;
+        return moved;
+    }
+
+    // The pointer moved onto a window (address) of a card (id): it's picked.
+    function hover(address: string, id: int) {
+        if (address === "" || (id !== selectedId && !hoverSelects))
+            return;
+        selectedId = id;
+        pickedAddress = address;
+        following = "";
     }
 
     function go(id: int) {
@@ -89,13 +155,40 @@ QtObject {
         return Windows.order.find(a => here.some(w => w.address === a)) ?? here[0].address;
     }
 
-    // Shift+direction: the selected workspace's most recent window goes to
-    // the neighbour that way. The selection stays.
-    function moveRecent(dir: string) {
+    // Shift+direction: the picked window goes to the neighbour that way,
+    // and the selection follows it there, still picked. The neighbour may be
+    // the empty one at the end: it becomes a real workspace with the same
+    // id, so the selection lands on it.
+    function movePicked(dir: string) {
         const to = stepper(index, dir);
-        const address = recentWindow(selectedId);
-        if (to !== index && address !== "")
-            Windows.moveTo(address, ids[to]);
+        const address = pickedAddress;
+        if (to === index || address === "")
+            return;
+        const id = ids[to];
+        beforeMove(address, () => Windows.moveTo(address, id));
+        following = address;
+        followTimer.restart();
+        selectedId = id;
+        pickedAddress = address;
+    }
+
+    // Enter: the picked window, else the workspace.
+    function enter() {
+        if (pickedAddress !== "")
+            openWindow(pickedAddress, selectedId);
+        else
+            go(selectedId);
+    }
+
+    // A move Hyprland refused never shows up: pick from what's there.
+    property Timer followTimer: Timer {
+        interval: 1000
+        onTriggered: {
+            if (root.following === "")
+                return;
+            root.following = "";
+            root.pickedAddress = O.keepPick([], root.pickedAddress, root.here);
+        }
     }
 
     function key(event) {
@@ -105,10 +198,18 @@ QtObject {
         dirs[Qt.Key_Left] = dirs[Qt.Key_H] = "left";
         dirs[Qt.Key_Right] = dirs[Qt.Key_L] = "right";
         const dir = dirs[event.key];
-        if (dir)
-            (event.modifiers & Qt.ShiftModifier) ? moveRecent(dir) : step(dir);
+        if (dir && (event.modifiers & Qt.ShiftModifier))
+            movePicked(dir);
+        else if (dir && pickDirs.indexOf(dir) >= 0)
+            stepPick(dir === "left" || dir === "up" ? -1 : 1, false);
+        else if (dir)
+            step(dir);
+        else if (event.key === Qt.Key_Backtab)
+            stepPick(-1, true);
+        else if (event.key === Qt.Key_Tab)
+            stepPick((event.modifiers & Qt.ShiftModifier) ? -1 : 1, true);
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            go(selectedId);
+            enter();
         else if (event.key === Qt.Key_Escape)
             cancel();
         else

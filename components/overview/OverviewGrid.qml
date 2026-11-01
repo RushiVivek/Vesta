@@ -58,6 +58,8 @@ PanelWindow {
         id: control
         // monitorName is set on opening and kept until the view has gone,
         // so the exit still has its cards after OverviewPanel forgets it.
+        hoverSelects: true
+        beforeMove: (address, done) => pictures.grab(root.tileItem(address), address, done)
         stepper: (i, dir) => O.gridStep(i, control.ids.length, root.cols, dir)
     }
 
@@ -119,6 +121,31 @@ PanelWindow {
                 return c;
         }
         return null;
+    }
+
+    // The tile drawing a window, on whichever card has it.
+    function tileItem(address: string): Item {
+        for (let i = 0; i < cardRepeater.count; i++) {
+            const t = cardRepeater.itemAt(i)?.tileFor(address) ?? null;
+            if (t)
+                return t;
+        }
+        return null;
+    }
+
+    // The pointer moved (window coordinates): the window under it is picked.
+    function hoverAt(pos: point) {
+        if (!control.pointerMoved(pos))
+            return;
+        const id = cardAt(pos);
+        const card = id > 0 ? cardItem(id) : null;
+        if (card)
+            control.hover(card.windowAt(card.mapFromItem(null, pos.x, pos.y)), id);
+    }
+
+    // Moved windows keep their picture in their new card.
+    WindowStills {
+        id: pictures
     }
 
     // The workspace of the card under a point (window coordinates), 0 for
@@ -195,8 +222,10 @@ PanelWindow {
         duration: Math.ceil(280 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
         // Gone: the cards (and their pictures) go too.
         onActiveChanged: {
-            if (!active)
+            if (!active) {
                 cards.clear();
+                pictures.clear();
+            }
         }
     }
 
@@ -244,9 +273,15 @@ PanelWindow {
                         live: wid === control.activeId
                         wallpaper: root.wallpaper
                         hiddenAddress: drag.pendingAddress
+                        pickedAddress: wid === control.selectedId ? control.pickedAddress : ""
+                        stills: pictures.urls
                         onClicked: control.go(wid)
                         onTileClicked: address => control.openWindow(address, wid)
-                        onTileDragStarted: (tile, pos) => drag.start(wid, tile, pos)
+                        onTileDragStarted: (tile, pos) => {
+                            // Taken before the drag hides the tile.
+                            pictures.grab(tile, tile.window.address, null);
+                            drag.start(wid, tile, pos);
+                        }
                         onTileDragMoved: pos => drag.move(pos)
                         onTileDragEnded: (address, pos) => drag.end(address, pos)
                     }
@@ -260,6 +295,17 @@ PanelWindow {
                 cardAt: pos => root.cardAt(pos)
                 layoutKey: grid.x + grid.y + root.cols
             }
+        }
+
+        // The pointer, watched here outside the zoom: in window coordinates,
+        // a pointer resting while the cards move or zoom under it stays put,
+        // so it picks nothing. It takes no clicks or drags.
+        MouseArea {
+            anchors.fill: parent
+            z: 30
+            acceptedButtons: Qt.NoButton
+            hoverEnabled: true
+            onPositionChanged: event => root.hoverAt(Qt.point(event.x, event.y))
         }
     }
 }

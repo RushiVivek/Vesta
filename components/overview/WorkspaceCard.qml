@@ -24,6 +24,10 @@ Item {
     // A window not to draw here (the one being dragged, or just dropped
     // elsewhere and not moved yet).
     property string hiddenAddress
+    // The picked window (ringed), "" for none.
+    property string pickedAddress
+    // Pictures of windows just moved here: { address: url } (WindowStills).
+    property var stills: ({})
 
     signal clicked()
     signal tileClicked(string address)
@@ -56,10 +60,33 @@ Item {
         onClicked: root.clicked()
     }
 
+    // The tile drawing a window here, null if none.
+    function tileFor(address: string): Item {
+        for (let i = 0; i < slots.count; i++) {
+            const s = slots.itemAt(i);
+            if (s && s.item && s.window?.address === address)
+                return s.item;
+        }
+        return null;
+    }
+
+    // The window drawn at a point (card coordinates), the topmost if they
+    // overlap; "" for none.
+    function windowAt(p: point): string {
+        let best = null;
+        for (let i = 0; i < slots.count; i++) {
+            const s = slots.itemAt(i);
+            if (s && s.item && p.x >= s.x && p.x < s.x + s.width && p.y >= s.y && p.y < s.y + s.height && (!best || s.z > best.z))
+                best = s;
+        }
+        return best?.window?.address ?? "";
+    }
+
     // One slot per window Hyprland knows, filled only for the windows on this
     // workspace. Keyed to Hyprland's own list, so a window coming or going
     // never rebuilds the others (a rebuilt picture starts blank).
     Repeater {
+        id: slots
         model: Hyprland.toplevels
 
         Loader {
@@ -82,6 +109,8 @@ Item {
                 id: tile
                 window: slot.window
                 live: root.live
+                still: root.stills[slot.window?.address ?? ""] ?? ""
+                picked: slot.window?.address === root.pickedAddress
                 opacity: slot.window?.address === root.hiddenAddress ? 0 : 1
                 onClicked: root.tileClicked(slot.window.address)
                 onDragStarted: pos => root.tileDragStarted(tile, pos)

@@ -35,15 +35,20 @@ Bound to SUPER+TAB above. The desktop zooms out into a card in the middle of the
 | Key / action | Does |
 |---|---|
 | ↑ / ↓, k / j, the wheel | select the workspace above / below (one per notch) |
-| Enter | go to the selected workspace |
+| ← / →, h / l | pick the window to the left / right in the selected workspace (stops at the ends) |
+| Tab / Shift+Tab | pick the next / previous window (wraps) |
+| move the mouse over a window | pick it (on the selected workspace) |
+| Enter | go to the picked window and focus it; on an empty workspace, go there |
 | click a window | go to it and focus it |
 | click a card | go to that workspace |
 | Esc, or the open command again | close, back where you were |
-| Shift+↑ / Shift+↓ | move the selected workspace's most recently used window to the workspace above / below (the selection stays) |
+| Shift+↑ / Shift+↓ | move the picked window to the workspace above / below; the selection follows it (the strip slides it to the middle) and it stays picked |
 | drag a window onto another card | move it there (Hyprland's layout places it) |
 | hold a dragged window near the top or bottom edge | the strip slides along, one workspace per 0.45 s |
 
-It takes the keyboard while open. Keys and clicks work mid-animation, and a new step retargets a slide already moving. Windows on the workspace that's showing are live pictures; the others are the last frame they drew (Hyprland stops drawing hidden windows), or their app icon if they've never been shown.
+The **picked window** has a ring in the accent colour. It is the window the keys act on. When a workspace is selected, its most recently used window is picked. Stepping goes in the order you see: left to right, then top to bottom. If the picked window closes, the one next to it is picked. Moving to the empty workspace at the end works too: it becomes a real one, the selection lands on it, and a new empty one appears after it.
+
+It takes the keyboard while open. Keys and clicks work mid-animation, and a new step retargets a slide already moving. Windows on the workspace that's showing are live pictures; the others are the last frame they drew (Hyprland stops drawing hidden windows), or their app icon if they've never been shown. A window you move keeps its picture in its new card (see Previews below).
 
 Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are first guesses, to be tuned.
 
@@ -59,11 +64,16 @@ Two modes, set in Settings (see below):
 | Key / action | Does |
 |---|---|
 | arrows, h j k l | move the selection (stops at an edge or an empty cell) |
-| Enter, click a card | go to that workspace |
+| Tab / Shift+Tab | pick the next / previous window in the selected card (wraps) |
+| move the mouse over a window | select its card and pick it |
+| Enter | go to the picked window and focus it; on an empty card, go there |
+| click a card | go to that workspace |
 | click a window | go to it and focus it |
 | Esc, or the open command again | close, back where you were |
-| Shift + arrows | move the selected workspace's most recently used window to the neighbouring card (nothing at an edge) |
+| Shift + arrows | move the picked window to the neighbouring card (nothing at an edge); the selection follows it and it stays picked |
 | drag a window onto another card | move it there |
+
+The picked window works as in the focus view: a ring, the most recently used one by default, stepping left to right then top to bottom.
 
 The keyboard is taken while open; opening the other view switches to it. The selection, keys and Hyprland commands are the same `OverviewControl.qml` the focus view uses, with a 2-D stepping (`gridStep`). `OverviewGrid.qml` is the window, the grid and the wiring. It can't be called `GridView`: that name is a QtQuick type and would win.
 
@@ -94,7 +104,7 @@ Only windows on the workspace that's showing are live pictures; the others are s
 
 ## How a mode hooks in
 
-The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`.
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the picked window (by address; the order and the re-pick are `byPosition`, `stepPick` and `keepPick` in `overview.js`), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `WindowStills.qml` keeps the picture of a window being moved. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` (which also draws the ring) and `Backdrop.qml`.
 
 ## Settings
 
@@ -139,3 +149,5 @@ Live window pictures come from `ScreencopyView { captureSource: toplevel.wayland
 - `live: false` gives one still frame for every window, hidden ones included, and costs nothing while it is open.
 - Create the preview views when the overview opens, not before. Views that were already open when their window got hidden went blank until they were recreated.
 - Cost with 8 live views: about 10% of one core for the shell and about 8% for Hyprland. With `live: false` both stay near 0%. Use live only for the visible workspace and still for the rest.
+- A moved window lost its picture: its tile is made again in the new card, and the new picture never got a frame. The same happened to a window on the showing workspace when its neighbour moved away and it was resized. Fixed two ways: the old tile's picture is taken (`grabToImage`) just before the move (Shift+arrows) or when a drag starts, and shown in the new tile; and a picture with no frame starts its capture again every 0.3 s, up to 6 times. Tried live: the real last frame comes back on the first retry, for the moved window and the resized one.
+- Live pictures of other workspaces (asked for after the first test) do not work on Hyprland 0.57. Its `render_unfocused` window property (`hl.dsp.window.set_prop({ window = "address:…", prop = "render_unfocused", value = "1" })`, and `value = "unset"` to undo) was set on the hidden windows while a view was open, and `hyprctl getprop` showed it on. But neither a hidden kitty with a ticking clock nor a hidden Qt window with a clock drew anything new: their pictures, even freshly made 4 s later, stayed at the moment they were hidden. So it was taken out, and hidden windows stay the last frame they drew.

@@ -15,6 +15,11 @@ Item {
     // Live pictures cost a capture per frame: only for the workspace that's
     // showing. Hidden windows don't draw anyway, so a still is all they have.
     property bool live: false
+    // A picture taken before the window was moved here (WindowStills), shown
+    // until the live one has a frame; "" for none.
+    property url still: ""
+    // The window the keys act on: drawn with a ring.
+    property bool picked: false
 
     signal clicked()
     signal dragStarted(point scenePos)
@@ -46,10 +51,17 @@ Item {
         }
     }
 
+    Image {
+        anchors.fill: parent
+        source: root.still
+        visible: !shot.hasContent && root.still.toString() !== ""
+        asynchronous: true
+    }
+
     ScreencopyView {
         id: shot
         anchors.fill: parent
-        captureSource: root.window?.toplevel?.wayland ?? null
+        captureSource: retry.blank ? null : (root.window?.toplevel?.wayland ?? null)
         live: root.live
         // The picture is drawn as if opaque: a see-through window (a
         // translucent terminal) punched holes through the whole overview to
@@ -57,6 +69,38 @@ Item {
         // the card instead.
         layer.enabled: true
         layer.smooth: true
+        onHasContentChanged: {
+            if (hasContent)
+                retry.tries = 0;
+        }
+    }
+
+    // A picture without a frame starts its capture again, a few times. A
+    // window moved here, or resized under the overview (its neighbour moved
+    // away), loses its frame and none comes by itself; a fresh capture gets
+    // the window's last frame (tried live: it comes back on the first retry).
+    Timer {
+        id: retry
+        property bool blank: false
+        property int tries: 0
+        interval: 300
+        repeat: true
+        running: !shot.hasContent && root.window !== null && tries < 6
+        onTriggered: {
+            tries++;
+            blank = true;
+            Qt.callLater(() => retry.blank = false);
+        }
+    }
+
+    // The picked window's ring, over the picture.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.picked
+        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12)
+        radius: 4
+        border.width: 3
+        border.color: Theme.accent
     }
 
     // A MouseArea rather than Tap/DragHandlers: it takes the press for
