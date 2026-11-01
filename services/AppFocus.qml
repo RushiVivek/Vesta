@@ -28,6 +28,14 @@ Singleton {
         waiting.restart();
     }
 
+    // From a hot corner: the same lookup as after a click, right away (there
+    // is no notification to wait on an urgent window for).
+    function raise(entry: string) {
+        desktopEntry = entry ?? "";
+        appName = entry ?? "";
+        clients.running = true;
+    }
+
     function focus(address: string) {
         Hypr.dispatch('hl.dsp.focus({ window = "address:' + address + '" })');
     }
