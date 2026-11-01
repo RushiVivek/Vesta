@@ -32,5 +32,4 @@ A corner set to `focus` or `grid` toggles: touching it again closes the view. It
 
 ## Known limits
 
-- The corner is a 2 px square, so a pointer that jumps past it (a very fast flick, or across monitors) can miss it.
-- It is not a Hyprland bind: a corner does nothing while a fullscreen window is up (by design).
+- A corner on an edge shared with another monitor can probably be crossed into the neighbouring screen without touching it. This is a guess; it has not been measured.

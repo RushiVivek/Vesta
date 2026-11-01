@@ -89,7 +89,7 @@ Only windows on the workspace that's showing are live pictures; the others are s
 
 ### Known limits
 
-- A very fast flick (Alt down for under about 60 ms) can let go of Alt before Alt+Tab has the keyboard, and Vesta can't read whether Alt is still held. The popup then stays up until your next key: Esc closes it without switching, any other key finishes the switch (and is used up).
+- A very fast flick (Alt down for roughly under 70 ms) can let go of Alt before Alt+Tab has the keyboard, and Vesta can't read whether Alt is still held. The popup then stays up until your next key: Esc closes it without switching, any other key finishes the switch (and is used up).
 - While Alt+Tab holds the keyboard, Hyprland has no active window. If your config dims inactive windows (for example `decoration.inactive_opacity`, your own choice), the window you're leaving can dim for a moment on each tap.
 
 ## How a mode hooks in
