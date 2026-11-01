@@ -64,14 +64,26 @@ Page {
         next[corner] = { action: action, arg: arg };
         Settings.hotCorners = next;
     }
+    // Changing the action's type clears the text (an app name must never
+    // turn into a command by accident); picking the same action again keeps it.
     function pickAction(corner: string, action: string) {
-        const arg = corners[corner].arg;
-        if (needsArg(action) && arg === "") {
+        if (action === shownAction(corner))
+            return;
+        if (needsArg(action)) {
             setPending(corner, action);
+            if (corners[corner].action !== "none")
+                writeCorner(corner, "none", "");
             return;
         }
         setPending(corner, "");
-        writeCorner(corner, action, arg);
+        writeCorner(corner, action, "");
+    }
+    // The choices for a corner; a current Focus/Grid that this install can't
+    // offer is listed (so it reads sensibly) but only as the current value.
+    function actionsFor(current: string) {
+        if (hasOverview || (current !== "focus" && current !== "grid"))
+            return actions;
+        return actions.concat([{ id: current, name: (current === "focus" ? "Focus view" : "Grid view") + " (needs overview)" }]);
     }
     function commitArg(corner: string, arg: string) {
         const action = shownAction(corner);
@@ -147,7 +159,7 @@ Page {
 
             ChoiceRow {
                 label: corner.modelData.name
-                model: root.actions
+                model: root.actionsFor(corner.action)
                 current: corner.action
                 onPicked: id => root.pickAction(corner.modelData.id, id)
             }

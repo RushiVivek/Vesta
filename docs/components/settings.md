@@ -67,7 +67,7 @@ Shown when the overview or hotcorners component is installed; each section only 
 
 - **Grid** (overview): Auto or Fixed (`overviewGridMode`); Fixed adds Columns 1-6 and Rows 1-4 (`overviewGridCols`, `overviewGridRows`). The views follow at once.
 - **Alt+Tab** (overview): starts with All workspaces or This workspace (`altTabScope`).
-- **Hot corners** (hotcorners): per corner an action (Nothing, Focus view, Grid view, Special workspace, App, Command; Focus and Grid only with the overview installed) and, for the last three, a text field for the workspace name, desktop entry or command. Saved as `hotCorners` (`{ corner: { action, arg } }`, always the whole object). An action that needs an argument is held on the page until one is typed, since it reads back as Nothing while empty; clearing the field later switches the corner off.
+- **Hot corners** (hotcorners): per corner an action (Nothing, Focus view, Grid view, Special workspace, App, Command; Focus and Grid only with the overview installed) and, for the last three, a text field for the workspace name, desktop entry or command. Saved as `hotCorners` (`{ corner: { action, arg } }`, always the whole object). Changing a corner's action clears its text (re-picking the same action keeps it). An action that needs an argument is held on the page until one is typed, since it reads back as Nothing while empty; clearing the field later switches the corner off. Without the overview, a default Focus view shows as "Focus view (needs overview)".
 - Values shown go through the components' own normalising, so a hand-edited bad value shows the defaults.
 
 ## Notifications
