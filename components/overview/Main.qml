@@ -17,6 +17,9 @@ Scope {
 
     FocusView {}
     OverviewGrid {}
+    AltTab {
+        id: altTab
+    }
 
     IpcHandler {
         target: "overview"
@@ -29,13 +32,13 @@ Scope {
             OverviewPanel.toggle("grid");
         }
 
-        // The Alt+Tab switcher arrives with its window.
+        // Alt+Tab: opens the switcher, or moves the pick while it's open.
         function alttab(): void {
-            console.log("Overview: alttab");
+            altTab.next();
         }
 
         function alttabBack(): void {
-            console.log("Overview: alttabBack");
+            altTab.back();
         }
     }
 }

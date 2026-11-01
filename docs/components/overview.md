@@ -1,14 +1,14 @@
 # Overview
 
-Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab. Built so far: the services, the commands, the focus view and the grid; Alt+Tab comes in a later task.
+Three ways to see your windows: a focus view (one monitor's workspaces in a strip), a grid view, and Alt+Tab.
 
 ## Commands
 
 ```sh
 qs -c vesta ipc call overview focus      # open the focus view, or close it
 qs -c vesta ipc call overview grid       # open the grid view, or close it
-qs -c vesta ipc call overview alttab     # Alt+Tab forwards (not built yet, only logs)
-qs -c vesta ipc call overview alttabBack # Alt+Tab backwards (not built yet, only logs)
+qs -c vesta ipc call overview alttab     # Alt+Tab: open the switcher, or step forwards
+qs -c vesta ipc call overview alttabBack # Shift+Alt+Tab: open it, or step backwards
 ```
 
 Asking for the other view while one is open switches to it. The overview opens on the monitor that has focus.
@@ -52,6 +52,33 @@ Two modes, set in Settings (see below):
 
 The keyboard is taken while open; opening the other view switches to it. The selection, keys and Hyprland commands are the same `OverviewControl.qml` the focus view uses, with a 2-D stepping (`gridStep`). `OverviewGrid.qml` is the window, the grid and the wiring. It can't be called `GridView`: that name is a QtQuick type and would win.
 
+## Alt+Tab
+
+Paste into your Hyprland Lua:
+
+```lua
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttab"))
+hl.bind("SHIFT + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttabBack"))
+```
+
+A quick tap goes straight back to the window you were on before, and nothing is drawn. Hold Alt and after 150 ms a row of this monitor's windows appears, most recently used first, each with its picture, app icon and title; the previous window is picked.
+
+| Key, with Alt held | Does |
+|---|---|
+| Tab / Shift+Tab | pick the next / previous window (wraps) |
+| ` (backtick) | flip between every window on this monitor and only this workspace's |
+| Esc | close, stay where you were |
+| let go of Alt | go to the picked window (and its workspace) |
+| click a window | go to it |
+
+Shift+Alt+Tab from closed starts on the least recently used window. Windows in special workspaces are left out. The scope it starts in is the `altTabScope` setting; the backtick only changes it until it closes. Alt+Tab does nothing while the focus view or the grid is open.
+
+How it catches Alt (see the findings below): the bind opens a see-through window that takes the keyboard and waits for Alt to be released; the popup is drawn only if Alt is still held when 150 ms are up. A very fast flick (Alt held under about 60 ms) can release Alt before that window has the keyboard, so the release is missed: the popup then shows and waits, and the next key you press finishes the switch and is used up.
+
+Only windows on the workspace that's showing are live pictures; the others are stills, or their app icon if they have never been shown. The pictures are made when the popup appears. The recently used order comes from Hyprland's focus events, and from its focus history when the shell starts.
+
+`AltTab.qml` is the window, the keys and the switching; `SwitcherItem.qml` draws one window in the row (reusing `WindowTile.qml` for the picture).
+
 ## How a mode hooks in
 
 The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` and `Backdrop.qml`.
@@ -62,12 +89,12 @@ In `~/.config/vesta/settings.json`; anything invalid falls back to its default.
 
 - `overviewGridMode`: `"auto"` (default; the grid fits your windows) or `"fixed"`
 - `overviewGridCols`, `overviewGridRows`: the fixed grid, 1-6 by 1-4 (default 3 by 2)
-- `altTabScope`: `"all"` (default; every workspace on the monitor) or `"workspace"` (only the current one)
+- `altTabScope`: where Alt+Tab starts: `"all"` (default; every window on this monitor) or `"workspace"` (only the current workspace's)
 - `hotCorners`: see [`hotcorners.md`](hotcorners.md)
 
 ## Services
 
-`Windows` lists every open window (`list`, with `x`/`y` relative to its monitor), keeps them in most-recently-used order (`order`), and can `focus`, `moveTo` a workspace without following, and `goTo` a workspace. `OverviewPanel` holds which view is open and on which monitor.
+`Windows` lists every open window (`list`, with `x`/`y` relative to its monitor), keeps them in most-recently-used order (`order`, filled from Hyprland's focus history at start, then from focus events), and can `focus`, `moveTo` a workspace without following, and `goTo` a workspace. `OverviewPanel` holds which view is open and on which monitor.
 
 ## Findings from the spikes
 
@@ -77,19 +104,15 @@ These decided how it is built.
 
 Use one bind and let the Alt+Tab window take the keyboard while it is open. No submap.
 
-Paste into your Hyprland Lua. This is the line the component will use; it is not yet tested as written (the spike used its own scratch config and a different IPC target):
+The bind lines are in the Alt+Tab section above.
 
-```lua
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call overview alttab"))
-```
-
-The window is a 1x1 transparent overlay layer. While Alt+Tab is open it asks for exclusive keyboard focus (`WlrKeyboardFocus.Exclusive`) and watches for Alt being released. When it closes, focus goes back to the window you were on.
+In the spike the window was a 1x1 transparent overlay layer; the built one covers the screen, see-through and letting clicks through until the popup shows. While Alt+Tab is open it asks for exclusive keyboard focus (`WlrKeyboardFocus.Exclusive`) and watches for Alt being released. When it closes, focus goes back to the window you were on.
 
 What was measured (Alt+Tab simulated with a virtual keyboard, 20 presses each):
 
 - Alt held 90 ms or longer: Alt release seen every time, and the previous window kept focus. 20 out of 20 at about 110 ms and at 0.5 s, plus 80 more presses at about 90, 120, 160 ms and 0.5 s with no misses. Between about 60 and 90 ms was not measured.
 - Pressing Tab again while Alt is held reaches the Hyprland bind (20 out of 20), not the window, so the bind can step the selection.
-- A very fast flick, Alt down for about 60 ms, missed the release 19 times out of 20: Alt is already up before the window has focus, so it never sees the release. The window then stays open until you press any key. The fix to build in: the window treats any key press that arrives without Alt held as "Alt was released" and closes. That was tested and works. A quick tap never shows the popup anyway (it waits 150 ms), so after a very fast flick a missed release only means the next key press finishes the switch. That rule is built in Task 6.
+- A very fast flick, Alt down for about 60 ms, missed the release 19 times out of 20: Alt is already up before the window has focus, so it never sees the release. The window then stays open until you press any key. The fix to build in: the window treats any key press that arrives without Alt held as "Alt was released" and closes. That was tested and works. That rule is built in. Measured on the build: Alt held about 70, 90 and 160 ms was seen 10, 10 and 20 times out of as many; about 50 ms was missed 9 times out of 10.
 
 The submap fallback (a release bind on `Alt_L`) does not work and is not needed. Hyprland does not fire a release bind for Alt once another key (Tab) was pressed while Alt was held. This was tried with `ALT_L`, `Alt_L`, `code:64`, `ignore_mods` and a catchall, in and out of a submap.
 

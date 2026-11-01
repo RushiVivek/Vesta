@@ -94,6 +94,18 @@ function prune(order, alive) {
     return order.filter(a => alive.indexOf(a) >= 0);
 }
 
+// Fills in the order from Hyprland's focus history (`hyprctl clients -j`,
+// focusHistoryID 0 = most recent), so Alt+Tab right after the shell starts
+// still has a previous window. What `order` already holds came from focus
+// events since then, so it is newer and stays in front.
+function withHistory(order, clients) {
+    const known = clients
+        .filter(c => typeof c.focusHistoryID === "number" && c.focusHistoryID >= 0 && c.address)
+        .sort((a, b) => a.focusHistoryID - b.focusHistoryID)
+        .map(c => c.address);
+    return order.concat(known.filter(a => order.indexOf(a) < 0));
+}
+
 // Windows Alt+Tab offers, most recently used first; windows never focused
 // yet (not in `order`) go last in the order they were given.
 function switcherList(order, windows, monitor, workspace, scope) {

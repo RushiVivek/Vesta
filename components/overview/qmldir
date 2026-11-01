@@ -1,7 +1,9 @@
+AltTab 1.0 AltTab.qml
 Backdrop 1.0 Backdrop.qml
 FocusView 1.0 FocusView.qml
-OverviewGrid 1.0 OverviewGrid.qml
 OverviewControl 1.0 OverviewControl.qml
+OverviewGrid 1.0 OverviewGrid.qml
+SwitcherItem 1.0 SwitcherItem.qml
 WindowDrag 1.0 WindowDrag.qml
 WindowTile 1.0 WindowTile.qml
 WorkspaceCard 1.0 WorkspaceCard.qml

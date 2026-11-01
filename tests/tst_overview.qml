@@ -83,6 +83,13 @@ TestCase {
         compare(O.prune(["a", "b", "c"], ["c", "a"]).join(), "a,c");
     }
 
+    function test_withHistory() {
+        const clients = [{ address: "c", focusHistoryID: 2 }, { address: "a", focusHistoryID: 0 }, { address: "b", focusHistoryID: 1 }, { address: "x", focusHistoryID: -1 }];
+        compare(O.withHistory([], clients).join(), "a,b,c");
+        compare(O.withHistory(["b"], clients).join(), "b,a,c");
+        compare(O.withHistory(["z"], []).join(), "z");
+    }
+
     function test_switcherListMru() {
         const wins = [win("a", 1, "A"), win("b", 2, "A"), win("c", 1, "B"), win("d", -98, "A"), win("e", 3, "A"), win("f", 1, "A")];
         compare(O.switcherList(["b", "a", "c", "d"], wins, "A", 1, "all").join(), "b,a,e,f");

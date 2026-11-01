@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.core
 import "lib/notifs.js" as N
 import "lib/overview.js" as O
@@ -73,6 +74,13 @@ Singleton {
         AppFocus.focus(address);
     }
 
+    // Puts a window first in `order` straight away, before Hyprland's focus
+    // event arrives (Alt+Tab pressed again at once must see the switch).
+    function touch(address: string) {
+        if (address !== "")
+            root.order = O.touch(root.order, address);
+    }
+
     // Moves a window to a workspace without following it there.
     function moveTo(address: string, workspace: int) {
         Hypr.dispatch('hl.dsp.window.move({ window = "address:' + address + '", workspace = ' + workspace + ', follow = false })');
@@ -96,12 +104,9 @@ Singleton {
 
         function onRawEvent(event) {
             switch (event.name) {
-            case "activewindowv2": {
-                const address = N.windowAddress(event.data);
-                if (address !== "")
-                    root.order = O.touch(root.order, address);
+            case "activewindowv2":
+                root.touch(N.windowAddress(event.data));
                 break;
-            }
             case "windowtitlev2":
                 burst.restart();
                 break;
@@ -159,12 +164,28 @@ Singleton {
         }
     }
 
+    // Focus events only tell what happens from now on: the order before
+    // the shell started comes from Hyprland's focus history, read once.
+    Process {
+        id: history
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let clients = [];
+                try {
+                    clients = JSON.parse(text);
+                } catch (e) {}
+                clients = clients.map(c => ({ address: N.windowAddress(c.address), focusHistoryID: c.focusHistoryID }));
+                root.order = O.withHistory(root.order, clients);
+            }
+        }
+    }
+
     Component.onCompleted: {
         Hyprland.refreshToplevels();
         settle.restart();
         const active = Hyprland.activeToplevel;
-        const address = active ? N.windowAddress(active.address) : "";
-        if (address !== "")
-            order = O.touch(order, address);
+        touch(active ? N.windowAddress(active.address) : "");
+        history.running = true;
     }
 }
