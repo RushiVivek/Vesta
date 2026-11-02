@@ -45,7 +45,7 @@ Item {
     PlayerSwitch {
         id: switcher
         anchors.top: parent.top
-        anchors.topMargin: 22
+        anchors.topMargin: 4
         anchors.horizontalCenter: parent.horizontalCenter
         z: 2
     }
@@ -61,8 +61,8 @@ Item {
 
     Item {
         anchors.fill: parent
-        anchors.topMargin: 64
-        anchors.bottomMargin: 56
+        anchors.topMargin: 36
+        anchors.bottomMargin: 48
         visible: Media.player !== null
 
         NowPlaying {
@@ -77,7 +77,7 @@ Item {
 
     Row {
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
+        anchors.bottomMargin: 8
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 8
         visible: Media.player !== null

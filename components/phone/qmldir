@@ -1,7 +1,10 @@
 AppIcon 1.0 AppIcon.qml
 HomeScreen 1.0 HomeScreen.qml
+NavBar 1.0 NavBar.qml
+NavButton 1.0 NavButton.qml
 NowPlayingStrip 1.0 NowPlayingStrip.qml
 PhoneBody 1.0 PhoneBody.qml
 PhoneCentre 1.0 PhoneCentre.qml
 PhoneDock 1.0 PhoneDock.qml
+StatusBar 1.0 StatusBar.qml
 TopButton 1.0 TopButton.qml

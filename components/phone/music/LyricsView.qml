@@ -143,8 +143,14 @@ Item {
             duration: 250
             easing.type: Easing.OutCubic
         }
+        // When you last scrolled the lyrics yourself: they leave you alone
+        // while you do, and for a few seconds after.
+        property real scrolledAt: 0
+        onMovementStarted: scrolledAt = Date.now()
+        onMovementEnded: scrolledAt = Date.now()
+
         function follow() {
-            if (!Lyrics.timed || Lyrics.current < 0 || !visible)
+            if (!Lyrics.timed || Lyrics.current < 0 || !visible || moving || !L.follows(scrolledAt, Date.now()))
                 return;
             const from = contentY;
             positionViewAtIndex(Lyrics.current, ListView.Center);

@@ -123,6 +123,10 @@ Singleton {
         apply(P.pin(state()), "pin");
     }
 
+    function togglePin() {
+        apply(P.togglePin(state()), pinned ? "unpin" : "pin");
+    }
+
     function unpin() {
         apply(P.unpin(state()), "unpin");
     }

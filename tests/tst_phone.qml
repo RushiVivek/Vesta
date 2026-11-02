@@ -48,6 +48,13 @@ TestCase {
         compare(P.close(s({ centre: true, app: "music" })), s({}));
     }
 
+    function test_togglePin() {
+        compare(P.togglePin(s({ centre: true, app: "music" })), s({ pinned: true, focused: true, app: "music" }));
+        compare(P.togglePin(s({})), s({ pinned: true, focused: true }));
+        compare(P.togglePin(s({ pinned: true, focused: true })), s({ centre: true }));
+        compare(P.togglePin(s({ pinned: true, hidden: true })), s({ centre: true }));
+    }
+
     function test_parseState() {
         compare(P.parseState('{"pinned":true,"hidden":false,"monitor":"DP-1"}'), { pinned: true, hidden: false, monitor: "DP-1" });
         compare(P.parseState('{"pinned":"yes"}'), { pinned: false, hidden: false, monitor: "" });

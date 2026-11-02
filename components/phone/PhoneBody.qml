@@ -1,24 +1,34 @@
 import QtQuick
+import QtQuick.Effects
 import qs.core
 import qs.services
 import "../../services/lib/wallpaper.js" as W
 import "music"
 import "kdeconnect"
 
-// The phone itself: a rounded frame with the wallpaper, a top row (back,
-// put away, pin) and the home screen or the open app. Both windows (middle
-// and docked) show one of these; what it shows lives in PhonePanel, so
-// moving between them loses nothing.
+// The phone itself: a dark bezel around a rounded screen, and on the screen
+// the wallpaper, a status bar (time, network, battery), the home screen or
+// the open app, and a navigation bar (back, home, pin, put away). Both
+// windows (middle and docked) show one of these; what it shows lives in
+// PhonePanel, so moving between them loses nothing.
+//
+// Docked, the bezel lights up in the accent colour while the phone has the
+// keyboard, so you can see where your typing goes.
 //
 // Esc goes back to the home screen, then lets go (docked) or closes (in the
 // middle). Shift+Esc puts the docked phone away until the next SUPER+A.
-Rectangle {
+Item {
     id: root
 
     property bool docked: false
     // Whether its window is on screen. Off screen, no app is built, so
     // nothing keeps looking lyrics up or asking the player where it is.
     property bool live: true
+    // Docked and holding the keyboard: the bezel says so.
+    readonly property bool keyed: docked && PhonePanel.focused
+
+    readonly property int bezel: 10
+    readonly property int screenRadius: 34
 
     // Each app's screen, by PhonePanel.app name. `ready`: it can open;
     // `listed`: the home screen shows it (Phone only with a paired phone in
@@ -33,96 +43,124 @@ Rectangle {
         keys.forceActiveFocus();
     }
 
-    radius: 36
-    color: Theme.base
-    border.width: 3
-    border.color: Qt.rgba(Theme.overlay.r, Theme.overlay.g, Theme.overlay.b, 0.9)
-    clip: true
-
-    // Clicks on the phone never reach the dim behind it.
-    MouseArea {
+    // The bezel, with a soft shadow that turns into an accent glow while
+    // the docked phone has the keyboard.
+    Rectangle {
+        id: frame
         anchors.fill: parent
+        radius: root.screenRadius + root.bezel
+        color: "#0e0e12"
+        border.width: root.keyed ? 2 : 1
+        border.color: root.keyed ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
+
+        Behavior on border.color {
+            ColorAnimation {
+                duration: 150
+            }
+        }
+
+        // Clicks on the phone never reach the dim behind it.
+        MouseArea {
+            anchors.fill: parent
+        }
+    }
+    MultiEffect {
+        anchors.fill: frame
+        source: frame
+        z: -1
+        shadowEnabled: true
+        shadowColor: root.keyed ? Theme.accent : "black"
+        shadowOpacity: root.keyed ? 0.9 : 0.5
+        shadowBlur: 1.0
+        blurMax: 24
     }
 
-    Image {
+    // The screen: everything on it is cut to its rounded corners.
+    Item {
+        id: screen
         anchors.fill: parent
-        anchors.margins: root.border.width
-        source: W.fileUrl(PhonePanel.wallpaper)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        // The full picture isn't needed at phone size.
-        sourceSize.height: 1200
-        visible: status === Image.Ready
+        anchors.margins: root.bezel
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: screenMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.25)
+            color: Theme.base
+        }
+
+        Image {
+            anchors.fill: parent
+            source: W.fileUrl(PhonePanel.wallpaper)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            // The full picture isn't needed at phone size.
+            sourceSize.height: 1200
+            visible: status === Image.Ready
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.25)
+            }
+        }
+
+        Item {
+            id: keys
+            anchors.fill: parent
+            focus: true
+
+            Keys.onPressed: event => {
+                if (event.key !== Qt.Key_Escape)
+                    return;
+                if (event.modifiers & Qt.ShiftModifier)
+                    PhonePanel.hide();
+                else
+                    PhonePanel.back();
+                event.accepted = true;
+            }
+
+            StatusBar {
+                id: statusBar
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                z: 1
+            }
+
+            Loader {
+                anchors.top: statusBar.bottom
+                anchors.bottom: nav.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                active: root.live
+                sourceComponent: {
+                    const a = root.apps.find(x => x.id === PhonePanel.app);
+                    return a && a.ready ? a.screen : home;
+                }
+            }
+
+            NavBar {
+                id: nav
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                docked: root.docked
+                z: 1
+            }
         }
     }
 
-    Item {
-        id: keys
-        anchors.fill: parent
-        focus: true
-
-        Keys.onPressed: event => {
-            if (event.key !== Qt.Key_Escape)
-                return;
-            if (event.modifiers & Qt.ShiftModifier)
-                PhonePanel.hide();
-            else
-                PhonePanel.back();
-            event.accepted = true;
-        }
-
-        // Back, put away, pin.
-        Item {
-            id: top
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: 18
-            height: 32
-            z: 1
-
-            TopButton {
-                anchors.left: parent.left
-                visible: PhonePanel.app !== "home"
-                glyph: 0xF0141 // chevron-left
-                tip: "Back"
-                onClicked: PhonePanel.goTo("home")
-            }
-
-            Row {
-                anchors.right: parent.right
-                spacing: 6
-
-                TopButton {
-                    visible: root.docked
-                    glyph: 0xF0142 // chevron-right
-                    tip: "Put away (Shift+Esc)"
-                    onClicked: {
-                        if (!PhonePanel.focused)
-                            PhonePanel.show(PhonePanel.app);
-                        PhonePanel.hide();
-                    }
-                }
-                TopButton {
-                    glyph: root.docked ? 0xF0404 : 0xF0403 // pin-off : pin
-                    tip: root.docked ? "Unpin" : "Pin to the side"
-                    onClicked: root.docked ? PhonePanel.unpin() : PhonePanel.pin()
-                }
-            }
-        }
-
-        Loader {
-            anchors.fill: parent
-            active: root.live
-            sourceComponent: {
-                const a = root.apps.find(x => x.id === PhonePanel.app);
-                return a && a.ready ? a.screen : home;
-            }
-        }
+    Rectangle {
+        id: screenMask
+        width: screen.width
+        height: screen.height
+        radius: root.screenRadius
+        visible: false
+        layer.enabled: true
     }
 
     Component {

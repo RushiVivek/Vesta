@@ -69,6 +69,12 @@ function unpin(s) {
     return with_(s, { centre: true, pinned: false, hidden: false, focused: false });
 }
 
+// The pin key: pins it (from the middle or closed), or unpins it back into
+// the middle.
+function togglePin(s) {
+    return s.pinned ? unpin(s) : pin(s);
+}
+
 // phone.json: { pinned, hidden, monitor }. Anything odd counts as unset.
 function parseState(text) {
     let o = null;

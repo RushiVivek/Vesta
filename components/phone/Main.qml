@@ -6,6 +6,7 @@ import qs.services
 // The phone, and commands for keybinds:
 //   qs -c vesta ipc call phone toggle        (SUPER+A)
 //   qs -c vesta ipc call phone open music    (straight into an app)
+//   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin)
 Scope {
     PhoneCentre {}
     PhoneDock {}
@@ -21,6 +22,10 @@ Scope {
         }
         function close(): void {
             PhonePanel.close();
+        }
+        // Pins the phone to the side, or unpins it back into the middle.
+        function pin(): void {
+            PhonePanel.togglePin();
         }
         // The phone's state, for checking what it thinks it's doing.
         function state(): string {

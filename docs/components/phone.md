@@ -14,6 +14,7 @@ Add the bind to your Hyprland config (the installer never edits it):
 
 ```lua
 hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone pin"))
 ```
 
 | Command | What it does |
@@ -21,20 +22,30 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))
 | `qs -c vesta ipc call phone toggle` | Opens / closes it (pinned: gives it the keyboard, or gives it back) |
 | `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `kdeconnect` |
 | `qs -c vesta ipc call phone close` | Closes it (pinned: gives the keyboard back) |
+| `qs -c vesta ipc call phone pin` | Pins it to the side, or unpins it into the middle |
+| `qs -c vesta ipc call phone state` | Prints what it's doing (for checking) |
 
 Also: a click on the bar's clock toggles it, and a click on the bar's
 media chip opens Music (a middle click there plays / pauses).
+
+## The phone
+
+A dark bezel around a rounded screen, with a status bar on top (time,
+network, battery; just for looking) and a navigation bar at the bottom:
+back (like Esc), home, pin / unpin, and while pinned, put away (like
+Shift+Esc). Pinned, the bezel glows in the accent colour while the phone
+has the keyboard, so you can see where your typing goes.
 
 ## In the middle, or pinned
 
 - **In the middle**: the desktop dims behind it and it has the keyboard. Esc
   goes back to the home screen, then closes; a click outside closes.
-- **Pinned** (the pin button at the top right): it sits on the right edge
+- **Pinned** (the pin button, or SUPER+SHIFT+A): it sits on the right edge
   and windows shrink to make room. It never takes the keyboard by itself.
   SUPER+A (or a click on it, or `open <app>`) gives it the keyboard; Esc on
   the home screen, SUPER+A again or a click into a window gives it back to
   the window you were in.
-- **Put away** (Shift+Esc, or the › button, while it has the keyboard): it
+- **Put away** (Shift+Esc, or the › button): it
   disappears and windows get the space back, but it stays pinned; the next
   SUPER+A brings it back.
 - Pinned, put away and the monitor are remembered across restarts
@@ -58,7 +69,8 @@ wallpaper in the wallpaper picker.
   blurred cover.
 - **Lyrics**: the line being sung is large and kept in the middle; tap a
   line to jump there. Plain (untimed) lyrics just scroll. A small header has
-  the song and ⏮ ⏯ ⏭.
+  the song and ⏮ ⏯ ⏭. Scroll the lyrics yourself and they stay where you
+  put them, following the song again 4 s after you stop.
 - **Several players open**: a chip at the top picks one. The bar and the
   media keys follow that pick until the player closes.
 - There's no queue tab: Quickshell can't read a player's queue.

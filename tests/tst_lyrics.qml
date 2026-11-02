@@ -116,6 +116,14 @@ TestCase {
         compare(L.karaoke(ws, 9, "#fff", "#888"), '<font color="#fff">a&lt;b c&amp;d</font>');
     }
 
+    function test_follows() {
+        // After you scroll the lyrics yourself, they wait 4 s before
+        // following the song again.
+        compare(L.follows(0, 10000), true);
+        compare(L.follows(8000, 10000), false);
+        compare(L.follows(6000, 10000), true);
+    }
+
     function test_timed() {
         // Synced lyrics need a player that reports where it is.
         compare(L.timed(true, true), true);

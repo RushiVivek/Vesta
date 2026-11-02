@@ -181,6 +181,14 @@ function timed(synced, positionKnown) {
     return synced && positionKnown;
 }
 
+// Whether the lyrics follow the song again: not for 4 s after you last
+// scrolled them yourself.
+var FOLLOW_PAUSE_MS = 4000;
+
+function follows(scrolledAt, now) {
+    return now - scrolledAt >= FOLLOW_PAUSE_MS;
+}
+
 // The line being sung at `seconds`: the last one that has started. -1
 // before the first line, and always for plain lyrics.
 function lineAt(lines, seconds) {
