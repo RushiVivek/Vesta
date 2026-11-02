@@ -112,4 +112,17 @@ TestCase {
         compare(I.splitListing(""), []);
         verify(/^[0-9a-f]{16}@vesta$/.test(I.newUid()));
     }
+
+    function test_isEventPath() {
+        const dir = "/home/u/.local/share/vesta/calendar";
+        verify(I.isEventPath(dir + "/abc@vesta.ics", dir));
+        verify(!I.isEventPath(dir + "/sub/abc.ics", dir));
+        verify(!I.isEventPath(dir + "/../../.bashrc", dir));
+        verify(!I.isEventPath(dir + "/..ics/../x.ics", dir));
+        verify(!I.isEventPath("/etc/passwd", dir));
+        verify(!I.isEventPath(dir + "/notes.txt", dir));
+        verify(!I.isEventPath(dir + "/.ics", dir));
+        verify(!I.isEventPath(dir + "/a\nb.ics", dir));
+        verify(!I.isEventPath(dir + "x/a.ics", dir));
+    }
 }

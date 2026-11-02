@@ -135,3 +135,23 @@ function parseRing(stdout) {
     const id = lines.length > 0 && /^\d+$/.test(lines[0]) ? Number(lines[0]) : -1;
     return { id: id, action: lines.slice(1).indexOf("snooze") !== -1 ? "snooze" : "stop" };
 }
+
+// A typed time of day → minutes after midnight, or -1: "9", "9:30",
+// "0930", "21:05", "7.45", with an optional am / pm.
+function parseClock(text) {
+    const m = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(String(text).trim());
+    if (!m)
+        return -1;
+    let h = Number(m[1]);
+    const min = m[2] === undefined ? 0 : Number(m[2]);
+    if (min > 59)
+        return -1;
+    if (m[3]) {
+        if (h < 1 || h > 12)
+            return -1;
+        h = h % 12 + (m[3].toLowerCase() === "p" ? 12 : 0);
+    } else if (h > 23) {
+        return -1;
+    }
+    return h * 60 + min;
+}

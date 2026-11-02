@@ -44,13 +44,15 @@ Singleton {
     // no title ever lands on a command line).
     function save(ev: var) {
         const path = ev.path !== "" ? ev.path : dir + "/" + ev.uid.replace(/[^A-Za-z0-9@._-]/g, "_") + ".ics";
+        if (!I.isEventPath(path, dir))
+            return;
         const text = ev.path !== "" && raws[ev.path] !== undefined ? I.update(raws[ev.path], ev, Date.now()) : I.serialize(ev, Date.now());
         queue = queue.concat([{ path: path, text: text }]);
         nextWrite();
     }
 
     function remove(ev: var) {
-        if (ev.path !== "")
+        if (I.isEventPath(ev.path, dir))
             Quickshell.execDetached(["rm", "--", ev.path]);
     }
 
@@ -85,13 +87,15 @@ Singleton {
 
     Process {
         id: lister
-        command: ["sh", "-c", 'for f in "$1"/*.ics; do [ -f "$f" ] || continue; printf "%s\\0" "$f"; cat -- "$f"; printf "\\0"; done', "sh", root.dir]
+        command: ["sh", "-c", 'for f in "$1"/*.ics; do [ -f "$f" ] || continue; printf "%s\\0" "$f"; tr -d "\\000" < "$f"; printf "\\0"; done', "sh", root.dir]
         stdout: StdioCollector {
             id: listed
         }
         onExited: {
             const evs = [], raw = {};
             for (const f of I.splitListing(listed.text)) {
+                if (!I.isEventPath(f.path, root.dir))
+                    continue;
                 const e = I.parse(f.text);
                 if (e === null)
                     continue;

@@ -269,3 +269,13 @@ function splitListing(out) {
     }
     return files;
 }
+
+// Whether `path` is an event file directly in the calendar folder: only
+// those are ever written or deleted, whatever a listing said.
+function isEventPath(path, dir) {
+    const prefix = dir + "/";
+    if (!path.startsWith(prefix))
+        return false;
+    const name = path.slice(prefix.length);
+    return name.length > 4 && name.endsWith(".ics") && !/[\/\x00-\x1f]/.test(name);
+}

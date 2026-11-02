@@ -83,4 +83,21 @@ TestCase {
         compare(C.parseRing("42\n"), { id: 42, action: "stop" });
         compare(C.parseRing(""), { id: -1, action: "stop" });
     }
+
+    function test_parseClock() {
+        compare(C.parseClock("9:30"), 570);
+        compare(C.parseClock("09:30"), 570);
+        compare(C.parseClock("21:05"), 1265);
+        compare(C.parseClock("9"), 540);
+        compare(C.parseClock("0930"), 570);
+        compare(C.parseClock("9:30 pm"), 1290);
+        compare(C.parseClock("12:15 AM"), 15);
+        compare(C.parseClock("12 pm"), 720);
+        compare(C.parseClock(" 7.45 "), 465);
+        compare(C.parseClock("24:00"), -1);
+        compare(C.parseClock("9:60"), -1);
+        compare(C.parseClock("13 pm"), -1);
+        compare(C.parseClock("soon"), -1);
+        compare(C.parseClock(""), -1);
+    }
 }

@@ -6,6 +6,7 @@ import "../../services/lib/wallpaper.js" as W
 import "music"
 import "kdeconnect"
 import "clock"
+import "calendar"
 
 // The phone itself: a dark bezel around a rounded screen, and on the screen
 // the wallpaper, a status bar (time, network, battery), the home screen or
@@ -37,6 +38,7 @@ Item {
     readonly property var apps: [
         { id: "music", name: "Music", glyph: 0xF075A, tint: "#e05a7a", screen: musicApp, ready: true, listed: true },
         { id: "clock", name: "Clock", glyph: 0xF0150, tint: "#5b8def", screen: clockApp, ready: true, listed: true },
+        { id: "calendar", name: "Calendar", glyph: 0xF00ED, tint: "#e8a33d", screen: calendarApp, ready: true, listed: true },
         { id: "kdeconnect", name: "Phone", glyph: 0xF011C, tint: "#4fc09a", screen: phoneApp,
             ready: KdeConnect.installed, listed: KdeConnect.available }
     ]
@@ -184,6 +186,10 @@ Item {
     Component {
         id: clockApp
         ClockApp {}
+    }
+    Component {
+        id: calendarApp
+        CalendarApp {}
     }
     Component {
         id: phoneApp
