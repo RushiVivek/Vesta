@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 import "lib/idle.js" as Idle
+import "lib/power.js" as Power
 
 // Locking and sleeping: what components/idle does when the time comes.
 //
@@ -12,6 +13,8 @@ import "lib/idle.js" as Idle
 //   VESTA_LOCK_COMMAND   runs (through sh -c) instead of every Darwan lock
 //   VESTA_SLEEP_COMMAND  runs with "suspend"/"hibernate" appended instead
 //                        of the sleep command
+//   VESTA_POWER_COMMAND  runs with "shutdown"/"reboot"/"logout" appended
+//                        instead of ending the session
 // The sleep command is Settings.suspendCommand / hibernateCommand (default
 // systemctl suspend / systemctl hibernate).
 Singleton {
@@ -19,6 +22,7 @@ Singleton {
 
     readonly property string testLock: Quickshell.env("VESTA_LOCK_COMMAND") ?? ""
     readonly property string testSleep: Quickshell.env("VESTA_SLEEP_COMMAND") ?? ""
+    readonly property string testPower: Quickshell.env("VESTA_POWER_COMMAND") ?? ""
 
     function lockCommand(args) {
         return testLock !== "" ? ["sh", "-c", testLock] : ["darwan"].concat(args);
@@ -117,6 +121,14 @@ Singleton {
                 return;
             Quickshell.execDetached(Idle.sleepCommand(action, Settings, testSleep));
         });
+    }
+
+    // "shutdown", "reboot" or "logout" (anything else: nothing), with the
+    // command from Settings (default: through hyprshutdown).
+    function end(action: string) {
+        const command = Power.endCommand(action, Settings, testPower);
+        if (command)
+            Quickshell.execDetached(command);
     }
 
     function screens(on: bool) {

@@ -3,14 +3,15 @@ import qs.core
 import qs.services
 import "../../services/lib/icons.js" as Icons
 
-// Battery and time left, and the Settings button when that component is
-// installed. The Power button joins this row when that screen exists.
+// Battery and time left, and the Power and Settings buttons when those
+// components are installed.
 Item {
     id: root
 
     readonly property bool hasSettings: Registry.components.indexOf("settings") !== -1
+    readonly property bool hasPower: Registry.components.indexOf("power") !== -1
 
-    implicitHeight: Battery.present || hasSettings ? 22 : 0
+    implicitHeight: Battery.present || hasSettings || hasPower ? 22 : 0
     visible: implicitHeight > 0
 
     Rectangle {
@@ -40,8 +41,33 @@ Item {
         }
     }
 
+    // Closes quick settings and opens the power screen.
+    Text {
+        visible: root.hasPower
+        anchors.right: gearIcon.visible ? gearIcon.left : parent.right
+        anchors.rightMargin: gearIcon.visible ? 14 : 0
+        anchors.bottom: parent.bottom
+        text: String.fromCodePoint(0xF0425)
+        color: power.containsMouse ? Theme.accent : Theme.subtext
+        font.family: Theme.iconFont
+        font.pixelSize: 15
+
+        MouseArea {
+            id: power
+            anchors.fill: parent
+            anchors.margins: -4
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                QuickSettings.close();
+                PowerPanel.open = true;
+            }
+        }
+    }
+
     // Closes quick settings and opens Settings.
     Text {
+        id: gearIcon
         visible: root.hasSettings
         anchors.right: parent.right
         anchors.bottom: parent.bottom

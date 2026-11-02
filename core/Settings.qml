@@ -78,6 +78,13 @@ Singleton {
     // Shell commands for suspend and hibernate.
     property alias suspendCommand: adapter.suspendCommand
     property alias hibernateCommand: adapter.hibernateCommand
+    // Shell commands that end the session (power screen); "" = the default
+    // (services/lib/power.js, through hyprshutdown).
+    property alias shutdownCommand: adapter.shutdownCommand
+    property alias rebootCommand: adapter.rebootCommand
+    property alias logoutCommand: adapter.logoutCommand
+    // Seconds an option on the power screen is held before it runs (0.2-5).
+    property alias powerHold: adapter.powerHold
     // Night light: temperature in kelvin (2500-6500) and a daily window.
     property alias nightLightTemp: adapter.nightLightTemp
     property alias nightLightSchedule: adapter.nightLightSchedule
@@ -139,6 +146,10 @@ Singleton {
             property var mutedApps: []
             property string suspendCommand: "systemctl suspend"
             property string hibernateCommand: "systemctl hibernate"
+            property string shutdownCommand: ""
+            property string rebootCommand: ""
+            property string logoutCommand: ""
+            property real powerHold: 1
             property int nightLightTemp: 4500
             property bool nightLightSchedule: false
             property string nightLightFrom: "20:00"

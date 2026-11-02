@@ -20,7 +20,7 @@ own binds (SUPER+comma is free):
 hl.bind("SUPER + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
 ```
 
-The sidebar lists the pages in the order below. A page whose component isn't installed is left out (Bar without the bar, Notifications without notifications, Power without idle: everything on it is read by the idle component), so a partial install shows only what it has.
+The sidebar lists the pages in the order below. A page whose component isn't installed is left out (Bar without the bar, Notifications without notifications, Power without both idle and power), so a partial install shows only what it has.
 
 ## The window
 
@@ -100,12 +100,13 @@ Always shown. Uses the `Audio` service.
 
 ## Power
 
-Shown only when the idle component is installed; the Battery section also needs a battery.
+Shown when the idle or power component is installed. When idle, Smart stay-awake and Battery only appear with idle (Battery also needs a battery); Power screen and the last three commands only with power.
 
 - **When idle**: minutes (0-120, 0 = never) for locking plugged in, locking / screens off / sleeping on battery, the sleep action (suspend or hibernate) and the lid action.
 - **Smart stay-awake**: `smartCaffeineFullscreen` and `smartCaffeineMedia`.
 - **Battery**: power saver below, low and critical percents (0-100, 0 = never) and the critical action (hibernate, suspend or none).
-- **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`.
+- **Commands**: `suspendCommand` and `hibernateCommand`, run through `sh -c` for every sleep (after the lock). Empty or "Reset to default" gives `systemctl suspend` / `systemctl hibernate`. Then `shutdownCommand`, `rebootCommand` and `logoutCommand` for the power screen; empty (the default) uses hyprshutdown (see [power](power.md)).
+- **Power screen**: `powerHold`, seconds an option is held before it runs (0.2-5, default 1).
 
 ## Night light
 

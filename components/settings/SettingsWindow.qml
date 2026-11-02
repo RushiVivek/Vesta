@@ -20,8 +20,8 @@ PanelWindow {
         { id: "overview", name: "Overview", icon: String.fromCodePoint(0xF0570), shown: Registry.components.includes("overview") || Registry.components.includes("hotcorners"), file: "OverviewPage.qml" },
         { id: "displays", name: "Displays", icon: String.fromCodePoint(0xF0379), shown: true, file: "DisplaysPage.qml" },
         { id: "audio", name: "Audio", icon: String.fromCodePoint(0xF057E), shown: true, file: "AudioPage.qml" },
-        // Everything on it is read by the idle component.
-        { id: "power", name: "Power", icon: String.fromCodePoint(0xF0425), shown: Registry.components.includes("idle"), file: "PowerPage.qml" },
+        // Read by the idle component and the power screen.
+        { id: "power", name: "Power", icon: String.fromCodePoint(0xF0425), shown: Registry.components.includes("idle") || Registry.components.includes("power"), file: "PowerPage.qml" },
         { id: "nightlight", name: "Night light", icon: String.fromCodePoint(0xF0594), shown: true, file: "NightLightPage.qml" },
         { id: "keyboard", name: "Keyboard & touchpad", icon: String.fromCodePoint(0xF030C), shown: true, file: "KeyboardPage.qml" },
         // Not a page: picking it opens the wallpaper picker on its settings.

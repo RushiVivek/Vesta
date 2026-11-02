@@ -1,0 +1,49 @@
+import QtQuick
+import QtTest
+import "../services/lib/power.js" as P
+
+TestCase {
+    name: "Power"
+
+    function test_actions() {
+        compare(P.ACTIONS.map(a => a.key).join(""), "luhsre");
+        compare(P.ACTIONS.map(a => a.id), ["lock", "suspend", "hibernate", "shutdown", "reboot", "logout"]);
+    }
+
+    function test_indexForKey() {
+        compare(P.indexForKey("s"), 3);
+        compare(P.indexForKey("S"), 3);
+        compare(P.indexForKey("e"), 5);
+        compare(P.indexForKey("x"), -1);
+        compare(P.indexForKey(""), -1);
+        compare(P.indexForKey("ls"), -1);
+        compare(P.indexForKey(undefined), -1);
+    }
+
+    function test_step() {
+        compare(P.step(-1, 1), 0);
+        compare(P.step(-1, -1), 5);
+        compare(P.step(0, 1), 1);
+        compare(P.step(5, 1), 0);
+        compare(P.step(0, -1), 5);
+        compare(P.step(9, 1), 0);
+    }
+
+    function test_holdMs() {
+        compare(P.holdMs(1), 1000);
+        compare(P.holdMs(0.5), 500);
+        compare(P.holdMs(0), 200);
+        compare(P.holdMs(60), 5000);
+        compare(P.holdMs("x"), 1000);
+        compare(P.holdMs(undefined), 1000);
+    }
+
+    function test_endCommand() {
+        compare(P.endCommand("shutdown", {}, ""), ["sh", "-c", P.DEFAULT_COMMANDS.shutdown]);
+        compare(P.endCommand("reboot", { rebootCommand: "  " }, ""), ["sh", "-c", P.DEFAULT_COMMANDS.reboot]);
+        compare(P.endCommand("logout", { logoutCommand: " hyprshutdown --vt 2 " }, ""), ["sh", "-c", "hyprshutdown --vt 2"]);
+        compare(P.endCommand("logout", {}, "echo"), ["sh", "-c", "echo logout"]);
+        compare(P.endCommand("suspend", {}, ""), null);
+        compare(P.endCommand("lock", {}, "echo"), null);
+    }
+}
