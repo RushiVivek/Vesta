@@ -14,13 +14,18 @@ import "lib/lyrics.js" as L
 Singleton {
     id: root
 
-    property bool wanted: false
+    // How many screens show lyrics (each adds 1 while it's up).
+    property int wantedBy: 0
+    readonly property bool wanted: wantedBy > 0
     // "idle" (nothing asked), "looking", "found" or "none".
     property string state: "idle"
     property var lines: []
     property bool synced: false
-    // The line being sung, -1 before the first (and for plain lyrics).
-    readonly property int current: synced ? L.lineAt(lines, Media.position) : -1
+    // Synced lyrics that can follow the song (the player says where it is);
+    // otherwise they're shown as plain text.
+    readonly property bool timed: L.timed(synced, Media.positionKnown)
+    // The line being sung, -1 before the first (and when not timed).
+    readonly property int current: timed ? L.lineAt(lines, Media.position) : -1
 
     readonly property string key: L.trackKey(Media.artist, Media.title, Media.album)
     readonly property string cacheFile: Paths.cacheDir + "/lyrics/" + Qt.md5(key) + ".json"

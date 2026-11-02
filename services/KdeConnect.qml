@@ -14,7 +14,9 @@ Singleton {
     id: root
 
     property bool installed: false
-    property bool wanted: false
+    // How many screens show the Phone app (each adds 1 while it's up).
+    property int wantedBy: 0
+    readonly property bool wanted: wantedBy > 0
     // Paired and reachable devices: [{ id, name }].
     property var devices: []
     readonly property var device: devices[0] ?? null

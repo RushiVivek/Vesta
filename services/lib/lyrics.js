@@ -101,6 +101,12 @@ function parseLrc(text) {
     return { synced: true, lines: lines };
 }
 
+// Whether synced lyrics can follow the song: a player that doesn't report
+// where it is gets them shown as plain text.
+function timed(synced, positionKnown) {
+    return synced && positionKnown;
+}
+
 // The line being sung at `seconds`: the last one that has started. -1
 // before the first line, and always for plain lyrics.
 function lineAt(lines, seconds) {

@@ -16,6 +16,9 @@ Rectangle {
     id: root
 
     property bool docked: false
+    // Whether its window is on screen. Off screen, no app is built, so
+    // nothing keeps looking lyrics up or asking the player where it is.
+    property bool live: true
 
     // Each app's screen, by PhonePanel.app name. `ready`: it can open;
     // `listed`: the home screen shows it (Phone only with a paired phone in
@@ -114,6 +117,7 @@ Rectangle {
 
         Loader {
             anchors.fill: parent
+            active: root.live
             sourceComponent: {
                 const a = root.apps.find(x => x.id === PhonePanel.app);
                 return a && a.ready ? a.screen : home;

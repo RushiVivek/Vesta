@@ -94,10 +94,10 @@ Item {
         // Synced lyrics keep the sung line in the middle; room above and
         // below lets the first and last lines get there.
         header: Item {
-            height: Lyrics.synced ? list.height / 2 : 0
+            height: Lyrics.timed ? list.height / 2 : 0
         }
         footer: Item {
-            height: Lyrics.synced ? list.height / 2 : 0
+            height: Lyrics.timed ? list.height / 2 : 0
         }
         highlightRangeMode: ListView.NoHighlightRange
 
@@ -110,7 +110,7 @@ Item {
             wrapMode: Text.Wrap
             text: modelData.text === "" ? " " : modelData.text
             textFormat: Text.PlainText
-            color: !Lyrics.synced || now ? "white" : Qt.rgba(1, 1, 1, 0.55)
+            color: !Lyrics.timed || now ? "white" : Qt.rgba(1, 1, 1, 0.55)
             font.family: Theme.fontFamily
             font.pixelSize: now ? 20 : 16
             font.weight: now ? Font.DemiBold : Font.Normal
@@ -123,7 +123,7 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                enabled: Lyrics.synced && Media.canSeek
+                enabled: Lyrics.timed && Media.canSeek
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: Media.seek(parent.modelData.t)
             }
@@ -138,7 +138,7 @@ Item {
             easing.type: Easing.OutCubic
         }
         function follow() {
-            if (!Lyrics.synced || Lyrics.current < 0 || !visible)
+            if (!Lyrics.timed || Lyrics.current < 0 || !visible)
                 return;
             const from = contentY;
             positionViewAtIndex(Lyrics.current, ListView.Center);

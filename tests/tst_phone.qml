@@ -55,6 +55,16 @@ TestCase {
         compare(P.parseState("null"), { pinned: false, hidden: false, monitor: "" });
     }
 
+    function test_handsBack() {
+        // Only a key gives the keyboard back to where it came from; a click
+        // elsewhere or another panel opening already put it somewhere.
+        compare(P.handsBack("toggle"), true);
+        compare(P.handsBack("esc"), true);
+        compare(P.handsBack("hide"), true);
+        compare(P.handsBack("close"), false);
+        compare(P.handsBack("unpin"), false);
+    }
+
     function test_handBack() {
         compare(P.handBack("0xa", ["0xa", "0xb"]), "0xa");
         compare(P.handBack("0xa", ["0xb"]), "");

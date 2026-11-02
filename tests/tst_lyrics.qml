@@ -80,6 +80,13 @@ TestCase {
         compare(L.lrclibReply(""), { remember: false, text: "" });
     }
 
+    function test_timed() {
+        // Synced lyrics need a player that reports where it is.
+        compare(L.timed(true, true), true);
+        compare(L.timed(true, false), false);
+        compare(L.timed(false, true), false);
+    }
+
     function test_trackKey() {
         compare(L.trackKey(" Sia ", "Snowman", ""), L.trackKey("sia", "snowman", ""));
         verify(L.trackKey("a", "b", "") !== L.trackKey("a", "b", "c"));

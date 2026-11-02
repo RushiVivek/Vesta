@@ -10,12 +10,12 @@ Item {
 
     // Keeps the position ticking and the lyrics looked up while it shows.
     Component.onCompleted: {
-        Media.trackingPosition = true;
-        Lyrics.wanted = true;
+        Media.positionWatchers++;
+        Lyrics.wantedBy++;
     }
     Component.onDestruction: {
-        Media.trackingPosition = false;
-        Lyrics.wanted = false;
+        Media.positionWatchers--;
+        Lyrics.wantedBy--;
     }
 
     Rectangle {

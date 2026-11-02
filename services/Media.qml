@@ -27,6 +27,8 @@ Singleton {
     readonly property string url: String(player?.metadata?.["xesam:url"] ?? "")
     readonly property real length: player?.lengthSupported ? player.length : 0
     readonly property real position: player?.positionSupported ? player.position : 0
+    // False for a player that doesn't say where it is (some streams).
+    readonly property bool positionKnown: player?.positionSupported ?? false
     readonly property bool canSeek: (player?.canSeek ?? false) && (player?.positionSupported ?? false)
     readonly property bool canGoNext: player?.canGoNext ?? false
     readonly property bool canGoPrevious: player?.canGoPrevious ?? false
@@ -35,9 +37,11 @@ Singleton {
     readonly property bool shuffle: player?.shuffle ?? false
     readonly property int loopState: player?.loopState ?? MprisLoopState.None
 
-    // Set while something shows the position: Quickshell doesn't push
-    // position changes, so it's asked for them four times a second.
-    property bool trackingPosition: false
+    // How many screens show the position (each adds 1 while it's up):
+    // Quickshell doesn't push position changes, so while any does, it's
+    // asked for them four times a second.
+    property int positionWatchers: 0
+    readonly property bool trackingPosition: positionWatchers > 0
 
     function pickPlayer(dbusName: string) {
         picked = dbusName;

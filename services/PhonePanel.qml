@@ -56,7 +56,7 @@ Singleton {
         return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app };
     }
 
-    function apply(next: var) {
+    function apply(next: var, action: string) {
         const opening = (next.centre && !centre) || (next.focused && !focused);
         if (opening) {
             const launcherWasOpen = LauncherPanel.view !== "";
@@ -81,7 +81,7 @@ Singleton {
         app = next.app;
 
         if (lettingGo) {
-            const back = P.handBack(prev, Windows.list.map(w => w.address));
+            const back = P.handsBack(action) ? P.handBack(prev, Windows.list.map(w => w.address)) : "";
             prev = "";
             if (back !== "")
                 Windows.focus(back);
@@ -94,7 +94,7 @@ Singleton {
         // arrives just after the grab cleared.
         if (!centre && !pinned && Date.now() - closedAt < 300)
             return;
-        apply(P.toggle(state()));
+        apply(P.toggle(state()), "toggle");
     }
 
     // Opens straight into `app` ("home", "music", "kdeconnect").
@@ -103,28 +103,28 @@ Singleton {
         // its grab) must not open it again.
         if (!centre && !pinned && Date.now() - closedAt < 300)
             return;
-        apply(P.open(state(), app));
+        apply(P.open(state(), app), "open");
     }
 
     function close() {
         if (centre || focused)
-            apply(P.close(state()));
+            apply(P.close(state()), "close");
     }
 
     function back() {
-        apply(P.esc(state()));
+        apply(P.esc(state()), "esc");
     }
 
     function hide() {
-        apply(P.shiftEsc(state()));
+        apply(P.shiftEsc(state()), "hide");
     }
 
     function pin() {
-        apply(P.pin(state()));
+        apply(P.pin(state()), "pin");
     }
 
     function unpin() {
-        apply(P.unpin(state()));
+        apply(P.unpin(state()), "unpin");
     }
 
     // Moving between the home screen and apps inside the phone.

@@ -60,6 +60,7 @@ PanelWindow {
                 width: 400
                 height: Math.min(parent.height - 48, 400 * 19.5 / 9)
                 docked: false
+                live: linger.active
             }
         }
     }

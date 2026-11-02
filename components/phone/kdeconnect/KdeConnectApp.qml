@@ -8,8 +8,8 @@ import qs.services
 Item {
     id: root
 
-    Component.onCompleted: KdeConnect.wanted = true
-    Component.onDestruction: KdeConnect.wanted = false
+    Component.onCompleted: KdeConnect.wantedBy++
+    Component.onDestruction: KdeConnect.wantedBy--
 
     Rectangle {
         anchors.fill: parent

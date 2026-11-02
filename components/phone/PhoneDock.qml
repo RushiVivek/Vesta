@@ -39,10 +39,18 @@ PanelWindow {
         anchors.fill: parent
         anchors.margins: 12
         docked: true
+        live: PhonePanel.docked
+    }
 
-        // A click on the phone while it doesn't hold the keyboard: it now
-        // does (Hyprland gives an OnDemand layer the keyboard on a click),
-        // so PhonePanel must know, to give it back later.
+    // A click on the phone while it doesn't hold the keyboard: it now does
+    // (Hyprland gives an OnDemand layer the keyboard on a click), so
+    // PhonePanel must know, to give it back later. Above the phone so it
+    // sees the press first; a handler only watches, so the press still
+    // reaches the button or app underneath.
+    Item {
+        anchors.fill: body
+        z: 1
+
         TapHandler {
             gesturePolicy: TapHandler.DragThreshold
             onPressedChanged: if (pressed && !PhonePanel.focused)
