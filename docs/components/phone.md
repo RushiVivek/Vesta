@@ -6,7 +6,9 @@ edge and stay there while you work. Every mode can dress it and give it its
 own entrance (kind `phone`; Normal lifts it up from below).
 
 Install: `./install.sh --components phone` (with any others you want).
-Needs `ffmpeg` (for `ffprobe`), `curl` and `zenity`; KDE Connect is optional.
+Needs `ffmpeg` (for `ffprobe`), `curl`, `zenity`, `libnotify` (`notify-send`),
+`pipewire-audio` (`pw-play`), `sound-theme-freedesktop` and `inotify-tools`;
+KDE Connect is optional.
 
 ## Opening it
 
@@ -20,10 +22,12 @@ hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone pin"))
 | Command | What it does |
 |---|---|
 | `qs -c vesta ipc call phone toggle` | Opens / closes it (pinned: gives it the keyboard, or gives it back) |
-| `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `kdeconnect` |
+| `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `kdeconnect` |
 | `qs -c vesta ipc call phone close` | Closes it (pinned: gives the keyboard back) |
 | `qs -c vesta ipc call phone pin` | Pins it to the side, or unpins it into the middle |
-| `qs -c vesta ipc call phone state` | Prints what it's doing (for checking) |
+| `qs -c vesta ipc call phone timer 300` | Starts a 5-minute timer |
+| `qs -c vesta ipc call phone stopRinging` | Stops every alarm and timer that's ringing |
+| `qs -c vesta ipc call phone state` | Prints what it's doing (for checking; `clock` and `calendar` print those) |
 
 Also: a click on the bar's clock toggles it, and a click on the bar's
 media chip opens Music (a middle click there plays / pauses).
@@ -54,7 +58,7 @@ has the keyboard, so you can see where your typing goes.
 
 ## Home screen
 
-The time and date, what's playing (only while something plays; a click
+The time and date, the weather (once a city is set), what's playing (only while something plays; a click
 opens Music), and the apps. The background is the desktop's wallpaper, or
 the phone's own: set it in Settings → Phone, or press **Shift+Enter** on a
 wallpaper in the wallpaper picker.
@@ -94,6 +98,68 @@ which beats plain text: if the song's own lyrics aren't timed word by word,
 lrclib.net is still asked, and its answer wins only if it's better. With
 word timing, the line being sung fills in as it's sung.
 
+### Clock
+
+Four tabs: **Alarms**, **Timer**, **Stopwatch**, **Pomodoro**. They keep
+running with the phone closed, for as long as the shell runs.
+
+- **Alarms**: a time, a label, and the days it repeats (none = once). Flip
+  the switch to turn one off; tap it to change or delete it.
+- **When something rings**: a looping sound and a notification with
+  **Stop** and **Snooze** (5 minutes); the same buttons show at the top of
+  the Clock app. Left alone for a minute, an alarm snoozes itself. After
+  **Snoozes before giving up** (Settings → Phone; 1, 3, 5 or forever) it
+  stops and leaves a "Missed alarm" notice. A timer left ringing goes quiet
+  after a minute and leaves "Timer done".
+- **Asleep or shell stopped**: nothing rings late, and nothing wakes the
+  machine. An alarm whose time passed meanwhile leaves a "Missed alarm"
+  notice instead (once-only ones turn off).
+- **Timer**: 1, 5, 10 or 15 minutes, or type minutes; pause, resume, reset.
+- **Stopwatch**: laps, newest on top.
+- **Pomodoro**: work, a short break, and a long break after every few work
+  blocks (25 / 5 / 15 min, every 4, changeable below it). Each switch
+  chimes and sends a notification.
+- **Keys**: Tab next tab, Space start / pause, L lap.
+- Alarms and pomodoro lengths are kept in `~/.local/state/vesta/alarms.json`.
+
+### Calendar
+
+A month with a dot under days that have events, and the picked day's
+events below. **+** adds an event (title, day, all day or start / end
+time, a reminder); tap one to change or delete it. Reminders become
+notifications.
+
+- Each event is its own `.ics` file in `~/.local/share/vesta/calendar/`, the
+  layout [vdirsyncer](https://vdirsyncer.pimutils.org) syncs, so a CalDAV
+  calendar can be pointed at this folder later. The folder is watched:
+  files added or changed by other tools show up on their own.
+- Changing an event written by another tool only rewrites its title,
+  times and reminder; everything else in the file (attendees, repeat
+  rules…) stays.
+- Repeating events show on their first date only. Times with a timezone
+  are read as local time.
+- **Keys**: ← / → a day, ↑ / ↓ a week, Page Up / Down a month, T today,
+  N new event, Enter opens the day's first event.
+
+### Weather
+
+Now (temperature, feels like, humidity, wind), the next 12 hours and the
+week, from [Open-Meteo](https://open-meteo.com) (free, no account). Pick
+your city in Settings → Phone (search, then click it), and °C or °F. The
+city is only sent while the phone shows the weather, and a reading is
+reused for 30 minutes; nothing polls while the phone is closed.
+
+### Notes
+
+Plain notes, saved as you type. Each is a Markdown file in
+`~/.local/share/vesta/notes/` (or the folder set in Settings → Phone), so
+any editor can open them. A note left empty is removed; the bin moves a note
+to the trash. If a note changes in another editor while it's open here, the
+phone shows the change (unless you've typed since it last saved).
+
+- **Keys** on the list: N new note, ↑ / ↓ and Enter to open one. Esc in a
+  note goes back to the list.
+
 ### Phone (KDE Connect)
 
 Listed when KDE Connect is installed and a paired phone is in reach: its
@@ -103,6 +169,5 @@ rest). Clipboard sync and phone notifications stay KDE Connect's own job.
 
 ## Coming next
 
-Clock (alarms, timer, stopwatch, pomodoro), Calendar, Weather and Notes;
-then Gallery, Camera, Clipboard (replacing cursor-clip on SUPER+V) and a
+Gallery, Camera, Clipboard (replacing cursor-clip on SUPER+V) and a
 Calculator. See `docs/superpowers/specs/2026-11-02-phone-design.md`.

@@ -55,9 +55,11 @@ Suggested keys are the ones each guide uses; any free key works.
 |---|---|---|
 | `phone toggle` | Opens / closes it. Pinned: gives it the keyboard, or gives it back | SUPER+A |
 | `phone pin` | Pins it to the right edge, or unpins it into the middle | SUPER+Shift+A |
-| `phone open <app>` | Opens straight into an app: `home`, `music`, `kdeconnect` | |
+| `phone open <app>` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `kdeconnect` | |
 | `phone close` | Closes it. Pinned: gives the keyboard back | |
-| `phone state` | Prints what it's doing (for checking) | |
+| `phone timer <seconds>` | Starts the Clock's timer | |
+| `phone stopRinging` | Stops every alarm and timer that's ringing | |
+| `phone state` / `clock` / `calendar` | Print what it's doing, the clock's alarms and timers, the calendar's events (for checking) | |
 
 ## Quick settings — [guide](components/quicksettings.md)
 
