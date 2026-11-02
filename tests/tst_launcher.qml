@@ -1,0 +1,77 @@
+import QtQuick
+import QtTest
+import "../services/lib/launcher.js" as L
+
+TestCase {
+    name: "Launcher"
+
+    function test_matchScore() {
+        verify(L.matchScore("ze", "Zen Browser", []) > L.matchScore("ze", "Dolphin Zen", []));   // prefix > word start
+        verify(L.matchScore("br", "Zen Browser", []) > L.matchScore("ows", "Zen Browser", []));  // word start > contains
+        verify(L.matchScore("ows", "Zen Browser", []) > L.matchScore("web", "Zen Browser", ["Web Browser"]));   // name contains > extra
+        verify(L.matchScore("web", "Zen Browser", ["Web Browser"]) > L.matchScore("zbr", "Zen Browser", []));     // extra > in-order letters
+        verify(L.matchScore("zbr", "Zen Browser", []) > 0);   // in-order letters still match
+        compare(L.matchScore("xyz", "Zen Browser", []), 0);
+        compare(L.matchScore("ZE", "zen", []), L.matchScore("ze", "zen", []));   // any case
+        compare(L.matchScore("", "zen", []), 0);
+    }
+
+    function test_rankUsesHistoryForTies() {
+        const rows = [{ id: "app:a", name: "Zed" }, { id: "app:b", name: "Zen" }];
+        compare(L.rank(rows, "ze", { "app:a": 5, "app:b": 9 }).map(r => r.id), ["app:b", "app:a"]);
+        compare(L.rank(rows, "ze", {}).map(r => r.id), ["app:a", "app:b"]);   // then A-Z
+        compare(L.rank(rows, "zen", { "app:a": 99 }).map(r => r.id), ["app:b"]);   // better match wins over recency
+        compare(L.rank(rows, "  ", {}), []);
+    }
+
+    function test_rankSkipsUnknown() {
+        compare(L.rank([{ id: "app:a", name: "Zen" }], "z", { "app:gone": 99 }).length, 1);
+    }
+
+    function test_gridOrder() {
+        const apps = [{ id: "app:c", name: "calc" }, { id: "app:a", name: "Btop" }, { id: "app:z", name: "zen" }, { id: "app:y", name: "Alpha" }];
+        compare(L.gridOrder(apps, { "app:z": 2, "app:c": 7 }).map(r => r.id), ["app:c", "app:z", "app:y", "app:a"]);
+    }
+
+    function test_gridOrderIgnoresUnknown() {
+        compare(L.gridOrder([{ id: "app:a", name: "A" }], { "app:gone": 1 }).length, 1);
+    }
+
+    function test_normalizeHistory() {
+        compare(L.normalizeHistory("junk"), {});
+        compare(L.normalizeHistory(null), {});
+        compare(L.normalizeHistory([1, 2]), {});
+        compare(L.normalizeHistory({ "app:a": 5, "app:b": "x", "app:c": -1, "app:d": 0 }), { "app:a": 5 });
+    }
+
+    function test_recordUse() {
+        const h = { "app:a": 1 };
+        compare(L.recordUse(h, "app:b", 7), { "app:a": 1, "app:b": 7 });
+        compare(h, { "app:a": 1 });   // not mutated
+        compare(L.recordUse(h, "web", 7), h);   // fixed rows never recorded
+        compare(L.recordUse(h, "terminal", 7), h);
+    }
+
+    function test_searchUrl() {
+        compare(L.searchUrl("a b&c'é"), "https://www.google.com/search?q=a%20b%26c'%C3%A9");
+    }
+
+    function test_fixedRows() {
+        compare(L.fixedRows(" "), []);
+        const r = L.fixedRows("ls -la");
+        compare(r.map(x => x.id), ["web", "terminal"]);
+        compare(r[0].name, "Search Google for 'ls -la'");
+        compare(r[1].name, "Run 'ls -la' in terminal");
+        compare(r[0].kind, "Web");
+        compare(r[1].kind, "Terminal");
+    }
+
+    function test_terminalArgv() {
+        compare(L.terminalArgv("xdg-terminal-exec", ["yazi"]), ["xdg-terminal-exec", "yazi"]);
+        compare(L.terminalArgv("kitty", ["yazi", "-x"]), ["kitty", "-e", "yazi", "-x"]);
+    }
+
+    function test_shellInTerminal() {
+        compare(L.shellInTerminal("echo 'a'; ls"), ["sh", "-c", "echo 'a'; ls; exec \"${SHELL:-sh}\""]);
+    }
+}
