@@ -13,7 +13,7 @@ IPC (target `quicksettings`): `toggle`, `open`, `close`.
 |---|---|---|
 | `Tiles` | Wi-Fi, Bluetooth, Do not disturb, Caffeine, Power profile, Night light | click toggles; `›` on Wi-Fi/Bluetooth opens its list. Tiles for things the machine lacks (no adapter, no `hyprsunset`, notifications not installed) are left out |
 | `Slider` ×2 | volume, brightness (brightness only with a backlight) | drag or click to set, scroll ±5 %; volume's icon mutes |
-| `StatsRow` | CPU %, memory used, CPU temperature | read every 2 s, only while the main page is open |
+| `StatsRow` | CPU %, memory used, CPU temperature | read every 2 s, only while the main page is open; with `sysmon` installed, a click closes quick settings and opens the system monitor |
 | `BottomRow` | battery % and time left (only with a battery); a power button and a gear at the right when the `power` / `settings` components are installed | each closes quick settings; the power button opens the power screen, the gear opens Settings |
 | `WifiList` | networks: connected, saved, then the rest by signal | click to join; a new secured one asks for its password inline; "Forget" on saved ones. Scans only while open |
 | `BluetoothList` | devices: connected, paired, nearby | click to connect / disconnect / pair; "Forget" on paired ones. Discovers only while open. A device that won't pair (it wants a PIN or a code to confirm) offers **pair in bluetuith**, which opens `kitty -e bluetuith` |

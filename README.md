@@ -16,7 +16,7 @@ Needs Hyprland (Lua config) and an Arch-based system (dependencies come from `pa
 ```sh
 ./install.sh                          # everything
 ./install.sh --components bar         # only the bar
-./install.sh --components bar,settings # several parts: bar, notifications, osd, quicksettings, idle, settings, wallpaper, overview, hotcorners, power, launcher
+./install.sh --components bar,settings # several parts: bar, notifications, osd, quicksettings, idle, settings, wallpaper, overview, hotcorners, power, launcher, sysmon
 ./install.sh --modes normal           # pick modes (Normal is always included)
 ./install.sh --dest DIR --no-deps     # somewhere else, without installing packages
 ```

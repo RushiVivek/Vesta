@@ -10,7 +10,7 @@ A search bar a quarter of the way down the screen. Nothing shows until you type;
 |---|---|---|
 | App | every app (Quickshell's `DesktopEntries.applications`: no Hidden / NoDisplay entries) | always |
 | Action | each app's desktop-file actions, "Zen Browser: New Private Window" | the app has them |
-| Vesta | Open overview, Open overview grid, Open power screen, Open wallpaper picker, Open quick settings, Open Settings, Switch to <mode> mode | that component (or mode) is installed |
+| Vesta | Open overview, Open overview grid, Open power screen, Open system monitor, Open wallpaper picker, Open quick settings, Open Settings, Switch to <mode> mode | that component (or mode) is installed |
 | Toggle | Toggle Wi-Fi / Bluetooth / Do not disturb / Caffeine / Night light, Next power profile; flips in place, opens nothing; shows On/Off | the same rules quick settings uses (Wi-Fi device, Bluetooth adapter, notifications installed, quick settings installed, hyprsunset) |
 | Settings | Open <page> settings, one per Settings page | Settings installed; only pages Settings shows |
 | Web | Search Google for '<text>' (`xdg-open`) | something typed; always second to last |

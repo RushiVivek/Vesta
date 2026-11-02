@@ -44,6 +44,8 @@ QtObject {
         }
         if (has("power"))
             out.push(row("cmd:power", "Vesta", "Open power screen", 0xF0425, () => PowerPanel.open = true));
+        if (has("sysmon"))
+            out.push(row("cmd:sysmon", "Vesta", "Open system monitor", 0xF012A, () => SysmonPanel.show()));
         if (has("wallpaper"))
             out.push(row("cmd:wallpaper", "Vesta", "Open wallpaper picker", 0xF02E9, () => WallpaperPanel.show("browse")));
         if (has("quicksettings"))
