@@ -185,7 +185,7 @@ function test_parseRing() {
 
 - [ ] **Step 1: Build the app** from the files above; times use `Theme.fontFamily` with tabular figures (`font.features: { "tnum": 1 }`).
 - [ ] **Step 2: Run** `scripts/test.sh && scripts/smoke.sh`. Expected: all pass, `smoke: ok`.
-- [ ] **Step 3: Install and check live** (`./install.sh --components phone --no-deps`, restart the one `qs -c vesta`): `qs -c vesta ipc call phone open clock` shows the Clock; start a 1-minute timer, close the phone; after a minute the sound loops and a critical notification shows `Stop`. Click `Stop` in the notification: sound ends. Start another, let it ring, press `Stop` in the Clock app: sound ends and the notification goes. Add an alarm 2 minutes ahead and leave it: after 60 s it stops and rings again 5 minutes later; `Snooze` it from the notification once; with the limit set to 1 in Settings, the next unanswered ring ends with `Missed alarm`. Delete it.
+- [ ] **Step 3: Install and check live** (`./install.sh --no-deps` (all components: `--components X` installs only X), restart the one `qs -c vesta`): `qs -c vesta ipc call phone open clock` shows the Clock; start a 1-minute timer, close the phone; after a minute the sound loops and a critical notification shows `Stop`. Click `Stop` in the notification: sound ends. Start another, let it ring, press `Stop` in the Clock app: sound ends and the notification goes. Add an alarm 2 minutes ahead and leave it: after 60 s it stops and rings again 5 minutes later; `Snooze` it from the notification once; with the limit set to 1 in Settings, the next unanswered ring ends with `Missed alarm`. Delete it.
 - [ ] **Step 4: Commit** `feat(phone): Clock app`
 
 ---
@@ -460,5 +460,5 @@ function test_saveTarget() {
 
 - [ ] **Step 1: Write the docs and deps.**
 - [ ] **Step 2: Run** `scripts/test.sh && scripts/smoke.sh`. Expected: all pass, `smoke: ok`.
-- [ ] **Step 3: Install** `./install.sh --components phone --no-deps`, restart the single `qs -c vesta`, and open each app once by IPC (`open clock`, `calendar`, `weather`, `notes`). No QML errors in the log.
+- [ ] **Step 3: Install** `./install.sh --no-deps` (all components: `--components X` installs only X), restart the single `qs -c vesta`, and open each app once by IPC (`open clock`, `calendar`, `weather`, `notes`). No QML errors in the log.
 - [ ] **Step 4: Commit** `docs(phone): round 2 apps`

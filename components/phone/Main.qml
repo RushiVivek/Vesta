@@ -7,6 +7,8 @@ import qs.services
 //   qs -c vesta ipc call phone toggle        (SUPER+A)
 //   qs -c vesta ipc call phone open music    (straight into an app)
 //   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin)
+//   qs -c vesta ipc call phone timer 300     (a 5-minute timer)
+//   qs -c vesta ipc call phone stopRinging   (silence alarms and timers)
 Scope {
     PhoneCentre {}
     PhoneDock {}
@@ -30,6 +32,15 @@ Scope {
         // Pins the phone to the side, or unpins it back into the middle.
         function pin(): void {
             PhonePanel.togglePin();
+        }
+        // Starts the Clock's countdown for this many seconds.
+        function timer(seconds: int): void {
+            Alarms.startTimer(seconds * 1000);
+        }
+        // Stops everything that's ringing (alarms and the timer).
+        function stopRinging(): void {
+            for (const r of Alarms.ringing)
+                Alarms.stop(r.key);
         }
         // What the clock has going, for checking it from a terminal.
         function clock(): string {

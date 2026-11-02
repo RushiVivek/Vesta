@@ -2,3 +2,6 @@ quickshell
 ffmpeg
 curl
 zenity
+libnotify
+pipewire-audio
+sound-theme-freedesktop

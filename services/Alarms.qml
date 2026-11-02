@@ -416,14 +416,27 @@ Singleton {
         printErrors: false
     }
 
-    Component.onCompleted: {
+    // Started once settings are read (the snooze limit and 12/24-hour
+    // clock are in them): what came due while the shell was down is then
+    // reported as missed.
+    function begin() {
+        if (loaded || !Settings.ready)
+            return;
         const s = C.parseAlarms(file.text());
         alarms = s.alarms;
         pomodoro = s.pomodoro;
         seenAt = s.seenAt;
         loaded = true;
-        // What came due while the shell was down is reported as missed.
         check();
         save();
     }
+
+    Connections {
+        target: Settings
+        function onReadyChanged() {
+            root.begin();
+        }
+    }
+
+    Component.onCompleted: begin()
 }
