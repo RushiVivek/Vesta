@@ -56,13 +56,19 @@ own like every component.
      that page. Only pages Settings would show (it already hides pages whose
      component isn't installed), and only when the `settings` component is
      installed.
-  6. **Web search** (Claude's call): always the last row once something is
-     typed, "Search Google for '<text>'", opening the default browser.
+  6. **Web search** (Claude's call): once something is typed, the row
+     "Search Google for '<text>'", opening the default browser.
+  7. **Run in terminal** (user-decided): once something is typed, the row
+     "Run '<text>' in terminal", which runs the typed text as a shell command
+     in a new terminal (the same terminal choice as terminal apps). The
+     terminal stays open at a shell once the command ends, so its output can
+     be read (Claude's call: `sh -c '<text>; exec $SHELL'`).
 - Each row: icon, name, and a small kind label on the right (App, Action,
   Vesta, Toggle, Settings, Web), as in the chosen mockup.
 - Ranking (Claude's call): rows are ranked by how well they match the typed
   text (name, and for apps also generic name and keywords); among equally good
-  matches, the more recently used comes first. Web search is always last.
+  matches, the more recently used comes first. The two fixed rows always
+  come last: web search, then run in terminal.
 - Keys: ↑/↓ move, Enter runs the selected row, Esc closes. Running anything
   closes the launcher.
 
@@ -112,10 +118,8 @@ own like every component.
 
 ## Keybinds (Claude's call)
 
-- SUPER+Space → spotlight (vicinae's key today).
-- SUPER+A → grid. The user's config still binds SUPER+A (and SUPER+SHIFT+A)
-  to the hyprtasking plugin (`~/.config/hypr/binds/plugins/hyprtasking.lua`,
-  broken since Hyprland 0.57); the docs tell them to remove those lines.
+- SUPER+Space → spotlight (vicinae's key today; Claude's call).
+- SUPER+Enter → grid (user-decided; unbound in their config today).
 
 Like the overview, the user adds the lines to their own Hyprland config; the
 docs give them. Moving off vicinae (removing its bind and `vicinae server`
