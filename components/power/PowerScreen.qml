@@ -104,10 +104,14 @@ PanelWindow {
                     root.startHold(root.selected, event.key);
                 else if (root.holding)
                     return;
-                else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
+                else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab)
                     root.selected = P.step(root.selected, 1);
-                else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
+                else if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab)
                     root.selected = P.step(root.selected, -1);
+                else if (event.key === Qt.Key_Down)
+                    root.selected = P.vertical(root.selected, 1);
+                else if (event.key === Qt.Key_Up)
+                    root.selected = P.vertical(root.selected, -1);
                 else
                     root.startHold(P.indexForKey(event.text), event.key);
             }

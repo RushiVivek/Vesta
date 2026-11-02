@@ -27,13 +27,46 @@ function indexForKey(text) {
     return ACTIONS.findIndex(a => a.key === t);
 }
 
-// The selection after an arrow press: `dir` 1 is clockwise, -1 back. With
+// The selection after ← / → (or Tab): `dir` 1 is clockwise, -1 back. With
 // nothing selected yet (-1) it starts at the top, or the last one going back.
 function step(index, dir) {
     const n = ACTIONS.length;
     if (index < 0 || index >= n)
         return dir > 0 ? 0 : n - 1;
     return (index + dir + n) % n;
+}
+
+// Where action `index` sits on the ring, as x/y on a unit circle (y down),
+// clockwise from the top.
+function position(index) {
+    const a = -Math.PI / 2 + index * 2 * Math.PI / ACTIONS.length;
+    return { x: Math.cos(a), y: Math.sin(a) };
+}
+
+// The selection after ↑ (`dir` -1) or ↓ (1): the nearest option straight
+// above or below in the same column, or `index` unchanged when there is
+// none. With nothing selected (-1), ↓ picks the top and ↑ the bottom.
+function vertical(index, dir) {
+    const n = ACTIONS.length;
+    if (index < 0 || index >= n) {
+        let best = 0;
+        for (let i = 1; i < n; i++)
+            if (dir * (position(best).y - position(i).y) > 0)
+                best = i;
+        return best;
+    }
+    const here = position(index);
+    let best = index;
+    let bestGap = Infinity;
+    for (let i = 0; i < n; i++) {
+        const p = position(i);
+        const gap = dir * (p.y - here.y);
+        if (i !== index && Math.abs(p.x - here.x) < 1e-6 && gap > 0 && gap < bestGap) {
+            best = i;
+            bestGap = gap;
+        }
+    }
+    return best;
 }
 
 // The `powerHold` setting (seconds) as milliseconds, kept to 0.2-5 s; junk

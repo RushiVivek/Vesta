@@ -29,6 +29,27 @@ TestCase {
         compare(P.step(9, 1), 0);
     }
 
+    // Ring: 0 Lock top, 1 Suspend upper right, 2 Hibernate lower right,
+    // 3 Shut down bottom, 4 Reboot lower left, 5 Log out upper left.
+    function test_vertical() {
+        compare(P.vertical(1, 1), 2);
+        compare(P.vertical(2, -1), 1);
+        compare(P.vertical(5, 1), 4);
+        compare(P.vertical(4, -1), 5);
+        compare(P.vertical(0, 1), 3);
+        compare(P.vertical(3, -1), 0);
+        // Nothing further: stays.
+        compare(P.vertical(0, -1), 0);
+        compare(P.vertical(1, -1), 1);
+        compare(P.vertical(5, -1), 5);
+        compare(P.vertical(2, 1), 2);
+        compare(P.vertical(3, 1), 3);
+        compare(P.vertical(4, 1), 4);
+        // Nothing selected.
+        compare(P.vertical(-1, 1), 0);
+        compare(P.vertical(-1, -1), 3);
+    }
+
     function test_holdMs() {
         compare(P.holdMs(1), 1000);
         compare(P.holdMs(0.5), 500);

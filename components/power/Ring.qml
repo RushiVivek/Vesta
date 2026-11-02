@@ -64,12 +64,12 @@ Item {
             required property var modelData
             required property int index
             readonly property bool chosen: index === root.selected
-            readonly property real angle: -Math.PI / 2 + index * 2 * Math.PI / P.ACTIONS.length
+            readonly property var at: P.position(index)
 
             width: root.buttonSize
             height: root.buttonSize
-            x: root.width / 2 + root.radius * Math.cos(angle) - width / 2
-            y: root.height / 2 + root.radius * Math.sin(angle) - height / 2
+            x: root.width / 2 + root.radius * at.x - width / 2
+            y: root.height / 2 + root.radius * at.y - height / 2
 
             Rectangle {
                 anchors.fill: parent

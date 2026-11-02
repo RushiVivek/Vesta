@@ -18,7 +18,7 @@ The last three default to hyprshutdown, which closes apps cleanly before Hyprlan
 
 Nothing runs on a single press. Hold an option for `powerHold` seconds (default 1, Settings > Power): its outline fills, and it runs when full. Letting go early cancels.
 
-- **Keyboard**: hold its letter; or move with the arrow keys (→/↓/Tab clockwise, ←/↑/Shift+Tab back) and hold Enter or Space.
+- **Keyboard**: hold its letter; or move with the arrow keys (←/→ and Tab/Shift+Tab go round the ring; ↑/↓ go to the option straight above or below, and do nothing when there is none) and hold Enter or Space.
 - **Mouse**: hovering selects; hold the button on an option. Sliding off it cancels.
 - **Closing**: Esc, a click on the dim, or a click on another monitor.
 
