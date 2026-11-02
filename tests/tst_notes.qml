@@ -53,4 +53,13 @@ TestCase {
         compare(N.expandDir("/srv/notes", "/home/u"), "/srv/notes");
         compare(N.expandDir("  ", "/home/u"), "/home/u/.local/share/vesta/notes");
     }
+
+    function test_removeOnLeave() {
+        // Only a note known to be empty goes: one read (or just made) and
+        // left blank. One still loading, or unreadable, is never removed.
+        compare(N.removeOnLeave("", true), true);
+        compare(N.removeOnLeave("  \n ", true), true);
+        compare(N.removeOnLeave("", false), false);
+        compare(N.removeOnLeave("text", true), false);
+    }
 }

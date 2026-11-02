@@ -86,6 +86,8 @@ Item {
             height: Math.max(implicitHeight, flick.height)
             wrapMode: TextEdit.Wrap
             textFormat: TextEdit.PlainText
+            // Not typable until the note has been read from its file.
+            readOnly: !Notes.known
             color: "white"
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent

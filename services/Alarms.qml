@@ -47,8 +47,10 @@ Singleton {
     property int pomoDone: 0
     property real pomoEnd: 0
 
-    // Set while the Clock app is on screen: `now` then ticks for its numbers.
-    property bool ticking: false
+    // How many Clock screens are up (two for a moment while pinning swaps
+    // windows): while any are, `now` ticks for their numbers.
+    property int tickers: 0
+    readonly property bool ticking: tickers > 0
     property real now: Date.now()
 
     // What's ringing: [{ key, kind: "alarm" | "timer", label, snoozable }].

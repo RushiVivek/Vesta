@@ -65,3 +65,10 @@ function expandDir(setting, home, defaultDir) {
     const dir = s === "" ? (defaultDir || home + "/.local/share/vesta/notes") : s.replace(/^~(?=\/|$)/, home);
     return dir.length > 1 ? dir.replace(/\/+$/, "") : dir;
 }
+
+// Whether leaving a note removes it: only when it's known to be empty (it
+// was read, or just made, and is blank). A note still loading, or one that
+// couldn't be read, is never removed.
+function removeOnLeave(text, known) {
+    return known && String(text).trim() === "";
+}

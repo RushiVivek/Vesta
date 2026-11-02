@@ -48,7 +48,7 @@ Scope {
         // What the clock has going, for checking it from a terminal.
         function clock(): string {
             return JSON.stringify({ alarms: Alarms.alarms, ringing: Alarms.ringing, timer: Alarms.timerState,
-                timerEnd: Alarms.timerEnd, pomodoro: Alarms.pomoPhase, seenAt: Alarms.seenAt });
+                timerEnd: Alarms.timerEnd, pomodoro: Alarms.pomoPhase, seenAt: Alarms.seenAt, ticking: Alarms.ticking });
         }
         // The calendar's events, for checking it from a terminal.
         function calendar(): string {

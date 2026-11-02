@@ -36,6 +36,9 @@ Singleton {
     property string typedPath: ""
     // The text last written or read, to tell outside changes from our own.
     property string lastSaved: ""
+    // Whether the open note's text is known: read from its file, or a new
+    // note. Until then typing is ignored and it's never removed.
+    property bool known: false
 
     // The editor's text changed under it (opened, or edited elsewhere).
     signal reloaded(string text)
@@ -62,6 +65,7 @@ Singleton {
         text = "";
         lastSaved = "";
         dirty = false;
+        known = false;
         firstLoad = true;
         view.reload();
     }
@@ -74,12 +78,13 @@ Singleton {
         text = "";
         lastSaved = "";
         dirty = false;
+        known = true;
         firstLoad = false;
         reloaded("");
     }
 
     function edit(t: string) {
-        if (current === "" || t === text)
+        if (current === "" || !known || t === text)
             return;
         text = t;
         dirty = true;
@@ -103,12 +108,13 @@ Singleton {
         if (current === "")
             return;
         saveNow();
-        if (text.trim() === "")
+        if (N.removeOnLeave(text, known))
             run({ argv: ["rm", "-f", "--", current] });
         current = "";
         text = "";
         lastSaved = "";
         typedPath = "";
+        known = false;
     }
 
     function trash(path: string) {
@@ -194,6 +200,7 @@ Singleton {
             const t = text();
             if (root.firstLoad || (!root.dirty && t !== root.lastSaved)) {
                 root.firstLoad = false;
+                root.known = true;
                 root.text = t;
                 root.lastSaved = t;
                 root.reloaded(t);

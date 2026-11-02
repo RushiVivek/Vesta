@@ -139,14 +139,7 @@ Singleton {
     property real lastCheck: Date.now()
 
     function armReminder() {
-        const t = Date.now();
-        let next = t + 3600000;
-        for (const e of events) {
-            const at = I.reminderAt(e);
-            if (at > lastCheck)
-                next = Math.min(next, at);
-        }
-        reminder.interval = Math.max(200, Math.min(3600000, next - t + 50));
+        reminder.interval = I.nextCheck(events.map(e => I.reminderAt(e)), lastCheck, Date.now());
         reminder.restart();
     }
 

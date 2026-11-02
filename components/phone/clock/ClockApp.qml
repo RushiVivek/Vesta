@@ -15,8 +15,8 @@ Item {
     readonly property var tabs: [{ id: "alarms", name: "Alarms" }, { id: "timer", name: "Timer" }, { id: "stopwatch", name: "Stopwatch" }, { id: "pomodoro", name: "Pomodoro" }]
     readonly property bool editing: PhonePanel.sub.startsWith("alarm:")
 
-    Component.onCompleted: Alarms.ticking = true
-    Component.onDestruction: Alarms.ticking = false
+    Component.onCompleted: Alarms.tickers++
+    Component.onDestruction: Alarms.tickers--
 
     function handleKey(event: var): bool {
         if (editing)

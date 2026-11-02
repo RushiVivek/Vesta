@@ -125,4 +125,14 @@ TestCase {
         verify(!I.isEventPath(dir + "/a\nb.ics", dir));
         verify(!I.isEventPath(dir + "x/a.ics", dir));
     }
+
+    function test_nextCheck() {
+        // Never more than a minute away, so a suspend can't make a
+        // reminder late (QML timers stop while the machine sleeps).
+        compare(I.nextCheck([], 0, 1000), 60000);
+        compare(I.nextCheck([1000 + 3600000], 1000, 1000), 60000);
+        compare(I.nextCheck([1000 + 5000], 1000, 1000), 5050);
+        compare(I.nextCheck([500], 1000, 1000), 60000);     // already past lastCheck
+        compare(I.nextCheck([1010], 1000, 1000), 200);      // at least 200 ms
+    }
 }

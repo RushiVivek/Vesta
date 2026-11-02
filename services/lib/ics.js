@@ -279,3 +279,15 @@ function isEventPath(path, dir) {
     const name = path.slice(prefix.length);
     return name.length > 4 && name.endsWith(".ics") && !/[\/\x00-\x1f]/.test(name);
 }
+
+// How long until the reminders need looking at: the next one after
+// `lastCheck`, but never more than a minute away (timers stop while the
+// machine sleeps, so a long wait could wake up long past a reminder).
+function nextCheck(ats, lastCheck, now) {
+    let next = now + 60000;
+    for (const at of ats) {
+        if (at > lastCheck)
+            next = Math.min(next, at + 50);
+    }
+    return Math.max(200, Math.min(60000, next - now));
+}
