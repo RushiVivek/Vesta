@@ -1,6 +1,9 @@
 AppsPage 1.0 AppsPage.qml
+Graph 1.0 Graph.qml
+HardwarePage 1.0 HardwarePage.qml
 KillMenu 1.0 KillMenu.qml
 ProcessRow 1.0 ProcessRow.qml
 RowActions 1.0 RowActions.qml
+StatCard 1.0 StatCard.qml
 SysmonWindow 1.0 SysmonWindow.qml
 Tabs 1.0 Tabs.qml

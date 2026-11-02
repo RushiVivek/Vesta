@@ -116,12 +116,10 @@ PanelWindow {
                         visible: SysmonPanel.page === "apps"
                         shown: root.open && SysmonPanel.page === "apps"
                     }
-                    Text {
-                        anchors.centerIn: parent
+                    HardwarePage {
+                        anchors.fill: parent
                         visible: SysmonPanel.page === "hardware"
-                        text: "Hardware"
-                        color: Theme.subtext
-                        font.family: Theme.fontFamily
+                        shown: root.open && SysmonPanel.page === "hardware"
                     }
                 }
             }
