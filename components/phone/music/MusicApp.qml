@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.core
 import qs.services
+import "../../../services/lib/media.js" as M
 
 // The Music app: the blurred cover behind everything, a player switcher
 // when several players are open, and two tabs, Now playing and Lyrics.
@@ -16,6 +17,41 @@ Item {
     Component.onDestruction: {
         Media.positionWatchers--;
         Lyrics.wantedBy--;
+    }
+
+    // The phone passes keys it doesn't use: Space plays / pauses, ← / →
+    // seek 5 s, Shift+← / → change song, Tab switches tabs, S shuffles,
+    // R cycles repeat.
+    function handleKey(event): bool {
+        const action = M.musicKey(event.key, (event.modifiers & Qt.ShiftModifier) !== 0,
+            { space: Qt.Key_Space, left: Qt.Key_Left, right: Qt.Key_Right, tab: Qt.Key_Tab, s: Qt.Key_S, r: Qt.Key_R });
+        switch (action) {
+        case "toggle":
+            Media.togglePlaying();
+            break;
+        case "back5":
+            Media.seek(Media.position - 5);
+            break;
+        case "ahead5":
+            Media.seek(Math.min(Media.position + 5, Math.max(0, Media.length - 1)));
+            break;
+        case "previous":
+            Media.previous();
+            break;
+        case "next":
+            Media.next();
+            break;
+        case "shuffle":
+            Media.toggleShuffle();
+            break;
+        case "repeat":
+            Media.cycleLoop();
+            break;
+        case "tab":
+            PhonePanel.musicTab = PhonePanel.musicTab === "now" ? "lyrics" : "now";
+            break;
+        }
+        return action !== "";
     }
 
     Rectangle {

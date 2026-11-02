@@ -20,6 +20,19 @@ TestCase {
         compare(M.real({ dbusName: "org.mpris.MediaPlayer2.fooyin" }), true);
     }
 
+    function test_musicKey() {
+        const K = { space: 1, left: 2, right: 3, tab: 4, s: 5, r: 6 };
+        compare(M.musicKey(5, false, K), "shuffle");
+        compare(M.musicKey(6, false, K), "repeat");
+        compare(M.musicKey(1, false, K), "toggle");
+        compare(M.musicKey(2, false, K), "back5");
+        compare(M.musicKey(3, false, K), "ahead5");
+        compare(M.musicKey(2, true, K), "previous");
+        compare(M.musicKey(3, true, K), "next");
+        compare(M.musicKey(4, false, K), "tab");
+        compare(M.musicKey(9, false, K), "");
+    }
+
     function test_progress() {
         compare(M.progress(30, 120), 0.25);
         compare(M.progress(130, 120), 1);

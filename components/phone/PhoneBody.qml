@@ -113,14 +113,18 @@ Item {
             anchors.fill: parent
             focus: true
 
+            // Esc and Shift+Esc are the phone's; other keys go to the open
+            // app, if it has any (Music's media keys).
             Keys.onPressed: event => {
-                if (event.key !== Qt.Key_Escape)
-                    return;
-                if (event.modifiers & Qt.ShiftModifier)
-                    PhonePanel.hide();
-                else
-                    PhonePanel.back();
-                event.accepted = true;
+                if (event.key === Qt.Key_Escape) {
+                    if (event.modifiers & Qt.ShiftModifier)
+                        PhonePanel.hide();
+                    else
+                        PhonePanel.back();
+                    event.accepted = true;
+                } else if (appLoader.item?.handleKey) {
+                    event.accepted = appLoader.item.handleKey(event);
+                }
             }
 
             StatusBar {
@@ -132,6 +136,7 @@ Item {
             }
 
             Loader {
+                id: appLoader
                 anchors.top: statusBar.bottom
                 anchors.bottom: nav.top
                 anchors.left: parent.left

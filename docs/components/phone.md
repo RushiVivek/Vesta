@@ -71,6 +71,9 @@ wallpaper in the wallpaper picker.
   line to jump there. Plain (untimed) lyrics just scroll. A small header has
   the song and ⏮ ⏯ ⏭. Scroll the lyrics yourself and they stay where you
   put them, following the song again 4 s after you stop.
+- **Keys** (while the phone has the keyboard): Space play / pause, ← / →
+  seek 5 s, Shift+← / → previous / next song, Tab Now playing / Lyrics,
+  S shuffle, R repeat (off → playlist → track).
 - **Several players open**: a chip at the top picks one. The bar and the
   media keys follow that pick until the player closes.
 - There's no queue tab: Quickshell can't read a player's queue.

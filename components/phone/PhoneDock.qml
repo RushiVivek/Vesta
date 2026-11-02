@@ -33,14 +33,30 @@ PanelWindow {
     WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
     color: "transparent"
 
+    // Set a moment after the phone asks for the keyboard outright: a grab
+    // started in the same instant as that switch is cleared by Hyprland at
+    // once (when a click had already given the phone the keyboard, the two
+    // happened together).
+    property bool settled: false
+    Timer {
+        id: settle
+        interval: 120
+        onTriggered: root.settled = true
+    }
+
     HyprlandFocusGrab {
         windows: [root]
-        active: root.wantsKeys && root.active
+        active: root.wantsKeys && root.active && root.settled
         onCleared: PhonePanel.close()
     }
 
-    onWantsKeysChanged: if (wantsKeys)
-        body.takeFocus()
+    onWantsKeysChanged: {
+        settled = false;
+        if (wantsKeys) {
+            settle.restart();
+            body.takeFocus();
+        }
+    }
 
     // A click on the phone (on demand) gave it the keyboard: it now holds
     // it, so PhonePanel must know.

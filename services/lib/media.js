@@ -22,6 +22,26 @@ function real(player) {
     return !/\.playerctld($|\.)/.test(player.dbusName);
 }
 
+// The Music app's keys: Space plays / pauses, ← / → seek 5 s, Shift+← / →
+// change song, Tab switches Now playing / Lyrics, S shuffles, R cycles
+// repeat. `K` holds the Qt key codes ({ space, left, right, tab, s, r }).
+// "" for any other key.
+function musicKey(key, shift, K) {
+    if (key === K.space)
+        return "toggle";
+    if (key === K.left)
+        return shift ? "previous" : "back5";
+    if (key === K.right)
+        return shift ? "next" : "ahead5";
+    if (key === K.tab)
+        return "tab";
+    if (key === K.s)
+        return "shuffle";
+    if (key === K.r)
+        return "repeat";
+    return "";
+}
+
 // How far through the track, 0..1. Streams and players without a length
 // report 0 or junk, which reads as the start.
 function progress(position, length) {
