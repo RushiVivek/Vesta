@@ -1,10 +1,12 @@
 import QtQuick
 import qs.core
 import qs.services
+import "../../../services/lib/lyrics.js" as L
 
 // Lyrics, karaoke style: a slim header (cover, song, small controls), then
 // the lines with the one being sung large and bright, kept in the middle.
-// Tapping a line jumps the song there. Plain lyrics just scroll.
+// With word-by-word timing, the sung line fills in as it's sung. Tapping a
+// line jumps the song there. Plain lyrics just scroll.
 Item {
     id: root
 
@@ -106,10 +108,14 @@ Item {
             required property int index
             readonly property bool now: index === Lyrics.current
 
+            // The line being sung with word timing fills in word by word.
+            readonly property bool karaoke: now && modelData.words !== undefined
+
             width: list.width
             wrapMode: Text.Wrap
-            text: modelData.text === "" ? " " : modelData.text
-            textFormat: Text.PlainText
+            text: karaoke ? L.karaoke(modelData.words, Media.position, "#ffffff", "#8cffffff")
+                : modelData.text === "" ? " " : modelData.text
+            textFormat: karaoke ? Text.StyledText : Text.PlainText
             color: !Lyrics.timed || now ? "white" : Qt.rgba(1, 1, 1, 0.55)
             font.family: Theme.fontFamily
             font.pixelSize: now ? 20 : 16

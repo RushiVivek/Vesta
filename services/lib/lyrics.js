@@ -62,6 +62,72 @@ function isSynced(text) {
     return /^\s*\[\d+:\d{1,2}(?:[.:]\d{1,3})?\]/m.test(text);
 }
 
+// Enhanced LRC's word stamps in a line's text ("<00:01.50>cry "): the words
+// with their times, or null when the line has none. Text before the first
+// stamp starts with the line (t -1, filled in by the caller).
+function splitWords(rest) {
+    const re = /<(\d+):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+    if (!re.test(rest))
+        return null;
+    re.lastIndex = 0;
+    const words = [];
+    let t = -1, from = 0, m;
+    while ((m = re.exec(rest)) !== null) {
+        if (m.index > from)
+            words.push({ t: t, text: rest.slice(from, m.index) });
+        const frac = m[3] ? parseInt(m[3], 10) / Math.pow(10, m[3].length) : 0;
+        t = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac;
+        from = m.index + m[0].length;
+    }
+    if (from < rest.length)
+        words.push({ t: t, text: rest.slice(from) });
+    return words.filter(w => w.text.trim() !== "");
+}
+
+// How good a lyrics text is: 3 timed word by word, 2 timed by line,
+// 1 plain, 0 none. A better one found online wins over a local one.
+function rank(text) {
+    if (String(text ?? "").trim() === "")
+        return 0;
+    const r = parseLrc(text);
+    return r.words ? 3 : r.synced ? 2 : 1;
+}
+
+// The cache keeps each online answer with when it came: found lyrics stay,
+// "none" is asked again after a week (LRCLIB grows).
+var NONE_KEEP_MS = 7 * 24 * 3600 * 1000;
+
+function cacheEntry(text, now) {
+    return JSON.stringify({ text: text, at: now });
+}
+
+// The cached lyrics, "" for a recent "none", null when there's nothing
+// usable (missing, junk, or a "none" too old or without a date).
+function cacheText(json, now) {
+    let o = null;
+    try {
+        o = JSON.parse(json);
+    } catch (e) {
+        return null;
+    }
+    if (!o || typeof o.text !== "string")
+        return null;
+    if (o.text !== "")
+        return o.text;
+    return typeof o.at === "number" && now - o.at < NONE_KEEP_MS ? "" : null;
+}
+
+// The line being sung, word by word: what's been sung in `sung`, the rest
+// in `rest` (StyledText, the words escaped).
+function karaoke(words, seconds, sung, rest) {
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let done = "", todo = "";
+    for (const w of words)
+        (w.t <= seconds ? (done += w.text) : (todo += w.text));
+    return (done !== "" ? '<font color="' + sung + '">' + esc(done) + "</font>" : "")
+        + (todo !== "" ? '<font color="' + rest + '">' + esc(todo) + "</font>" : "");
+}
+
 // LRC (or plain) text into { synced, lines: [{ t, text }] }, sorted by time.
 // t is in seconds, -1 for plain lyrics. [offset:+ms] moves every line
 // earlier by that much (the LRC convention); other [key:value] headers are
@@ -73,7 +139,7 @@ function parseLrc(text) {
             rows.pop();
         while (rows.length > 0 && rows[0].trim() === "")
             rows.shift();
-        return { synced: false, lines: rows.map(r => ({ t: -1, text: r.trim() })) };
+        return { synced: false, words: false, lines: rows.map(r => ({ t: -1, text: r.trim() })) };
     }
     let offset = 0;
     const lines = [];
@@ -92,13 +158,21 @@ function parseLrc(text) {
             times.push(parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac);
             rest = rest.slice(m[0].length);
         }
-        for (const t of times)
-            lines.push({ t: t, text: rest.trim() });
+        const words = splitWords(rest);
+        for (const t of times) {
+            const line = { t: t, text: words ? words.map(w => w.text).join("").trim() : rest.trim() };
+            if (words)
+                line.words = words.map(w => ({ t: w.t < 0 ? t : w.t, text: w.text }));
+            lines.push(line);
+        }
     }
-    for (const l of lines)
+    for (const l of lines) {
         l.t = Math.max(0, l.t - offset);
+        for (const w of l.words ?? [])
+            w.t = Math.max(0, w.t - offset);
+    }
     lines.sort((a, b) => a.t - b.t);
-    return { synced: true, lines: lines };
+    return { synced: true, words: lines.some(l => l.words), lines: lines };
 }
 
 // Whether synced lyrics can follow the song: a player that doesn't report

@@ -70,8 +70,14 @@ Where lyrics come from, first that has them wins:
    the file is (`xesam:url`), which local players do.
 2. A `.lrc` file beside the song with the same name.
 3. lrclib.net, by artist, title, album and length; answers are cached in
-   `~/.cache/vesta/lyrics/`. Turn this off in Settings → Phone → **Fetch
-   lyrics online** (it sends the artist and title to lrclib.net).
+   `~/.cache/vesta/lyrics/` (a "no lyrics" answer is asked again after a
+   week). Turn this off in Settings → Phone → **Fetch lyrics online** (it
+   sends the artist and title to lrclib.net).
+
+Word-by-word timing (enhanced LRC, `<00:12.34>word`) beats line timing,
+which beats plain text: if the song's own lyrics aren't timed word by word,
+lrclib.net is still asked, and its answer wins only if it's better. With
+word timing, the line being sung fills in as it's sung.
 
 ### Phone (KDE Connect)
 

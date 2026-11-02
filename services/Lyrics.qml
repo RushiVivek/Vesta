@@ -7,10 +7,13 @@ import qs.core
 import "lib/lyrics.js" as L
 
 // The lyrics of the song Media shows. Looked up only while something shows
-// them (`wanted`), in order: the song file's own tags, a .lrc file beside
-// it, the cache of earlier online answers, then lrclib.net (unless the
-// Fetch lyrics online setting is off). One step runs at a time; an answer
-// for a song that's no longer playing is dropped.
+// them (`wantedBy` > 0), in order: the song file's own tags, a .lrc file
+// beside it, the cache of earlier online answers, then lrclib.net (unless
+// the Fetch lyrics online setting is off). Word-by-word timing beats
+// line timing, which beats plain text: local lyrics without word timing are
+// still checked against the online ones, and the better wins (the local
+// ones on a tie). One step runs at a time; an answer for a song that's no
+// longer playing is dropped.
 Singleton {
     id: root
 
@@ -30,7 +33,7 @@ Singleton {
     readonly property string key: L.trackKey(Media.artist, Media.title, Media.album)
     readonly property string cacheFile: Paths.cacheDir + "/lyrics/" + Qt.md5(key) + ".json"
 
-    // The lookup in progress: { key, step, path, cache }.
+    // The lookup in progress: { key, step, path, cache, best }.
     property var job: null
     // The song the shown lyrics belong to.
     property string shownKey: ""
@@ -56,7 +59,7 @@ Singleton {
 
     function start() {
         const path = L.fileFromUrl(Media.url);
-        job = { key: key, path: path, cache: cacheFile, step: "" };
+        job = { key: key, path: path, cache: cacheFile, step: "", best: "" };
         if (path !== "")
             // "file:" keeps ffprobe to the file protocol whatever the name says.
             run("tags", ["ffprobe", "-v", "quiet", "-show_entries", "format_tags", "-of", "json", "-i", "file:" + path]);
@@ -80,7 +83,13 @@ Singleton {
 
     function saveCache(file: string, text: string) {
         Quickshell.execDetached(["sh", "-c", 'mkdir -p -- "$(dirname -- "$1")" && printf %s "$2" > "$1"',
-            "sh", file, JSON.stringify({ text: text })]);
+            "sh", file, L.cacheEntry(text, Date.now())]);
+    }
+
+    // Keeps the better of what the lookup has and `text`.
+    function consider(text: string) {
+        if (L.rank(text) > L.rank(job.best))
+            job.best = text;
     }
 
     function stepDone(code: int, outText: string) {
@@ -93,37 +102,38 @@ Singleton {
         }
         const text = code === 0 ? outText : "";
         if (j.step === "tags") {
-            const t = L.fromTags(text);
-            if (t !== "")
-                return finish(t, j);
+            consider(L.fromTags(text));
+            if (L.rank(j.best) === 3)
+                return finish(j);
             run("lrc", ["cat", "--", L.lrcPathFor(j.path)]);
         } else if (j.step === "lrc") {
-            if (text.trim() !== "")
-                return finish(text, j);
+            consider(text);
+            if (L.rank(j.best) === 3)
+                return finish(j);
             run("cache", ["cat", "--", j.cache]);
         } else if (j.step === "cache") {
-            let cached = null;
-            try {
-                cached = JSON.parse(text);
-            } catch (e) {}
-            if (cached && typeof cached.text === "string")
-                return finish(cached.text, j);
+            const cached = L.cacheText(text, Date.now());
+            if (cached !== null) {
+                consider(cached);
+                return finish(j);
+            }
             const url = L.lrclibUrl(Media.artist, Media.title, Media.album, Media.length);
             if (!Settings.lyricsOnline || url === "")
-                return finish("", j);
+                return finish(j);
             run("online", ["curl", "-sS", "--proto", "=https", "--max-time", "10", "-A", "Vesta shell",
                 "-w", "\n%{http_code}", "--url", url]);
         } else if (j.step === "online") {
             const r = L.lrclibReply(text);
             if (r.remember)
                 saveCache(j.cache, r.text);
-            finish(r.text, j);
+            consider(r.text);
+            finish(j);
         }
     }
 
-    function finish(text: string, j: var) {
+    function finish(j: var) {
         job = null;
-        show(text, j.key);
+        show(j.best, j.key);
     }
 
     Process {
