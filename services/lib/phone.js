@@ -7,9 +7,11 @@
 //   hidden   pinned but put away until the next SUPER+A
 //   focused  the docked phone holds the keyboard
 //   app      what it shows: "home" or an app
+//   sub      a screen inside the app ("" = its main one), e.g. a note
+//            being edited; Esc and back leave it first
 // Every function returns a new state and leaves the old one alone.
 
-var APPS = ["home", "music", "kdeconnect"];
+var APPS = ["home", "music", "kdeconnect", "clock", "calendar", "weather", "notes"];
 
 function appOf(name) {
     return APPS.indexOf(name) !== -1 ? name : "home";
@@ -27,15 +29,15 @@ function toggle(s) {
             return with_(s, { hidden: false, focused: true });
         return with_(s, { focused: false });
     }
-    return s.centre ? with_(s, { centre: false, app: "home" }) : with_(s, { centre: true, app: "home" });
+    return with_(s, { centre: !s.centre, app: "home", sub: "" });
 }
 
 // Opened into an app (IPC, the bar, a key). Docked, it shows the app and
 // takes the keyboard.
 function open(s, app) {
     if (s.pinned)
-        return with_(s, { hidden: false, focused: true, app: appOf(app) });
-    return with_(s, { centre: true, app: appOf(app) });
+        return with_(s, { hidden: false, focused: true, app: appOf(app), sub: "" });
+    return with_(s, { centre: true, app: appOf(app), sub: "" });
 }
 
 // Put away from outside (a click elsewhere, another panel opening). A docked
@@ -43,12 +45,19 @@ function open(s, app) {
 function close(s) {
     if (s.pinned)
         return with_(s, { focused: false });
-    return with_(s, { centre: false, app: "home" });
+    return with_(s, { centre: false, app: "home", sub: "" });
 }
 
-// Esc: back to the home screen first; then let go of the keyboard (docked)
+// Moving between the home screen and apps inside the phone.
+function goTo(s, app) {
+    return with_(s, { app: appOf(app), sub: "" });
+}
+
+// Esc: out of a screen inside the app first, then back to the home screen; then let go of the keyboard (docked)
 // or close (in the middle).
 function esc(s) {
+    if (s.sub !== "")
+        return with_(s, { sub: "" });
     if (s.app !== "home")
         return with_(s, { app: "home" });
     return close(s);

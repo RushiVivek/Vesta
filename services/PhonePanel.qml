@@ -28,6 +28,11 @@ Singleton {
     property bool hidden: false
     property bool focused: false
     property string app: "home"
+    // A screen inside the app ("" = its main one): Esc and back leave it
+    // first. Kept here so pinning (which swaps windows) keeps it.
+    property string sub: ""
+    // The Clock app's tab, kept while the shell runs.
+    property string clockTab: "alarms"
     // The monitor the docked phone sits on (its name when pinned).
     property string monitor: ""
     // The Music app's tab ("now" or "lyrics"), kept while the shell runs.
@@ -53,7 +58,7 @@ Singleton {
     property string prev: ""
 
     function state(): var {
-        return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app };
+        return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app, sub: sub };
     }
 
     function apply(next: var, action: string) {
@@ -79,6 +84,7 @@ Singleton {
         hidden = next.hidden;
         focused = next.focused;
         app = next.app;
+        sub = next.sub;
 
         if (lettingGo) {
             const back = P.handsBack(action) ? P.handBack(prev, Windows.list.map(w => w.address)) : "";
@@ -133,7 +139,14 @@ Singleton {
 
     // Moving between the home screen and apps inside the phone.
     function goTo(name: string) {
-        app = P.appOf(name);
+        const next = P.goTo(state(), name);
+        app = next.app;
+        sub = next.sub;
+    }
+
+    // Opens a screen inside the current app (a note, the event form).
+    function enter(name: string) {
+        sub = name;
     }
 
     property Timer settle: Timer {

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.core
 import qs.services
+import "../common"
 import "../../../services/lib/media.js" as M
 
 // The Music app: the blurred cover behind everything, a player switcher
@@ -111,39 +112,13 @@ Item {
         }
     }
 
-    Row {
+    Tabs {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 8
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 8
         visible: Media.player !== null
-
-        Repeater {
-            model: [{ id: "now", name: "Now playing" }, { id: "lyrics", name: "Lyrics" }]
-
-            Rectangle {
-                required property var modelData
-                readonly property bool on: PhonePanel.musicTab === modelData.id
-                width: label.implicitWidth + 28
-                height: 32
-                radius: 16
-                color: on ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
-
-                Text {
-                    id: label
-                    anchors.centerIn: parent
-                    text: parent.modelData.name
-                    color: parent.on ? "white" : Qt.rgba(1, 1, 1, 0.65)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: parent.on ? Font.DemiBold : Font.Normal
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: PhonePanel.musicTab = parent.modelData.id
-                }
-            }
-        }
+        model: [{ id: "now", name: "Now playing" }, { id: "lyrics", name: "Lyrics" }]
+        current: PhonePanel.musicTab
+        onPicked: id => PhonePanel.musicTab = id
     }
 }

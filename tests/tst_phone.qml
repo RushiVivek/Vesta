@@ -6,7 +6,7 @@ TestCase {
     name: "Phone"
 
     function s(o) {
-        return Object.assign({ centre: false, pinned: false, hidden: false, focused: false, app: "home" }, o);
+        return Object.assign({ centre: false, pinned: false, hidden: false, focused: false, app: "home", sub: "" }, o);
     }
 
     function test_appOf() {
@@ -14,6 +14,22 @@ TestCase {
         compare(P.appOf("kdeconnect"), "kdeconnect");
         compare(P.appOf("nope"), "home");
         compare(P.appOf(""), "home");
+    }
+
+    function test_newApps() {
+        for (const a of ["clock", "calendar", "weather", "notes"])
+            compare(P.appOf(a), a);
+    }
+
+    function test_subBack() {
+        const n = s({ centre: true, app: "notes", sub: "edit" });
+        const a = P.esc(n);
+        compare(a, s({ centre: true, app: "notes" }));
+        compare(P.esc(a), s({ centre: true }));
+        compare(P.open(n, "clock").sub, "");
+        compare(P.close(n).sub, "");
+        compare(P.toggle(n).sub, "");
+        compare(P.goTo(n, "calendar"), s({ centre: true, app: "calendar" }));
     }
 
     function test_toggleUnpinned() {
