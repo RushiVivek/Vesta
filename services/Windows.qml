@@ -121,7 +121,9 @@ Singleton {
         }
         const from = root.list.find(w => w.address === address)?.workspace ?? 0;
         lines.push("hl.dispatch(" + root.moveLua(address, plan.target) + ")");
-        if (plan.focus > 0)
+        // Only if something stays there: the workspace showing held just
+        // this window, and following its number would land on nothing.
+        if (plan.focus > 0 && root.list.some(w => w.workspace === plan.focus - 1 && w.address !== address))
             lines.push('hl.dispatch(hl.dsp.focus({ workspace = ' + plan.focus + ' }))');
         Hypr.evalLua(lines.join("\n"));
         root.recaptureLater(touched.concat([from]));

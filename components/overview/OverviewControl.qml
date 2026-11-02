@@ -75,6 +75,7 @@ QtObject {
         }
         afterClose = null;
         startId = activeId > 0 && ids.indexOf(activeId) >= 0 ? activeId : (ids[0] ?? 0);
+        startWindow = Windows.active;
         following = "";
         hoverFrom = null;
         select(startId);
@@ -149,9 +150,15 @@ QtObject {
         closeThen(() => Windows.focus(address));
     }
 
+    // The window focused when it opened. On close Hyprland gives the
+    // keyboard back to it and follows it to its workspace: if it was moved
+    // meanwhile, Esc goes back to the workspace you were on instead.
+    property string startWindow: ""
+
     function cancel() {
         landingId = startId;
-        closeThen(null);
+        const w = Windows.list.find(w => w.address === startWindow);
+        closeThen(w && w.workspace !== startId ? () => Windows.goTo(root.startId) : null);
     }
 
     // The most recently used window of a workspace on this monitor, "" if
@@ -198,16 +205,15 @@ QtObject {
             console.log("overview: no workspace inserted at " + k + ": " + plan.reason);
             return;
         }
+        // Esc goes back to the workspace that was showing, under its new
+        // number if it got one (if this window was all it held, it's k now).
+        const renumbered = id => !plan.moves.some(m => m.from === id) ? id : Windows.list.some(w => w.workspace === id && w.address !== address) ? id + 1 : k;
+        startId = renumbered(startId);
+        landingId = renumbered(landingId);
         if (dragged)
             Windows.insert(plan, address);
         else
             beforeMove(address, () => Windows.insert(plan, address));
-        // Esc goes back to the workspace that was showing, under its new
-        // number if it got one.
-        if (plan.moves.some(m => m.from === startId))
-            startId = startId + 1;
-        if (plan.moves.some(m => m.from === landingId))
-            landingId = landingId + 1;
         following = address;
         followTimer.restart();
         selectedId = k;
