@@ -23,13 +23,22 @@ Singleton {
         file.setText(JSON.stringify(next, null, 4) + "\n");
     }
 
+    // A file that isn't valid JSON keeps what was loaded (a hand edit
+    // mid-way); found that way at startup, it's copied to .bad first, since
+    // the next launch rewrites the file.
     function load() {
-        try {
-            record = L.normalizeHistory(JSON.parse(file.text()));
-        } catch (e) {
-            record = ({});
+        const text = file.text();
+        const next = L.parseHistory(text, record);
+        if (next === record && text.trim() !== "") {
+            console.warn("launcher: launcher-history.json isn't valid JSON; keeping what was loaded");
+            if (!loaded)
+                Quickshell.execDetached(["cp", file.path, file.path + ".bad"]);
         }
+        record = next;
+        loaded = true;
     }
+
+    property bool loaded: false
 
     // Read before anything can be recorded, so a write never drops entries
     // that weren't loaded yet. Missing (first run) is expected.

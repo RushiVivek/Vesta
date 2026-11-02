@@ -27,7 +27,12 @@ Singleton {
     }
 
     function close() {
+        if (root.view !== "")
+            closedAt = Date.now();
         root.view = "";
         root.monitor = "";
     }
+
+    // When it last closed (the launcher waits for it to finish going).
+    property real closedAt: 0
 }

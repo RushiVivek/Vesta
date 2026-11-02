@@ -86,7 +86,9 @@ TestCase {
     }
 
     function test_shellInTerminal() {
-        compare(L.shellInTerminal("echo 'a'; ls"), ["sh", "-c", "echo 'a'; ls; exec \"${SHELL:-sh}\""]);
+        compare(L.shellInTerminal("echo 'a'; ls"), ["sh", "-c", "echo 'a'; ls\nexec \"${SHELL:-sh}\""]);
+        // A trailing & or a # comment can't swallow the shell that keeps it open.
+        compare(L.shellInTerminal("firefox &")[2], "firefox &\nexec \"${SHELL:-sh}\"");
     }
 
     function test_panelToggle() {
@@ -98,9 +100,34 @@ TestCase {
     // Another Vesta panel still on screen takes the keyboard with it when it
     // goes, so the launcher waits for it.
     function test_mustWait() {
-        verify(L.mustWait(true, 0, 10000));
-        verify(L.mustWait(false, 9800, 10000));   // closed 0.2 s ago: still fading
-        verify(!L.mustWait(false, 9000, 10000));
-        verify(!L.mustWait(false, 0, 10000));
+        verify(L.mustWait(true, 0, 10000, 320));
+        verify(L.mustWait(false, 9800, 10000, 320));   // closed 0.2 s ago: still fading
+        verify(!L.mustWait(false, 9000, 10000, 320));
+        verify(!L.mustWait(false, 0, 10000, 320));
+        verify(L.mustWait(false, 9500, 10000, 600));    // slower fade: still waiting
+    }
+
+    // The overview fades out over 280 ms / motion speed, the other panels 300 ms.
+    function test_settleMs() {
+        compare(L.settleMs(1), 320);
+        compare(L.settleMs(2), 320);
+        compare(L.settleMs(0.5), 580);
+        compare(L.settleMs(0.1), 580);      // speed is kept to 0.5-2
+        compare(L.settleMs(undefined), 320);
+    }
+
+    // A hand edit that breaks the JSON keeps what was loaded; it never wipes it.
+    function test_parseHistory() {
+        const prev = { "app:a": 5 };
+        compare(L.parseHistory('{"app:b": 7, "app:c": "x"}', prev), { "app:b": 7 });
+        compare(L.parseHistory('{"app:b": 7,', prev), prev);
+        compare(L.parseHistory("", prev), {});           // file removed or emptied on purpose
+        compare(L.parseHistory("[1]", prev), {});
+    }
+
+    // Each argument reaches the test hook as its own word, never re-read by a shell.
+    function test_hookArgv() {
+        compare(L.hookArgv("echo >> /tmp/l", ["kitty", "-e", "sh", "-c", "x; touch /tmp/pwned"]),
+            ["sh", "-c", "echo >> /tmp/l \"$@\"", "vesta-launch", "kitty", "-e", "sh", "-c", "x; touch /tmp/pwned"]);
     }
 }

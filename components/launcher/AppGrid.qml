@@ -19,8 +19,11 @@ Item {
         ? L.gridOrder(appList.apps, LaunchHistory.record)
         : L.rank(appList.apps, query, LaunchHistory.record)
 
+    // Every opening starts at the most recent app, scrolled to the top.
     function focusInput() {
         menu.entry = null;
+        grid.currentIndex = 0;
+        grid.positionViewAtBeginning();
         input.forceActiveFocus();
     }
 
@@ -199,10 +202,11 @@ Item {
                                     menu.entry = null;
                                     return;
                                 }
+                                // Entry first: the menu's height comes from its actions.
+                                menu.entry = entry;
                                 const p = cell.mapToItem(menu.parent, mouseEvent.x, mouseEvent.y);
                                 menu.x = Math.min(p.x, menu.parent.width - menu.width - 8);
                                 menu.y = Math.min(p.y, menu.parent.height - menu.height - 8);
-                                menu.entry = entry;
                             } else {
                                 menu.entry = null;
                                 root.launch(cell.index);

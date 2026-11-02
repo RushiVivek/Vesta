@@ -64,6 +64,19 @@ function gridOrder(apps, history) {
     return apps.slice().sort((a, b) => lastUse(history, b.id) - lastUse(history, a.id) || byName(a, b));
 }
 
+// The record from the file's text. Unreadable JSON (a hand edit mid-way, a
+// typo) keeps `previous`, so one slip never wipes the history; an empty
+// file is a deliberate reset.
+function parseHistory(text, previous) {
+    if (String(text ?? "").trim() === "")
+        return {};
+    try {
+        return normalizeHistory(JSON.parse(text));
+    } catch (e) {
+        return previous;
+    }
+}
+
 // The record as read from disk: only ids with a positive number are kept;
 // anything that isn't an object counts as empty.
 function normalizeHistory(raw) {
@@ -97,16 +110,21 @@ function nextView(current, asked) {
     return current === asked ? "" : asked;
 }
 
-// How long a Vesta window takes to go once closed (Linger's 300 ms, plus a
-// margin). A layer surface that goes while the launcher holds the keyboard
-// makes Hyprland hand the keyboard back to the window underneath, so the
-// launcher shows only once such a panel is gone.
-var SETTLE_MS = 320;
+// How long to wait for a Vesta panel to go once closed. A layer surface
+// that held the keyboard and goes while the launcher holds it makes Hyprland
+// hand the keyboard to the window underneath, so the launcher shows only
+// once such a panel is gone. Panels linger 300 ms; the overview 280 ms /
+// motion speed (0.5-2); plus a margin.
+function settleMs(speed) {
+    const s = Number(speed);
+    const k = isFinite(s) ? Math.max(0.5, Math.min(2, s)) : 1;
+    return Math.max(300, Math.ceil(280 / k)) + 20;
+}
 
 // Whether to wait before showing: another panel is open, or closed so
 // recently that it's still fading out.
-function mustWait(anyOpen, lastClosedAt, now) {
-    return anyOpen || now - lastClosedAt < SETTLE_MS;
+function mustWait(anyOpen, lastClosedAt, now, settle) {
+    return anyOpen || now - lastClosedAt < settle;
 }
 
 // The two rows always at the end once something is typed.
@@ -128,6 +146,14 @@ function terminalArgv(terminal, argv) {
 
 // Typed text run as a shell command; the terminal then stays at a shell so
 // its output can be read. The text stays one argument, never re-quoted.
+// A newline, not ";", before the exec, so a trailing "&" or a "#" comment
+// in the text can't break or swallow it.
 function shellInTerminal(text) {
-    return ["sh", "-c", text + "; exec \"${SHELL:-sh}\""];
+    return ["sh", "-c", text + "\nexec \"${SHELL:-sh}\""];
+}
+
+// The VESTA_LAUNCH_COMMAND test hook with the command line appended, each
+// argument passed as its own word ("$@"), so nothing in it is run by a shell.
+function hookArgv(hook, argv) {
+    return ["sh", "-c", hook + " \"$@\"", "vesta-launch"].concat(argv);
 }

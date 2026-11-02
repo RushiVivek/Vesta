@@ -10,8 +10,8 @@ import "lib/launcher.js" as L
 // detached, so restarting the shell doesn't take them down.
 //
 // Test hook, so no test starts anything real:
-//   VESTA_LAUNCH_COMMAND  runs (through sh -c) with the command line appended
-//                         instead of every launch
+//   VESTA_LAUNCH_COMMAND  runs (through sh -c) instead of every launch, with
+//                         the command line as its arguments ("$@")
 Singleton {
     id: root
 
@@ -30,7 +30,7 @@ Singleton {
 
     function run(argv, workingDirectory) {
         if (testLaunch !== "")
-            Quickshell.execDetached(["sh", "-c", testLaunch + " " + argv.join(" ")]);
+            Quickshell.execDetached(L.hookArgv(testLaunch, argv));
         else
             Quickshell.execDetached({ command: argv, workingDirectory: workingDirectory ?? "" });
     }

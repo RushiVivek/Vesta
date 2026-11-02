@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.core
 import "lib/launcher.js" as L
 
 // Which launcher form is open ("" closed, "spotlight", "grid") and the text
@@ -57,27 +58,40 @@ Singleton {
         after.restart();
     }
 
-    // Closes every other Vesta panel; true if one was (or still is) on screen.
+    // How long a closed panel takes to go (the overview is slower at low
+    // motion speeds).
+    readonly property int settleMs: L.settleMs(Settings.motionSpeed)
+
+    // Closes every other Vesta panel that takes the keyboard; true if one
+    // was (or still is) on screen. Popups and the OSD never hold the
+    // keyboard, so they don't matter. Notifs is only read when notifications
+    // are installed: reading it starts the notification server.
     function closeOthers(): bool {
-        const panels = [SettingsPanel, PowerPanel, QuickSettings, WallpaperPanel];
-        const anyOpen = panels.some(p => p.open) || OverviewPanel.view !== "";
-        const lastClosed = Math.max(...panels.map(p => p.closedAt));
-        for (const p of panels)
-            p.close();
+        const hasNotifs = Registry.components.indexOf("notifications") !== -1;
+        const anyOpen = SettingsPanel.open || PowerPanel.open || QuickSettings.open || WallpaperPanel.open
+            || OverviewPanel.view !== "" || (hasNotifs && Notifs.historyOpen);
+        const lastClosed = Math.max(SettingsPanel.closedAt, PowerPanel.closedAt, QuickSettings.closedAt,
+            WallpaperPanel.closedAt, OverviewPanel.closedAt, hasNotifs ? Notifs.closedAt : 0);
+        SettingsPanel.close();
+        PowerPanel.close();
+        QuickSettings.close();
+        WallpaperPanel.close();
         OverviewPanel.close();
-        return L.mustWait(anyOpen, lastClosed, Date.now());
+        if (hasNotifs)
+            Notifs.closeHistory();
+        return L.mustWait(anyOpen, lastClosed, Date.now(), settleMs);
     }
 
     property real closedAt: 0
     property var pending: null
 
     property Timer settle: Timer {
-        interval: L.SETTLE_MS
+        interval: root.settleMs
         onTriggered: root.waiting = false
     }
 
     property Timer after: Timer {
-        interval: L.SETTLE_MS
+        interval: root.settleMs
         onTriggered: {
             const act = root.pending;
             root.pending = null;
