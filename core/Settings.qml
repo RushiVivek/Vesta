@@ -68,6 +68,8 @@ Singleton {
     property alias weatherLat: adapter.weatherLat
     property alias weatherLon: adapter.weatherLon
     property alias weatherUnits: adapter.weatherUnits
+    // The Notes app's folder ("" = ~/.local/share/vesta/notes).
+    property alias notesFolder: adapter.notesFolder
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
@@ -185,6 +187,7 @@ Singleton {
             property real weatherLat: 0
             property real weatherLon: 0
             property string weatherUnits: "c"
+            property string notesFolder: ""
         }
     }
 }

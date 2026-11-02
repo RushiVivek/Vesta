@@ -4,7 +4,8 @@ import qs.services
 
 // The phone: its own wallpaper (empty = the desktop's; the wallpaper picker
 // sets it with Shift+Enter too), whether Music may look lyrics up online, and
-// how often an alarm may snooze, and the city for the weather.
+// how often an alarm may snooze, the city for the weather, and where notes
+// are kept.
 Page {
     title: "Phone"
 
@@ -94,5 +95,15 @@ Page {
         color: Theme.subtext
         font.family: Theme.fontFamily
         font.pixelSize: 12
+    }
+
+    Section {
+        title: "Notes"
+    }
+    TextRow {
+        label: "Notes folder"
+        text: Settings.notesFolder
+        placeholder: "~/.local/share/vesta/notes"
+        onCommitted: t => Settings.notesFolder = t.trim()
     }
 }
