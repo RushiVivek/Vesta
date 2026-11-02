@@ -49,11 +49,28 @@ function kindRank(row) {
     return i === -1 ? KIND_ORDER.length : i;
 }
 
-// The rows matching `query`, best match first; equal matches by last use,
-// then by kind (KIND_ORDER), then A-Z. Nothing for a blank query.
+// The most a used row's place in the record adds to its match score: the
+// most recent gets this (enough to beat an unused row whose name starts
+// with the text), the next ones less in proportion to their place.
+var RECENCY_WEIGHT = 250;
+
+// { id: bonus } for every id in the record: the most recent RECENCY_WEIGHT,
+// then down in equal steps to RECENCY_WEIGHT / n for the least recent.
+function recencyBonus(history) {
+    const ids = Object.keys(history ?? {}).sort((a, b) => history[b] - history[a]);
+    const out = {};
+    ids.forEach((id, i) => out[id] = RECENCY_WEIGHT * (ids.length - i) / ids.length);
+    return out;
+}
+
+// The rows matching `query`, best first: match score plus the recency
+// bonus; equal ones by last use, then by kind (KIND_ORDER), then A-Z.
+// Nothing for a blank query.
 function rank(rows, query, history) {
-    return rows.map(row => ({ row: row, score: matchScore(query, row.name, row.extra) }))
-        .filter(x => x.score > 0)
+    const bonus = recencyBonus(history);
+    return rows.map(row => ({ row: row, match: matchScore(query, row.name, row.extra) }))
+        .filter(x => x.match > 0)
+        .map(x => ({ row: x.row, score: x.match + (bonus[x.row.id] ?? 0) }))
         .sort((a, b) => b.score - a.score || lastUse(history, b.row.id) - lastUse(history, a.row.id)
             || kindRank(a.row) - kindRank(b.row) || byName(a.row, b.row))
         .map(x => x.row);

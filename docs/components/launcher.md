@@ -18,7 +18,7 @@ A search bar a quarter of the way down the screen. Nothing shows until you type;
 
 Up to 8 matches, then the two fixed rows. ↑/↓ pick, Enter or a click runs, Esc or a click outside closes, Tab switches to the grid.
 
-**Ranking:** how well the text matches (name starts with it, a word of the name does, the name contains it, the generic name or keywords have it, its letters appear in order), then the more recently used, then App, Toggle, Vesta, Settings, Action, then A-Z.
+**Ranking:** how well the text matches (name starts with it 400, a word of the name does 300, the name contains it 200, the generic name or keywords have it 100, its letters appear in order 50) plus a bonus for rows in the "last used" record, in proportion to their place: the most recent +250, then down in equal steps to 250 / n for the least recent of n, unused rows nothing. So a recent app can beat an unused one that matches better. Ties: the more recently used, then App, Toggle, Vesta, Settings, Action, then A-Z.
 
 ## Grid
 

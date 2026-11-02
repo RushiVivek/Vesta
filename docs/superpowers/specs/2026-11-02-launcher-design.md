@@ -65,9 +65,11 @@ own like every component.
      be read (Claude's call: `sh -c '<text>; exec $SHELL'`).
 - Each row: icon, name, and a small kind label on the right (App, Action,
   Vesta, Toggle, Settings, Web), as in the chosen mockup.
-- Ranking (Claude's call): rows are ranked by how well they match the typed
-  text (name, and for apps also generic name and keywords); among equally good
-  matches, the more recently used comes first. The two fixed rows always
+- Ranking: rows are ranked by how well they match the typed text (name, and
+  for apps also generic name and keywords) plus a bonus for recently used
+  rows in proportion to their place in the record (user-decided after trying
+  it, 2026-11-02: recency should weigh more than a tie-break); among equal
+  scores, the more recently used comes first. The two fixed rows always
   come last: web search, then run in terminal.
 - Keys: ↑/↓ move, Enter runs the selected row, Esc closes. Running anything
   closes the launcher.

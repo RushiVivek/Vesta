@@ -38,6 +38,25 @@ TestCase {
         compare(L.rank(rows.slice(0, 2), "night", {}).map(r => r.kind), ["Toggle", "Settings"]);
     }
 
+    // Used rows get a bonus in proportion to their place in the record:
+    // the most recent 250, the least recent 250 / n, unused nothing.
+    function test_recencyBonus() {
+        const b = L.recencyBonus({ "app:a": 30, "app:b": 20, "app:c": 10 });
+        compare(b["app:a"], 250);
+        compare(Math.round(b["app:b"]), 167);
+        compare(Math.round(b["app:c"]), 83);
+        compare(b["app:none"], undefined);
+        compare(L.recencyBonus({}), {});
+    }
+
+    function test_rankRecencyOutweighsMatch() {
+        const rows = [{ id: "app:p", name: "Print Settings" }, { id: "app:z", name: "Zen Private" }];
+        // Unused: the name that starts with "pri" wins.
+        compare(L.rank(rows, "pri", {}).map(r => r.id), ["app:p", "app:z"]);
+        // The most recent app beats it with a weaker (word-start) match.
+        compare(L.rank(rows, "pri", { "app:z": 1 }).map(r => r.id), ["app:z", "app:p"]);
+    }
+
     function test_rankSkipsUnknown() {
         compare(L.rank([{ id: "app:a", name: "Zen" }], "z", { "app:gone": 99 }).length, 1);
     }
