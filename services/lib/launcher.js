@@ -80,6 +80,12 @@ function searchUrl(text) {
     return "https://www.google.com/search?q=" + encodeURIComponent(text);
 }
 
+// Which form is open after the key for `asked` is pressed while `current`
+// is ("" = closed): the same key closes it, the other one switches.
+function nextView(current, asked) {
+    return current === asked ? "" : asked;
+}
+
 // The two rows always at the end once something is typed.
 function fixedRows(text) {
     const t = String(text ?? "").trim();

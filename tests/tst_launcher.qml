@@ -74,4 +74,10 @@ TestCase {
     function test_shellInTerminal() {
         compare(L.shellInTerminal("echo 'a'; ls"), ["sh", "-c", "echo 'a'; ls; exec \"${SHELL:-sh}\""]);
     }
+
+    function test_panelToggle() {
+        compare(L.nextView("", "grid"), "grid");
+        compare(L.nextView("grid", "grid"), "");
+        compare(L.nextView("spotlight", "grid"), "grid");
+    }
 }
