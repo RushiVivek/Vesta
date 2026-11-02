@@ -40,7 +40,7 @@ check "foreign dest untouched"   test -f "$dest/core/mine"
 ./install.sh --dest "$dest" --no-deps --force >/dev/null 2>&1
 check "--force installs anyway"  test -f "$dest/installed.json"
 
-for c in overview hotcorners power launcher; do
+for c in overview hotcorners power launcher sysmon; do
     dest="$(mktemp -d)"
     ./install.sh --components "$c" --dest "$dest" --no-deps >/dev/null
     check "$c installed"         test -d "$dest/components/$c"

@@ -1,0 +1,117 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import qs.core
+import qs.services
+
+// The system monitor: a rounded panel in the middle of the focused monitor,
+// over a dimmed desktop, with the Apps and Hardware pages. Tab / Shift+Tab
+// switch page; Esc closes (the Apps page uses it first to clear its search);
+// a click on the dim, or on another monitor, closes.
+PanelWindow {
+    id: root
+
+    readonly property bool open: SysmonPanel.showing
+
+    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    visible: linger.active
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "vesta-sysmon"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    color: "transparent"
+
+    Linger {
+        id: linger
+        when: root.open
+    }
+
+    HyprlandFocusGrab {
+        windows: [root]
+        active: root.open
+        onCleared: SysmonPanel.close()
+    }
+
+    onOpenChanged: if (open)
+        keys.forceActiveFocus()
+
+    ModeSurface {
+        anchors.fill: parent
+        kind: "sysmon"
+        shown: root.open
+
+        Rectangle {
+            id: keys
+            width: root.width
+            height: root.height
+            color: Qt.rgba(0, 0, 0, 0.5)
+            focus: true
+
+            // Keys a page leaves alone end up here.
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                    SysmonPanel.page = SysmonPanel.page === "apps" ? "hardware" : "apps";
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Escape) {
+                    SysmonPanel.close();
+                    event.accepted = true;
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: SysmonPanel.close()
+            }
+
+            Rectangle {
+                id: panel
+                anchors.centerIn: parent
+                width: Math.min(1100, parent.width - 96)
+                height: parent.height - 96
+                radius: Theme.radius * 2
+                color: Theme.base
+
+                // Clicks inside the panel don't reach the dim.
+                MouseArea {
+                    anchors.fill: parent
+                }
+
+                Tabs {
+                    id: tabs
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.topMargin: 20
+                }
+
+                Item {
+                    id: pages
+                    anchors.top: tabs.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 20
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: SysmonPanel.page === "apps"
+                        text: "Apps"
+                        color: Theme.subtext
+                        font.family: Theme.fontFamily
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: SysmonPanel.page === "hardware"
+                        text: "Hardware"
+                        color: Theme.subtext
+                        font.family: Theme.fontFamily
+                    }
+                }
+            }
+        }
+    }
+}

@@ -18,5 +18,5 @@ ModeDef {
     readonly property Component rise: Component { FadeSlide { offset: 16; inDuration: 200; outDuration: 160 } }
     // The overview zooms out of the desktop into its card and back.
     readonly property Component zoom: Component { Zoom {} }
-    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise, overview: zoom, power: fadeSlide, spotlight: fadeSlide, appgrid: fadeSlide })
+    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise, overview: zoom, power: fadeSlide, spotlight: fadeSlide, appgrid: fadeSlide, sysmon: fadeSlide })
 }

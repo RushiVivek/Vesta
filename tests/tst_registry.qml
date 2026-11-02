@@ -44,4 +44,8 @@ TestCase {
     function test_overviewComponents() {
         compare(R.select(R.ALL_COMPONENTS, ["overview", "hotcorners"], []), ["overview", "hotcorners"]);
     }
+
+    function test_sysmonIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("sysmon") !== -1, true);
+    }
 }
