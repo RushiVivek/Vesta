@@ -22,5 +22,10 @@ Scope {
         function close(): void {
             PhonePanel.close();
         }
+        // The phone's state, for checking what it thinks it's doing.
+        function state(): string {
+            return JSON.stringify({ centre: PhonePanel.centre, pinned: PhonePanel.pinned, hidden: PhonePanel.hidden,
+                focused: PhonePanel.focused, waiting: PhonePanel.waiting, app: PhonePanel.app, monitor: PhonePanel.dockScreen });
+        }
     }
 }

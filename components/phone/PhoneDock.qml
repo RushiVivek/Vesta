@@ -1,17 +1,25 @@
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
 
-// The pinned phone on the right edge. Windows shrink to make room. It never
-// takes the keyboard by itself: only when clicked or called by a key
-// (PhonePanel.focused), and a click anywhere else gives it back.
+// The pinned phone on the right edge. Windows shrink to make room. It takes
+// the keyboard only when clicked or called by a key (PhonePanel.focused),
+// and a click anywhere else gives it back.
+//
+// While it has the keyboard it holds it outright, with a focus grab so a
+// click elsewhere lets go. The grab starts only once the keyboard has
+// actually arrived (`active`): started before that, Hyprland clears it at
+// once, which undid every SUPER+A.
 PanelWindow {
     id: root
 
-    readonly property bool focused: PhonePanel.focused && !PhonePanel.waiting
+    readonly property bool wantsKeys: PhonePanel.focused && !PhonePanel.waiting
+    // Whether Hyprland gave this window the keyboard.
+    readonly property bool active: body.Window.active
 
     screen: Quickshell.screens.find(s => s.name === PhonePanel.dockScreen) ?? Quickshell.screens[0]
     visible: PhonePanel.docked
@@ -22,17 +30,22 @@ PanelWindow {
     exclusiveZone: implicitWidth
     WlrLayershell.namespace: "vesta-phone-dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: focused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
     color: "transparent"
 
     HyprlandFocusGrab {
         windows: [root]
-        active: root.focused
+        active: root.wantsKeys && root.active
         onCleared: PhonePanel.close()
     }
 
-    onFocusedChanged: if (focused)
+    onWantsKeysChanged: if (wantsKeys)
         body.takeFocus()
+
+    // A click on the phone (on demand) gave it the keyboard: it now holds
+    // it, so PhonePanel must know.
+    onActiveChanged: if (active && !PhonePanel.focused)
+        PhonePanel.show(PhonePanel.app)
 
     PhoneBody {
         id: body
@@ -40,21 +53,5 @@ PanelWindow {
         anchors.margins: 12
         docked: true
         live: PhonePanel.docked
-    }
-
-    // A click on the phone while it doesn't hold the keyboard: it now does
-    // (Hyprland gives an OnDemand layer the keyboard on a click), so
-    // PhonePanel must know, to give it back later. Above the phone so it
-    // sees the press first; a handler only watches, so the press still
-    // reaches the button or app underneath.
-    Item {
-        anchors.fill: body
-        z: 1
-
-        TapHandler {
-            gesturePolicy: TapHandler.DragThreshold
-            onPressedChanged: if (pressed && !PhonePanel.focused)
-                PhonePanel.show(PhonePanel.app)
-        }
     }
 }

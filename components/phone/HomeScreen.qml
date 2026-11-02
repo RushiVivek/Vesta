@@ -10,8 +10,8 @@ Item {
 
     // { id, name, glyph, tint } for each app to show, in order.
     property var apps: []
-    // The height of the phone's top row, kept clear.
-    property real topInset: 0
+    // Kept clear for the phone's top row (its 18 px margin and 32 px buttons).
+    property real topInset: 18 + 32
 
     SystemClock {
         id: clock

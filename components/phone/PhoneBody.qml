@@ -129,7 +129,6 @@ Rectangle {
         id: home
         HomeScreen {
             apps: root.apps.filter(a => a.listed)
-            topInset: top.y + top.height
         }
     }
 
