@@ -7,7 +7,7 @@ desktop moves and feels, not just its colours. Every part installs on its own.
 Named after Vesta, the Roman goddess of the hearth and home: the desktop is where you live.
 
 Design: [`docs/superpowers/specs/2026-10-23-multimode-shell-design.md`](docs/superpowers/specs/2026-10-23-multimode-shell-design.md) ·
-how it fits together: [`docs/core.md`](docs/core.md) · components: [`docs/components/`](docs/components/)
+how it fits together: [`docs/core.md`](docs/core.md) · components: [`docs/components/`](docs/components/) · every IPC command and bind: [`docs/ipc.md`](docs/ipc.md)
 
 ## Install
 

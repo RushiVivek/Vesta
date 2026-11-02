@@ -1,0 +1,132 @@
+# IPC commands
+
+Every Vesta command you can bind to a key or run in a terminal, in one place.
+Each component's own guide in [`components/`](components/) has the details.
+
+```sh
+qs -c vesta ipc show                          # what the running shell offers (always current)
+qs -c vesta ipc call <target> <command> [arg]
+```
+
+Running from the repo instead of an install: `qs -p <repo> ipc …`. A target
+exists only when its component is installed (`mode` always does).
+
+## Binding a command to a key
+
+Vesta never edits your Hyprland config. Add the lines you want to your binds
+file (for example `~/.config/hypr/binds/applications.lua`):
+
+```lua
+hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))
+```
+
+To try a bind for this session only, without touching the file:
+
+```sh
+hyprctl eval 'hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))'
+```
+
+`hyprctl binds` lists such binds only as `exec_cmd` and a number, not the
+command, so look for the key before adding a second one.
+`hyprctl eval 'hl.unbind("SUPER + A")'` removes it.
+
+Suggested keys are the ones each guide uses; any free key works.
+
+## Launcher — [guide](components/launcher.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `launcher spotlight` | Opens the spotlight search, or closes it; from the app grid, switches to it | SUPER+Space |
+| `launcher grid` | Opens the full-screen app grid, or closes it; from spotlight, switches | SUPER+Return |
+| `launcher close` | Closes either | |
+
+## Overview and Alt+Tab — [guide](components/overview.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `overview focus` | Opens the focus view (this workspace's windows), or closes it | SUPER+Tab |
+| `overview grid` | Opens the grid of every workspace, or closes it | SUPER+Shift+Tab |
+| `overview alttab` | Opens the window switcher, or steps forwards | Alt+Tab |
+| `overview alttabBack` | Opens it, or steps backwards | Shift+Alt+Tab |
+
+## Phone — [guide](components/phone.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `phone toggle` | Opens / closes it. Pinned: gives it the keyboard, or gives it back | SUPER+A |
+| `phone pin` | Pins it to the right edge, or unpins it into the middle | SUPER+Shift+A |
+| `phone open <app>` | Opens straight into an app: `home`, `music`, `kdeconnect` | |
+| `phone close` | Closes it. Pinned: gives the keyboard back | |
+| `phone state` | Prints what it's doing (for checking) | |
+
+## Quick settings — [guide](components/quicksettings.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `quicksettings toggle` | Opens / closes the quick settings panel | |
+| `quicksettings open` / `close` | Opens / closes it | |
+
+## Settings — [guide](components/settings.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `settings toggle` | Opens / closes the Settings window | SUPER+, |
+| `settings open <page>` | Opens it on a page: `look`, `bar`, `notifications`, `overview`, `displays`, `audio`, `power`, `nightlight`, `keyboard`, `phone` (an unknown page opens Look) | |
+| `settings close` | Closes it | |
+
+## Wallpaper — [guide](components/wallpaper.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `wallpaper toggle` | Opens / closes the wallpaper picker | SUPER+W |
+| `wallpaper random` | Sets a random wallpaper from the active folder | |
+| `wallpaper set <path or name>` | Sets that wallpaper (a name is looked up in the active folder) | |
+| `wallpaper current` | Prints the wallpaper in use | |
+| `wallpaper settings` | Opens the picker's own settings | |
+
+## System monitor — [guide](components/sysmon.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `sysmon toggle` | Opens / closes the system monitor | Ctrl+Shift+Escape |
+| `sysmon open` / `close` | Opens / closes it | |
+
+## Power screen — [guide](components/power.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `power toggle` | Opens / closes the power screen (lock, suspend, shut down…) | SUPER+X |
+| `power open` / `close` | Opens / closes it | |
+
+## Notifications — [guide](components/notifications.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `notifications toggleHistory` | Opens / closes the notification history | |
+| `notifications toggleDnd` | Turns Do not disturb on / off | |
+| `notifications dismissLatest` | Dismisses the newest popup | |
+| `notifications invokeLatest` | Acts on the newest one, like clicking it | |
+| `notifications clearHistory` | Clears the history | |
+
+## On-screen display — [guide](components/osd.md)
+
+These change the setting and show the popup. Bind them to the keys
+themselves (with `hl.bind`'s repeat / locked flags if you want them to work
+held down or on the lock screen).
+
+| Command | What it does | Key |
+|---|---|---|
+| `osd volumeUp` / `volumeDown` | Volume ±5 % | XF86AudioRaiseVolume / XF86AudioLowerVolume |
+| `osd volumeMute` | Mutes / unmutes the speakers | XF86AudioMute |
+| `osd micMute` | Mutes / unmutes the mic | XF86AudioMicMute |
+| `osd brightnessUp` / `brightnessDown` | Brightness ±5 % (never fully off) | XF86MonBrightnessUp / XF86MonBrightnessDown |
+| `osd playPause` / `next` / `previous` / `stop` | Controls the player Vesta shows | XF86AudioPlay / XF86AudioNext / XF86AudioPrev / XF86AudioStop |
+| `osd capsLock` / `numLock` | Shows the new Caps / Num Lock state | Caps_Lock / Num_Lock |
+
+## Modes — [core](core.md)
+
+| Command | What it does |
+|---|---|
+| `mode list` | Prints the installed modes |
+| `mode get` | Prints the active mode |
+| `mode set <name>` | Switches mode; prints the active mode (unchanged if refused) |

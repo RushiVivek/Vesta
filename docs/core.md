@@ -109,6 +109,8 @@ The rules live in `hyprActions()` in `core/lib/modes.js` and are unit-tested.
 
 ## Commands
 
+Every component's commands, with suggested binds: [`ipc.md`](ipc.md).
+
 ```sh
 qs -c vesta ipc call mode list          # installed modes
 qs -c vesta ipc call mode get
