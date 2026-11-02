@@ -45,6 +45,8 @@ PanelWindow {
     function focusForm() {
         if (LauncherPanel.view === "spotlight")
             spotlight.focusInput();
+        else if (LauncherPanel.view === "grid")
+            grid.focusInput();
     }
     onOpenChanged: if (open)
         focusForm()
@@ -66,5 +68,12 @@ PanelWindow {
         appList: root.appList
         catalog: root.catalog
         shown: root.open && LauncherPanel.view === "spotlight"
+    }
+
+    AppGrid {
+        id: grid
+        anchors.fill: parent
+        appList: root.appList
+        shown: root.open && LauncherPanel.view === "grid"
     }
 }
