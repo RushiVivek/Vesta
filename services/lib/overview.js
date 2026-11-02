@@ -92,11 +92,59 @@ function stripStep(index, count, step) {
 
 // A workspace's windows in the order they're seen: left to right, then top
 // to bottom (x first, then y). The overview steps its picked window
-// through this order.
-function byPosition(windows) {
+// through this order. Windows at the same spot (monocle stacks every
+// window on one rect) go most recently used first (`order`, addresses), so
+// the one drawn on top comes first and stepping still reaches the rest.
+function byPosition(windows, order) {
+    const mru = order ?? [];
+    const rank = a => {
+        const i = mru.indexOf(a);
+        return i < 0 ? mru.length : i;
+    };
     return windows.slice()
-        .sort((a, b) => a.x - b.x || a.y - b.y || (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))
+        .sort((a, b) => a.x - b.x || a.y - b.y || rank(a.address) - rank(b.address) || (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))
         .map(w => w.address);
+}
+
+// The horizontal stretch a card shows: the whole monitor, widened to take in
+// windows lying off it (the scrolling layout keeps columns left and right of
+// the screen), so a card shows every column as one strip, niri-style.
+// windows: [{ x, w }] relative to the monitor. { x0, span } in monitor pixels.
+function cardSpan(windows, monitorWidth) {
+    let lo = 0;
+    let hi = monitorWidth;
+    for (const w of windows) {
+        lo = Math.min(lo, w.x);
+        hi = Math.max(hi, w.x + w.w);
+    }
+    return { x0: lo, span: Math.max(1, hi - lo) };
+}
+
+// Inserting a new workspace at id k on `monitor`, for the window being
+// moved there. Workspaces are numbers, so the ones from k up shift up by
+// one into the first free id f >= k (free = in use on no monitor):
+// moves [{ from, to }] highest first, so each lands on a free id. Only this
+// monitor's workspaces are shifted; if one in k..f-1 lives elsewhere (or
+// has no monitor yet) nothing is done: { ok: false }. `focus` is where
+// the workspace showing (`active`) went if it was shifted, else 0, so the
+// user can be kept on it.
+function insertPlan(workspaces, monitor, k, active) {
+    if (!(k >= 1))
+        return { ok: false, reason: "no workspace before 1" };
+    const where = {};
+    for (const w of workspaces)
+        if (w.id > 0)
+            where[w.id] = w.monitor;
+    let f = k;
+    while (where[f] !== undefined)
+        f++;
+    const moves = [];
+    for (let id = f - 1; id >= k; id--) {
+        if (where[id] !== monitor)
+            return { ok: false, reason: "workspace " + id + " is on another monitor" };
+        moves.push({ from: id, to: id + 1 });
+    }
+    return { ok: true, moves: moves, target: k, focus: active >= k && active < f ? active + 1 : 0 };
 }
 
 // The picked window one step along `list` (wrapping, or stopping at the

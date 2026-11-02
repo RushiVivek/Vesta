@@ -97,6 +97,66 @@ TestCase {
         compare(O.byPosition([]).length, 0);
     }
 
+    function test_byPositionStackedByUse() {
+        // monocle: all on one rect, most recently used first
+        const w = [at("a", 7, 43), at("b", 7, 43), at("c", 7, 43)];
+        compare(O.byPosition(w, ["c", "a"]).join(), "c,a,b");
+        // the shown one moved away: the next most recent leads
+        compare(O.byPosition([w[0], w[1]], ["c", "b", "a"]).join(), "b,a");
+    }
+
+    function test_cardSpan() {
+        let s = O.cardSpan([{ x: 10, w: 900 }, { x: 960, w: 900 }], 1920);
+        compare(s.x0, 0);
+        compare(s.span, 1920);
+        // scrolling: a column left of the screen and two right of it
+        s = O.cardSpan([{ x: -950, w: 940 }, { x: 10, w: 940 }, { x: 1930, w: 940 }], 1920);
+        compare(s.x0, -950);
+        compare(s.span, 2870 + 950);
+        compare(O.cardSpan([], 1920).span, 1920);
+    }
+
+    function moves(plan) {
+        return plan.moves.map(m => m.from + ">" + m.to).join();
+    }
+
+    function test_insertIntoGap() {
+        const p = O.insertPlan([ws(11, "A", 1), ws(13, "A", 1)], "A", 12, 11);
+        verify(p.ok);
+        compare(moves(p), "");
+        compare(p.target, 12);
+        compare(p.focus, 0);
+    }
+
+    function test_insertShiftsRun() {
+        // 11 12 13 in a row, insert at 12: 13>14 then 12>13
+        const p = O.insertPlan([ws(11, "A", 1), ws(12, "A", 2), ws(13, "A", 1), ws(15, "A", 1)], "A", 12, 13);
+        verify(p.ok);
+        compare(moves(p), "13>14,12>13");
+        compare(p.target, 12);
+        // the workspace showing was 13: it is 14 now
+        compare(p.focus, 14);
+    }
+
+    function test_insertRefusedByOtherMonitor() {
+        const p = O.insertPlan([ws(1, "A", 1), ws(2, "B", 1), ws(3, "A", 1)], "A", 1, 1);
+        verify(!p.ok);
+        // a run reaching a workspace with no monitor yet is refused too
+        verify(!O.insertPlan([ws(1, "A", 1), ws(2, "", 0)], "A", 1, 1).ok);
+        // a gap before the other monitor's one is fine
+        verify(O.insertPlan([ws(1, "A", 1), ws(3, "B", 1)], "A", 2, 1).ok);
+    }
+
+    function test_insertBeforeFirst() {
+        const p = O.insertPlan([ws(1, "A", 1), ws(2, "A", 1), ws(4, "A", 1)], "A", 1, 4);
+        verify(p.ok);
+        compare(moves(p), "2>3,1>2");
+        compare(p.focus, 0);
+        verify(!O.insertPlan([ws(1, "A", 1)], "A", 0, 1).ok);
+        // special workspaces don't count as in use
+        compare(moves(O.insertPlan([ws(-98, "A", 1)], "A", 1, 1)), "");
+    }
+
     function test_stepPick() {
         const l = ["a", "b", "c"];
         compare(O.stepPick(l, "a", 1, false), "b");
