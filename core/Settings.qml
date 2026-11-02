@@ -62,6 +62,12 @@ Singleton {
     // How many times an alarm may snooze (by hand or unanswered) before it
     // gives up and leaves a "Missed alarm" notice; 0 = forever.
     property alias alarmSnoozeLimit: adapter.alarmSnoozeLimit
+    // Weather: the city picked in Settings → Phone ("" = none; its name as
+    // shown, and where it is) and "c" or "f".
+    property alias weatherPlace: adapter.weatherPlace
+    property alias weatherLat: adapter.weatherLat
+    property alias weatherLon: adapter.weatherLon
+    property alias weatherUnits: adapter.weatherUnits
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
@@ -175,6 +181,10 @@ Singleton {
             property string phoneWallpaper: ""
             property bool lyricsOnline: true
             property int alarmSnoozeLimit: 3
+            property string weatherPlace: ""
+            property real weatherLat: 0
+            property real weatherLon: 0
+            property string weatherUnits: "c"
         }
     }
 }
