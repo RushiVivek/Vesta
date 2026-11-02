@@ -1,0 +1,98 @@
+.pragma library
+
+// The phone's states and how keys and buttons move between them. A state is
+// { centre, pinned, hidden, focused, app }:
+//   centre   open in the middle of the screen (never while pinned)
+//   pinned   docked on the right edge
+//   hidden   pinned but put away until the next SUPER+A
+//   focused  the docked phone holds the keyboard
+//   app      what it shows: "home" or an app
+// Every function returns a new state and leaves the old one alone.
+
+var APPS = ["home", "music", "kdeconnect"];
+
+function appOf(name) {
+    return APPS.indexOf(name) !== -1 ? name : "home";
+}
+
+function with_(s, change) {
+    return Object.assign({}, s, change);
+}
+
+// SUPER+A. Docked, it only ever moves the keyboard (to the phone, or back);
+// in the middle it opens and closes.
+function toggle(s) {
+    if (s.pinned) {
+        if (s.hidden || !s.focused)
+            return with_(s, { hidden: false, focused: true });
+        return with_(s, { focused: false });
+    }
+    return s.centre ? with_(s, { centre: false, app: "home" }) : with_(s, { centre: true, app: "home" });
+}
+
+// Opened into an app (IPC, the bar, a key). Docked, it shows the app and
+// takes the keyboard.
+function open(s, app) {
+    if (s.pinned)
+        return with_(s, { hidden: false, focused: true, app: appOf(app) });
+    return with_(s, { centre: true, app: appOf(app) });
+}
+
+// Put away from outside (a click elsewhere, another panel opening). A docked
+// phone stays docked and only lets go of the keyboard.
+function close(s) {
+    if (s.pinned)
+        return with_(s, { focused: false });
+    return with_(s, { centre: false, app: "home" });
+}
+
+// Esc: back to the home screen first; then let go of the keyboard (docked)
+// or close (in the middle).
+function esc(s) {
+    if (s.app !== "home")
+        return with_(s, { app: "home" });
+    return close(s);
+}
+
+// Shift+Esc: put the docked phone away until the next SUPER+A.
+function shiftEsc(s) {
+    if (s.pinned && s.focused)
+        return with_(s, { hidden: true, focused: false });
+    return s;
+}
+
+function pin(s) {
+    return with_(s, { centre: false, pinned: true, hidden: false, focused: true });
+}
+
+function unpin(s) {
+    return with_(s, { centre: true, pinned: false, hidden: false, focused: false });
+}
+
+// phone.json: { pinned, hidden, monitor }. Anything odd counts as unset.
+function parseState(text) {
+    let o = null;
+    try {
+        o = JSON.parse(text);
+    } catch (e) {}
+    const ok = o !== null && typeof o === "object";
+    return {
+        pinned: ok && o.pinned === true,
+        hidden: ok && o.hidden === true,
+        monitor: ok && typeof o.monitor === "string" ? o.monitor : ""
+    };
+}
+
+// The window to give the keyboard back to: the one it came from, if it's
+// still open.
+function handBack(prev, live) {
+    return prev !== "" && live.indexOf(prev) !== -1 ? prev : "";
+}
+
+// The monitor the docked phone sits on: the one it was pinned on while it's
+// connected, else the focused one, else any.
+function dockScreen(saved, names, focused) {
+    if (saved !== "" && names.indexOf(saved) !== -1)
+        return saved;
+    return focused !== "" ? focused : (names[0] ?? "");
+}

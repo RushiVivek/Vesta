@@ -69,15 +69,19 @@ Singleton {
     function closeOthers(): bool {
         const hasNotifs = Registry.components.indexOf("notifications") !== -1;
         const anyOpen = SettingsPanel.open || PowerPanel.open || QuickSettings.open || WallpaperPanel.open
-            || OverviewPanel.view !== "" || SysmonPanel.open || (hasNotifs && Notifs.historyOpen);
+            || OverviewPanel.view !== "" || SysmonPanel.open || PhonePanel.centre || PhonePanel.focused
+            || (hasNotifs && Notifs.historyOpen);
         const lastClosed = Math.max(SettingsPanel.closedAt, PowerPanel.closedAt, QuickSettings.closedAt,
-            WallpaperPanel.closedAt, OverviewPanel.closedAt, SysmonPanel.closedAt, hasNotifs ? Notifs.closedAt : 0);
+            WallpaperPanel.closedAt, OverviewPanel.closedAt, SysmonPanel.closedAt, PhonePanel.closedAt,
+            hasNotifs ? Notifs.closedAt : 0);
         SettingsPanel.close();
         PowerPanel.close();
         QuickSettings.close();
         WallpaperPanel.close();
         OverviewPanel.close();
         SysmonPanel.close();
+        // A docked phone stays docked; it only lets go of the keyboard.
+        PhonePanel.close();
         if (hasNotifs)
             Notifs.closeHistory();
         return L.mustWait(anyOpen, lastClosed, Date.now(), settleMs);

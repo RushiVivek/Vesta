@@ -1,0 +1,149 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import qs.core
+import "lib/phone.js" as P
+import "lib/launcher.js" as L
+
+// The phone's state: open in the middle (`centre`), docked on the right
+// (`pinned`), put away while docked (`hidden`), holding the keyboard while
+// docked (`focused`), and which `app` it shows. The rules for every key and
+// button are in lib/phone.js; this applies them.
+//
+// Opening it in the middle, or giving the docked phone the keyboard, closes
+// the other Vesta panels first and waits for them to go (`waiting`), like
+// the launcher: Hyprland hands the keyboard to the window underneath when a
+// keyboard-holding layer unmaps. When the docked phone lets go of the
+// keyboard, the window it came from gets it back.
+//
+// Pinned, hidden and the monitor are kept in ~/.local/state/vesta/phone.json.
+Singleton {
+    id: root
+
+    property bool centre: false
+    property bool pinned: false
+    property bool hidden: false
+    property bool focused: false
+    property string app: "home"
+    // The monitor the docked phone sits on (its name when pinned).
+    property string monitor: ""
+    // Open, but waiting for another panel to finish going.
+    property bool waiting: false
+    readonly property bool showing: centre && !waiting
+    readonly property bool docked: pinned && !hidden
+    property real closedAt: 0
+
+    // The window that had the keyboard before the docked phone took it.
+    property string prev: ""
+
+    function state(): var {
+        return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app };
+    }
+
+    function apply(next: var) {
+        const opening = (next.centre && !centre) || (next.focused && !focused);
+        if (opening) {
+            const launcherWasOpen = LauncherPanel.view !== "";
+            LauncherPanel.close();
+            const others = LauncherPanel.closeOthers();
+            waiting = others || L.mustWait(launcherWasOpen, LauncherPanel.closedAt, Date.now(), LauncherPanel.settleMs);
+            if (waiting)
+                settle.restart();
+        }
+        if (next.focused && !focused)
+            prev = Windows.active;
+        const lettingGo = focused && !next.focused;
+        if (centre && !next.centre || lettingGo)
+            closedAt = Date.now();
+        if (next.pinned && !pinned)
+            monitor = Hyprland.focusedMonitor?.name ?? "";
+
+        centre = next.centre;
+        pinned = next.pinned;
+        hidden = next.hidden;
+        focused = next.focused;
+        app = next.app;
+
+        if (lettingGo) {
+            const back = P.handBack(prev, Windows.list.map(w => w.address));
+            prev = "";
+            if (back !== "")
+                Windows.focus(back);
+        }
+        save();
+    }
+
+    function toggle() {
+        // Same click-outside guard as PowerPanel: the key that opened it
+        // arrives just after the grab cleared.
+        if (!centre && !pinned && Date.now() - closedAt < 300)
+            return;
+        apply(P.toggle(state()));
+    }
+
+    // Opens straight into `app` ("home", "music", "kdeconnect").
+    function show(app: string) {
+        apply(P.open(state(), app));
+    }
+
+    function close() {
+        if (centre || focused)
+            apply(P.close(state()));
+    }
+
+    function back() {
+        apply(P.esc(state()));
+    }
+
+    function hide() {
+        apply(P.shiftEsc(state()));
+    }
+
+    function pin() {
+        apply(P.pin(state()));
+    }
+
+    function unpin() {
+        apply(P.unpin(state()));
+    }
+
+    // Moving between the home screen and apps inside the phone.
+    function goTo(name: string) {
+        app = P.appOf(name);
+    }
+
+    property Timer settle: Timer {
+        interval: LauncherPanel.settleMs
+        onTriggered: root.waiting = false
+    }
+
+    // ── phone.json ──
+
+    property bool loaded: false
+
+    function save() {
+        if (!loaded)
+            return;
+        const text = JSON.stringify({ pinned: pinned, hidden: hidden, monitor: monitor }, null, 4) + "\n";
+        if (text !== file.text())
+            file.setText(text);
+    }
+
+    FileView {
+        id: file
+        path: Paths.stateDir + "/phone.json"
+        blockLoading: true
+        printErrors: false
+    }
+
+    Component.onCompleted: {
+        const s = P.parseState(file.text());
+        pinned = s.pinned;
+        hidden = s.pinned && s.hidden;
+        monitor = s.monitor;
+        loaded = true;
+    }
+}

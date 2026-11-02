@@ -1,0 +1,70 @@
+import QtQuick
+import QtTest
+import "../services/lib/phone.js" as P
+
+TestCase {
+    name: "Phone"
+
+    function s(o) {
+        return Object.assign({ centre: false, pinned: false, hidden: false, focused: false, app: "home" }, o);
+    }
+
+    function test_appOf() {
+        compare(P.appOf("music"), "music");
+        compare(P.appOf("kdeconnect"), "kdeconnect");
+        compare(P.appOf("nope"), "home");
+        compare(P.appOf(""), "home");
+    }
+
+    function test_toggleUnpinned() {
+        compare(P.toggle(s({})), s({ centre: true }));
+        compare(P.toggle(s({ centre: true, app: "music" })), s({}));
+    }
+
+    function test_togglePinned() {
+        compare(P.toggle(s({ pinned: true, hidden: true })), s({ pinned: true, focused: true }));
+        compare(P.toggle(s({ pinned: true })), s({ pinned: true, focused: true }));
+        compare(P.toggle(s({ pinned: true, focused: true })), s({ pinned: true }));
+    }
+
+    function test_open() {
+        compare(P.open(s({}), "music"), s({ centre: true, app: "music" }));
+        compare(P.open(s({ pinned: true, hidden: true }), "kdeconnect"), s({ pinned: true, focused: true, app: "kdeconnect" }));
+        compare(P.open(s({}), "nope"), s({ centre: true }));
+    }
+
+    function test_esc() {
+        compare(P.esc(s({ centre: true, app: "music" })), s({ centre: true }));
+        compare(P.esc(s({ centre: true })), s({}));
+        compare(P.esc(s({ pinned: true, focused: true })), s({ pinned: true }));
+        compare(P.shiftEsc(s({ pinned: true, focused: true })), s({ pinned: true, hidden: true }));
+        compare(P.shiftEsc(s({ centre: true })), s({ centre: true }));
+    }
+
+    function test_pin() {
+        compare(P.pin(s({ centre: true, app: "music" })), s({ pinned: true, focused: true, app: "music" }));
+        compare(P.unpin(s({ pinned: true, hidden: true })), s({ centre: true }));
+        compare(P.close(s({ pinned: true, focused: true })), s({ pinned: true }));
+        compare(P.close(s({ centre: true, app: "music" })), s({}));
+    }
+
+    function test_parseState() {
+        compare(P.parseState('{"pinned":true,"hidden":false,"monitor":"DP-1"}'), { pinned: true, hidden: false, monitor: "DP-1" });
+        compare(P.parseState('{"pinned":"yes"}'), { pinned: false, hidden: false, monitor: "" });
+        compare(P.parseState("junk"), { pinned: false, hidden: false, monitor: "" });
+        compare(P.parseState("null"), { pinned: false, hidden: false, monitor: "" });
+    }
+
+    function test_handBack() {
+        compare(P.handBack("0xa", ["0xa", "0xb"]), "0xa");
+        compare(P.handBack("0xa", ["0xb"]), "");
+        compare(P.handBack("", ["0xb"]), "");
+    }
+
+    function test_dockScreen() {
+        compare(P.dockScreen("DP-1", ["eDP-1", "DP-1"], "eDP-1"), "DP-1");
+        compare(P.dockScreen("DP-9", ["eDP-1"], "eDP-1"), "eDP-1");
+        compare(P.dockScreen("", ["eDP-1"], ""), "eDP-1");
+        compare(P.dockScreen("", [], ""), "");
+    }
+}
