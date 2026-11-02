@@ -22,6 +22,9 @@ PanelWindow {
     property bool drawn: false
     onDrawnChanged: sync()
 
+    // The monitor it's on (Main.qml keeps hidden windows drawing there).
+    readonly property string monitor: control.monitorName
+
     // Called over IPC (Main.qml).
     function next() {
         control.next();
@@ -187,7 +190,8 @@ PanelWindow {
                         required property string address
                         window: root.windowOf(address)
                         selected: index === control.index
-                        live: (window?.workspace ?? 0) === control.activeId
+                        // Live, hidden ones too (LiveHidden keeps them drawing).
+                        live: true
                         thumbW: root.thumbW
                         thumbH: root.thumbH
                         onClicked: {

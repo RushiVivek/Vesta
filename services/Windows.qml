@@ -17,7 +17,7 @@ Singleton {
     // list below is rebuilt.
     property int rev: 0
 
-    // [{ address, title, appClass, workspace, monitor, x, y, w, h, floating, toplevel }]
+    // [{ address, title, appClass, workspace, monitor, x, y, w, h, floating, shown, toplevel }]
     // `address` has the 0x the dispatchers want. Windows Hyprland hasn't
     // reported yet (no address) are left out.
     readonly property var list: {
@@ -40,6 +40,8 @@ Singleton {
                 w: size[0],
                 h: size[1],
                 floating: o.floating === true,
+                // false for a window its layout hides (monocle shows one).
+                shown: o.visible !== false,
                 toplevel: t
             };
         }).filter(w => w.address !== "");
@@ -74,6 +76,11 @@ Singleton {
                 monitor: ws.monitor?.name ?? "",
                 windows: ws.toplevels.values.length
             }));
+    }
+
+    // A monitor's windows (special workspaces left out): addresses.
+    function on(monitor: string): var {
+        return root.list.filter(w => w.monitor === monitor && w.workspace > 0).map(w => w.address);
     }
 
     function focus(address: string) {

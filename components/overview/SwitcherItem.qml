@@ -11,7 +11,7 @@ Item {
     // A Windows.list entry.
     property var window
     property bool selected: false
-    // Live only for windows on the workspace that's showing (see WindowTile).
+    // A live picture (see WindowTile).
     property bool live: false
     // The picture's box; the window's shape is fitted inside it.
     property real thumbW: 240

@@ -103,6 +103,12 @@ TestCase {
         compare(O.byPosition(w, ["c", "a"]).join(), "c,a,b");
         // the shown one moved away: the next most recent leads
         compare(O.byPosition([w[0], w[1]], ["c", "b", "a"]).join(), "b,a");
+        // the one the layout shows leads, used or not
+        const s = [at("a", 7, 43), at("b", 7, 43)];
+        s[0].shown = false;
+        s[1].shown = true;
+        compare(O.byPosition(s, ["a"]).join(), "b,a");
+        verify(O.stackRank(s[1], ["a"]) < O.stackRank(s[0], ["a"]));
     }
 
     function test_cardSpan() {

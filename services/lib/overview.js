@@ -93,17 +93,21 @@ function stripStep(index, count, step) {
 // A workspace's windows in the order they're seen: left to right, then top
 // to bottom (x first, then y). The overview steps its picked window
 // through this order. Windows at the same spot (monocle stacks every
-// window on one rect) go most recently used first (`order`, addresses), so
-// the one drawn on top comes first and stepping still reaches the rest.
+// window on one rect) go in stacking order (`stackRank`), so the one drawn
+// on top comes first and stepping still reaches the rest.
 function byPosition(windows, order) {
-    const mru = order ?? [];
-    const rank = a => {
-        const i = mru.indexOf(a);
-        return i < 0 ? mru.length : i;
-    };
     return windows.slice()
-        .sort((a, b) => a.x - b.x || a.y - b.y || rank(a.address) - rank(b.address) || (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))
+        .sort((a, b) => a.x - b.x || a.y - b.y || stackRank(a, order) - stackRank(b, order) || (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))
         .map(w => w.address);
+}
+
+// Where a window sits in its workspace's stack, 0 on top: the one the
+// layout shows (`shown`; monocle hides all but one) above the rest, then
+// most recently used first (`order`, addresses).
+function stackRank(w, order) {
+    const mru = order ?? [];
+    const i = mru.indexOf(w.address);
+    return (w.shown === false ? mru.length + 1 : 0) + (i < 0 ? mru.length : i);
 }
 
 // The horizontal stretch a card shows: the whole monitor, widened to take in

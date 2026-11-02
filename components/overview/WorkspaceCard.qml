@@ -18,7 +18,7 @@ Item {
     property bool selected: false
     // A window is being dragged over it.
     property bool dropTarget: false
-    // The workspace showing on the monitor: its windows are live pictures.
+    // Its windows are live pictures (a capture per frame they draw).
     property bool live: false
     // The wallpaper's URL ("" for none).
     property string wallpaper
@@ -106,12 +106,9 @@ Item {
             required property var modelData
             readonly property var window: Windows.list.find(w => w.toplevel === modelData) ?? null
             active: window !== null && window.workspace === root.workspace && window.monitor === root.monitor
-            // Most recently used on top, as close to Hyprland's stacking as
-            // the list gets.
-            z: {
-                const i = Windows.order.indexOf(window?.address ?? "");
-                return i < 0 ? 0 : Windows.order.length - i;
-            }
+            // The one its layout shows on top, then most recently used, as
+            // close to Hyprland's stacking as the list gets.
+            z: window ? 1000 - O.stackRank(window, Windows.order) : 0
             x: ((window?.x ?? 0) - root.span.x0) * root.scaling
             y: root.band + (window?.y ?? 0) * root.scaling
             width: (window?.w ?? 0) * root.scaling

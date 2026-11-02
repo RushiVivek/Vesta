@@ -12,8 +12,9 @@ Item {
 
     // A Windows.list entry.
     property var window
-    // Live pictures cost a capture per frame: only for the workspace that's
-    // showing. Hidden windows don't draw anyway, so a still is all they have.
+    // A live picture costs a capture per frame the window draws; a window
+    // that draws nothing costs nothing. Hidden windows draw only while
+    // LiveHidden has them drawing.
     property bool live: false
     // A picture taken before the window was moved here (WindowStills), shown
     // until the live one has a frame; "" for none.
