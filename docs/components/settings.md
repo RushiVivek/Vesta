@@ -26,7 +26,7 @@ The sidebar lists the pages in the order below. A page whose component isn't ins
 
 - `SettingsWindow.qml`: a layer-shell window (namespace `vesta-settings`), 760 x 520, anchored to no edge so the compositor centres it on the focused monitor. It takes keyboard focus while open, sits in a `ModeSurface { kind: "panel" }`, and uses a `HyprlandFocusGrab` for click outside. While a display change waits for Keep, Esc reverts it instead of closing, and the grab is off (the overlay holding the keyboard would otherwise close the window). (It is not called `Window.qml`: `Window` is a QtQuick type.)
 - Open state and the current page live in `services/SettingsPanel.qml`, like `QuickSettings`, so other components can open it.
-- **Adding a page:** one line in `SettingsWindow.pages` (`{ id, name, icon, shown, file }`; `shown` is false when what the page needs isn't installed, which hides it from the sidebar) and a `<Name>Page.qml` next to it, listed in `qmldir`.
+- **Adding a page:** one line in `PAGES` in `services/lib/settingspages.js` (`{ id, name, icon, file, needs }`; `needs` lists the components that read it, any one enough, `[]` = always; the launcher offers "Open <name> settings" from the same list) and a `<Name>Page.qml` next to `SettingsWindow.qml`, listed in `qmldir`.
 
 The sidebar's last entry, **Wallpaper**, is not a page: shown when the `wallpaper` component is installed, it closes this window and opens the picker on its settings view (`SettingsPanel.close(); WallpaperPanel.show("settings")`). The current page doesn't change.
 

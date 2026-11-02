@@ -39,6 +39,10 @@ The overview's three (`docs/components/overview.md`):
 
 Also:
 
+- **`PowerPanel`**: whether the power screen is open (`open`, `toggle()`, `close()`, the same 300 ms click-outside guard). See `docs/components/power.md`.
+- **`LauncherPanel`**: which launcher form is open (`view`: `""`, `"spotlight"`, `"grid"`), the shared typed text (`query`), `toggle(view)`, `close()`, `closeThen(act)`; `showing` waits for another Vesta panel to go first (see `docs/components/launcher.md`).
+- **`LaunchHistory`**: the launcher's "last used" record (`record`, `use(id)`), `~/.local/state/vesta/launcher-history.json`.
+- **`Apps`**: starts apps and their actions (terminal apps in a terminal), web searches and typed commands; test hook `VESTA_LAUNCH_COMMAND`.
 - **`AppFocus`**: `bringForward(desktopEntry, appName)` brings an app's window forward and Hyprland switches to its workspace: the window that turns urgent within 0.8 s, else the most recently used one of that app (`N.appWindow`), else the app started from its desktop entry. Notifications use it on a click (`docs/components/notifications.md`).
 
 ## A mode pack
@@ -48,7 +52,7 @@ Also:
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`) | Normal's, per kind |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 
