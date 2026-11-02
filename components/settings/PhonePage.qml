@@ -2,7 +2,8 @@ import QtQuick
 import qs.core
 
 // The phone: its own wallpaper (empty = the desktop's; the wallpaper picker
-// sets it with Shift+Enter too) and whether Music may look lyrics up online.
+// sets it with Shift+Enter too), whether Music may look lyrics up online, and
+// how often an alarm may snooze.
 Page {
     title: "Phone"
 
@@ -27,5 +28,15 @@ Page {
         color: Theme.subtext
         font.family: Theme.fontFamily
         font.pixelSize: 12
+    }
+
+    Section {
+        title: "Clock"
+    }
+    ChoiceRow {
+        label: "Snoozes before giving up"
+        model: [{ id: "1", name: "1" }, { id: "3", name: "3" }, { id: "5", name: "5" }, { id: "0", name: "Forever" }]
+        current: String(Settings.alarmSnoozeLimit)
+        onPicked: id => Settings.alarmSnoozeLimit = Number(id)
     }
 }

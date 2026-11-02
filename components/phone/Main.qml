@@ -11,6 +11,10 @@ Scope {
     PhoneCentre {}
     PhoneDock {}
 
+    // Alarms ring with the phone closed, so their service starts with the
+    // shell rather than when the Clock app first opens.
+    Component.onCompleted: Alarms.loaded
+
     IpcHandler {
         target: "phone"
 
@@ -26,6 +30,11 @@ Scope {
         // Pins the phone to the side, or unpins it back into the middle.
         function pin(): void {
             PhonePanel.togglePin();
+        }
+        // What the clock has going, for checking it from a terminal.
+        function clock(): string {
+            return JSON.stringify({ alarms: Alarms.alarms, ringing: Alarms.ringing, timer: Alarms.timerState,
+                timerEnd: Alarms.timerEnd, pomodoro: Alarms.pomoPhase, seenAt: Alarms.seenAt });
         }
         // The phone's state, for checking what it thinks it's doing.
         function state(): string {

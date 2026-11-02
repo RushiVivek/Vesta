@@ -59,6 +59,9 @@ Singleton {
     // whether the Music app may look lyrics up on lrclib.net.
     property alias phoneWallpaper: adapter.phoneWallpaper
     property alias lyricsOnline: adapter.lyricsOnline
+    // How many times an alarm may snooze (by hand or unanswered) before it
+    // gives up and leaves a "Missed alarm" notice; 0 = forever.
+    property alias alarmSnoozeLimit: adapter.alarmSnoozeLimit
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
@@ -171,6 +174,7 @@ Singleton {
             property var hotCorners: ({})
             property string phoneWallpaper: ""
             property bool lyricsOnline: true
+            property int alarmSnoozeLimit: 3
         }
     }
 }
