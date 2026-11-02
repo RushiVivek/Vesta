@@ -20,6 +20,9 @@ Item {
     property url still: ""
     // The window the keys act on: drawn with a ring.
     property bool picked: false
+    // Bumped when the window's picture should be taken again (Hyprland has
+    // laid out its workspace anew after a move, see Windows.recaptures).
+    property int recapture: 0
 
     signal clicked()
     signal dragStarted(point scenePos)
@@ -53,9 +56,35 @@ Item {
 
     Image {
         anchors.fill: parent
-        source: root.still
-        visible: !shot.hasContent && root.still.toString() !== ""
-        asynchronous: true
+        source: held.url !== "" ? held.url : root.still
+        visible: !shot.hasContent && source.toString() !== ""
+        // Grabs are in memory: loaded at once, so swapping in doesn't flash.
+        asynchronous: false
+    }
+
+    // The picture as it was, shown while a new capture starts, so taking it
+    // again doesn't flash the icon.
+    QtObject {
+        id: held
+        property var result: null
+        property url url: ""
+    }
+
+    // A still asks for one new frame; a live picture is started again, as
+    // a live capture keeps the old size after its window was resized.
+    onRecaptureChanged: {
+        if (!shot.hasContent || root.window === null)
+            return;
+        if (!root.live) {
+            shot.captureFrame();
+            return;
+        }
+        shot.grabToImage(r => {
+            held.result = r;
+            held.url = r.url;
+            retry.blank = true;
+            Qt.callLater(() => retry.blank = false);
+        });
     }
 
     ScreencopyView {
@@ -70,8 +99,11 @@ Item {
         layer.enabled: true
         layer.smooth: true
         onHasContentChanged: {
-            if (hasContent)
+            if (hasContent) {
                 retry.tries = 0;
+                held.result = null;
+                held.url = "";
+            }
         }
     }
 

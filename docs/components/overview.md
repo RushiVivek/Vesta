@@ -45,6 +45,10 @@ Bound to SUPER+TAB above. The desktop zooms out into a card in the middle of the
 | Shift+↑ / Shift+↓ | move the picked window to the workspace above / below; the selection follows it (the strip slides it to the middle) and it stays picked |
 | drag a window onto another card | move it there (Hyprland's layout places it) |
 | hold a dragged window near the top or bottom edge | the strip slides along, one workspace per 0.45 s |
+| Alt+↓ / Alt+↑ | make a new workspace right after / right before the selected one, with the picked window in it; the selection follows it and it stays picked |
+| drag a window into the gap between two cards | a bar shows there; drop to make a new workspace there with the window in it |
+
+**New workspaces in between.** Workspaces are numbers, so making one between 3 and 4 renumbers: the new one becomes 4, the old 4 becomes 5, and so on up to the first free number (only as far as needed: if 5 was free, only 4 moves). Your SUPER+number keys follow the new numbers. The workspace you're on keeps its windows and stays on screen, under its new number. Workspaces on another monitor are never renumbered: if making room would need that, nothing happens.
 
 The **picked window** has a ring in the accent colour. It is the window the keys act on. When a workspace is selected, its most recently used window is picked. Stepping goes in the order you see: left to right, then top to bottom. If the picked window closes, the one next to it is picked. Moving to the empty workspace at the end works too: it becomes a real one, the selection lands on it, and a new empty one appears after it.
 

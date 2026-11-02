@@ -17,7 +17,7 @@ Singleton {
     // list below is rebuilt.
     property int rev: 0
 
-    // [{ address, title, appClass, workspace, monitor, x, y, w, h, toplevel }]
+    // [{ address, title, appClass, workspace, monitor, x, y, w, h, floating, toplevel }]
     // `address` has the 0x the dispatchers want. Windows Hyprland hasn't
     // reported yet (no address) are left out.
     readonly property var list: {
@@ -39,6 +39,7 @@ Singleton {
                 y: at[1] - origin.y,
                 w: size[0],
                 h: size[1],
+                floating: o.floating === true,
                 toplevel: t
             };
         }).filter(w => w.address !== "");
@@ -88,7 +89,78 @@ Singleton {
 
     // Moves a window to a workspace without following it there.
     function moveTo(address: string, workspace: int) {
-        Hypr.dispatch('hl.dsp.window.move({ window = "address:' + address + '", workspace = ' + workspace + ', follow = false })');
+        const from = root.list.find(w => w.address === address)?.workspace ?? 0;
+        Hypr.dispatch(root.moveLua(address, workspace));
+        root.recaptureLater([from, workspace]);
+    }
+
+    function moveLua(address: string, workspace: int): string {
+        return 'hl.dsp.window.move({ window = "address:' + address + '", workspace = ' + workspace + ', follow = false })';
+    }
+
+    // Puts `address` in a new workspace at plan.target (O.insertPlan): the
+    // workspaces from there up move up one first, highest first, the window
+    // itself staying behind. One eval, so the moves run in order. If the
+    // workspace showing was shifted, it is followed to its new number:
+    // Hyprland would otherwise keep showing the old number, now empty.
+    function insert(plan: var, address: string) {
+        const lines = [];
+        const touched = [plan.target];
+        for (const m of plan.moves) {
+            for (const w of root.list)
+                if (w.workspace === m.from && w.address !== address && w.workspace > 0)
+                    lines.push("hl.dispatch(" + root.moveLua(w.address, m.to) + ")");
+            touched.push(m.from, m.to);
+        }
+        const from = root.list.find(w => w.address === address)?.workspace ?? 0;
+        lines.push("hl.dispatch(" + root.moveLua(address, plan.target) + ")");
+        if (plan.focus > 0)
+            lines.push('hl.dispatch(hl.dsp.focus({ workspace = ' + plan.focus + ' }))');
+        Hypr.evalLua(lines.join("\n"));
+        root.recaptureLater(touched.concat([from]));
+    }
+
+    // ── pictures after a move ──
+
+    // { workspace id: count }, bumped once Hyprland has laid out the
+    // workspaces a move touched (the one left and the one reached), so the
+    // overview takes their windows' pictures again: the window left behind
+    // was resized to fill the gap and its old picture no longer fits.
+    property var recaptures: ({})
+    property var pendingRecapture: []
+
+    function recaptureLater(ids: var) {
+        root.pendingRecapture = root.pendingRecapture.concat(ids.filter(i => i > 0));
+        recaptureSoon.restart();
+        recaptureLate.restart();
+    }
+
+    function recaptureNow() {
+        const next = Object.assign({}, root.recaptures);
+        for (const id of root.pendingRecapture)
+            next[id] = (next[id] ?? 0) + 1;
+        root.recaptures = next;
+    }
+
+    // Once after the layout has settled (its resize animation is short),
+    // and once more late for slow apps and long animations. The geometry is
+    // read again first (refresh), so tiles have their new size too.
+    Timer {
+        id: recaptureSoon
+        interval: 250
+        onTriggered: {
+            root.refresh();
+            root.recaptureNow();
+        }
+    }
+    Timer {
+        id: recaptureLate
+        interval: 900
+        onTriggered: {
+            root.refresh();
+            root.recaptureNow();
+            root.pendingRecapture = [];
+        }
     }
 
     function goTo(workspace: int) {

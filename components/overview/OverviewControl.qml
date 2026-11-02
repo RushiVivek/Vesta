@@ -35,7 +35,14 @@ QtObject {
     property int selectedId: 0
     // The card the exit zooms into: where you're going, else where you were.
     property int landingId: 0
-    readonly property int index: Math.max(0, ids.indexOf(selectedId))
+    // A selected id not in the list yet (a workspace just inserted, before
+    // Hyprland lists it) counts as being where it will appear.
+    readonly property int index: {
+        const i = ids.indexOf(selectedId);
+        return i >= 0 ? i : Math.max(0, Math.min(ids.length - 1, ids.filter(id => id < selectedId).length));
+    }
+    // Whether Alt+↑/↓ insert a workspace (the focus view's strip).
+    property bool inserts: false
 
     // Where an id that has gone (its workspace emptied and removed) moves
     // to: the next one along, else the last.
@@ -47,7 +54,8 @@ QtObject {
     onIdsChanged: {
         if (ids.length === 0)
             return;
-        if (ids.indexOf(selectedId) < 0)
+        // A window on its way to a new workspace keeps the selection there.
+        if (ids.indexOf(selectedId) < 0 && following === "")
             select(nearest(selectedId));
         if (landingId !== 0 && ids.indexOf(landingId) < 0)
             landingId = nearest(landingId);
@@ -90,7 +98,7 @@ QtObject {
     property string pickedAddress: ""
     // The selected workspace's windows in the order they're seen, so
     // stepping the pick goes the way the eye does.
-    readonly property var here: O.byPosition(Windows.list.filter(w => w.workspace === selectedId && w.monitor === monitorName))
+    readonly property var here: O.byPosition(Windows.list.filter(w => w.workspace === selectedId && w.monitor === monitorName), Windows.order)
     // `here` as it was, to find a gone window's neighbour.
     property var hereBefore: []
     // A window just moved, which the selection followed: picked though the
@@ -172,6 +180,40 @@ QtObject {
         pickedAddress = address;
     }
 
+    // Alt+↑ / Alt+↓, or a drop between two cards: a new workspace at id
+    // `k` (just before or just after the selected one) with the picked
+    // window in it; the ones from `k` up are renumbered (O.insertPlan).
+    // Refused when that would renumber another monitor's workspace.
+    function insertPicked(dir: string) {
+        if (inserts && (dir === "up" || dir === "down"))
+            insertAt(dir === "up" ? selectedId : selectedId + 1, pickedAddress, false);
+    }
+
+    // `dragged`: its picture was already kept when the drag started.
+    function insertAt(k: int, address: string, dragged: bool) {
+        if (address === "")
+            return;
+        const plan = O.insertPlan(Windows.workspaces(), monitorName, k, activeId);
+        if (!plan.ok) {
+            console.log("overview: no workspace inserted at " + k + ": " + plan.reason);
+            return;
+        }
+        if (dragged)
+            Windows.insert(plan, address);
+        else
+            beforeMove(address, () => Windows.insert(plan, address));
+        // Esc goes back to the workspace that was showing, under its new
+        // number if it got one.
+        if (plan.moves.some(m => m.from === startId))
+            startId = startId + 1;
+        if (plan.moves.some(m => m.from === landingId))
+            landingId = landingId + 1;
+        following = address;
+        followTimer.restart();
+        selectedId = k;
+        pickedAddress = address;
+    }
+
     // Enter: the picked window, else the workspace.
     function enter() {
         if (pickedAddress !== "")
@@ -187,6 +229,8 @@ QtObject {
             if (root.following === "")
                 return;
             root.following = "";
+            if (root.ids.indexOf(root.selectedId) < 0)
+                root.select(root.nearest(root.selectedId));
             root.pickedAddress = O.keepPick([], root.pickedAddress, root.here);
         }
     }
@@ -198,7 +242,9 @@ QtObject {
         dirs[Qt.Key_Left] = dirs[Qt.Key_H] = "left";
         dirs[Qt.Key_Right] = dirs[Qt.Key_L] = "right";
         const dir = dirs[event.key];
-        if (dir && (event.modifiers & Qt.ShiftModifier))
+        if (dir && (event.modifiers & Qt.AltModifier))
+            insertPicked(dir);
+        else if (dir && (event.modifiers & Qt.ShiftModifier))
             movePicked(dir);
         else if (dir && pickDirs.indexOf(dir) >= 0)
             stepPick(dir === "left" || dir === "up" ? -1 : 1, false);

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.core
 import qs.services
+import "../../services/lib/overview.js" as O
 
 // One workspace drawn at card size: its wallpaper and its windows where
 // Hyprland put them, scaled down. An empty one shows only its number. It
@@ -35,8 +36,19 @@ Item {
     signal tileDragMoved(point scenePos)
     signal tileDragEnded(string address, point scenePos)
 
-    readonly property real scaling: width / Math.max(1, monitorWidth)
-    readonly property bool empty: !Windows.list.some(w => w.workspace === root.workspace && w.monitor === root.monitor)
+    // This workspace's windows.
+    readonly property var windows: Windows.list.filter(w => w.workspace === root.workspace && w.monitor === root.monitor)
+    readonly property bool empty: windows.length === 0
+    // The stretch shown: the monitor, widened to take in tiled windows off
+    // it (the scrolling layout's columns left and right of the screen), so
+    // every column is seen as one strip. Floating ones don't widen it; one
+    // hanging off the screen is cut at the card's edge.
+    readonly property var span: O.cardSpan(windows.filter(w => !w.floating), monitorWidth)
+    readonly property real scaling: width / span.span
+    // The windows' band, centred when a wide strip leaves room above and below.
+    readonly property real band: (height - monitorHeight * scaling) / 2
+    // Bumped by Windows once a move has re-laid this workspace out.
+    readonly property int recapture: Windows.recaptures[workspace] ?? 0
 
     clip: true
 
@@ -100,8 +112,8 @@ Item {
                 const i = Windows.order.indexOf(window?.address ?? "");
                 return i < 0 ? 0 : Windows.order.length - i;
             }
-            x: (window?.x ?? 0) * root.scaling
-            y: (window?.y ?? 0) * root.scaling
+            x: ((window?.x ?? 0) - root.span.x0) * root.scaling
+            y: root.band + (window?.y ?? 0) * root.scaling
             width: (window?.w ?? 0) * root.scaling
             height: (window?.h ?? 0) * root.scaling
 
@@ -109,6 +121,7 @@ Item {
                 id: tile
                 window: slot.window
                 live: root.live
+                recapture: root.recapture
                 still: root.stills[slot.window?.address ?? ""] ?? ""
                 picked: slot.window?.address === root.pickedAddress
                 opacity: slot.window?.address === root.hiddenAddress ? 0 : 1

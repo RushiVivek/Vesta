@@ -47,6 +47,7 @@ PanelWindow {
         // monitorName is set on opening and kept until the view has gone,
         // so the exit still has its cards after OverviewPanel forgets it.
         pickDirs: ["left", "right"]
+        inserts: true
         beforeMove: (address, done) => pictures.grab(root.tileItem(address), address, done)
         stepper: (i, dir) => dir === "up" ? O.stripStep(i, control.ids.length, -1) : dir === "down" ? O.stripStep(i, control.ids.length, 1) : i
     }
@@ -143,6 +144,22 @@ PanelWindow {
         if (i >= cards.count || p.y - i * pitch > cardH)
             return 0;
         return cards.get(i).wid;
+    }
+
+    // The gap a point is in (window coordinates): i for the one under
+    // card i, -1 for none. Only gaps between two cards count.
+    function gapIndex(pos: point): int {
+        const p = strip.mapFromItem(null, pos.x, pos.y);
+        if (p.x < 0 || p.x > cardW || p.y < 0)
+            return -1;
+        const i = Math.floor(p.y / pitch);
+        return i < cards.count - 1 && p.y - i * pitch > cardH ? i : -1;
+    }
+
+    // Dropping in the gap below card i makes a new workspace right after it.
+    function gapAt(pos: point): int {
+        const i = gapIndex(pos);
+        return i >= 0 ? cards.get(i).wid + 1 : 0;
     }
 
     // ── dragging a window ──
@@ -259,6 +276,19 @@ PanelWindow {
                     }
                 }
 
+                // Where a dragged window would make a new workspace: a bar
+                // across the gap it's over.
+                Rectangle {
+                    readonly property int gap: drag.insertId > 0 ? root.gapIndex(drag.pointer) : -1
+                    visible: gap >= 0
+                    x: -root.cardW * 0.04
+                    width: root.cardW * 1.08
+                    height: Math.max(4, root.gap * 0.18)
+                    y: gap * root.pitch + root.cardH + (root.gap - height) / 2
+                    radius: height / 2
+                    color: Theme.accent
+                }
+
                 Repeater {
                     id: cardRepeater
                     model: cards
@@ -298,8 +328,10 @@ PanelWindow {
                 anchors.fill: parent
                 z: 10
                 cardAt: pos => root.cardAt(pos)
+                gapAt: pos => root.gapAt(pos)
                 // The strip slides under a still pointer.
                 layoutKey: strip.y
+                onInsertRequested: (address, k) => control.insertAt(k, address, true)
             }
 
             // The wheel, over everything; it takes no clicks.

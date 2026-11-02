@@ -11,6 +11,9 @@ Item {
 
     // (point in window coordinates) => workspace id, 0 for none.
     property var cardAt: pos => 0
+    // (point) => the id a new workspace would get if dropped there (the
+    // gap between two cards in the focus view), 0 for none.
+    property var gapAt: pos => 0
     // Bumped by the view when the cards move under a still pointer, so the
     // drop target is read again.
     property real layoutKey: 0
@@ -27,6 +30,14 @@ Item {
         const id = dragging ? cardAt(pointer) : 0;
         return id === from ? 0 : id;
     }
+    // Dropping here inserts a new workspace with this id (0: it doesn't).
+    readonly property int insertId: {
+        layoutKey;
+        return dragging && dropId === 0 ? gapAt(pointer) : 0;
+    }
+
+    // Dropped on a gap: the view inserts the workspace (OverviewControl).
+    signal insertRequested(string address, int k)
 
     // Dropped and asked to move: kept out of sight until Hyprland's list
     // shows it moved, so it doesn't flash back on its old card.
@@ -49,12 +60,16 @@ Item {
             return;
         pointer = pos;
         const to = dropId;
+        const k = insertId;
         tile = null;
-        if (to > 0 && Windows.list.some(w => w.address === addr)) {
+        if ((to > 0 || k > 0) && Windows.list.some(w => w.address === addr)) {
             pendingAddress = addr;
-            pendingTo = to;
+            pendingTo = to > 0 ? to : k;
             pendingTimer.restart();
-            Windows.moveTo(addr, to);
+            if (to > 0)
+                Windows.moveTo(addr, to);
+            else
+                root.insertRequested(addr, k);
         }
     }
 
