@@ -69,14 +69,15 @@ Singleton {
     function closeOthers(): bool {
         const hasNotifs = Registry.components.indexOf("notifications") !== -1;
         const anyOpen = SettingsPanel.open || PowerPanel.open || QuickSettings.open || WallpaperPanel.open
-            || OverviewPanel.view !== "" || (hasNotifs && Notifs.historyOpen);
+            || OverviewPanel.view !== "" || SysmonPanel.open || (hasNotifs && Notifs.historyOpen);
         const lastClosed = Math.max(SettingsPanel.closedAt, PowerPanel.closedAt, QuickSettings.closedAt,
-            WallpaperPanel.closedAt, OverviewPanel.closedAt, hasNotifs ? Notifs.closedAt : 0);
+            WallpaperPanel.closedAt, OverviewPanel.closedAt, SysmonPanel.closedAt, hasNotifs ? Notifs.closedAt : 0);
         SettingsPanel.close();
         PowerPanel.close();
         QuickSettings.close();
         WallpaperPanel.close();
         OverviewPanel.close();
+        SysmonPanel.close();
         if (hasNotifs)
             Notifs.closeHistory();
         return L.mustWait(anyOpen, lastClosed, Date.now(), settleMs);
