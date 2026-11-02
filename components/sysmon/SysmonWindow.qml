@@ -37,8 +37,22 @@ PanelWindow {
         onCleared: SysmonPanel.close()
     }
 
+    // The Apps page types into its search field; the Hardware page has no
+    // field, so the window takes the keys (Tab, Esc).
+    function focusPage() {
+        if (SysmonPanel.page === "apps")
+            apps.focusInput();
+        else
+            keys.forceActiveFocus();
+    }
     onOpenChanged: if (open)
-        keys.forceActiveFocus()
+        focusPage()
+    Connections {
+        target: SysmonPanel
+        function onPageChanged() {
+            root.focusPage();
+        }
+    }
 
     ModeSurface {
         anchors.fill: parent
@@ -96,12 +110,11 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     anchors.margins: 20
 
-                    Text {
-                        anchors.centerIn: parent
+                    AppsPage {
+                        id: apps
+                        anchors.fill: parent
                         visible: SysmonPanel.page === "apps"
-                        text: "Apps"
-                        color: Theme.subtext
-                        font.family: Theme.fontFamily
+                        shown: root.open && SysmonPanel.page === "apps"
                     }
                     Text {
                         anchors.centerIn: parent

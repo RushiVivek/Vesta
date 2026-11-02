@@ -1,2 +1,6 @@
+AppsPage 1.0 AppsPage.qml
+KillMenu 1.0 KillMenu.qml
+ProcessRow 1.0 ProcessRow.qml
+RowActions 1.0 RowActions.qml
 SysmonWindow 1.0 SysmonWindow.qml
 Tabs 1.0 Tabs.qml
