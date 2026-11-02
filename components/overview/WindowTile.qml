@@ -13,9 +13,13 @@ Item {
     // A Windows.list entry.
     property var window
     // A live picture costs a capture per frame the window draws; a window
-    // that draws nothing costs nothing. Hidden windows draw only while
-    // LiveHidden has them drawing.
+    // that draws nothing costs nothing. Only for windows on screen: a live
+    // capture of a hidden window waits for damage Hyprland never reports,
+    // so it never gets a second frame, even while the window draws.
     property bool live: false
+    // For a window off screen: a fresh still every `poll` ms (0: never).
+    // It draws while LiveHidden has it drawing.
+    property int poll: 0
     // A picture taken before the window was moved here (WindowStills), shown
     // until the live one has a frame; "" for none.
     property url still: ""
@@ -106,6 +110,13 @@ Item {
                 held.url = "";
             }
         }
+    }
+
+    Timer {
+        interval: Math.max(16, root.poll)
+        repeat: true
+        running: root.poll > 0 && !root.live && shot.hasContent
+        onTriggered: shot.captureFrame()
     }
 
     // A picture without a frame starts its capture again, a few times. A

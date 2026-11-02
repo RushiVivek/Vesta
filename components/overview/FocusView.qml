@@ -305,9 +305,10 @@ PanelWindow {
                         monitorHeight: root.height
                         selected: wid === control.selectedId
                         dropTarget: wid === drag.dropId
-                        // Every card live: hidden windows keep drawing while a view is
-                        // open (LiveHidden), and a window drawing nothing costs nothing.
-                        live: true
+                        live: wid === control.activeId
+                        // Hidden windows keep drawing while a view is open
+                        // (LiveHidden); their pictures are taken this often.
+                        poll: 100
                         wallpaper: root.wallpaper
                         hiddenAddress: drag.pendingAddress
                         pickedAddress: wid === control.selectedId ? control.pickedAddress : ""

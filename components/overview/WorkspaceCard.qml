@@ -18,8 +18,10 @@ Item {
     property bool selected: false
     // A window is being dragged over it.
     property bool dropTarget: false
-    // Its windows are live pictures (a capture per frame they draw).
+    // The workspace showing: its windows on screen are live pictures, the
+    // rest (and every window of a hidden one) fresh stills `poll` ms apart.
     property bool live: false
+    property int poll: 0
     // The wallpaper's URL ("" for none).
     property string wallpaper
     // A window not to draw here (the one being dragged, or just dropped
@@ -117,7 +119,10 @@ Item {
             sourceComponent: WindowTile {
                 id: tile
                 window: slot.window
-                live: root.live
+                // On screen: not hidden by its layout (monocle), and not a
+                // scrolling column off the monitor.
+                live: root.live && (slot.window?.shown ?? false) && slot.window.x + slot.window.w > 0 && slot.window.x < root.monitorWidth
+                poll: root.poll
                 recapture: root.recapture
                 still: root.stills[slot.window?.address ?? ""] ?? ""
                 picked: slot.window?.address === root.pickedAddress

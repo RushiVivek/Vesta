@@ -11,8 +11,9 @@ Item {
     // A Windows.list entry.
     property var window
     property bool selected: false
-    // A live picture (see WindowTile).
+    // A live picture, or stills `poll` ms apart (see WindowTile).
     property bool live: false
+    property int poll: 0
     // The picture's box; the window's shape is fitted inside it.
     property real thumbW: 240
     property real thumbH: 150
@@ -40,6 +41,7 @@ Item {
         y: root.pad + (root.thumbH - height) / 2
         window: root.window
         live: root.live
+        poll: root.poll
         onClicked: root.clicked()
     }
 

@@ -190,8 +190,10 @@ PanelWindow {
                         required property string address
                         window: root.windowOf(address)
                         selected: index === control.index
-                        // Live, hidden ones too (LiveHidden keeps them drawing).
-                        live: true
+                        // Live on screen; hidden ones are fresh stills (they keep
+                        // drawing while it shows, see LiveHidden).
+                        live: (window?.workspace ?? 0) === control.activeId && (window?.shown ?? false)
+                        poll: 100
                         thumbW: root.thumbW
                         thumbH: root.thumbH
                         onClicked: {
