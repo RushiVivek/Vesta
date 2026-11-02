@@ -4,11 +4,19 @@
 // tags, a .lrc file beside it, LRCLIB), and reading LRC text into timed lines.
 
 // A local path for a file:// URL, "" for anything else (or a broken one).
+// The URL comes from whatever player is running, so only an absolute path
+// on this machine (no host but localhost) gets through: never something
+// ffprobe could read as an option or another kind of URL.
 function fileFromUrl(url) {
     if (typeof url !== "string" || !url.startsWith("file://"))
         return "";
+    let rest = url.slice("file://".length);
+    if (rest.startsWith("localhost/"))
+        rest = rest.slice("localhost".length);
+    if (!rest.startsWith("/"))
+        return "";
     try {
-        return decodeURIComponent(url.slice("file://".length));
+        return decodeURIComponent(rest);
     } catch (e) {
         return "";
     }

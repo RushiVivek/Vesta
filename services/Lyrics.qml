@@ -53,7 +53,8 @@ Singleton {
         const path = L.fileFromUrl(Media.url);
         job = { key: key, path: path, cache: cacheFile, step: "" };
         if (path !== "")
-            run("tags", ["ffprobe", "-v", "quiet", "-show_entries", "format_tags", "-of", "json", path]);
+            // "file:" keeps ffprobe to the file protocol whatever the name says.
+            run("tags", ["ffprobe", "-v", "quiet", "-show_entries", "format_tags", "-of", "json", "-i", "file:" + path]);
         else
             run("cache", ["cat", "--", job.cache]);
     }

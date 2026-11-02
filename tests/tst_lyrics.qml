@@ -11,6 +11,11 @@ TestCase {
         compare(L.fileFromUrl("https://example.com/a.mp3"), "");
         compare(L.fileFromUrl("file:///bad%E0%A4"), "");
         compare(L.fileFromUrl(""), "");
+        // Only absolute local paths: never a host, an option or another URL.
+        compare(L.fileFromUrl("file://https://evil.example/x"), "");
+        compare(L.fileFromUrl("file://-i"), "");
+        compare(L.fileFromUrl("file://host/home/u/a.flac"), "");
+        compare(L.fileFromUrl("file://localhost/home/u/a.flac"), "/home/u/a.flac");
     }
 
     function test_lrcPathFor() {
