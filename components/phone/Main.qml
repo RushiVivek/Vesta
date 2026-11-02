@@ -13,9 +13,12 @@ Scope {
     PhoneCentre {}
     PhoneDock {}
 
-    // Alarms ring with the phone closed, so their service starts with the
-    // shell rather than when the Clock app first opens.
-    Component.onCompleted: Alarms.loaded
+    // Alarms ring and calendar reminders show with the phone closed, so
+    // their services start with the shell rather than with their apps.
+    Component.onCompleted: {
+        Alarms.loaded;
+        Calendar.dir;
+    }
 
     IpcHandler {
         target: "phone"
@@ -46,6 +49,10 @@ Scope {
         function clock(): string {
             return JSON.stringify({ alarms: Alarms.alarms, ringing: Alarms.ringing, timer: Alarms.timerState,
                 timerEnd: Alarms.timerEnd, pomodoro: Alarms.pomoPhase, seenAt: Alarms.seenAt });
+        }
+        // The calendar's events, for checking it from a terminal.
+        function calendar(): string {
+            return JSON.stringify(Calendar.events.map(e => ({ summary: e.summary, start: e.start, end: e.end, allDay: e.allDay, reminder: e.reminder, path: e.path })));
         }
         // The phone's state, for checking what it thinks it's doing.
         function state(): string {

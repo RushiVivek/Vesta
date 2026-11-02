@@ -5,3 +5,4 @@ zenity
 libnotify
 pipewire-audio
 sound-theme-freedesktop
+inotify-tools
