@@ -16,6 +16,12 @@ function pick(players, picked) {
     return playing !== -1 ? playing : 0;
 }
 
+// False for playerctld, which only mirrors whichever real player is active:
+// listed too, that player would show up twice.
+function real(player) {
+    return !/\.playerctld($|\.)/.test(player.dbusName);
+}
+
 // How far through the track, 0..1. Streams and players without a length
 // report 0 or junk, which reads as the start.
 function progress(position, length) {

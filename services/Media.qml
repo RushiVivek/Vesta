@@ -12,7 +12,7 @@ import "lib/media.js" as M
 Singleton {
     id: root
 
-    readonly property var players: Mpris.players.values
+    readonly property var players: Mpris.players.values.filter(M.real)
     // The D-Bus name the user picked; a player that closes falls back to the
     // automatic choice by itself.
     property string picked: ""

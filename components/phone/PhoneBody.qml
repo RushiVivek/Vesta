@@ -2,6 +2,7 @@ import QtQuick
 import qs.core
 import qs.services
 import "../../services/lib/wallpaper.js" as W
+import "music"
 
 // The phone itself: a rounded frame with the wallpaper, a top row (back,
 // put away, pin) and the home screen or the open app. Both windows (middle
@@ -125,10 +126,9 @@ Rectangle {
         }
     }
 
-    // Filled in by the apps' own tasks.
     Component {
         id: musicApp
-        Item {}
+        MusicApp {}
     }
     Component {
         id: phoneApp

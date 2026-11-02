@@ -1,0 +1,7 @@
+ControlButton 1.0 ControlButton.qml
+LyricsView 1.0 LyricsView.qml
+MiniControls 1.0 MiniControls.qml
+MusicApp 1.0 MusicApp.qml
+NowPlaying 1.0 NowPlaying.qml
+PlayerSwitch 1.0 PlayerSwitch.qml
+Progress 1.0 Progress.qml

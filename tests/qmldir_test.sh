@@ -4,7 +4,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0
-for dir in components/*/ modes/*/; do
+# Subfolders too: a component may keep each part (an app) in its own folder.
+for dir in components/*/ components/*/*/ modes/*/; do
     for file in "$dir"*.qml; do
         [[ -e "$file" ]] || continue
         name="$(basename "$file" .qml)"

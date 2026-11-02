@@ -14,6 +14,12 @@ TestCase {
         compare(M.pick([], "a"), -1);
     }
 
+    function test_real() {
+        // playerctld only mirrors another player: listing it shows that one twice.
+        compare(M.real({ dbusName: "org.mpris.MediaPlayer2.playerctld" }), false);
+        compare(M.real({ dbusName: "org.mpris.MediaPlayer2.fooyin" }), true);
+    }
+
     function test_progress() {
         compare(M.progress(30, 120), 0.25);
         compare(M.progress(130, 120), 1);

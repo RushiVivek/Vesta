@@ -30,6 +30,8 @@ Singleton {
     property string app: "home"
     // The monitor the docked phone sits on (its name when pinned).
     property string monitor: ""
+    // The Music app's tab ("now" or "lyrics"), kept while the shell runs.
+    property string musicTab: "now"
     // Open, but waiting for another panel to finish going.
     property bool waiting: false
     readonly property bool showing: centre && !waiting
