@@ -15,14 +15,19 @@ QtObject {
         return Registry.components.indexOf(component) !== -1;
     }
 
-    // Every row closes the launcher first, so a panel it opens isn't closed
-    // again by the launcher's focus grab letting go.
+    // Every row closes the launcher. A toggle then flips at once; anything
+    // else (it may open a panel) runs once the launcher has gone, so the
+    // panel keeps the keyboard (see LauncherPanel).
     function row(id, kind, name, icon, act, subtitle) {
         return {
             id: id, kind: kind, name: name, icon: icon, subtitle: subtitle ?? "", extra: [],
             run: () => {
-                LauncherPanel.close();
-                act();
+                if (kind === "Toggle") {
+                    LauncherPanel.close();
+                    act();
+                } else {
+                    LauncherPanel.closeThen(act);
+                }
             }
         };
     }

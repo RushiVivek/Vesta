@@ -24,6 +24,20 @@ TestCase {
         compare(L.rank(rows, "  ", {}), []);
     }
 
+    function test_rankActionsAfterAppsOnTies() {
+        const rows = [{ id: "app:a", kind: "Action", name: "Zed: New window" }, { id: "app:b", kind: "App", name: "Zen Private" }];
+        compare(L.rank(rows, "ze", {}).map(r => r.name), ["Zen Private", "Zed: New window"]);
+        compare(L.rank(rows, "ze", { "app:a": 9 }).map(r => r.name), ["Zed: New window", "Zen Private"]);   // recency still first
+    }
+
+    function test_rankKindOrderOnTies() {
+        const rows = [{ id: "page:n", kind: "Settings", name: "Open Night light settings" },
+            { id: "toggle:n", kind: "Toggle", name: "Toggle Night light" },
+            { id: "cmd:n", kind: "Vesta", name: "Night mode" }];
+        compare(L.rank(rows, "night", {}).map(r => r.kind), ["Vesta", "Toggle", "Settings"]);   // prefix match first
+        compare(L.rank(rows.slice(0, 2), "night", {}).map(r => r.kind), ["Toggle", "Settings"]);
+    }
+
     function test_rankSkipsUnknown() {
         compare(L.rank([{ id: "app:a", name: "Zen" }], "z", { "app:gone": 99 }).length, 1);
     }
@@ -79,5 +93,14 @@ TestCase {
         compare(L.nextView("", "grid"), "grid");
         compare(L.nextView("grid", "grid"), "");
         compare(L.nextView("spotlight", "grid"), "grid");
+    }
+
+    // Another Vesta panel still on screen takes the keyboard with it when it
+    // goes, so the launcher waits for it.
+    function test_mustWait() {
+        verify(L.mustWait(true, 0, 10000));
+        verify(L.mustWait(false, 9800, 10000));   // closed 0.2 s ago: still fading
+        verify(!L.mustWait(false, 9000, 10000));
+        verify(!L.mustWait(false, 0, 10000));
     }
 }

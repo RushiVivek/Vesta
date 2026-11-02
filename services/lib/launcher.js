@@ -39,12 +39,23 @@ function byName(a, b) {
     return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase());
 }
 
+// On a tie (same match, same last use): apps, then toggles (flip in place),
+// Vesta commands, Settings pages, and app actions last (an action shares its
+// app's id, so it always ties with it).
+var KIND_ORDER = ["App", "Toggle", "Vesta", "Settings", "Action"];
+
+function kindRank(row) {
+    const i = KIND_ORDER.indexOf(row.kind);
+    return i === -1 ? KIND_ORDER.length : i;
+}
+
 // The rows matching `query`, best match first; equal matches by last use,
-// then A-Z. Nothing for a blank query.
+// then by kind (KIND_ORDER), then A-Z. Nothing for a blank query.
 function rank(rows, query, history) {
     return rows.map(row => ({ row: row, score: matchScore(query, row.name, row.extra) }))
         .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score || lastUse(history, b.row.id) - lastUse(history, a.row.id) || byName(a.row, b.row))
+        .sort((a, b) => b.score - a.score || lastUse(history, b.row.id) - lastUse(history, a.row.id)
+            || kindRank(a.row) - kindRank(b.row) || byName(a.row, b.row))
         .map(x => x.row);
 }
 
@@ -84,6 +95,18 @@ function searchUrl(text) {
 // is ("" = closed): the same key closes it, the other one switches.
 function nextView(current, asked) {
     return current === asked ? "" : asked;
+}
+
+// How long a Vesta window takes to go once closed (Linger's 300 ms, plus a
+// margin). A layer surface that goes while the launcher holds the keyboard
+// makes Hyprland hand the keyboard back to the window underneath, so the
+// launcher shows only once such a panel is gone.
+var SETTLE_MS = 320;
+
+// Whether to wait before showing: another panel is open, or closed so
+// recently that it's still fading out.
+function mustWait(anyOpen, lastClosedAt, now) {
+    return anyOpen || now - lastClosedAt < SETTLE_MS;
 }
 
 // The two rows always at the end once something is typed.
