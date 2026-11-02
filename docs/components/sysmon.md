@@ -11,7 +11,7 @@ Your own processes (not root's), grouped by app, heaviest first:
 
 Each row shows CPU (a share of the whole machine, 0–100 %) and RAM (resident memory; a group's is the sum of its processes, so shared memory can count twice). Expand a row to see each process with its PID. Click **Name**, **CPU** or **RAM** to sort by it, and again to reverse.
 
-Typing anywhere goes into the search field. It matches app names, process names, or a PID exactly; an app kept only because one of its processes matches shows expanded.
+Typing anywhere goes into the search field. It matches app names, process names, or a PID exactly; an app kept only because one of its processes matches shows expanded. A new search selects the first row that itself matches: the process, never the app shown only because of it (Delete on the app would close all of it).
 
 The selection stays on the same app or process while the list reshuffles. If it disappears, the row now in its place is selected, never something further away.
 
@@ -37,7 +37,7 @@ Right-click a row for the same two actions; hovering a row shows them as buttons
 
 There's no confirmation. A row whose processes are gone fades out; one still there 3 seconds after a close says *Still running: Shift+Delete to force*. A kill that fails says *Couldn't end it* on the row.
 
-**Protected**: Vesta itself and Hyprland are listed but can't be killed from here (killing either ends the screen doing the killing, or the session). Their buttons are dimmed and say *Protected*.
+**Protected**: Vesta itself and Hyprland are listed but can't be killed from here (killing either ends the screen doing the killing, or the session). Their rows show *Protected* in place of the buttons.
 
 ## Hardware
 

@@ -170,4 +170,19 @@ TestCase {
         verify(M.stillRunning(1000, 4000, true));
         verify(!M.stillRunning(1000, 9000, false));
     }
+
+    // A search must select a row that itself matches: a group shown only
+    // for a matching process must not be picked (Delete would close the
+    // whole app).
+    function test_firstMatch() {
+        const gs = M.group(procs(), wins(), {}, 70);
+        const zsh = M.flatten(M.filterGroups(gs, "zsh"), {}, "zsh");
+        compare(M.firstMatch(zsh, "zsh"), "pid:21");
+        const zen = M.flatten(M.filterGroups(gs, "zen"), {}, "zen");
+        compare(M.firstMatch(zen, "zen"), "app:zen");
+        const pid = M.flatten(M.filterGroups(gs, "51"), {}, "51");
+        compare(M.firstMatch(pid, "51"), "pid:51");
+        compare(M.firstMatch(zen, " "), "");
+        compare(M.firstMatch([], "x"), "");
+    }
 }

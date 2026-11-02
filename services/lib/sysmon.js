@@ -158,19 +158,44 @@ function nextSort(by, desc, clicked) {
 
 // Matches the group name, a process name, or a pid exactly. A group kept
 // only for a matching process is marked matchedChild (shown expanded).
+function normQuery(query) {
+    return String(query ?? "").trim().toLowerCase();
+}
+function procMatches(p, q) {
+    return String(p.name).toLowerCase().indexOf(q) !== -1 || String(p.pid) === q;
+}
+function groupMatches(g, q) {
+    return String(g.name).toLowerCase().indexOf(q) !== -1;
+}
+
 function filterGroups(groups, query) {
-    const q = String(query ?? "").trim().toLowerCase();
+    const q = normQuery(query);
     if (q === "")
         return groups;
-    const procMatches = p => String(p.name).toLowerCase().indexOf(q) !== -1 || String(p.pid) === q;
     const out = [];
     for (const g of groups) {
-        const own = String(g.name).toLowerCase().indexOf(q) !== -1;
-        const child = g.procs.some(procMatches);
+        const own = groupMatches(g, q);
+        const child = g.procs.some(p => procMatches(p, q));
         if (own || child)
             out.push(Object.assign({}, g, { matchedChild: !own && child }));
     }
     return out;
+}
+
+// What a new search selects: the first row that itself matches, so a
+// process rather than the group shown only because of it (Delete on that
+// group would close the whole app). "" for a blank search or no match.
+function firstMatch(rows, query) {
+    const q = normQuery(query);
+    if (q === "")
+        return "";
+    for (const r of rows) {
+        if (r.type === "group" && groupMatches(r.group, q))
+            return r.key;
+        if (r.type === "proc" && procMatches(r.proc, q))
+            return r.key;
+    }
+    return "";
 }
 
 // The list the page shows: section headers (only for non-empty sections,

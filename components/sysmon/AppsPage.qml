@@ -183,7 +183,13 @@ Item {
 
     onSortByChanged: refresh()
     onSortDescChanged: refresh()
-    onQueryChanged: refresh()
+    // A new search selects the first row that itself matches (never a group
+    // shown only for one of its processes), so the selection never sits on
+    // a row left over from the last search.
+    onQueryChanged: {
+        refresh();
+        selectedKey = M.firstMatch(rows, query);
+    }
     onExpandedChanged: refresh()
     onSelectedKeyChanged: {
         for (let i = 0; i < model.count; i++)

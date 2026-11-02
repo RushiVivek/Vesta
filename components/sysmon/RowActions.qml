@@ -2,8 +2,8 @@ import QtQuick
 import qs.core
 
 // The two buttons at the right end of a hovered or selected row: close
-// (asks the app to quit) and force kill. Protected rows show them dimmed,
-// with "Protected" beside them.
+// (asks the app to quit) and force kill. A protected row shows "Protected"
+// in their place; a button with nothing to act on is dimmed.
 Row {
     id: root
 
@@ -29,6 +29,7 @@ Row {
             required property var modelData
             readonly property bool enabled: modelData.force ? root.canForce : root.canClose
 
+            visible: root.canClose || root.canForce
             width: 26
             height: 26
             radius: 13
