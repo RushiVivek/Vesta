@@ -3,6 +3,7 @@ import qs.core
 import qs.services
 import "../../services/lib/wallpaper.js" as W
 import "music"
+import "kdeconnect"
 
 // The phone itself: a rounded frame with the wallpaper, a top row (back,
 // put away, pin) and the home screen or the open app. Both windows (middle
@@ -16,11 +17,13 @@ Rectangle {
 
     property bool docked: false
 
-    // Each app's screen, by PhonePanel.app name. The home screen lists the
-    // ones here whose `ready` holds.
+    // Each app's screen, by PhonePanel.app name. `ready`: it can open;
+    // `listed`: the home screen shows it (Phone only with a paired phone in
+    // reach, but once open it stays, saying "Not reachable" if it drops).
     readonly property var apps: [
-        { id: "music", name: "Music", glyph: 0xF075A, tint: "#e05a7a", screen: musicApp, ready: true },
-        { id: "kdeconnect", name: "Phone", glyph: 0xF011C, tint: "#4fc09a", screen: phoneApp, ready: false }
+        { id: "music", name: "Music", glyph: 0xF075A, tint: "#e05a7a", screen: musicApp, ready: true, listed: true },
+        { id: "kdeconnect", name: "Phone", glyph: 0xF011C, tint: "#4fc09a", screen: phoneApp,
+            ready: KdeConnect.installed, listed: KdeConnect.available }
     ]
 
     function takeFocus() {
@@ -121,7 +124,7 @@ Rectangle {
     Component {
         id: home
         HomeScreen {
-            apps: root.apps.filter(a => a.ready)
+            apps: root.apps.filter(a => a.listed)
             topInset: top.y + top.height
         }
     }
@@ -132,6 +135,6 @@ Rectangle {
     }
     Component {
         id: phoneApp
-        Item {}
+        KdeConnectApp {}
     }
 }
