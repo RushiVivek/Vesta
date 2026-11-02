@@ -3,7 +3,8 @@ import qs.core
 
 // One card of the Hardware page: a title, the current value large, a detail
 // line (in the urgent colour when `hot`), an optional second line, any extra
-// content, and a 60-second graph when `history` is given.
+// content, and a 60-second graph when `history` is given. The graph takes
+// whatever height the card is given beyond its text.
 Rectangle {
     id: root
 
@@ -15,7 +16,7 @@ Rectangle {
     property var history: null
     default property alias content: more.data
 
-    implicitHeight: column.implicitHeight + 36
+    implicitHeight: column.implicitHeight + 36 + (history !== null ? 86 : 0)
     radius: Theme.radius * 2
     color: Theme.surface
 
@@ -61,16 +62,14 @@ Rectangle {
             width: parent.width
             spacing: 8
         }
-        Item {
-            visible: root.history !== null
-            width: parent.width
-            height: 70
+    }
 
-            Graph {
-                anchors.fill: parent
-                anchors.topMargin: 8
-                values: root.history ?? []
-            }
-        }
+    Graph {
+        visible: root.history !== null
+        x: 20
+        y: column.y + column.height + 16
+        width: parent.width - 40
+        height: Math.max(70, parent.height - y - 18)
+        values: root.history ?? []
     }
 }

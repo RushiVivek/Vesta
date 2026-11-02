@@ -1,11 +1,13 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.core
 import qs.services
 import "../../services/lib/hardware.js" as H
 import "../../services/lib/sysstats.js" as S
 
-// The Hardware page: CPU, GPU, memory and disk cards in two columns (one on
-// a narrow screen), each with its reading now and the last 60 seconds. The
+// The Hardware page: CPU, GPU, memory and disk cards sharing the whole page
+// in two columns (a last odd card spans both; one scrolling column on a
+// narrow screen), each with its reading now and the last 60 seconds. The
 // GPU card says "Asleep" rather than waking the card; it's left out when
 // there's no NVIDIA card. Missing readings show "–".
 Flickable {
@@ -14,8 +16,10 @@ Flickable {
     property bool shown: false
 
     readonly property int columns: width < 700 ? 1 : 2
-    readonly property real cardWidth: (width - (columns - 1) * 16) / columns
     readonly property var gpu: Hardware.gpu
+    readonly property bool hasGpu: gpu.state !== "none"
+    // The disks card is last: it spans both columns when the count is odd.
+    readonly property bool spanLast: columns === 2 && !hasGpu
 
     function pct(v) {
         return v < 0 ? "–" : Math.round(v * 100) + " %";
@@ -33,19 +37,26 @@ Flickable {
         value: root.shown
     }
 
-    contentHeight: grid.implicitHeight + 24
+    // Two columns fill the page; one column is as tall as it needs and scrolls.
+    contentHeight: columns === 1 ? grid.implicitHeight + 24 : height
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
-    Grid {
+    GridLayout {
         id: grid
         y: 12
         width: root.width
+        height: root.columns === 1 ? implicitHeight : root.height - 12
         columns: root.columns
-        spacing: 16
+        rowSpacing: 16
+        columnSpacing: 16
 
         StatCard {
-            width: root.cardWidth
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: root.columns === 1 ? -1 : 1
+            Layout.minimumHeight: implicitHeight
             title: "CPU"
             big: root.pct(Hardware.cpu)
             detail: root.deg(Hardware.cpuTemp) + "  ·  " + (Hardware.cpuMhz < 0 ? "–" : (Hardware.cpuMhz / 1000).toFixed(1) + " GHz")
@@ -55,8 +66,12 @@ Flickable {
         }
 
         StatCard {
-            visible: root.gpu.state !== "none"
-            width: root.cardWidth
+            visible: root.hasGpu
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: root.columns === 1 ? -1 : 1
+            Layout.minimumHeight: implicitHeight
             title: "GPU"
             big: root.gpu.state === "asleep" ? "Asleep" : root.pct(root.gpu.util < 0 ? -1 : root.gpu.util / 100)
             detail: root.gpu.state === "asleep" ? "Not woken to read it"
@@ -67,7 +82,11 @@ Flickable {
         }
 
         StatCard {
-            width: root.cardWidth
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: root.columns === 1 ? -1 : 1
+            Layout.minimumHeight: implicitHeight
             title: "MEMORY"
             big: Hardware.mem ? S.memLabel(Hardware.mem.usedKb, Hardware.mem.totalKb) : "–"
             detail: Hardware.swap && Hardware.swap.totalKb > 0 ? "Swap " + S.memLabel(Hardware.swap.usedKb, Hardware.swap.totalKb) : ""
@@ -75,8 +94,13 @@ Flickable {
         }
 
         StatCard {
-            width: root.cardWidth
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: root.columns === 1 ? -1 : 1
+            Layout.minimumHeight: implicitHeight
             title: "DISKS"
+            Layout.columnSpan: root.spanLast ? 2 : 1
 
             Repeater {
                 model: Hardware.disks

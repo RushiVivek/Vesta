@@ -44,10 +44,16 @@ Rectangle {
     border.width: selected ? 2 : 0
     border.color: Theme.accent
 
+    // A handler, not the MouseArea's containsMouse: that turns false while
+    // the pointer is over the row's own buttons, which hid them, which
+    // turned it true again (a flicker loop).
+    HoverHandler {
+        id: hover
+    }
+
     MouseArea {
         id: mouse
         anchors.fill: parent
-        hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: event => {
             root.picked();
@@ -153,7 +159,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        visible: mouse.containsMouse || root.selected
+        visible: hover.hovered || root.selected
         canClose: root.canClose
         canForce: root.canForce
         onKill: force => {
