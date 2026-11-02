@@ -106,9 +106,18 @@ Windows on the workspace showing are live pictures; the others are refreshed 10 
 - A very fast flick (Alt down for roughly under 70 ms) can let go of Alt before Alt+Tab has the keyboard, and Vesta can't read whether Alt is still held. The popup then stays up until your next key: Esc closes it without switching, any other key finishes the switch (and is used up).
 - While Alt+Tab holds the keyboard, Hyprland has no active window. If your config dims inactive windows (for example `decoration.inactive_opacity`, your own choice), the window you're leaving can dim for a moment on each tap.
 
+## Layouts
+
+Tried with dwindle, master, scrolling and monocle (Hyprland 0.57's four), in the focus view, the grid and Alt+Tab, with keys, Shift moves and drags:
+
+- Dwindle and master: the cards match the screen.
+- Scrolling: a card shows every column side by side as one strip, the ones off the screen to the left and right too, scaled to fit the card (niri-style); ←/→ walk the columns. A column that has never been on screen has no picture yet and shows its app icon.
+- Monocle: every window has the same place, so the card shows the one Hyprland is showing, with the others under it in recently used order. The picked window is drawn on top, so stepping with Tab or ←/→ shows each one in turn. Move the shown window away and the card shows the one Hyprland shows next.
+- Floating windows are drawn where they are; one hanging off the screen is cut at the card's edge.
+
 ## How a mode hooks in
 
-The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the picked window (by address; the order and the re-pick are `byPosition`, `stepPick` and `keepPick` in `overview.js`), the keys and the Hyprland commands, and `WindowDrag.qml` holds a drag. The grid view reuses both, giving its own list and its own stepping. `WindowStills.qml` keeps the picture of a window being moved. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` (which also draws the ring) and `Backdrop.qml`.
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the picked window (by address; the order and the re-pick are `byPosition`, `stackRank`, `stepPick` and `keepPick` in `overview.js`), the keys and the Hyprland commands (including the insert, `insertAt`), and `WindowDrag.qml` holds a drag (and a drop in a gap, which the focus view's `gapAt` names). The grid view reuses both, giving its own list and its own stepping. `WindowStills.qml` keeps the picture of a window being moved. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` (which also draws the ring) and `Backdrop.qml`.
 
 ## Settings
 
@@ -121,7 +130,7 @@ In `~/.config/vesta/settings.json`; anything invalid falls back to its default.
 
 ## Services
 
-`Windows` lists every open window (`list`, with `x`/`y` relative to its monitor), keeps them in most-recently-used order (`order`, filled from Hyprland's focus history at start, then from focus events), and can `focus`, `moveTo` a workspace without following, and `goTo` a workspace. `OverviewPanel` holds which view is open and on which monitor.
+`Windows` lists every open window (`list`, with `x`/`y` relative to its monitor), keeps them in most-recently-used order (`order`, filled from Hyprland's focus history at start, then from focus events), and can `focus`, `moveTo` a workspace without following, `insert` a new workspace (the renumbering plan is `insertPlan` in `overview.js`), and `goTo` a workspace; after a move it bumps `recaptures` for the two workspaces so their pictures are taken again. `LiveHidden` keeps off-screen windows drawing while a view is open. `OverviewPanel` holds which view is open and on which monitor.
 
 ## Findings from the spikes
 

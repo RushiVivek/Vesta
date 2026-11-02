@@ -31,9 +31,10 @@ Plumbing in `services/` that components share. The wallpaper picker's three:
 - **`GithubWallpapers`**: the picker's GitHub repos: a cached list per repo, refreshed only by the user (`refresh`), folders, search, and the previews (`want`, `drop`, `previewOf`). See `docs/components/wallpaper.md`.
 - **`WallpaperPanel`**: open state and `view` (`"browse"` or `"settings"`) with `toggle()`, `show(view)`, `close()` and the same 300 ms click-outside guard as `QuickSettings`.
 
-The overview's two (`docs/components/overview.md`):
+The overview's three (`docs/components/overview.md`):
 
-- **`Windows`**: every open window (`list`: `{ address, title, appClass, workspace, monitor, x, y, w, h, toplevel }`, `monitor` a name, `x`/`y` relative to it), `order` (addresses, most recently focused first), `workspaces()` (every monitor's regular workspaces as `{ id, monitor, windows }`), `focus(address)`, `moveTo(address, workspace)` (silent), `goTo(workspace)` and `refresh()` (a fresh read of every window's geometry: moving or resizing a floating window sends no event).
+- **`Windows`**: every open window (`list`: `{ address, title, appClass, workspace, monitor, x, y, w, h, floating, shown, toplevel }`, `monitor` a name, `x`/`y` relative to it, `shown` false for a window its layout hides), `order` (addresses, most recently focused first), `workspaces()` (every monitor's regular workspaces as `{ id, monitor, windows }`), `on(monitor)` (its windows' addresses), `focus(address)`, `moveTo(address, workspace)` (silent), `insert(plan, address)` (a new workspace between two, renumbering the ones above it: `insertPlan` in `overview.js`), `goTo(workspace)`, `refresh()` (a fresh read of every window's geometry: moving or resizing a floating window sends no event) and `recaptures` (`{ workspace: count }`, bumped once a move's two workspaces have been laid out again, so their pictures are retaken).
+- **`LiveHidden`**: `hold(addresses)` / `release()`: keeps windows that aren't on screen drawing while a view is open (a tag plus the `vesta-live-hidden` window rule with `render_unfocused`, and `misc:render_unfocused_fps`), undone on release and at start.
 - **`OverviewPanel`**: which view is open (`view`: `""`, `"focus"`, `"grid"`, `"alttab"`), the monitor it opened on, `toggle(view)` and `close()`.
 
 Also:

@@ -109,8 +109,10 @@ Item {
             readonly property var window: Windows.list.find(w => w.toplevel === modelData) ?? null
             active: window !== null && window.workspace === root.workspace && window.monitor === root.monitor
             // The one its layout shows on top, then most recently used, as
-            // close to Hyprland's stacking as the list gets.
-            z: window ? 1000 - O.stackRank(window, Windows.order) : 0
+            // close to Hyprland's stacking as the list gets. The picked one
+            // above all: in monocle every window shares one rect, and
+            // stepping the pick has to show which one it is.
+            z: !window ? 0 : window.address === root.pickedAddress ? 2000 : 1000 - O.stackRank(window, Windows.order)
             x: ((window?.x ?? 0) - root.span.x0) * root.scaling
             y: root.band + (window?.y ?? 0) * root.scaling
             width: (window?.w ?? 0) * root.scaling
