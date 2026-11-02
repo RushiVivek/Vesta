@@ -112,7 +112,7 @@ Top to bottom:
 
 ### Modes
 
-New choreography kind **`phone`** (Normal: `zoom`, a lift-up feel; Claude's
+New choreography kind **`phone`** (Normal: a `FadeSlide` rising from below, a lift-up feel; Claude's
 call), so themed modes can give it their own entrance later. Every phone
 screen draws from `Theme` (colours, font), so it works in light/dark and
 every palette. Themed dressing (Spidey's web, shoji, Iron Man assembly) is
