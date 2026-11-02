@@ -11,7 +11,8 @@ Rectangle {
     readonly property var keys: [
         ["← →", "Move (or the wheel, or click one)"],
         ["Home  End", "First / last"],
-        ["Enter", "Set it (or click the middle one)"],
+        ["Enter", "Set it (or click the middle one)"]
+    ].concat(Registry.components.indexOf("phone") !== -1 ? [["Shift+Enter", "Set as phone wallpaper"]] : []).concat([
         ["F", "Favourite"],
         ["R", "Jump to a random one"],
         ["K", "Keep: copy to another profile"],
@@ -24,7 +25,7 @@ Rectangle {
         ["H", "Hide everything but the wallpaper (H or Esc: back)"],
         ["?", "These keys"],
         ["Esc", "Close a menu or search, else the picker"]
-    ]
+    ])
 
     width: 440
     implicitHeight: column.implicitHeight + 44

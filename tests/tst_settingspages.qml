@@ -26,7 +26,12 @@ TestCase {
         compare(w.file, "");
     }
 
+    function test_phonePageNeedsPhone() {
+        verify(ids(P.shown(["phone"])).includes("phone"));
+        verify(!ids(P.shown(["bar"])).includes("phone"));
+    }
+
     function test_order() {
-        compare(ids(P.shown(R.ALL_COMPONENTS)), ["look", "bar", "notifications", "overview", "displays", "audio", "power", "nightlight", "keyboard", "wallpaper"]);
+        compare(ids(P.shown(R.ALL_COMPONENTS)), ["look", "bar", "notifications", "overview", "displays", "audio", "power", "nightlight", "keyboard", "phone", "wallpaper"]);
     }
 }

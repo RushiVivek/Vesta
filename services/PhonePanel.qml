@@ -46,7 +46,7 @@ Singleton {
     // is set, else the desktop's (a video's still frame). "" = none yet.
     readonly property string wallpaper: {
         const own = Settings.phoneWallpaper.replace(/^~(?=\/)/, Quickshell.env("HOME"));
-        return own !== "" ? own : Wallpaper.stillOf(Wallpaper.current);
+        return Wallpaper.stillOf(own !== "" ? own : Wallpaper.current);
     }
 
     // The window that had the keyboard before the docked phone took it.
@@ -99,6 +99,10 @@ Singleton {
 
     // Opens straight into `app` ("home", "music", "kdeconnect").
     function show(app: string) {
+        // A bar click that just closed the phone (the click outside cleared
+        // its grab) must not open it again.
+        if (!centre && !pinned && Date.now() - closedAt < 300)
+            return;
         apply(P.open(state(), app));
     }
 

@@ -14,6 +14,7 @@ var PAGES = [
     { id: "power", name: "Power", icon: 0xF0425, file: "PowerPage.qml", needs: ["idle", "power"] },
     { id: "nightlight", name: "Night light", icon: 0xF0594, file: "NightLightPage.qml", needs: [] },
     { id: "keyboard", name: "Keyboard & touchpad", icon: 0xF030C, file: "KeyboardPage.qml", needs: [] },
+    { id: "phone", name: "Phone", icon: 0xF011C, file: "PhonePage.qml", needs: ["phone"] },
     { id: "wallpaper", name: "Wallpaper", icon: 0xF02E9, file: "", needs: ["wallpaper"] }
 ];
 

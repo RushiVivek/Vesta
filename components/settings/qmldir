@@ -12,6 +12,7 @@ NotificationsPage 1.0 NotificationsPage.qml
 NumberRow 1.0 NumberRow.qml
 OverviewPage 1.0 OverviewPage.qml
 Page 1.0 Page.qml
+PhonePage 1.0 PhonePage.qml
 PowerPage 1.0 PowerPage.qml
 Section 1.0 Section.qml
 SettingsWindow 1.0 SettingsWindow.qml

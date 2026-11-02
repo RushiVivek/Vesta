@@ -188,6 +188,22 @@ PanelWindow {
     // pictures until it's let go.
     property bool holding: false
 
+    // Shift+Enter, with the phone installed: this one becomes the phone's
+    // wallpaper (a remote one is downloaded first, as for the desktop).
+    readonly property bool hasPhone: Registry.components.indexOf("phone") !== -1
+    function setPhone() {
+        if (!item || !hasPhone)
+            return;
+        const done = path => {
+            Settings.phoneWallpaper = path;
+            toast.show("Phone wallpaper set", false);
+        };
+        if (item.remote)
+            Wallpaper.fetch(item, done);
+        else
+            done(item.path);
+    }
+
     // ── profiles and keep ──
 
     // The profiles Keep can copy to: all but the active one.
@@ -891,6 +907,8 @@ PanelWindow {
             go(0);
         } else if (k === Qt.Key_End) {
             go(items.length - 1);
+        } else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && (event.modifiers & Qt.ShiftModifier) && hasPhone) {
+            setPhone();
         } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
             if (needsRefresh)
                 refreshRepo();
