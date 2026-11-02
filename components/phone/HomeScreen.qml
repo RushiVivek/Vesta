@@ -2,8 +2,9 @@ import QtQuick
 import Quickshell
 import qs.core
 import qs.services
+import "weather"
 
-// The home screen: a big clock and the date, what's playing (only while
+// The home screen: a big clock, the date and the weather, what's playing (only while
 // something is), then the apps.
 Item {
     id: root
@@ -45,6 +46,13 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.8)
                 font.family: Theme.fontFamily
                 font.pixelSize: 15
+            }
+            // The weather, once a city is set and it has a reading.
+            Loader {
+                anchors.horizontalCenter: parent.horizontalCenter
+                active: Weather.set
+                visible: Weather.data !== null
+                sourceComponent: WeatherGlance {}
             }
         }
 
