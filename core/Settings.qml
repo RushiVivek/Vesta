@@ -55,6 +55,10 @@ Singleton {
     // Hot corners (components/hotcorners): an object of corner -> { action,
     // arg }; {} = the defaults. Read through normalizeCorners() in hotcorners.js.
     property alias hotCorners: adapter.hotCorners
+    // Phone (components/phone): its own wallpaper ("" = the desktop's), and
+    // whether the Music app may look lyrics up on lrclib.net.
+    property alias phoneWallpaper: adapter.phoneWallpaper
+    property alias lyricsOnline: adapter.lyricsOnline
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
@@ -165,6 +169,8 @@ Singleton {
             property string altTabScope: "all"
             // Hot corners: { topLeft, topRight, bottomLeft, bottomRight } of { action, arg }; {} = the defaults.
             property var hotCorners: ({})
+            property string phoneWallpaper: ""
+            property bool lyricsOnline: true
         }
     }
 }
