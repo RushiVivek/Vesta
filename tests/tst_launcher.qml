@@ -5,6 +5,11 @@ import "../services/lib/launcher.js" as L
 TestCase {
     name: "Launcher"
 
+    // A record entry: opened `count` times, last at `last`.
+    function h(count, last) {
+        return { count: count, last: last };
+    }
+
     function test_matchScore() {
         verify(L.matchScore("ze", "Zen Browser", []) > L.matchScore("ze", "Dolphin Zen", []));   // prefix > word start
         verify(L.matchScore("br", "Zen Browser", []) > L.matchScore("ows", "Zen Browser", []));  // word start > contains
@@ -18,16 +23,16 @@ TestCase {
 
     function test_rankUsesHistoryForTies() {
         const rows = [{ id: "app:a", name: "Zed" }, { id: "app:b", name: "Zen" }];
-        compare(L.rank(rows, "ze", { "app:a": 5, "app:b": 9 }).map(r => r.id), ["app:b", "app:a"]);
+        compare(L.rank(rows, "ze", { "app:a": h(1, 5), "app:b": h(1, 9) }).map(r => r.id), ["app:b", "app:a"]);
         compare(L.rank(rows, "ze", {}).map(r => r.id), ["app:a", "app:b"]);   // then A-Z
-        compare(L.rank(rows, "zen", { "app:a": 99 }).map(r => r.id), ["app:b"]);   // better match wins over recency
+        compare(L.rank(rows, "zen", { "app:a": h(9, 99) }).map(r => r.id), ["app:b"]);   // no match stays out
         compare(L.rank(rows, "  ", {}), []);
     }
 
     function test_rankActionsAfterAppsOnTies() {
         const rows = [{ id: "app:a", kind: "Action", name: "Zed: New window" }, { id: "app:b", kind: "App", name: "Zen Private" }];
         compare(L.rank(rows, "ze", {}).map(r => r.name), ["Zen Private", "Zed: New window"]);
-        compare(L.rank(rows, "ze", { "app:a": 9 }).map(r => r.name), ["Zed: New window", "Zen Private"]);   // recency still first
+        compare(L.rank(rows, "ze", { "app:a": h(1, 9) }).map(r => r.name), ["Zed: New window", "Zen Private"]);   // use still first
     }
 
     function test_rankKindOrderOnTies() {
@@ -40,49 +45,62 @@ TestCase {
 
     // Used rows get a bonus in proportion to their place in the record:
     // the most recent 250, the least recent 250 / n, unused nothing.
-    function test_recencyBonus() {
-        const b = L.recencyBonus({ "app:a": 30, "app:b": 20, "app:c": 10 });
-        compare(b["app:a"], 250);
-        compare(Math.round(b["app:b"]), 167);
-        compare(Math.round(b["app:c"]), 83);
+    // Used rows get a bonus in proportion to their place in the usage order
+    // (most opened first, then most recent): the first 250, the last 250 / n.
+    function test_usageBonus() {
+        const b = L.usageBonus({ "app:a": h(1, 30), "app:b": h(5, 20), "app:c": h(5, 10) });
+        compare(b["app:b"], 250);
+        compare(Math.round(b["app:c"]), 167);
+        compare(Math.round(b["app:a"]), 83);
         compare(b["app:none"], undefined);
-        compare(L.recencyBonus({}), {});
+        compare(L.usageBonus({}), {});
     }
 
-    function test_rankRecencyOutweighsMatch() {
+    function test_rankUsageOutweighsMatch() {
         const rows = [{ id: "app:p", name: "Print Settings" }, { id: "app:z", name: "Zen Private" }];
         // Unused: the name that starts with "pri" wins.
         compare(L.rank(rows, "pri", {}).map(r => r.id), ["app:p", "app:z"]);
-        // The most recent app beats it with a weaker (word-start) match.
-        compare(L.rank(rows, "pri", { "app:z": 1 }).map(r => r.id), ["app:z", "app:p"]);
+        // The most used app beats it with a weaker (word-start) match.
+        compare(L.rank(rows, "pri", { "app:z": h(1, 1) }).map(r => r.id), ["app:z", "app:p"]);
+    }
+
+    // Opened more often beats opened more recently.
+    function test_usageOrder() {
+        compare(L.usageOrder({ "app:new": h(1, 99), "app:old": h(30, 5), "app:mid": h(30, 7) }), ["app:mid", "app:old", "app:new"]);
     }
 
     function test_rankSkipsUnknown() {
-        compare(L.rank([{ id: "app:a", name: "Zen" }], "z", { "app:gone": 99 }).length, 1);
+        compare(L.rank([{ id: "app:a", name: "Zen" }], "z", { "app:gone": h(1, 99) }).length, 1);
     }
 
     function test_gridOrder() {
         const apps = [{ id: "app:c", name: "calc" }, { id: "app:a", name: "Btop" }, { id: "app:z", name: "zen" }, { id: "app:y", name: "Alpha" }];
-        compare(L.gridOrder(apps, { "app:z": 2, "app:c": 7 }).map(r => r.id), ["app:c", "app:z", "app:y", "app:a"]);
+        compare(L.gridOrder(apps, { "app:z": h(1, 2), "app:c": h(1, 7) }).map(r => r.id), ["app:c", "app:z", "app:y", "app:a"]);
+        // A list app opened often stays above one just opened once.
+        compare(L.gridOrder(apps, { "app:z": h(20, 2), "app:c": h(1, 7) }).map(r => r.id), ["app:z", "app:c", "app:y", "app:a"]);
     }
 
     function test_gridOrderIgnoresUnknown() {
-        compare(L.gridOrder([{ id: "app:a", name: "A" }], { "app:gone": 1 }).length, 1);
+        compare(L.gridOrder([{ id: "app:a", name: "A" }], { "app:gone": h(1, 1) }).length, 1);
     }
 
     function test_normalizeHistory() {
         compare(L.normalizeHistory("junk"), {});
         compare(L.normalizeHistory(null), {});
         compare(L.normalizeHistory([1, 2]), {});
-        compare(L.normalizeHistory({ "app:a": 5, "app:b": "x", "app:c": -1, "app:d": 0 }), { "app:a": 5 });
+        compare(L.normalizeHistory({ "app:a": h(3, 5), "app:b": h("x", 5), "app:c": h(2, -1), "app:d": h(0, 4), "app:e": "x" }), { "app:a": h(3, 5) });
+        // The first format (just a timestamp) counts as opened once.
+        compare(L.normalizeHistory({ "app:a": 5, "app:b": -1 }), { "app:a": h(1, 5) });
+        compare(L.normalizeHistory({ "app:a": h(2.7, 5) }), { "app:a": h(2, 5) });
     }
 
     function test_recordUse() {
-        const h = { "app:a": 1 };
-        compare(L.recordUse(h, "app:b", 7), { "app:a": 1, "app:b": 7 });
-        compare(h, { "app:a": 1 });   // not mutated
-        compare(L.recordUse(h, "web", 7), h);   // fixed rows never recorded
-        compare(L.recordUse(h, "terminal", 7), h);
+        const r = { "app:a": h(3, 1) };
+        compare(L.recordUse(r, "app:a", 7), { "app:a": h(4, 7) });
+        compare(L.recordUse(r, "app:b", 7), { "app:a": h(3, 1), "app:b": h(1, 7) });
+        compare(r, { "app:a": h(3, 1) });   // not mutated
+        compare(L.recordUse(r, "web", 7), r);   // fixed rows never recorded
+        compare(L.recordUse(r, "terminal", 7), r);
     }
 
     function test_searchUrl() {
@@ -137,8 +155,8 @@ TestCase {
 
     // A hand edit that breaks the JSON keeps what was loaded; it never wipes it.
     function test_parseHistory() {
-        const prev = { "app:a": 5 };
-        compare(L.parseHistory('{"app:b": 7, "app:c": "x"}', prev), { "app:b": 7 });
+        const prev = { "app:a": h(1, 5) };
+        compare(L.parseHistory('{"app:b": {"count": 2, "last": 7}, "app:c": "x"}', prev), { "app:b": h(2, 7) });
         compare(L.parseHistory('{"app:b": 7,', prev), prev);
         compare(L.parseHistory("", prev), {});           // file removed or emptied on purpose
         compare(L.parseHistory("[1]", prev), {});

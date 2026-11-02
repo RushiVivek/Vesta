@@ -18,15 +18,15 @@ A search bar a quarter of the way down the screen. Nothing shows until you type;
 
 Up to 8 matches, then the two fixed rows. ↑/↓ pick, Enter or a click runs, Esc or a click outside closes, Tab switches to the grid.
 
-**Ranking:** how well the text matches (name starts with it 400, a word of the name does 300, the name contains it 200, the generic name or keywords have it 100, its letters appear in order 50) plus a bonus for rows in the "last used" record, in proportion to their place: the most recent +250, then down in equal steps to 250 / n for the least recent of n, unused rows nothing. So a recent app can beat an unused one that matches better. Ties: the more recently used, then App, Toggle, Vesta, Settings, Action, then A-Z.
+**Ranking:** how well the text matches (name starts with it 400, a word of the name does 300, the name contains it 200, the generic name or keywords have it 100, its letters appear in order 50) plus a bonus for rows in the record, in proportion to their place in its order (most opened, then most recently opened): the first +250, then down in equal steps to 250 / n for the last of n, unused rows nothing. So a much-used app can beat an unused one that matches better. Ties: the place in that order, then App, Toggle, Vesta, Settings, Action, then A-Z.
 
 ## Grid
 
-Full screen over a dimmed desktop: every app as an icon, most recently used first, never-used ones after A-Z. Apps only, also when typing (typing filters, with the spotlight's ranking). Arrows move, Enter or a click launches, right-click shows the app's actions, Esc or a click on the dim closes, Tab switches to the spotlight.
+Full screen over a dimmed desktop: every app as an icon, most opened first (then most recently opened), never-used ones after A-Z. Apps only, also when typing (typing filters, with the spotlight's ranking). Arrows move, Enter or a click launches, right-click shows the app's actions, Esc or a click on the dim closes, Tab switches to the spotlight.
 
 ## Last used
 
-`~/.local/state/vesta/launcher-history.json`: `{ "<row id>": <ms timestamp> }`, ids `app:<desktop entry id>`, `cmd:<name>`, `toggle:<name>`, `page:<settings page id>`. Launching an app or one of its actions records the app; running a command, toggle or page records that row. Web search and run in terminal aren't recorded. Only what the launcher runs counts, not apps started elsewhere. A fresh record is empty (alphabetical until you've launched things); junk in the file is ignored entry by entry. Hand edits apply live.
+`~/.local/state/vesta/launcher-history.json`: `{ "<row id>": { "count": <times opened>, "last": <ms timestamp> } }` (an older plain timestamp counts as opened once), ids `app:<desktop entry id>`, `cmd:<name>`, `toggle:<name>`, `page:<settings page id>`. Launching an app or one of its actions adds one open to the app; running a command, toggle or page adds one to that row. Web search and run in terminal aren't recorded. Only what the launcher runs counts, not apps started elsewhere. A fresh record is empty (alphabetical until you've launched things); junk in the file is ignored entry by entry. Hand edits apply live.
 
 ## Launching
 

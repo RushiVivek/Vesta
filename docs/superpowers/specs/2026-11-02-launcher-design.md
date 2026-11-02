@@ -68,8 +68,10 @@ own like every component.
 - Ranking: rows are ranked by how well they match the typed text (name, and
   for apps also generic name and keywords) plus a bonus for recently used
   rows in proportion to their place in the record (user-decided after trying
-  it, 2026-11-02: recency should weigh more than a tie-break); among equal
-  scores, the more recently used comes first. The two fixed rows always
+  it, 2026-11-02: use should weigh more than a tie-break). The record also
+  counts opens, and its order is most opened first, then most recent (user,
+  2026-11-02: apps opened once shouldn't jump above their list); among equal
+  scores, that order decides. The two fixed rows always
   come last: web search, then run in terminal.
 - Keys: ↑/↓ move, Enter runs the selected row, Esc closes. Running anything
   closes the launcher.

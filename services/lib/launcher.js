@@ -3,7 +3,7 @@
 // The launcher's logic: how well a row matches what was typed, the order
 // rows are shown in, the "last used" record, and the commands it runs.
 // A row is { id, name, extra?: [string] } plus whatever the window needs.
-// The record is { id: ms timestamp of last use }.
+// The record is { id: { count: times opened, last: ms timestamp } }.
 
 // How well `query` matches a row: 0 is no match, higher is better.
 // Name starts with it > a word of the name does > name contains it > a
@@ -31,8 +31,27 @@ function matchScore(query, name, extra) {
     return 0;
 }
 
-function lastUse(history, id) {
-    return history && Object.prototype.hasOwnProperty.call(history, id) ? history[id] : 0;
+// Ids in the record, most opened first, then most recently opened.
+function usageOrder(history) {
+    return Object.keys(history ?? {}).sort((a, b) => history[b].count - history[a].count || history[b].last - history[a].last);
+}
+
+// { id: place in usageOrder }, so sorting can compare places.
+function usagePlaces(history) {
+    const out = {};
+    usageOrder(history).forEach((id, i) => out[id] = i);
+    return out;
+}
+
+// Sort key: a used row's place, unused rows after every used one.
+function placeOf(places, id) {
+    return Object.prototype.hasOwnProperty.call(places, id) ? places[id] : Infinity;
+}
+
+function byPlace(places, a, b) {
+    const pa = placeOf(places, a.id);
+    const pb = placeOf(places, b.id);
+    return pa === pb ? 0 : pa < pb ? -1 : 1;
 }
 
 function byName(a, b) {
@@ -49,36 +68,39 @@ function kindRank(row) {
     return i === -1 ? KIND_ORDER.length : i;
 }
 
-// The most a used row's place in the record adds to its match score: the
-// most recent gets this (enough to beat an unused row whose name starts
-// with the text), the next ones less in proportion to their place.
-var RECENCY_WEIGHT = 250;
+// The most a used row's place adds to its match score: the first in
+// usageOrder gets this (enough to beat an unused row whose name starts with
+// the text), the next ones less in proportion to their place.
+var USAGE_WEIGHT = 250;
 
-// { id: bonus } for every id in the record: the most recent RECENCY_WEIGHT,
-// then down in equal steps to RECENCY_WEIGHT / n for the least recent.
-function recencyBonus(history) {
-    const ids = Object.keys(history ?? {}).sort((a, b) => history[b] - history[a]);
+// { id: bonus } for every id in the record: the first in usageOrder
+// USAGE_WEIGHT, then down in equal steps to USAGE_WEIGHT / n for the last.
+function usageBonus(history) {
+    const ids = usageOrder(history);
     const out = {};
-    ids.forEach((id, i) => out[id] = RECENCY_WEIGHT * (ids.length - i) / ids.length);
+    ids.forEach((id, i) => out[id] = USAGE_WEIGHT * (ids.length - i) / ids.length);
     return out;
 }
 
-// The rows matching `query`, best first: match score plus the recency
-// bonus; equal ones by last use, then by kind (KIND_ORDER), then A-Z.
-// Nothing for a blank query.
+// The rows matching `query`, best first: match score plus the usage bonus;
+// equal ones by usage order, then by kind (KIND_ORDER), then A-Z. Nothing
+// for a blank query.
 function rank(rows, query, history) {
-    const bonus = recencyBonus(history);
+    const bonus = usageBonus(history);
+    const places = usagePlaces(history);
     return rows.map(row => ({ row: row, match: matchScore(query, row.name, row.extra) }))
         .filter(x => x.match > 0)
         .map(x => ({ row: x.row, score: x.match + (bonus[x.row.id] ?? 0) }))
-        .sort((a, b) => b.score - a.score || lastUse(history, b.row.id) - lastUse(history, a.row.id)
+        .sort((a, b) => b.score - a.score || byPlace(places, a.row, b.row)
             || kindRank(a.row) - kindRank(b.row) || byName(a.row, b.row))
         .map(x => x.row);
 }
 
-// The grid with nothing typed: used apps, most recent first, then the rest A-Z.
+// The grid with nothing typed: used apps in usage order (most opened, then
+// most recent), then the rest A-Z.
 function gridOrder(apps, history) {
-    return apps.slice().sort((a, b) => lastUse(history, b.id) - lastUse(history, a.id) || byName(a, b));
+    const places = usagePlaces(history);
+    return apps.slice().sort((a, b) => byPlace(places, a, b) || byName(a, b));
 }
 
 // The record from the file's text. Unreadable JSON (a hand edit mid-way, a
@@ -94,26 +116,32 @@ function parseHistory(text, previous) {
     }
 }
 
-// The record as read from disk: only ids with a positive number are kept;
-// anything that isn't an object counts as empty.
+// The record as read from disk: entries with a whole count >= 1 and a
+// positive time are kept; the first format (just a timestamp) counts as
+// opened once; anything that isn't an object counts as empty.
 function normalizeHistory(raw) {
     const out = {};
     if (!raw || typeof raw !== "object" || Array.isArray(raw))
         return out;
+    const ok = n => typeof n === "number" && isFinite(n);
     for (const id of Object.keys(raw)) {
-        const t = raw[id];
-        if (typeof t === "number" && isFinite(t) && t > 0)
-            out[id] = t;
+        const v = raw[id];
+        if (ok(v) && v > 0) {
+            out[id] = { count: 1, last: v };
+        } else if (v && typeof v === "object" && ok(v.count) && ok(v.last) && v.count >= 1 && v.last > 0) {
+            out[id] = { count: Math.floor(v.count), last: v.last };
+        }
     }
     return out;
 }
 
-// The record after `id` was used at `now`. The two fixed rows aren't recorded.
+// The record after `id` was opened at `now`: one more open, and the time.
+// The two fixed rows aren't recorded.
 function recordUse(history, id, now) {
     if (id === "web" || id === "terminal")
         return history;
     const out = Object.assign({}, history);
-    out[id] = now;
+    out[id] = { count: (history[id]?.count ?? 0) + 1, last: now };
     return out;
 }
 
