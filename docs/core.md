@@ -44,6 +44,9 @@ Also:
 - **`SysmonPanel`**: whether the system monitor is open (`open`, `page`: `"apps"` / `"hardware"`, `show()`, `toggle()`, `close()`, the 300 ms guard); like the launcher, it closes the other panels and `showing` waits for them to go. See `docs/components/sysmon.md`.
 - **`Processes`**: the user's processes grouped by app (`groups`, see `services/lib/sysmon.js`), read once a second only while `wanted`; `kill(pids, force)` (SIGTERM / SIGKILL, `failed(pids)` on error), `selfPid`, `askedAt`.
 - **`Hardware`**: the system monitor's Hardware page readings (CPU, GPU, memory, disks, fans, 60-sample `history`), only while `wanted`; never wakes a sleeping NVIDIA GPU.
+- **`PhonePanel`**: the phone's state (`centre`, `pinned`, `hidden`, `focused`, `app`, `monitor`, `dockScreen`, `wallpaper`), `toggle()`, `show(app)`, `close()`, `back()` (Esc), `hide()` (Shift+Esc), `pin()`, `unpin()`, `goTo(app)`; the rules are in `services/lib/phone.js`. Pinned/hidden/monitor live in `~/.local/state/vesta/phone.json`. Opening it closes the other panels like the launcher; the docked phone hands the keyboard back to the window it came from. See `docs/components/phone.md`.
+- **`Media`**: the player to show (`player`: picked with `pickPlayer(dbusName)`, else the playing one, else the first), its track (`title`, `artist`, `album`, `artUrl`, `url`, `length`, `position`), controls (`togglePlaying`, `next`, `previous`, `seek`, `toggleShuffle`, `cycleLoop`). Set `trackingPosition` while showing the position.
+- **`Lyrics`**: the current song's lyrics (`lines`, `synced`, `current`, `state`), looked up only while `wanted`: tags, a `.lrc` beside the file, the cache, then lrclib.net if `Settings.lyricsOnline`.
 - **`LaunchHistory`**: the launcher's "last used" record (`record`, `use(id)`), `~/.local/state/vesta/launcher-history.json`.
 - **`Apps`**: starts apps and their actions (terminal apps in a terminal), web searches and typed commands; test hook `VESTA_LAUNCH_COMMAND`.
 - **`AppFocus`**: `bringForward(desktopEntry, appName)` brings an app's window forward and Hyprland switches to its workspace: the window that turns urgent within 0.8 s, else the most recently used one of that app (`N.appWindow`), else the app started from its desktop entry. Notifications use it on a click (`docs/components/notifications.md`).
@@ -55,7 +58,7 @@ Also:
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 

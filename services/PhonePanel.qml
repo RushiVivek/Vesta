@@ -36,6 +36,17 @@ Singleton {
     readonly property bool docked: pinned && !hidden
     property real closedAt: 0
 
+    // The screen the docked phone is on: the one it was pinned on while
+    // that's connected, else the focused one.
+    readonly property string dockScreen: P.dockScreen(monitor, Quickshell.screens.map(s => s.name), Hyprland.focusedMonitor?.name ?? "")
+
+    // The picture behind the home screen: the phone's own wallpaper if one
+    // is set, else the desktop's (a video's still frame). "" = none yet.
+    readonly property string wallpaper: {
+        const own = Settings.phoneWallpaper.replace(/^~(?=\/)/, Quickshell.env("HOME"));
+        return own !== "" ? own : Wallpaper.stillOf(Wallpaper.current);
+    }
+
     // The window that had the keyboard before the docked phone took it.
     property string prev: ""
 
