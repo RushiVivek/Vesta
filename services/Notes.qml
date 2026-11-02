@@ -15,6 +15,8 @@ import "lib/notes.js" as N
 // If the open note changes on disk (another editor) while nothing is
 // unsaved here, the editor shows the new text (`reloaded`). With unsaved
 // typing, the next save wins.
+//
+// Leaving the editor (PhonePanel's app or sub view moving on) saves the note.
 Singleton {
     id: root
 
@@ -197,6 +199,23 @@ Singleton {
                 root.reloaded(t);
             }
         }
+    }
+
+    // Leaving the editor any way (back, Esc, home, closing the phone) saves
+    // the note, or drops it if it's empty. Pinning keeps it open.
+    Connections {
+        target: PhonePanel
+        function onSubChanged() {
+            root.followPhone();
+        }
+        function onAppChanged() {
+            root.followPhone();
+        }
+    }
+
+    function followPhone() {
+        if (current !== "" && !(PhonePanel.app === "notes" && PhonePanel.sub === "edit"))
+            leave();
     }
 
     Connections {

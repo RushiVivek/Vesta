@@ -8,6 +8,7 @@ import "kdeconnect"
 import "clock"
 import "calendar"
 import "weather"
+import "notes"
 
 // The phone itself: a dark bezel around a rounded screen, and on the screen
 // the wallpaper, a status bar (time, network, battery), the home screen or
@@ -41,6 +42,7 @@ Item {
         { id: "clock", name: "Clock", glyph: 0xF0150, tint: "#5b8def", screen: clockApp, ready: true, listed: true },
         { id: "calendar", name: "Calendar", glyph: 0xF00ED, tint: "#e8a33d", screen: calendarApp, ready: true, listed: true },
         { id: "weather", name: "Weather", glyph: 0xF0595, tint: "#3fa7d6", screen: weatherApp, ready: true, listed: true },
+        { id: "notes", name: "Notes", glyph: 0xF11D7, tint: "#f2c94c", screen: notesApp, ready: true, listed: true },
         { id: "kdeconnect", name: "Phone", glyph: 0xF011C, tint: "#4fc09a", screen: phoneApp,
             ready: KdeConnect.installed, listed: KdeConnect.available }
     ]
@@ -196,6 +198,10 @@ Item {
     Component {
         id: weatherApp
         WeatherApp {}
+    }
+    Component {
+        id: notesApp
+        NotesApp {}
     }
     Component {
         id: phoneApp
