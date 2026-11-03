@@ -13,11 +13,13 @@ Scope {
     PhoneCentre {}
     PhoneDock {}
 
-    // Alarms ring and calendar reminders show with the phone closed, so
-    // their services start with the shell rather than with their apps.
+    // Alarms ring, calendar reminders show and the clipboard history fills
+    // with the phone closed, so their services start with the shell rather
+    // than with their apps.
     Component.onCompleted: {
         Alarms.loaded;
         Calendar.dir;
+        Clipboard.wanted;
     }
 
     IpcHandler {
