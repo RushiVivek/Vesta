@@ -21,6 +21,7 @@ import "notes"
 //
 // Esc goes back to the home screen, then lets go (docked) or closes (in the
 // middle). Shift+Esc puts the docked phone away until the next SUPER+A.
+// While something rings, its popup shows over any app; Enter stops it.
 Item {
     id: root
 
@@ -130,6 +131,8 @@ Item {
                     else
                         PhonePanel.back();
                     event.accepted = true;
+                } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && ringPopup.stopNewest()) {
+                    event.accepted = true;
                 } else if (appLoader.item?.handleKey) {
                     event.accepted = appLoader.item.handleKey(event);
                 }
@@ -146,7 +149,7 @@ Item {
             Loader {
                 id: appLoader
                 anchors.top: statusBar.bottom
-                anchors.bottom: nav.top
+                anchors.bottom: hints.top
                 anchors.left: parent.left
                 anchors.right: parent.right
                 active: root.live
@@ -154,6 +157,33 @@ Item {
                     const a = root.apps.find(x => x.id === PhonePanel.app);
                     return a && a.ready ? a.screen : home;
                 }
+            }
+
+            // The open app's keys (its `keyHints`), while they'd work: the
+            // phone has the keyboard.
+            Text {
+                id: hints
+                anchors.bottom: nav.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                readonly property string hintText: appLoader.item?.keyHints ?? ""
+                visible: hintText !== "" && (PhonePanel.centre || PhonePanel.focused)
+                height: visible ? 20 : 0
+                horizontalAlignment: Text.AlignHCenter
+                text: hintText
+                elide: Text.ElideRight
+                color: Qt.rgba(1, 1, 1, 0.5)
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
+
+            RingPopup {
+                id: ringPopup
+                anchors.top: statusBar.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 12
+                z: 2
             }
 
             NavBar {

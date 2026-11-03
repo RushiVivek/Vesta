@@ -135,4 +135,12 @@ TestCase {
         compare(I.nextCheck([500], 1000, 1000), 60000);     // already past lastCheck
         compare(I.nextCheck([1010], 1000, 1000), 200);      // at least 200 ms
     }
+
+    function test_endAt() {
+        const start = new Date(2026, 10, 3, 22, 0);
+        // An end time before the start means the next day.
+        compare(I.endAt(start, 60).getTime(), new Date(2026, 10, 4, 1, 0).getTime());
+        compare(I.endAt(start, 23 * 60 + 30).getTime(), new Date(2026, 10, 3, 23, 30).getTime());
+        compare(I.endAt(start, 22 * 60).getTime(), start.getTime());
+    }
 }

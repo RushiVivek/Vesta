@@ -36,7 +36,7 @@ Page {
         title: "Clock"
     }
     ChoiceRow {
-        label: "Snoozes before giving up"
+        label: "Alarm snoozes (default)"
         model: [{ id: "1", name: "1" }, { id: "3", name: "3" }, { id: "5", name: "5" }, { id: "0", name: "Forever" }]
         current: String(Settings.alarmSnoozeLimit)
         onPicked: id => Settings.alarmSnoozeLimit = Number(id)

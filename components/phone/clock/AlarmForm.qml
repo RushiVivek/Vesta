@@ -4,7 +4,8 @@ import qs.services
 import "../common"
 
 // Adding or changing an alarm: its time, a label, the days it repeats on
-// (none = once). Save keeps it, Delete removes it; back / Esc drops changes.
+// (none = once), how long a snooze lasts and how many it gets (Default =
+// the Settings → Phone value). Save keeps it, Delete removes it; back / Esc drops changes.
 Item {
     id: root
 
@@ -15,13 +16,15 @@ Item {
     property int hour: existing?.hour ?? 7
     property int minute: existing?.minute ?? 0
     property var days: existing?.days ?? []
+    property int snoozeMin: existing?.snoozeMin ?? 5
+    property int snoozeLimit: existing?.snoozeLimit ?? -1
 
     function save() {
         const label = labelField.text.trim();
         if (existing)
-            Alarms.update(existing.id, { hour: hour, minute: minute, label: label, days: days, on: true });
+            Alarms.update(existing.id, { hour: hour, minute: minute, label: label, days: days, on: true, snoozeMin: snoozeMin, snoozeLimit: snoozeLimit });
         else
-            Alarms.add(hour, minute, label, days);
+            Alarms.add(hour, minute, label, days, snoozeMin, snoozeLimit);
         PhonePanel.back();
     }
 
@@ -29,7 +32,7 @@ Item {
 
     Column {
         anchors.fill: parent
-        spacing: 18
+        spacing: 12
 
         Text {
             width: parent.width
@@ -37,7 +40,7 @@ Item {
             text: Alarms.timeText(root.hour, root.minute)
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 56
+            font.pixelSize: 44
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -98,6 +101,30 @@ Item {
                     }
                 }
             }
+        }
+
+        Text {
+            text: "Snooze for"
+            color: Qt.rgba(1, 1, 1, 0.65)
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+        Chips {
+            model: [{ id: 5, name: "5 min" }, { id: 10, name: "10 min" }, { id: 15, name: "15 min" }]
+            current: root.snoozeMin
+            onPicked: id => root.snoozeMin = id
+        }
+        Text {
+            text: "Snoozes"
+            color: Qt.rgba(1, 1, 1, 0.65)
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+        Chips {
+            model: [{ id: -1, name: "Default (" + (Settings.alarmSnoozeLimit === 0 ? "forever" : Settings.alarmSnoozeLimit) + ")" }, { id: 1, name: "1" }, { id: 3, name: "3" },
+                { id: 5, name: "5" }, { id: 0, name: "Forever" }, { id: -2, name: "Off" }]
+            current: root.snoozeLimit
+            onPicked: id => root.snoozeLimit = id
         }
     }
 

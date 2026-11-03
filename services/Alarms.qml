@@ -11,8 +11,9 @@ import "lib/clock.js" as C
 // shell runs); nothing here polls: one timer is aimed at the next thing due.
 //
 // Ringing: a looping sound and a critical notification with Stop / Snooze,
-// until answered here or in the Clock app. Unanswered for a minute, an alarm
-// snoozes itself (up to Settings.alarmSnoozeLimit times, 0 = forever) and a
+// until answered here or in the phone. Unanswered for a minute, an alarm
+// snoozes itself (as long as and as often as the alarm says; by default
+// Settings.alarmSnoozeLimit times, 0 = forever) and a
 // timer goes quiet. Anything due while the machine slept or the shell was
 // down doesn't ring late: it leaves a "Missed alarm" / "Timer done" notice.
 //
@@ -59,9 +60,11 @@ Singleton {
 
     // ── Alarms ──
 
-    function add(hour: int, minute: int, label: string, days: var) {
+    // snoozeMin: how long a snooze lasts; snoozeLimit: -1 = the Settings
+    // value, 0 = forever, -2 = no snoozing, else that many.
+    function add(hour: int, minute: int, label: string, days: var, snoozeMin: int, snoozeLimit: int) {
         const id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-        setAlarms(alarms.concat([{ id: id, hour: hour, minute: minute, label: label, days: days, on: true, snoozeUntil: 0, snoozes: 0 }]));
+        setAlarms(alarms.concat([{ id: id, hour: hour, minute: minute, label: label, days: days, on: true, snoozeUntil: 0, snoozes: 0, snoozeMin: snoozeMin, snoozeLimit: snoozeLimit }]));
     }
 
     function update(id: string, change: var) {
@@ -81,6 +84,10 @@ Singleton {
         alarms = list;
         save();
         arm();
+    }
+
+    function maySnooze(a: var): bool {
+        return C.canSnooze(a, C.limitFor(a, Settings.alarmSnoozeLimit));
     }
 
     function alarmById(id: string): var {
@@ -230,7 +237,7 @@ Singleton {
                 list = list.map(x => x.id === a.id ? C.afterRing(x) : x);
                 changed = true;
             } else {
-                ring("alarm", a.id, a.label !== "" ? a.label : "Alarm", timeText(a.hour, a.minute), C.canSnooze(a, Settings.alarmSnoozeLimit));
+                ring("alarm", a.id, a.label !== "" ? a.label : "Alarm", timeText(a.hour, a.minute), maySnooze(a));
             }
         }
         if (timerEnd > 0 && t >= timerEnd) {
@@ -315,7 +322,7 @@ Singleton {
     function snooze(key: string) {
         const r = rings.find(x => x.key === key);
         const a = r ? alarmById(r.alarmId) : null;
-        if (!a || !C.canSnooze(a, Settings.alarmSnoozeLimit))
+        if (!a || !maySnooze(a))
             return stop(key);
         finish(r);
         setAlarms(alarms.map(x => x.id === a.id ? C.snoozed(x, Date.now()) : x));
@@ -329,7 +336,7 @@ Singleton {
             return;
         }
         const a = alarmById(r.alarmId);
-        if (a && C.canSnooze(a, Settings.alarmSnoozeLimit))
+        if (a && maySnooze(a))
             return snooze(r.key);
         stop(r.key);
         if (a)

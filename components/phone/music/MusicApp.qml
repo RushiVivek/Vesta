@@ -23,6 +23,8 @@ Item {
     // The phone passes keys it doesn't use: Space plays / pauses, ← / →
     // seek 5 s, Shift+← / → change song, Tab switches tabs, S shuffles,
     // R cycles repeat.
+    readonly property string keyHints: "Space play · ←→ seek · Shift+←→ song · S shuffle · R repeat · Tab"
+
     function handleKey(event): bool {
         const action = M.musicKey(event.key, (event.modifiers & Qt.ShiftModifier) !== 0,
             { space: Qt.Key_Space, left: Qt.Key_Left, right: Qt.Key_Right, tab: Qt.Key_Tab, s: Qt.Key_S, r: Qt.Key_R });

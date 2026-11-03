@@ -7,13 +7,14 @@
 //
 // An alarm is { id, hour, minute, label, days, on, snoozeUntil, snoozes }:
 // days are 0 = Sunday … 6 = Saturday, [] = once; snoozeUntil is when a
-// snoozed ring comes back (0 = none); snoozes counts this ring's snoozes.
+// snoozed ring comes back (0 = none); snoozes counts this ring's snoozes;
+// snoozeMin is how long a snooze lasts; snoozeLimit how many it may have
+// (-1 = the Settings value, 0 = forever, -2 = no snoozing).
 
 var DEFAULT_POMODORO = { work: 25, short: 5, long: 15, every: 4 };
 
 // A ring more than this late counts as missed: it doesn't ring.
 var LATE_MS = 60000;
-var SNOOZE_MS = 300000;
 
 function isInt(v, lo, hi) {
     return typeof v === "number" && Math.floor(v) === v && v >= lo && v <= hi;
@@ -38,7 +39,9 @@ function parseAlarms(text) {
             on: a.on !== false,
             label: typeof a.label === "string" ? a.label : "",
             snoozeUntil: typeof a.snoozeUntil === "number" ? a.snoozeUntil : 0,
-            snoozes: isInt(a.snoozes, 0, 1000) ? a.snoozes : 0
+            snoozes: isInt(a.snoozes, 0, 1000) ? a.snoozes : 0,
+            snoozeMin: isInt(a.snoozeMin, 1, 60) ? a.snoozeMin : 5,
+            snoozeLimit: isInt(a.snoozeLimit, -2, 99) ? a.snoozeLimit : -1
         });
     }
     const p = ok && o.pomodoro !== null && typeof o.pomodoro === "object" ? o.pomodoro : {};
@@ -84,12 +87,18 @@ function afterRing(alarm) {
 }
 
 function snoozed(alarm, nowMs) {
-    return Object.assign({}, alarm, { snoozeUntil: nowMs + SNOOZE_MS, snoozes: alarm.snoozes + 1 });
+    return Object.assign({}, alarm, { snoozeUntil: nowMs + (alarm.snoozeMin || 5) * 60000, snoozes: alarm.snoozes + 1 });
 }
 
-// limit 0 = snooze forever.
+// How many snoozes an alarm gets: its own limit, or the Settings value.
+// 0 = forever, -1 = none.
+function limitFor(alarm, settingLimit) {
+    const l = alarm.snoozeLimit ?? -1;
+    return l === -1 ? settingLimit : l === -2 ? -1 : l;
+}
+
 function canSnooze(alarm, limit) {
-    return limit === 0 || alarm.snoozes < limit;
+    return limit === 0 || (limit > 0 && alarm.snoozes < limit);
 }
 
 var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

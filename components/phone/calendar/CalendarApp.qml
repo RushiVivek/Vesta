@@ -8,7 +8,7 @@ import "../../../services/lib/ics.js" as I
 // the picked day's events below. Tap an event to change it, + to add one.
 //
 // Keys: ←/→ a day, ↑/↓ a week, Page Up/Down a month, T today, N a new
-// event, Enter opens the day's first event.
+// event, Enter opens the day's first event; in the form Ctrl+S saves.
 Item {
     id: root
 
@@ -43,9 +43,17 @@ Item {
         PhonePanel.enter("event");
     }
 
+    readonly property string keyHints: editing ? "Ctrl+S save · Esc cancel"
+        : "N new · ←→ day · ↑↓ week · PgUp/PgDn month · T today · Enter open"
+
     function handleKey(event: var): bool {
-        if (editing)
+        if (editing) {
+            if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
+                form.item?.save();
+                return true;
+            }
             return false;
+        }
         switch (event.key) {
         case Qt.Key_Left: moveDays(-1); return true;
         case Qt.Key_Right: moveDays(1); return true;
@@ -281,6 +289,7 @@ Item {
     }
 
     Loader {
+        id: form
         anchors.fill: parent
         anchors.margins: 16
         active: root.editing

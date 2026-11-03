@@ -3,10 +3,12 @@ import qs.core
 import qs.services
 import "../common"
 import "../../../services/lib/clock.js" as C
+import "../../../services/lib/ics.js" as I
 
 // Adding or changing an event: title, day, all day or a start and end time,
 // and a reminder. Every change goes into Calendar.draft at once, so pinning
-// the phone mid-edit keeps it. An end before the start can't be saved.
+// the phone mid-edit keeps it. An end time earlier than the start is the
+// next day (22:00 → 1:00).
 Item {
     id: root
 
@@ -47,12 +49,13 @@ Item {
         const m = C.parseClock(text);
         if (m < 0)
             return false;
-        const base = which === "start" ? d.start : d.end;
-        const t = new Date(base.getFullYear(), base.getMonth(), base.getDate(), Math.floor(m / 60), m % 60);
-        if (which === "start")
+        if (which === "start") {
+            const s = d.start;
+            const t = new Date(s.getFullYear(), s.getMonth(), s.getDate(), Math.floor(m / 60), m % 60);
             change({ start: t, end: new Date(t.getTime() + (d.end - d.start)) });
-        else
-            change({ end: t < d.start ? new Date(d.start.getFullYear(), d.start.getMonth(), d.start.getDate(), Math.floor(m / 60), m % 60) : t });
+        } else {
+            change({ end: I.endAt(d.start, m) });
+        }
         return true;
     }
 
@@ -143,7 +146,7 @@ Item {
                     spacing: 4
 
                     Text {
-                        text: modelData === "start" ? "Starts" : "Ends"
+                        text: modelData === "start" ? "Starts" : root.d.end.getDate() !== root.d.start.getDate() ? "Ends (next day)" : "Ends"
                         color: Qt.rgba(1, 1, 1, 0.65)
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
@@ -170,36 +173,10 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: 12
         }
-        Flow {
-            width: parent.width
-            spacing: 6
-
-            Repeater {
-                model: root.reminders
-
-                Rectangle {
-                    required property var modelData
-                    readonly property bool on: root.d.reminder === modelData.id
-                    width: label.implicitWidth + 22
-                    height: 30
-                    radius: 15
-                    color: on ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
-
-                    Text {
-                        id: label
-                        anchors.centerIn: parent
-                        text: parent.modelData.name
-                        color: parent.on ? Theme.onAccent : "white"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.change({ reminder: parent.modelData.id })
-                    }
-                }
-            }
+        Chips {
+            model: root.reminders
+            current: root.d.reminder
+            onPicked: id => root.change({ reminder: id })
         }
 
         Text {

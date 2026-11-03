@@ -65,6 +65,9 @@ wallpaper in the wallpaper picker.
 
 ## Apps
 
+While the phone has the keyboard, a line above the navigation bar lists the
+open app's keys. The gear in the navigation bar opens Settings → Phone.
+
 ### Music
 
 - **Now playing**: cover, title, artist — album, a progress bar you can
@@ -103,13 +106,15 @@ word timing, the line being sung fills in as it's sung.
 Four tabs: **Alarms**, **Timer**, **Stopwatch**, **Pomodoro**. They keep
 running with the phone closed, for as long as the shell runs.
 
-- **Alarms**: a time, a label, and the days it repeats (none = once). Flip
+- **Alarms**: a time, a label, the days it repeats (none = once), how long
+  a snooze lasts (5, 10 or 15 min) and how many it gets (Default, 1, 3, 5,
+  Forever or Off; Default is **Alarm snoozes** in Settings → Phone). Flip
   the switch to turn one off; tap it to change or delete it.
 - **When something rings**: a looping sound and a notification with
-  **Stop** and **Snooze** (5 minutes); the same buttons show at the top of
-  the Clock app. Left alone for a minute, an alarm snoozes itself. After
-  **Snoozes before giving up** (Settings → Phone; 1, 3, 5 or forever) it
-  stops and leaves a "Missed alarm" notice. A timer left ringing goes quiet
+  **Stop** and **Snooze**; with the phone open, the same card shows over
+  whatever app is up (Enter stops it). Left alone for a minute, an alarm
+  snoozes itself. Once its snoozes are used up it stops and leaves a
+  "Missed alarm" notice. A timer left ringing goes quiet
   after a minute and leaves "Timer done".
 - **Asleep or shell stopped**: nothing rings late, and nothing wakes the
   machine. An alarm whose time passed meanwhile leaves a "Missed alarm"
@@ -119,7 +124,9 @@ running with the phone closed, for as long as the shell runs.
 - **Pomodoro**: work, a short break, and a long break after every few work
   blocks (25 / 5 / 15 min, every 4, changeable below it). Each switch
   chimes and sends a notification.
-- **Keys**: Tab next tab, Space start / pause, L lap.
+- **Keys**: Tab or 1–4 switch tabs. Alarms: N new, ↑↓ pick, Enter edit,
+  Space on / off, Delete twice removes. Timer / stopwatch / pomodoro: Space
+  start / pause (skip for pomodoro), R reset, L lap. Ctrl+S saves the form.
 - Alarms and pomodoro lengths are kept in `~/.local/state/vesta/alarms.json`.
 
 ### Calendar
@@ -139,7 +146,8 @@ notifications.
 - Repeating events show on their first date only. Times with a timezone
   are read as local time.
 - **Keys**: ← / → a day, ↑ / ↓ a week, Page Up / Down a month, T today,
-  N new event, Enter opens the day's first event.
+  N new event, Enter opens the day's first event; Ctrl+S saves the form.
+- An end time earlier than the start is the next day (22:00 → 1:00).
 
 ### Weather
 
@@ -147,7 +155,8 @@ Now (temperature, feels like, humidity, wind), the next 12 hours and the
 week, from [Open-Meteo](https://open-meteo.com) (free, no account). Pick
 your city in Settings → Phone (search, then click it), and °C or °F. The
 city is only sent while the phone shows the weather, and a reading is
-reused for 30 minutes; nothing polls while the phone is closed.
+reused for 30 minutes; nothing polls while the phone is closed. Keys: R
+refreshes, S opens Settings → Phone.
 
 ### Notes
 
@@ -157,8 +166,8 @@ any editor can open them. A note left empty is removed; the bin moves a note
 to the trash. If a note changes in another editor while it's open here, the
 phone shows the change (unless you've typed since it last saved).
 
-- **Keys** on the list: N new note, ↑ / ↓ and Enter to open one. Esc in a
-  note goes back to the list.
+- **Keys** on the list: N new note, ↑ / ↓ and Enter to open one, Delete
+  twice moves it to the trash. Esc in a note goes back to the list.
 
 ### Phone (KDE Connect)
 

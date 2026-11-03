@@ -10,7 +10,7 @@ TestCase {
         return new Date(2026, 10, d ?? 3, h, m).getTime();
     }
     function alarm(o) {
-        return Object.assign({ id: "a", hour: 7, minute: 30, days: [], on: true, label: "", snoozeUntil: 0, snoozes: 0 }, o);
+        return Object.assign({ id: "a", hour: 7, minute: 30, days: [], on: true, label: "", snoozeUntil: 0, snoozes: 0, snoozeMin: 5, snoozeLimit: -1 }, o);
     }
 
     function test_nextFire() {
@@ -45,13 +45,25 @@ TestCase {
         compare(C.canSnooze(a, 3), true);
         compare(C.canSnooze(s, 3), false);
         compare(C.canSnooze(s, 0), true);   // 0 = forever
+        compare(C.canSnooze(a, -1), false);  // -1 = off
+        compare(C.snoozed(alarm({ snoozeMin: 10 }), at(7, 31)).snoozeUntil, at(7, 41));
+    }
+
+    function test_limitFor() {
+        compare(C.limitFor(alarm({}), 3), 3);                     // default: the setting
+        compare(C.limitFor(alarm({ snoozeLimit: 5 }), 3), 5);
+        compare(C.limitFor(alarm({ snoozeLimit: 0 }), 3), 0);     // forever
+        compare(C.limitFor(alarm({ snoozeLimit: -2 }), 3), -1);   // off
     }
 
     function test_parseAlarms() {
         compare(C.parseAlarms("junk"), { alarms: [], pomodoro: { work: 25, short: 5, long: 15, every: 4 }, seenAt: 0 });
         const r = C.parseAlarms(JSON.stringify({ alarms: [{ id: "x", hour: 25, minute: 0 }, { id: "y", hour: 6, minute: 5 }, "nope"], seenAt: 42, pomodoro: { work: 50 } }));
         compare(r.alarms.length, 1);
-        compare(r.alarms[0], { id: "y", hour: 6, minute: 5, days: [], on: true, label: "", snoozeUntil: 0, snoozes: 0 });
+        compare(r.alarms[0], { id: "y", hour: 6, minute: 5, days: [], on: true, label: "", snoozeUntil: 0, snoozes: 0, snoozeMin: 5, snoozeLimit: -1 });
+        const t = C.parseAlarms(JSON.stringify({ alarms: [{ id: "t", hour: 1, minute: 2, snoozeMin: 10, snoozeLimit: -2 }, { id: "u", hour: 1, minute: 2, snoozeMin: 0, snoozeLimit: 500 }] })).alarms;
+        compare([t[0].snoozeMin, t[0].snoozeLimit], [10, -2]);
+        compare([t[1].snoozeMin, t[1].snoozeLimit], [5, -1]);
         compare(r.seenAt, 42);
         compare(r.pomodoro, { work: 50, short: 5, long: 15, every: 4 });
         compare(C.parseAlarms(JSON.stringify({ alarms: [{ id: "z", hour: 1, minute: 2, days: [1, 9, "x", 3] }] })).alarms[0].days, [1, 3]);

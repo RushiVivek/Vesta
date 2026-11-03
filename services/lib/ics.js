@@ -291,3 +291,11 @@ function nextCheck(ats, lastCheck, now) {
     }
     return Math.max(200, Math.min(60000, next - now));
 }
+
+// An event's end from a time of day (minutes after midnight): on the
+// start's day, or the next day when that's before the start (22:00 → 1:00).
+function endAt(start, minutes) {
+    const y = start.getFullYear(), m = start.getMonth(), d = start.getDate();
+    const same = new Date(y, m, d, Math.floor(minutes / 60), minutes % 60);
+    return same < start ? new Date(y, m, d + 1, Math.floor(minutes / 60), minutes % 60) : same;
+}

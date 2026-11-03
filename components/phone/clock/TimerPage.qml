@@ -12,6 +12,10 @@ Item {
     readonly property real remaining: Alarms.timerRemaining()
     readonly property real fraction: Alarms.timerTotal > 0 ? remaining / Alarms.timerTotal : 0
 
+    function focusMinutes() {
+        custom.focusIn();
+    }
+
     function startMinutes(m: real) {
         if (m > 0)
             Alarms.startTimer(Math.round(m * 60000));

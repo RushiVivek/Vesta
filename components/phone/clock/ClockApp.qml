@@ -3,12 +3,14 @@ import qs.core
 import qs.services
 import "../common"
 
-// The Clock app: tabs for Alarms, Timer, Stopwatch and Pomodoro, and, while
-// anything rings, a banner on top to stop or snooze it. The clocks run in
+// The Clock app: tabs for Alarms, Timer, Stopwatch and Pomodoro (what's
+// ringing shows over any app: RingPopup in PhoneBody). The clocks run in
 // the Alarms service, so they keep going with the app (or phone) closed.
 //
-// Keys: Tab switches tabs; Space starts / pauses the timer, stopwatch or
-// pomodoro; L takes a lap.
+// Keys (shown under the app): Tab or 1–4 switch tabs; on Alarms N adds one,
+// ↑↓ pick, Enter edits, Space turns it on / off, Delete (twice) removes it;
+// elsewhere Space starts / pauses, R resets, L takes a lap. Ctrl+S saves the
+// alarm form.
 Item {
     id: root
 
@@ -18,9 +20,26 @@ Item {
     Component.onCompleted: Alarms.tickers++
     Component.onDestruction: Alarms.tickers--
 
-    function handleKey(event: var): bool {
+    readonly property string keyHints: {
         if (editing)
+            return "Ctrl+S save · Esc cancel";
+        switch (PhonePanel.clockTab) {
+        case "alarms": return "N new · ↑↓ pick · Enter edit · Space on/off · Del delete · Tab tabs";
+        case "timer": return "Space start / pause · R reset · Tab tabs";
+        case "stopwatch": return "Space start / pause · L lap · R reset · Tab tabs";
+        default: return "Space start / skip · R stop · Tab tabs";
+        }
+    }
+
+    function handleKey(event: var): bool {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        if (editing) {
+            if (ctrl && event.key === Qt.Key_S) {
+                form.item?.save();
+                return true;
+            }
             return false;
+        }
         const tab = PhonePanel.clockTab;
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
             const i = tabs.findIndex(t => t.id === tab);
@@ -28,15 +47,34 @@ Item {
             PhonePanel.clockTab = tabs[(i + d) % tabs.length].id;
             return true;
         }
+        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+            PhonePanel.clockTab = tabs[event.key - Qt.Key_1].id;
+            return true;
+        }
+        if (tab === "alarms")
+            return alarmsPage.handleKey(event);
         if (event.key === Qt.Key_Space) {
-            if (tab === "timer")
-                Alarms.timerState === "running" ? Alarms.pauseTimer() : Alarms.resumeTimer();
-            else if (tab === "stopwatch")
+            if (tab === "timer") {
+                if (Alarms.timerState === "running")
+                    Alarms.pauseTimer();
+                else if (Alarms.timerState === "paused")
+                    Alarms.resumeTimer();
+                else
+                    timerPage.focusMinutes();
+            } else if (tab === "stopwatch") {
                 Alarms.swStart > 0 ? Alarms.pauseStopwatch() : Alarms.startStopwatch();
-            else if (tab === "pomodoro")
+            } else {
                 Alarms.pomoPhase === "" ? Alarms.startPomodoro() : Alarms.skipPomodoro();
+            }
+            return true;
+        }
+        if (event.key === Qt.Key_R) {
+            if (tab === "timer")
+                Alarms.resetTimer();
+            else if (tab === "stopwatch")
+                Alarms.resetStopwatch();
             else
-                return false;
+                Alarms.stopPomodoro();
             return true;
         }
         if (event.key === Qt.Key_L && tab === "stopwatch") {
@@ -51,63 +89,9 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.45)
     }
 
-    Column {
-        id: banner
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: 12
-        spacing: 8
-        z: 1
-
-        Repeater {
-            model: Alarms.ringing
-
-            Rectangle {
-                required property var modelData
-                width: banner.width
-                height: 64
-                radius: 18
-                color: Theme.accent
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 16
-                    anchors.right: buttons.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: parent.modelData.label
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    color: Theme.onAccent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 16
-                    font.weight: Font.DemiBold
-                }
-                Row {
-                    id: buttons
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-
-                    PillButton {
-                        visible: modelData.snoozable
-                        text: "Snooze"
-                        onClicked: Alarms.snooze(modelData.key)
-                    }
-                    PillButton {
-                        text: "Stop"
-                        onClicked: Alarms.stop(modelData.key)
-                    }
-                }
-            }
-        }
-    }
-
     Tabs {
         id: tabRow
-        anchors.top: banner.bottom
-        anchors.topMargin: Alarms.ringing.length > 0 ? 12 : 0
+        anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         visible: !root.editing
         model: root.tabs
@@ -116,17 +100,19 @@ Item {
     }
 
     Item {
-        anchors.top: root.editing ? banner.bottom : tabRow.bottom
+        anchors.top: root.editing ? parent.top : tabRow.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: 16
 
         AlarmsPage {
+            id: alarmsPage
             anchors.fill: parent
             visible: !root.editing && PhonePanel.clockTab === "alarms"
         }
         TimerPage {
+            id: timerPage
             anchors.fill: parent
             visible: !root.editing && PhonePanel.clockTab === "timer"
         }
@@ -139,6 +125,7 @@ Item {
             visible: !root.editing && PhonePanel.clockTab === "pomodoro"
         }
         Loader {
+            id: form
             anchors.fill: parent
             active: root.editing
             sourceComponent: AlarmForm {

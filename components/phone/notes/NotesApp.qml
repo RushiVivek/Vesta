@@ -6,12 +6,17 @@ import "../../../services/lib/notes.js" as N
 
 // The Notes app: the notes, newest first (title, first line, when), and +
 // for a new one. Tap a note to edit it. Keys on the list: N a new note,
-// ↑/↓ and Enter to open one.
+// ↑/↓ and Enter to open one, Delete twice to move it to the trash.
 Item {
     id: root
 
     readonly property bool editing: PhonePanel.sub === "edit" && Notes.current !== ""
     property int pick: 0
+    // The note Delete was pressed on once (a second press trashes it).
+    property string confirmPath: ""
+
+    readonly property string keyHints: editing ? "Esc back to the list · saved as you type"
+        : "N new · ↑↓ pick · Enter open · Del trash"
 
     Component.onCompleted: Notes.refresh()
     // Rebuilt when the phone is pinned: the note stays open, only saved.
@@ -30,6 +35,19 @@ Item {
     function handleKey(event: var): bool {
         if (editing)
             return false;
+        if (event.key !== Qt.Key_Delete)
+            confirmPath = "";
+        if (event.key === Qt.Key_Delete && Notes.notes.length > 0) {
+            const n = Notes.notes[Math.min(pick, Notes.notes.length - 1)];
+            if (confirmPath === n.path) {
+                Notes.trash(n.path);
+                confirmPath = "";
+                pick = Math.max(0, pick - 1);
+            } else {
+                confirmPath = n.path;
+            }
+            return true;
+        }
         if (event.key === Qt.Key_N) {
             add();
             return true;
@@ -90,7 +108,7 @@ Item {
                 width: ListView.view.width
                 height: 68
                 radius: 16
-                color: tap.containsMouse || index === root.pick ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.1)
+                color: modelData.path === root.confirmPath ? Theme.urgent : tap.containsMouse || index === root.pick ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.1)
 
                 Column {
                     anchors.left: parent.left
@@ -111,7 +129,8 @@ Item {
                     }
                     Text {
                         width: parent.width
-                        text: [root.when(modelData.mtime), N.previewOf(modelData.head)].filter(s => s !== "").join("  ·  ")
+                        text: modelData.path === root.confirmPath ? "Press Delete again to move it to the trash"
+                            : [root.when(modelData.mtime), N.previewOf(modelData.head)].filter(s => s !== "").join("  ·  ")
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Qt.rgba(1, 1, 1, 0.6)

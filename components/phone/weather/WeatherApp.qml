@@ -6,6 +6,7 @@ import "../../../services/lib/weather.js" as W
 
 // The Weather app: now (temperature, feels like, humidity, wind), the next
 // hours, and the week. Asks you to pick a city in Settings until one is set.
+// Keys: R refreshes, S opens Settings → Phone.
 Item {
     id: root
 
@@ -14,6 +15,20 @@ Item {
 
     Component.onCompleted: Weather.wantedBy++
     Component.onDestruction: Weather.wantedBy--
+
+    readonly property string keyHints: Weather.set ? "R refresh · S settings" : "S settings"
+
+    function handleKey(event: var): bool {
+        if (event.key === Qt.Key_R && Weather.set) {
+            Weather.fetch();
+            return true;
+        }
+        if (event.key === Qt.Key_S) {
+            openSettings();
+            return true;
+        }
+        return false;
+    }
 
     function openSettings() {
         if (PhonePanel.centre)

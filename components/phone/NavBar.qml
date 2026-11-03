@@ -2,8 +2,8 @@ import QtQuick
 import qs.core
 import qs.services
 
-// The phone's navigation bar: back (like Esc), home, pin / unpin, and, while
-// docked, put away (like Shift+Esc).
+// The phone's navigation bar: back (like Esc), home, pin / unpin, settings
+// (Settings → Phone), and, while docked, put away (like Shift+Esc).
 Item {
     id: root
 
@@ -13,7 +13,7 @@ Item {
 
     Row {
         anchors.centerIn: parent
-        spacing: 36
+        spacing: 28
 
         NavButton {
             glyph: 0xF004D // arrow-left
@@ -29,6 +29,16 @@ Item {
             glyph: root.docked ? 0xF0404 : 0xF0403 // pin-off : pin
             tip: root.docked ? "Unpin (Super+Shift+A)" : "Pin to the side (Super+Shift+A)"
             onClicked: PhonePanel.togglePin()
+        }
+        NavButton {
+            glyph: 0xF0493 // cog
+            tip: "Phone settings"
+            onClicked: {
+                // In the middle the phone holds the keyboard; it makes way.
+                if (PhonePanel.centre)
+                    PhonePanel.close();
+                SettingsPanel.show("phone");
+            }
         }
         NavButton {
             visible: root.docked
