@@ -8,6 +8,14 @@ var TERMINALS = ["kitty", "alacritty", "foot", "footclient", "org.wezfurlong.wez
     "org.kde.konsole", "konsole", "gnome-terminal-server", "org.gnome.console", "org.gnome.ptyxis", "xterm",
     "urxvt", "st", "st-256color", "com.gexperts.tilix", "terminator", "rio", "wezterm"];
 
+// The two watchers that keep the history: every copy into cliphist, and
+// copies kept alive after their app closes. setpriv ends each one when the
+// shell goes, however it goes, so restarts never leave extra copies running.
+var WATCHERS = [
+    ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"],
+    ["setpriv", "--pdeathsig", "TERM", "--", "wl-clip-persist", "--clipboard", "regular"]
+];
+
 // `cliphist list` output → [{ id, line, text, image }], newest first as
 // cliphist gives it. `line` is the whole line (cliphist delete wants it);
 // `image` is { size, type, w, h } for pictures, else null. Lines without a

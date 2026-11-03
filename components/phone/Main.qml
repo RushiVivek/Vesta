@@ -6,6 +6,7 @@ import qs.services
 // The phone, and commands for keybinds:
 //   qs -c vesta ipc call phone toggle        (SUPER+A)
 //   qs -c vesta ipc call phone open music    (straight into an app)
+//   qs -c vesta ipc call phone open clipboard  (SUPER+V)
 //   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin)
 //   qs -c vesta ipc call phone timer 300     (a 5-minute timer)
 //   qs -c vesta ipc call phone stopRinging   (silence alarms and timers)

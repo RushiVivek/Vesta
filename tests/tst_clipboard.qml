@@ -40,6 +40,13 @@ TestCase {
         compare(Cl.pasteTarget("", ["0xa"]), "");
     }
 
+    function test_watchers() {
+        compare(Cl.WATCHERS, [
+            ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"],
+            ["setpriv", "--pdeathsig", "TERM", "--", "wl-clip-persist", "--clipboard", "regular"]
+        ]);
+    }
+
     function test_thumbPath() {
         const l = Cl.parseList("7\t[[ binary data 1 KiB png 2x2 ]]\n6\ttext\n");
         compare(Cl.thumbPath("/c", l[0]), "/c/7.png");

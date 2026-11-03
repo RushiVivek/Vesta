@@ -190,7 +190,7 @@ Singleton {
             exits = exits.filter(t => now - t < 60000).concat([now]);
             if (exits.length >= 5) {
                 gaveUp = true;
-                console.warn("Clipboard: " + command[0] + " keeps stopping; not starting it again");
+                console.warn("Clipboard: " + command[4] + " keeps stopping; not starting it again");
             } else {
                 restart.start();
             }
@@ -203,9 +203,9 @@ Singleton {
     }
 
     Watcher {
-        command: ["wl-paste", "--watch", "cliphist", "store"]
+        command: Cl.WATCHERS[0]
     }
     Watcher {
-        command: ["wl-clip-persist", "--clipboard", "regular"]
+        command: Cl.WATCHERS[1]
     }
 }
