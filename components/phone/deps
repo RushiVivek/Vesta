@@ -6,3 +6,10 @@ libnotify
 pipewire-audio
 sound-theme-freedesktop
 inotify-tools
+cliphist
+wl-clipboard
+wl-clip-persist
+wtype
+grim
+slurp
+gpu-screen-recorder

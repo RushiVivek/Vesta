@@ -11,7 +11,8 @@
 //            being edited; Esc and back leave it first
 // Every function returns a new state and leaves the old one alone.
 
-var APPS = ["home", "music", "kdeconnect", "clock", "calendar", "weather", "notes"];
+var APPS = ["home", "music", "kdeconnect", "clock", "calendar", "weather", "notes",
+    "gallery", "camera", "clipboard", "calculator"];
 
 function appOf(name) {
     return APPS.indexOf(name) !== -1 ? name : "home";
@@ -99,11 +100,12 @@ function parseState(text) {
 }
 
 // Whether letting go of the keyboard through `action` gives it back to the
-// window it came from. Only keys do: after a click elsewhere, or another
-// panel opening, the keyboard is already where it should go, and sending it
-// back could pull you to another workspace.
+// window it came from. Only keys do (and a paste, which must land where you
+// were): after a click elsewhere, or another panel opening, the keyboard is
+// already where it should go, and sending it back could pull you to another
+// workspace.
 function handsBack(action) {
-    return action === "toggle" || action === "esc" || action === "hide";
+    return action === "toggle" || action === "esc" || action === "hide" || action === "paste";
 }
 
 // The window to give the keyboard back to: the one it came from, if it's

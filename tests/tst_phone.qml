@@ -16,6 +16,16 @@ TestCase {
         compare(P.appOf(""), "home");
     }
 
+    function test_round3Apps() {
+        for (const a of ["gallery", "camera", "clipboard", "calculator"])
+            compare(P.appOf(a), a);
+    }
+
+    function test_pasteHandsBack() {
+        verify(P.handsBack("paste"));
+        verify(!P.handsBack("close"));
+    }
+
     function test_newApps() {
         for (const a of ["clock", "calendar", "weather", "notes"])
             compare(P.appOf(a), a);

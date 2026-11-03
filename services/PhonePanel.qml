@@ -33,6 +33,11 @@ Singleton {
     property string sub: ""
     // The Clock app's tab, kept while the shell runs.
     property string clockTab: "alarms"
+    // The Camera app's tab ("shot" or "record"), kept while the shell runs.
+    property string cameraTab: "shot"
+    // Whether the middle phone is still on screen (it fades out after
+    // closing). Set by PhoneCentre; a screenshot waits for it to go.
+    property bool centreDrawn: false
     // The monitor the docked phone sits on (its name when pinned).
     property string monitor: ""
     // The Music app's tab ("now" or "lyrics"), kept while the shell runs.
@@ -115,6 +120,12 @@ Singleton {
     function close() {
         if (centre || focused)
             apply(P.close(state()), "close");
+    }
+
+    // Gets out of the way for a paste: the middle phone closes, the docked
+    // one hands the keyboard back to the window it came from.
+    function letGo() {
+        apply(P.close(state()), "paste");
     }
 
     function back() {

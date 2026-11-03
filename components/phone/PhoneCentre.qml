@@ -28,6 +28,7 @@ PanelWindow {
     Linger {
         id: linger
         when: root.open
+        onActiveChanged: PhonePanel.centreDrawn = active
     }
 
     HyprlandFocusGrab {

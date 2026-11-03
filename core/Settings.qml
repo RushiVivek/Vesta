@@ -70,6 +70,12 @@ Singleton {
     property alias weatherUnits: adapter.weatherUnits
     // The Notes app's folder ("" = ~/.local/share/vesta/notes).
     property alias notesFolder: adapter.notesFolder
+    // Camera: where screenshots and recordings go ("" = ~/Pictures/Screenshots
+    // and ~/Videos/Recordings), and which sound a recording takes in.
+    property alias screenshotsFolder: adapter.screenshotsFolder
+    property alias recordingsFolder: adapter.recordingsFolder
+    property alias recordMic: adapter.recordMic
+    property alias recordDesktop: adapter.recordDesktop
     // Bar: "top" or "bottom"; 24-hour clock; seconds on the clock; which
     // items sit left, center and right ({ left, center, right }, lists of
     // names; {} = the default bar). barHidden is the older list of hidden
@@ -188,6 +194,10 @@ Singleton {
             property real weatherLon: 0
             property string weatherUnits: "c"
             property string notesFolder: ""
+            property string screenshotsFolder: ""
+            property string recordingsFolder: ""
+            property bool recordMic: false
+            property bool recordDesktop: true
         }
     }
 }
