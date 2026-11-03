@@ -22,7 +22,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 36
+    implicitHeight: Theme.barHeight
     // The background is drawn inside the ModeSurface so modes can animate
     // the whole bar, background included.
     color: "transparent"

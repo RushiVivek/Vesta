@@ -16,11 +16,16 @@ PanelWindow {
     visible: linger.active
     // Opens from the bar's edge; at the top when there is no bar.
     readonly property bool atBottom: Registry.components.includes("bar") && Settings.barPosition === "bottom"
+    readonly property int barGap: Registry.components.includes("bar") ? Theme.barHeight : 0
     anchors.top: !atBottom
     anchors.bottom: atBottom
     anchors.right: true
-    margins.top: 4
-    margins.bottom: 4
+    // Draws over space other panels keep for themselves (the pinned phone),
+    // just clear of the bar.
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    margins.top: barGap + 4
+    margins.bottom: barGap + 4
     margins.right: Theme.spacing
     implicitWidth: 360
     implicitHeight: Math.min(content.implicitHeight + 28, screen.height * 0.85)

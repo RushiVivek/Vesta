@@ -83,6 +83,8 @@ Singleton {
     readonly property string iconFont: "FantasqueSansM Nerd Font"
     readonly property int radius: 10
     readonly property int spacing: 8
+    // The bar's height; panels that draw over reserved space leave it clear.
+    readonly property int barHeight: 36
 
     function parse(text) {
         try {
