@@ -8,12 +8,13 @@ var TERMINALS = ["kitty", "alacritty", "foot", "footclient", "org.wezfurlong.wez
     "org.kde.konsole", "konsole", "gnome-terminal-server", "org.gnome.console", "org.gnome.ptyxis", "xterm",
     "urxvt", "st", "st-256color", "com.gexperts.tilix", "terminator", "rio", "wezterm"];
 
-// The two watchers that keep the history: every copy into cliphist, and
-// copies kept alive after their app closes. setpriv ends each one when the
-// shell goes, however it goes, so restarts never leave extra copies running.
+// The watcher that keeps the history: every copy into cliphist. setpriv
+// ends it when the shell goes, however it goes, so restarts never leave
+// extra copies running. No wl-clip-persist here: while cursor-clip also
+// keeps copies alive, the two fight over every copy (the clipboard stops
+// working and the shell locks up). Add it back only once cursor-clip is gone.
 var WATCHERS = [
-    ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"],
-    ["setpriv", "--pdeathsig", "TERM", "--", "wl-clip-persist", "--clipboard", "regular"]
+    ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"]
 ];
 
 // `cliphist list` output → [{ id, line, text, image }], newest first as

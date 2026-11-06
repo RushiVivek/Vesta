@@ -7,9 +7,9 @@ import qs.core
 import "lib/clipboard.js" as Cl
 
 // The clipboard history, kept by cliphist. While the phone is installed,
-// Vesta runs the two watchers that feed it: `wl-paste --watch cliphist
-// store` (every copy, text or picture) and `wl-clip-persist` (a copy
-// outlives the app it came from). These are the only things here that run
+// Vesta runs the watcher that feeds it, `wl-paste --watch cliphist store`
+// (every copy, text or picture; see lib/clipboard.js for why there's no
+// wl-clip-persist yet). It's the only thing here that runs
 // while the phone is closed; the list itself is read when the Clipboard app
 // opens and after each change, never on a timer.
 //
@@ -204,8 +204,5 @@ Singleton {
 
     Watcher {
         command: Cl.WATCHERS[0]
-    }
-    Watcher {
-        command: Cl.WATCHERS[1]
     }
 }
