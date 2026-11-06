@@ -128,6 +128,40 @@ Singleton {
         apply(P.close(state()), "paste");
     }
 
+    // Gets the middle phone off the screen, then calls `then` (at once if
+    // it isn't there). For screenshots and recordings; a docked phone stays.
+    function outOfWay(then: var) {
+        if (!centre && !centreDrawn) {
+            then();
+            return;
+        }
+        close();
+        afterGone = then;
+        goneWait.restart();
+    }
+    property var afterGone: null
+    property Timer goneWait: Timer {
+        interval: 40
+        repeat: true
+        property int settle: 0
+        onTriggered: {
+            if (root.centreDrawn) {
+                settle = 0;
+                return;
+            }
+            // A moment more for the compositor to draw the frame without it.
+            settle += interval;
+            if (settle < 120)
+                return;
+            stop();
+            settle = 0;
+            const f = root.afterGone;
+            root.afterGone = null;
+            if (f)
+                f();
+        }
+    }
+
     function back() {
         apply(P.esc(state()), "esc");
     }

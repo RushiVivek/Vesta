@@ -5,5 +5,6 @@ Glyph 1.0 Glyph.qml
 Indicators 1.0 Indicators.qml
 Label 1.0 Label.qml
 MediaChip 1.0 MediaChip.qml
+RecordingChip 1.0 RecordingChip.qml
 Tray 1.0 Tray.qml
 WorkspacePills 1.0 WorkspacePills.qml

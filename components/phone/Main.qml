@@ -10,6 +10,8 @@ import qs.services
 //   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin)
 //   qs -c vesta ipc call phone timer 300     (a 5-minute timer)
 //   qs -c vesta ipc call phone stopRinging   (silence alarms and timers)
+//   qs -c vesta ipc call phone screenshot region   (screen, region or window)
+//   qs -c vesta ipc call phone record        (start / stop recording the screen)
 Scope {
     PhoneCentre {}
     PhoneDock {}
@@ -47,6 +49,14 @@ Scope {
         function stopRinging(): void {
             for (const r of Alarms.ringing)
                 Alarms.stop(r.key);
+        }
+        // A screenshot: "screen", "region" or "window".
+        function screenshot(mode: string): void {
+            Screenshots.take(mode);
+        }
+        // Starts recording the focused monitor, or stops the recording.
+        function record(): void {
+            Recorder.toggle();
         }
         // What the clock has going, for checking it from a terminal.
         function clock(): string {
