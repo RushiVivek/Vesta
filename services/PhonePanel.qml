@@ -136,10 +136,13 @@ Singleton {
             return;
         }
         close();
-        afterGone = then;
-        goneWait.restart();
+        // Every caller waiting runs (a shot and a recording asked for at
+        // once must both go ahead).
+        afterGone = afterGone.concat([then]);
+        if (!goneWait.running)
+            goneWait.restart();
     }
-    property var afterGone: null
+    property var afterGone: []
     property Timer goneWait: Timer {
         interval: 40
         repeat: true
@@ -155,9 +158,9 @@ Singleton {
                 return;
             stop();
             settle = 0;
-            const f = root.afterGone;
-            root.afterGone = null;
-            if (f)
+            const waiting = root.afterGone;
+            root.afterGone = [];
+            for (const f of waiting)
                 f();
         }
     }
