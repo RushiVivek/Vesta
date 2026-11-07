@@ -7,8 +7,9 @@ own entrance (kind `phone`; Normal lifts it up from below).
 
 Install: `./install.sh --components phone` (with any others you want).
 Needs `ffmpeg` (for `ffprobe`), `curl`, `zenity`, `libnotify` (`notify-send`),
-`pipewire-audio` (`pw-play`), `sound-theme-freedesktop` and `inotify-tools`;
-KDE Connect is optional.
+`pipewire-audio` (`pw-play`), `sound-theme-freedesktop`, `inotify-tools`,
+`cliphist`, `wl-clipboard`, `wl-clip-persist`, `wtype`, `grim`, `slurp` and
+`gpu-screen-recorder`; KDE Connect is optional.
 
 ## Opening it
 
@@ -17,16 +18,21 @@ Add the bind to your Hyprland config (the installer never edits it):
 ```lua
 hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone pin"))
+hl.bind("SUPER + V", hl.dsp.exec_cmd("qs -c vesta ipc call phone open clipboard"))
+-- optional
+hl.bind("Print", hl.dsp.exec_cmd("qs -c vesta ipc call phone screenshot region"))
 ```
 
 | Command | What it does |
 |---|---|
 | `qs -c vesta ipc call phone toggle` | Opens / closes it (pinned: gives it the keyboard, or gives it back) |
-| `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `kdeconnect` |
+| `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `gallery`, `camera`, `clipboard`, `calculator`, `kdeconnect` |
 | `qs -c vesta ipc call phone close` | Closes it (pinned: gives the keyboard back) |
 | `qs -c vesta ipc call phone pin` | Pins it to the side, or unpins it into the middle |
 | `qs -c vesta ipc call phone timer 300` | Starts a 5-minute timer |
 | `qs -c vesta ipc call phone stopRinging` | Stops every alarm and timer that's ringing |
+| `qs -c vesta ipc call phone screenshot region` | A screenshot: `screen`, `region` or `window` |
+| `qs -c vesta ipc call phone record` | Starts recording the screen, or stops the recording |
 | `qs -c vesta ipc call phone state` | Prints what it's doing (for checking; `clock` and `calendar` print those) |
 
 Also: a click on the bar's clock toggles it, and a click on the bar's
@@ -62,6 +68,9 @@ The time and date, the weather (once a city is set), what's playing (only while 
 opens Music), and the apps. The background is the desktop's wallpaper, or
 the phone's own: set it in Settings → Phone, or press **Shift+Enter** on a
 wallpaper in the wallpaper picker.
+
+With the phone holding the keyboard, **1**–**9** open the apps in order and
+**0** the tenth; each icon shows its number.
 
 ## Apps
 
@@ -176,7 +185,42 @@ name and battery, **Ring** (to find it), **Send a file** (a file picker, then
 each file is shared to the phone) and **Open KDE Connect** (pairing and the
 rest). Clipboard sync and phone notifications stay KDE Connect's own job.
 
-## Coming next
+### Gallery
 
-Gallery, Camera, Clipboard (replacing cursor-clip on SUPER+V) and a
-Calculator. See `docs/superpowers/specs/2026-11-02-phone-design.md`.
+Your screenshots and recordings, newest first (the folders in Settings →
+Phone; `~/Pictures/Screenshots` and `~/Videos/Recordings` by default). Tap
+one to see it big: **Copy** (a picture goes on the clipboard as a picture),
+**Open** (in your default app; recordings play there), **Delete** (tap
+twice; it goes to the trash). Keys: arrows and Enter; in the big view ←/→,
+C, O, Delete twice.
+
+### Camera
+
+- **Screenshot**: **Screen** (the focused monitor), **Region** (draw a box)
+  or **Window** (click one). Saved, copied to the clipboard, and announced.
+  A phone in the middle of the screen gets out of the way first; a pinned
+  one is in the picture. Esc while drawing cancels. Keys: S, R, W.
+- **Record**: the screen or a region, with the desktop's sound and/or the
+  microphone. While it records, a red timer sits by the bar's clock; click
+  it (or Stop) to finish. Keys: Space, M, D; Tab switches tabs.
+
+### Clipboard
+
+Everything you copy, text and pictures, newest first (kept by `cliphist`;
+Vesta runs `wl-paste --watch cliphist store` itself). Type to filter.
+**Click** an item to paste it into the window you were in (Ctrl+Shift+V
+for terminals); **Enter** only copies it. Delete removes the picked one;
+**Clear all** asks twice.
+
+**Replacing cursor-clip:** add the SUPER+V bind above, then remove
+`hl.exec_cmd("cursor-clip --daemon")` from your autostart and the old
+`SUPER + V` line from `binds/applications.lua`. Until cursor-clip is gone,
+Vesta doesn't run `wl-clip-persist` (keeping a copy after its app closes):
+two of those fight over every copy, which breaks the clipboard and can
+freeze the shell. Tell Vesta to take over once cursor-clip is removed.
+
+### Calculator
+
+Tap the keys or type: digits, `+ - * / x %`, brackets; Enter or `=` for the
+answer, Backspace, Delete to clear. `%` divides by 100. Answers this session
+stay above it; tap one to use its sum again.

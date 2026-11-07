@@ -121,3 +121,10 @@ function dockScreen(saved, names, focused) {
         return saved;
     return focused !== "" ? focused : (names[0] ?? "");
 }
+
+// The home screen's number keys: 1–9 open the 1st–9th app shown, 0 the
+// 10th. "" for any other key, or a number with no app.
+function appForKey(listed, key) {
+    const i = "1234567890".indexOf(key);
+    return key.length === 1 && i !== -1 && i < listed.length ? listed[i] : "";
+}

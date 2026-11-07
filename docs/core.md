@@ -51,6 +51,10 @@ Also:
 - **`Calendar`**: events from the `.ics` files in `~/.local/share/vesta/calendar` (`events`, `save(ev)`, `remove(ev)`), watched with `inotifywait`; reminders become notifications. Parsing and writing in `services/lib/ics.js`.
 - **`Weather`**: the Open-Meteo forecast (`data`, `state`) for `Settings.weatherPlace`, fetched only while something shows it (`wantedBy` > 0) and the reading is over 30 minutes old; city search (`search`, `results`, `choose`). Parsing in `services/lib/weather.js`.
 - **`Notes`**: the Markdown notes in the notes folder (`notes`, `current`, `text`, `openNote`, `newNote`, `edit`, `leave`, `trash`), autosaved. Rules in `services/lib/notes.js`.
+- **`Calculator`**: the Calculator's sum and this session's answers (`expr`, `history`, `press`, `reuse`). Parser in `services/lib/calc.js` (no `eval`).
+- **`Clipboard`**: cliphist history (`items`, `refresh`, `copy`, `paste`, `copyAndLeave`, `remove`, `clear`, `thumb`) and the `wl-paste` watcher. Paste waits for the keyboard to return to the window you were in. Rules in `services/lib/clipboard.js`.
+- **`Screenshots`** / **`Recorder`**: grim + slurp shots (`take`), gpu-screen-recorder (`start`, `stop`, `recording`, `startedAt`); both `saved(path)`. A middle phone gets out of the way first (`PhonePanel.outOfWay`). Rules in `services/lib/capture.js`.
+- **`Gallery`**: the screenshots and recordings folders (`items`, `viewing`, `thumb`, `copy`, `open`, `trash`).
 - **`LaunchHistory`**: the launcher's "last used" record (`record`, `use(id)`), `~/.local/state/vesta/launcher-history.json`.
 - **`Apps`**: starts apps and their actions (terminal apps in a terminal), web searches and typed commands; test hook `VESTA_LAUNCH_COMMAND`.
 - **`AppFocus`**: `bringForward(desktopEntry, appName)` brings an app's window forward and Hyprland switches to its workspace: the window that turns urgent within 0.8 s, else the most recently used one of that app (`N.appWindow`), else the app started from its desktop entry. Notifications use it on a click (`docs/components/notifications.md`).

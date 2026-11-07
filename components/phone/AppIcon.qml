@@ -8,6 +8,8 @@ Item {
     property string name
     property int glyph
     property color tint
+    // Its number key on the home screen ("" = none shown).
+    property string badge
     signal clicked
 
     width: 64
@@ -33,6 +35,26 @@ Item {
             color: "white"
             font.family: Theme.iconFont
             font.pixelSize: 30
+        }
+
+        Rectangle {
+            visible: root.badge !== ""
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: -4
+            width: 20
+            height: 20
+            radius: 10
+            color: Qt.rgba(0, 0, 0, 0.7)
+
+            Text {
+                anchors.centerIn: parent
+                text: root.badge
+                color: "white"
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+            }
         }
     }
 

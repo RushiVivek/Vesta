@@ -16,6 +16,16 @@ TestCase {
         compare(P.appOf(""), "home");
     }
 
+    function test_appForKey() {
+        const l = ["music", "clock", "calendar", "weather", "notes", "gallery", "camera", "clipboard", "calculator", "kdeconnect"];
+        compare(P.appForKey(l, "1"), "music");
+        compare(P.appForKey(l, "9"), "calculator");
+        compare(P.appForKey(l, "0"), "kdeconnect");
+        compare(P.appForKey(l.slice(0, 9), "0"), "");
+        compare(P.appForKey(l, "a"), "");
+        compare(P.appForKey(l, ""), "");
+    }
+
     function test_round3Apps() {
         for (const a of ["gallery", "camera", "clipboard", "calculator"])
             compare(P.appOf(a), a);

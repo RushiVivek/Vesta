@@ -3,6 +3,7 @@ import Quickshell
 import qs.core
 import qs.services
 import "weather"
+import "../../services/lib/phone.js" as P
 
 // The home screen: a big clock, the date and the weather, what's playing (only while
 // something is), then the apps.
@@ -13,6 +14,19 @@ Item {
     property var apps: []
     // Extra room kept clear at the top.
     property real topInset: 0
+
+    // The number keys open apps (1 the first … 0 the tenth); each icon
+    // shows its number while the phone has the keyboard.
+    readonly property bool keyed: PhonePanel.centre || PhonePanel.focused
+    readonly property string keyHints: "1–9, 0 open an app"
+
+    function handleKey(event: var): bool {
+        const app = P.appForKey(apps.map(a => a.id), event.text);
+        if (app === "")
+            return false;
+        PhonePanel.goTo(app);
+        return true;
+    }
 
     SystemClock {
         id: clock
@@ -72,6 +86,8 @@ Item {
 
                 AppIcon {
                     required property var modelData
+                    required property int index
+                    badge: root.keyed && index < 10 ? String((index + 1) % 10) : ""
                     name: modelData.name
                     glyph: modelData.glyph
                     tint: modelData.tint
