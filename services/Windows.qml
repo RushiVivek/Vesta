@@ -220,15 +220,25 @@ Singleton {
     // Floating windows moved or resized send no event: a view that shows
     // geometry asks for a fresh read when it opens.
     function refresh() {
-        Hyprland.refreshToplevels();
+        reread();
         settle.restart();
+    }
+
+    // Window geometry is global; the monitor origins it's turned relative
+    // with are read with it. Quickshell only re-reads monitors when one is
+    // plugged in or out, so a monitor moved after startup (Vesta's display
+    // settings apply after the shell starts) would keep its old origin and
+    // every window would land off screen.
+    function reread() {
+        Hyprland.refreshMonitors();
+        Hyprland.refreshToplevels();
     }
 
     Timer {
         id: burst
         interval: 40
         onTriggered: {
-            Hyprland.refreshToplevels();
+            root.reread();
             settle.restart();
         }
     }
@@ -240,7 +250,7 @@ Singleton {
         id: late
         interval: 800
         onTriggered: {
-            Hyprland.refreshToplevels();
+            root.reread();
             settle.restart();
         }
     }
