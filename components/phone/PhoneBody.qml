@@ -9,6 +9,8 @@ import "clock"
 import "calendar"
 import "weather"
 import "notes"
+import "gallery"
+import "camera"
 import "clipboard"
 import "calculator"
 
@@ -46,6 +48,8 @@ Item {
         { id: "calendar", name: "Calendar", glyph: 0xF00ED, tint: "#e8a33d", screen: calendarApp, ready: true, listed: true },
         { id: "weather", name: "Weather", glyph: 0xF0595, tint: "#3fa7d6", screen: weatherApp, ready: true, listed: true },
         { id: "notes", name: "Notes", glyph: 0xF11D7, tint: "#f2c94c", screen: notesApp, ready: true, listed: true },
+        { id: "gallery", name: "Gallery", glyph: 0xF02F9, tint: "#c46bd6", screen: galleryApp, ready: true, listed: true },
+        { id: "camera", name: "Camera", glyph: 0xF0100, tint: "#7a8899", screen: cameraApp, ready: true, listed: true },
         { id: "clipboard", name: "Clipboard", glyph: 0xF0147, tint: "#5bbf6a", screen: clipboardApp, ready: true, listed: true },
         { id: "calculator", name: "Calculator", glyph: 0xF00EC, tint: "#f08a4b", screen: calculatorApp, ready: true, listed: true },
         { id: "kdeconnect", name: "Phone", glyph: 0xF011C, tint: "#4fc09a", screen: phoneApp,
@@ -236,6 +240,14 @@ Item {
     Component {
         id: notesApp
         NotesApp {}
+    }
+    Component {
+        id: galleryApp
+        GalleryApp {}
+    }
+    Component {
+        id: cameraApp
+        CameraApp {}
     }
     Component {
         id: clipboardApp
