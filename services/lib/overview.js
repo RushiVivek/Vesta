@@ -197,17 +197,28 @@ function withHistory(order, clients) {
     return order.concat(known.filter(a => order.indexOf(a) < 0));
 }
 
+function isSpecial(w) {
+    return w.workspace < 0 || String(w.workspaceName ?? "").indexOf("special:") === 0;
+}
+
 // Windows Alt+Tab offers, most recently used first; windows never focused
 // yet (not in `order`) go last in the order they were given.
-function switcherList(order, windows, monitor, workspace, scope) {
+// Scope "all" also offers windows in special workspaces, from every monitor
+// (a special workspace shows on whichever monitor asks for it). They come
+// after the regular ones, so a quick tap never pulls one up, except those of
+// `shownSpecial`, the special workspace id shown on this monitor (0: none).
+function switcherList(order, windows, monitor, workspace, scope, shownSpecial) {
     const rank = a => {
         const i = order.indexOf(a);
         return i < 0 ? order.length : i;
     };
+    const late = w => isSpecial(w) && !(shownSpecial && w.workspace === shownSpecial) ? 1 : 0;
     return windows
         .map((w, i) => ({ w: w, i: i }))
-        .filter(e => e.w.monitor === monitor && e.w.workspace > 0 && (scope !== "workspace" || e.w.workspace === workspace))
-        .sort((a, b) => rank(a.w.address) - rank(b.w.address) || a.i - b.i)
+        .filter(e => isSpecial(e.w)
+            ? scope !== "workspace"
+            : e.w.monitor === monitor && (scope !== "workspace" || e.w.workspace === workspace))
+        .sort((a, b) => late(a.w) - late(b.w) || rank(a.w.address) - rank(b.w.address) || a.i - b.i)
         .map(e => e.w.address);
 }
 

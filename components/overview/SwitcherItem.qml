@@ -45,6 +45,32 @@ Item {
         onClicked: root.clicked()
     }
 
+    // A window in a special workspace: which one, since picking it pulls that
+    // workspace up.
+    readonly property string special: {
+        const n = String(root.window?.workspaceName ?? "");
+        return n.indexOf("special:") === 0 ? n.slice(8) : "";
+    }
+
+    Rectangle {
+        visible: root.special !== ""
+        x: root.pad + 6
+        y: root.pad + 6
+        width: badge.implicitWidth + 12
+        height: 18
+        radius: 9
+        color: Theme.surface
+
+        Text {
+            id: badge
+            anchors.centerIn: parent
+            text: root.special
+            color: Theme.subtext
+            font.family: Theme.fontFamily
+            font.pixelSize: 11
+        }
+    }
+
     Row {
         x: root.pad
         y: root.pad * 2 + root.thumbH

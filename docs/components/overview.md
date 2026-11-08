@@ -93,7 +93,7 @@ Bound to ALT+TAB and SHIFT+ALT+TAB above. A quick tap goes straight back to the 
 | let go of Alt | go to the picked window (and its workspace) |
 | click a window | go to it |
 
-Shift+Alt+Tab from closed starts on the least recently used window. Windows in special workspaces are left out. The scope it starts in is the `altTabScope` setting; the backtick only changes it until it closes. Alt+Tab does nothing while the focus view or the grid is open.
+Shift+Alt+Tab from closed starts on the least recently used window. With "All workspaces", windows in special workspaces (minimised, the scratchpad, background apps, any of your own) are offered too, from every monitor, with a small badge naming the special workspace. They come after the other windows, so a quick tap never pulls one up, except those of a special workspace showing on this monitor right now. Picking one brings its special workspace up on this monitor and focuses the window; it stays in the special workspace. "This workspace" leaves them out. The scope it starts in is the `altTabScope` setting; the backtick only changes it until it closes. Alt+Tab does nothing while the focus view or the grid is open.
 
 How it catches Alt (see the findings below): the bind opens a see-through window that takes the keyboard and waits for Alt to be released; the popup is drawn only if Alt is still held when 150 ms are up.
 

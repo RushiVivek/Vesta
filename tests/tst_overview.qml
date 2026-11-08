@@ -199,12 +199,46 @@ TestCase {
 
     function test_switcherListMru() {
         const wins = [win("a", 1, "A"), win("b", 2, "A"), win("c", 1, "B"), win("d", -98, "A"), win("e", 3, "A"), win("f", 1, "A")];
-        compare(O.switcherList(["b", "a", "c", "d"], wins, "A", 1, "all").join(), "b,a,e,f");
+        compare(O.switcherList(["b", "a", "c", "d"], wins, "A", 1, "all", 0).join(), "b,a,e,f,d");
     }
 
     function test_switcherScope() {
         const wins = [win("a", 1, "A"), win("b", 2, "A"), win("f", 1, "A")];
         compare(O.switcherList(["b", "a"], wins, "A", 1, "workspace").join(), "a,f");
+    }
+
+    // Special workspaces: listed from every monitor, after the regular
+    // windows, unless shown on this monitor right now.
+    function test_switcherSpecialsLast() {
+        const wins = [win("a", 1, "M"), win("s", -98, "M"), win("b", 2, "M")];
+        compare(O.switcherList(["a", "s", "b"], wins, "M", 1, "all", 0).join(), "a,b,s");
+    }
+
+    function test_switcherShownSpecialInOrder() {
+        const wins = [win("a", 1, "M"), win("s", -98, "M"), win("b", 2, "M")];
+        compare(O.switcherList(["a", "s", "b"], wins, "M", 1, "all", -98).join(), "a,s,b");
+    }
+
+    function test_switcherSpecialsFromOtherMonitor() {
+        const wins = [win("a", 1, "M"), win("s", -97, "N"), win("x", 5, "N")];
+        compare(O.switcherList([], wins, "M", 1, "all", 0).join(), "a,s");
+    }
+
+    function test_switcherWorkspaceScopeNoSpecials() {
+        const wins = [win("a", 1, "M"), win("s", -98, "M")];
+        compare(O.switcherList([], wins, "M", 1, "workspace", -98).join(), "a");
+    }
+
+    function test_switcherOnlySpecials() {
+        const wins = [win("a", 1, "M"), win("s", -98, "M")];
+        const list = O.switcherList(["a", "s"], wins, "M", 1, "all", 0);
+        compare(list[O.firstPick(list)], "s");
+    }
+
+    // A special workspace known only by its name still counts as one.
+    function test_switcherSpecialByName() {
+        const s = { address: "s", workspace: 0, workspaceName: "special:scratchpad", monitor: "N" };
+        compare(O.switcherList(["s", "a"], [win("a", 1, "M"), s], "M", 1, "all", 0).join(), "a,s");
     }
 
     function test_switcherEmpty() {

@@ -31,8 +31,28 @@ QtObject {
     signal starting()
     signal started()
 
+    // The special workspace shown on `monitor` (its id), 0 if none.
+    function shownSpecialId(monitor: string): int {
+        const name = Specials.shownOn(monitor);
+        if (name === "")
+            return 0;
+        return Hyprland.workspaces.values.find(w => w.name === "special:" + name)?.id ?? 0;
+    }
+
+    // A window in a special workspace not shown here: that workspace is
+    // brought to this monitor first (focusing alone may show it where it was
+    // last shown).
+    function switchTo(address: string) {
+        const w = Windows.list.find(x => x.address === address);
+        const special = Specials.shownOn(monitorName);
+        const name = String(w?.workspaceName ?? "");
+        if (name.indexOf("special:") === 0 && name.slice(8) !== special)
+            Specials.toggle(name.slice(8));
+        Windows.focus(address);
+    }
+
     function snapshot() {
-        addresses = O.switcherList(Windows.order, Windows.list, monitorName, activeId, scope);
+        addresses = O.switcherList(Windows.order, Windows.list, monitorName, activeId, scope, shownSpecialId(monitorName));
         index = O.firstPick(addresses);
     }
 
@@ -60,7 +80,7 @@ QtObject {
         // In the order at once, so Alt+Tab pressed again straight away
         // already sees this switch.
         Windows.touch(address);
-        closeThen(address !== "" ? () => Windows.focus(address) : null);
+        closeThen(address !== "" ? () => root.switchTo(address) : null);
     }
 
     function cancel() {
@@ -86,7 +106,7 @@ QtObject {
         const monitor = Hyprland.focusedMonitor?.name ?? "";
         const startScope = O.normalize({ altTabScope: Settings.altTabScope }).altTabScope;
         const ws = Hyprland.monitors.values.find(m => m.name === monitor)?.activeWorkspace?.id ?? 0;
-        const list = O.switcherList(Windows.order, Windows.list, monitor, ws, startScope);
+        const list = O.switcherList(Windows.order, Windows.list, monitor, ws, startScope, shownSpecialId(monitor));
         if (list.length === 0)
             return;
         starting();
