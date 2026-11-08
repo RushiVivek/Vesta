@@ -12,7 +12,11 @@ import "../../services/lib/specials.js" as S
 QtObject {
     id: root
 
-    property bool open: false
+    // Open (SpecialsPanel.picker); it takes the keyboard once any panel it
+    // closed has gone (`waiting`). Another panel opening closes it.
+    readonly property bool open: SpecialsPanel.picker
+    property bool waiting: false
+    readonly property bool grabbing: open && !waiting
     property string monitorName: ""
     // The rule target (S.layoutRuleTarget) taken on opening.
     property string target: ""
@@ -43,9 +47,27 @@ QtObject {
         monitorName = monitor.name;
         target = S.layoutRuleTarget(name, ws?.id ?? 0);
         index = S.layoutIndex(currentOf(ws, target), step);
-        open = true;
         Hyprland.refreshWorkspaces();
-        started();
+        waiting = SpecialsPanel.claim("picker");
+        if (waiting)
+            settle.restart();
+        else
+            started();
+    }
+
+    property Timer settle: Timer {
+        interval: LauncherPanel.settleMs
+        onTriggered: {
+            root.waiting = false;
+            if (root.open)
+                root.started();
+        }
+    }
+
+    function finish() {
+        settle.stop();
+        waiting = false;
+        SpecialsPanel.close();
     }
 
     // ── called over IPC ──
@@ -69,7 +91,7 @@ QtObject {
             return;
         const layout = S.LAYOUTS[index];
         const target = root.target;
-        open = false;
+        finish();
         const k = Object.assign({}, root.known);
         k[target] = layout;
         root.known = k;
@@ -77,7 +99,7 @@ QtObject {
     }
 
     function cancel() {
-        open = false;
+        finish();
     }
 
     // ── keys, while it holds the keyboard ──

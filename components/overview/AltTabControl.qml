@@ -97,6 +97,8 @@ QtObject {
         // The focus view or the grid holds the screen: leave it be.
         if (OverviewPanel.view !== "")
             return;
+        // The background-apps menu or the layout picker gives way.
+        SpecialsPanel.close();
         // A switch still waiting to be made happens now, so this opening
         // starts from it.
         if (released.running) {

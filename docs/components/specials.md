@@ -20,7 +20,7 @@ hl.bind("SUPER + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call specials layo
 hl.bind("SUPER + ALT + SHIFT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call specials layoutsBack"))
 ```
 
-- **SUPER+B** opens the background-apps menu (below).
+- **SUPER+B** opens the background-apps menu (below). If a background app is showing on your screen, it hides that instead; with the menu open, it closes it.
 - **SUPER+S** shows or hides the scratchpad, even when it's empty.
 - **SUPER+H** minimises the focused window: it moves to `special:minimized` without following it. On a window inside the open minimised workspace, it puts the window back on the regular workspace underneath, and closes minimised. On an empty workspace it does nothing.
 - **SUPER+Shift+H** shows or hides the minimised windows.
@@ -52,11 +52,13 @@ SUPER+B opens a small card in the middle of the focused screen listing the backg
 - running in its special workspace: shows it, or hides it if it's the one already showing;
 - running but minimised: pulls it back into its special workspace and shows that.
 
+The menu and the layout picker close any other Vesta panel that's open (the launcher, quick settings, Settings, Alt+Tab, the overview…) and take the keyboard once it has gone; opening one of those, or Alt+Tab, closes them in turn.
+
 With no apps set up, the card says so and opens Settings on a click or Enter. The launcher has the same thing as "Show <name>" rows.
 
 ## Layout picker
 
-Hold SUPER+Alt and tap Tab: a strip with Hyprland's four layouts (Dwindle, Master, Scrolling, Monocle) shows in the middle of the focused screen, the next one picked. Tab steps on, Shift+Tab back; letting go of SUPER or Alt applies the picked layout to the workspace you're on (a special workspace if one is showing on that screen), Esc leaves it as it was. A quick tap moves to the next layout without anything showing. SUPER+Alt+Shift+Tab starts backwards.
+Hold SUPER+Alt and tap Tab: a strip with Hyprland's four layouts (Dwindle, Master, Scrolling, Monocle) shows in the middle of the focused screen, the next one picked. Tab steps on, Shift+Tab back; letting go of SUPER or Alt applies the picked layout to the workspace you're on (a special workspace if one is showing on that screen). To back out, press Esc while still holding SUPER+Alt, then let go: Esc closes it and the layout stays as it was. Once the strip shows you can also click a layout to apply it, or click anywhere else to close it. A quick tap moves to the next layout without anything showing. SUPER+Alt+Shift+Tab starts backwards.
 
 The layout is a runtime Hyprland rule (`hl.workspace_rule`), so it lasts until Hyprland reloads its config or you log in again; then the workspace goes back to `general:layout`.
 

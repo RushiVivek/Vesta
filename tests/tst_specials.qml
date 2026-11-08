@@ -115,6 +115,15 @@ TestCase {
         compare(S.pickPlan(fooyin, [w("0x1", "fooyin", -97, "special:minimized")], "music"), { start: false, fetch: "0x1", toggle: false });
     }
 
+    // SUPER+B: closes the open menu; hides a background app's workspace
+    // showing here; otherwise opens the menu.
+    function test_menuKeyAction() {
+        compare(S.menuKeyAction(true, "music", [fooyin]), "close");
+        compare(S.menuKeyAction(false, "music", [fooyin]), "hide");
+        compare(S.menuKeyAction(false, "scratchpad", [fooyin]), "open");
+        compare(S.menuKeyAction(false, "", [fooyin]), "open");
+    }
+
     function test_layoutIndex() {
         compare(S.layoutIndex("dwindle", 1), 1);
         compare(S.layoutIndex("monocle", 1), 0);

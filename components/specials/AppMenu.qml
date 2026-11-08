@@ -12,52 +12,91 @@ import "../../services/lib/specials.js" as S
 PanelWindow {
     id: root
 
-    property bool open: false
+    // Open (SpecialsPanel.menu), and holding the keyboard once any panel it
+    // closed has gone (`waiting`).
+    readonly property bool open: SpecialsPanel.menu
+    property bool waiting: false
+    readonly property bool grabbing: open && !waiting
     property string monitorName: ""
     property int index: 0
 
     readonly property var apps: Specials.apps
 
-    function toggle() {
-        if (open) {
+    // SUPER+B: closes the menu, hides a background app showing here, or
+    // opens the menu.
+    function superB() {
+        const monitor = Hyprland.focusedMonitor?.name ?? "";
+        const shown = Specials.shownOn(monitor);
+        const act = S.menuKeyAction(open, shown, apps);
+        if (act === "close")
             close();
-            return;
-        }
-        monitorName = Hyprland.focusedMonitor?.name ?? "";
+        else if (act === "hide")
+            Specials.toggle(shown);
+        else
+            show(monitor);
+    }
+
+    function show(monitor: string) {
+        monitorName = monitor;
         index = 0;
-        open = true;
+        waiting = SpecialsPanel.claim("menu");
+        if (waiting)
+            settle.restart();
+        else
+            grab();
+    }
+
+    function grab() {
+        waiting = false;
         keys.forceActiveFocus();
     }
 
-    function close() {
-        open = false;
+    Timer {
+        id: settle
+        interval: LauncherPanel.settleMs
+        onTriggered: {
+            if (root.open)
+                root.grab();
+        }
     }
 
-    // Picks once the keyboard has been let go: Hyprland hands focus back to
-    // the window that had it, which would undo a switch asked for before.
-    property string pending: ""
+    function close() {
+        settle.stop();
+        waiting = false;
+        if (open)
+            SpecialsPanel.close();
+    }
+
+    // Runs once the keyboard has been let go: Hyprland hands focus back to
+    // the window that had it, which would undo a switch (or take the
+    // keyboard from Settings) asked for before.
+    property var pending: null
+
+    function closeThen(act) {
+        pending = act;
+        close();
+        released.restart();
+    }
 
     function pick(i: int) {
         if (apps.length === 0) {
-            close();
-            SettingsPanel.show("specials");
+            closeThen(() => SettingsPanel.show("specials"));
             return;
         }
         if (i < 0 || i >= apps.length)
             return;
-        pending = apps[i].name;
-        close();
-        released.restart();
+        const name = apps[i].name;
+        closeThen(() => Specials.pick(name));
     }
 
     Timer {
         id: released
         interval: 60
         onTriggered: {
-            const name = root.pending;
-            root.pending = "";
-            if (name !== "")
-                Specials.pick(name);
+            const act = root.pending;
+            root.pending = null;
+            if (act)
+                act();
         }
     }
 
@@ -93,19 +132,19 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "vesta-specials-menu"
-    WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
 
     Linger {
         id: linger
-        when: root.open
+        when: root.grabbing
         duration: Math.ceil(160 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
     }
 
     // A click outside the card closes it.
     MouseArea {
         anchors.fill: parent
-        enabled: root.open
+        enabled: root.grabbing
         onClicked: root.close()
     }
 
@@ -120,7 +159,7 @@ PanelWindow {
             width: body.width
             height: body.height
             kind: "panel"
-            shown: root.open
+            shown: root.grabbing
 
             Rectangle {
                 id: body

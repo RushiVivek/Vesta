@@ -49,16 +49,18 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "vesta-layouts"
-    WlrLayershell.keyboardFocus: control.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: control.grabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
-    mask: noInput
+    // Clickable once drawn: a layout applies it, anywhere else cancels.
+    // Before that it's see-through to clicks.
+    mask: root.showing ? null : noInput
     Region {
         id: noInput
     }
 
     Linger {
         id: linger
-        when: control.open
+        when: control.grabbing
         duration: Math.ceil(160 / Math.max(0.5, Math.min(2, Settings.motionSpeed)))
     }
 
@@ -69,6 +71,12 @@ PanelWindow {
 
         Keys.onPressed: event => control.key(event)
         Keys.onReleased: event => control.keyReleased(event)
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.showing
+            onClicked: control.cancel()
+        }
 
         ModeSurface {
             anchors.centerIn: parent
@@ -85,6 +93,11 @@ PanelWindow {
                 color: Theme.base
                 border.width: 1
                 border.color: Theme.overlay
+
+                // A click on the card but between layouts does nothing.
+                MouseArea {
+                    anchors.fill: parent
+                }
 
                 Row {
                     id: strip
@@ -105,6 +118,14 @@ PanelWindow {
                             color: selected ? Theme.overlay : "transparent"
                             border.width: selected ? 2 : 0
                             border.color: Theme.accent
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    control.index = parent.index;
+                                    control.release();
+                                }
+                            }
 
                             Text {
                                 anchors.centerIn: parent

@@ -133,6 +133,16 @@ function pickPlan(app, windows, shownSpecial) {
     return { start: false, fetch: mine[0].address, toggle: !shown };
 }
 
+// What SUPER+B does: "close" the open menu, "hide" the background app's
+// special workspace showing on this monitor (`shownSpecial`), else "open".
+function menuKeyAction(menuOpen, shownSpecial, apps) {
+    if (menuOpen)
+        return "close";
+    if (shownSpecial !== "" && apps.some(a => a.name === shownSpecial))
+        return "hide";
+    return "open";
+}
+
 function layoutIndex(current, step) {
     const i = Math.max(0, LAYOUTS.indexOf(current));
     const n = LAYOUTS.length;
