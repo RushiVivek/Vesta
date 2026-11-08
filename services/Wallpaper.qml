@@ -172,17 +172,35 @@ Singleton {
     // installed. One run at a time: a run is never stopped part-way through
     // writing, and a run asked for meanwhile waits for it, only the latest
     // waiting one running, so the colours always end up the last wallpaper's.
+    //
+    // A mode with its own app colours (ModeDef.matugen) keeps them whatever
+    // wallpaper is set, so the wallpaper's colours aren't made meanwhile.
+    // Mode.current changes before Mode.switched, so this already reads the
+    // new mode when ModeLook acts on a switch.
+    readonly property bool fixedColours: {
+        const m = Mode.resolved("matugen");
+        return typeof m === "string" && m !== "";
+    }
+
     function matugen(still: string) {
-        runMatugen([still, modeNow()]);
+        if (!fixedColours)
+            runMatugen(W.matugenArgs("image", still, modeNow()));
     }
 
     // The colours again for the current wallpaper, in the current mode. Does
     // nothing when no wallpaper has been set.
     function rematugen() {
-        runMatugen([home + "/.cache/current_wallpaper", modeNow()]);
+        if (!fixedColours)
+            runMatugen(W.matugenArgs("image", home + "/.cache/current_wallpaper", modeNow()));
     }
 
-    // [still, mode] waiting for the running matugen, or null.
+    // A mode's fixed colours (ModeLook). The same queue as the wallpaper's,
+    // so an image run started earlier can't finish after it and win.
+    function matugenJson(path: string) {
+        runMatugen(W.matugenArgs("json", path, "dark"));
+    }
+
+    // The matugen arguments waiting for the running one, or null.
     property var matugenNext: null
 
     function runMatugen(args: var) {
@@ -190,8 +208,8 @@ Singleton {
             matugenNext = args;
             return;
         }
-        // --source-color-index keeps it from asking which colour to use.
-        matugenProc.command = ["sh", "-c", '[ -e "$1" ] && command -v matugen >/dev/null && exec nice -n 19 matugen image "$1" -m "$2" --source-color-index 0', "sh"].concat(args);
+        // Argument 2 (the still or the colour file) must exist.
+        matugenProc.command = ["sh", "-c", '[ -e "$2" ] && command -v matugen >/dev/null && exec nice -n 19 matugen "$@"', "sh"].concat(args);
         matugenProc.running = true;
     }
 
@@ -207,6 +225,9 @@ Singleton {
     }
 
     // ── current ──
+
+    // True once `current` has been read the first time (ModeLook waits).
+    property bool ready: false
 
     // The path whose `done` waits for the next read of `current`.
     property string doneFor: ""
@@ -232,6 +253,7 @@ Singleton {
                 return;
             }
             root._current = readerOut.text.trim();
+            root.ready = true;
             if (root.doneFor !== "") {
                 const p = root.doneFor;
                 root.doneFor = "";

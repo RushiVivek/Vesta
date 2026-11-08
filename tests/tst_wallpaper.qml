@@ -363,4 +363,13 @@ TestCase {
         verify(disk.profiles.every(p => p.fixed === undefined));
         compare(disk.activeProfile, "Art");
     }
+
+    // ── matugen ──
+    function test_matugenArgsImage() {
+        compare(W.matugenArgs("image", "/s.png", "light"), ["image", "/s.png", "-m", "light", "--source-color-index", "0"]);
+    }
+    // Mode palettes are dark only, whatever the scheme.
+    function test_matugenArgsJson() {
+        compare(W.matugenArgs("json", "/m.json", "light"), ["json", "/m.json", "-m", "dark"]);
+    }
 }

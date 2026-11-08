@@ -189,6 +189,15 @@ function ownProfiles(list) {
     return list.filter(p => !p.fixed);
 }
 
+// The arguments after `matugen`. "image" takes the colours from a still,
+// "json" imports a mode's fixed colour file, which is dark only.
+function matugenArgs(kind, path, scheme) {
+    if (kind === "json")
+        return ["json", path, "-m", "dark"];
+    // --source-color-index keeps it from asking which colour to use.
+    return ["image", path, "-m", scheme, "--source-color-index", "0"];
+}
+
 // "~/x" -> home + "/x".
 function expandHome(path, home) {
     if (path === "~")

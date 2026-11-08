@@ -50,4 +50,13 @@ TestCase {
         compare(M.hyprActions("Y", "Y", "startup"), [["eval", "Y"]]);
         compare(M.hyprActions("", "", "startup"), []);
     }
+
+    // A mode that sets none of the outside-look keys gets Normal's nulls.
+    function test_resolveNewKeys() {
+        const defs = { normal: { matugen: null, wallpapers: null, cursor: null }, debug: { matugen: undefined } };
+        for (const key of ["matugen", "wallpapers", "cursor"])
+            compare(M.resolve(defs, "debug", key) ?? null, null, key);
+        const sp = { normal: defs.normal, spiderman: { matugen: "/m.json" } };
+        compare(M.resolve(sp, "spiderman", "matugen"), "/m.json");
+    }
 }

@@ -21,6 +21,12 @@ Singleton {
     // starts up (see Hypr), not treated as a change.
     signal switched(string prev, string next)
 
+    // A ModeDef key for the active mode, Normal's when the mode leaves it
+    // unset; null for none.
+    function resolved(key: string): var {
+        return M.resolve(defs, current, key) ?? null;
+    }
+
     function choreography(kind: string): Component {
         return M.resolve(defs, current, "choreographies", kind) ?? null;
     }
