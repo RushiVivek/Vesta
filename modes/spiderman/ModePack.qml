@@ -23,8 +23,9 @@ ModeDef {
     // Copyrighted art stays out of the repo: the folder is the user's.
     wallpapers: ({ name: "Spider-Man", folder: "~/Pictures/vesta-modes/spider-man", first: "wallhaven-21z7w6.jpg" })
 
-    // Original art, built in cursor/ and installed by install.sh.
-    cursor: ({ theme: "vesta-spider", size: 24 })
+    // Original art, built in cursor/ and installed by install.sh. No size:
+    // it keeps the user's cursor size.
+    cursor: ({ theme: "vesta-spider" })
 
     // Thick inked borders with square comic-panel corners. Applied with
     // `hyprctl eval`; leaving the mode reloads the user's own config.

@@ -30,6 +30,7 @@ QtObject {
     // The mode's wallpaper profile in the picker:
     // { name, folder (may start with ~), first (file opened the first time) }.
     property var wallpapers: undefined
-    // Cursor theme while the mode is on: { theme, size }.
+    // Cursor theme while the mode is on: { theme, size }; without a size,
+    // the user's (XCURSOR_SIZE).
     property var cursor: undefined
 }

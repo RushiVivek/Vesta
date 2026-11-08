@@ -96,4 +96,13 @@ TestCase {
         compare(L.gsettingsString("'Adwaita'\n"), "Adwaita");
         compare(L.gsettingsString(""), "");
     }
+
+    // A mode cursor without its own size uses the user's, so it doesn't
+    // suddenly shrink or grow.
+    function test_cursorSizeFollowsUser() {
+        const d = Object.assign({}, defs, { spiderman: Object.assign({}, defs.spiderman, { cursor: { theme: "vesta-spider" } }) });
+        const r = L.transition(fresh(), "normal", "spiderman", d, now({ userCursor: { theme: "catppuccin", size: 40 } }));
+        compare(r.actions[2], ["hyprCursor", "vesta-spider", 40]);
+        compare(L.reapply(d, "spiderman", now({ userCursor: { theme: "catppuccin", size: 40 } }))[0], ["hyprCursor", "vesta-spider", 40]);
+    }
 }

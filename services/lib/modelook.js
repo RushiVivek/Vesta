@@ -61,7 +61,8 @@ function copyState(s) {
 // saved, since a mode never touched it otherwise.
 function cursorActions(def, now, gtkBefore) {
     if (def && def.cursor)
-        return [["hyprCursor", def.cursor.theme, def.cursor.size], ["gtkCursor", def.cursor.theme]];
+        // No size of its own: the user's, so the cursor keeps its size.
+        return [["hyprCursor", def.cursor.theme, def.cursor.size || now.userCursor.size], ["gtkCursor", def.cursor.theme]];
     const out = [["hyprCursor", now.userCursor.theme, now.userCursor.size]];
     if (gtkBefore !== "")
         out.push(["gtkCursor", gtkBefore]);

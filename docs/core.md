@@ -71,7 +71,7 @@ Also:
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 | `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
 | `wallpapers` | `{ name, folder, first }`: the mode's read-only profile in the wallpaper picker; `first` is opened the first time | Normal's (`null`) |
-| `cursor` | `{ theme, size }`, set for Hyprland and GTK while the mode is on | Normal's (`null`, your own) |
+| `cursor` | `{ theme, size }` (no size: yours), set for Hyprland and GTK while the mode is on | Normal's (`null`, your own) |
 
 **Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
 

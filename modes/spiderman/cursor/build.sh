@@ -8,7 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 name=vesta-spider
 board=32
-sizes=(24 32 48 64)
+# 40 too: a common XCURSOR_SIZE, and XCursor apps pick the nearest size.
+sizes=(24 32 40 48 64)
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
