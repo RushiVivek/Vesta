@@ -69,6 +69,9 @@ Also:
 | `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
+| `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
+| `wallpapers` | `{ name, folder, first }`: the mode's read-only profile in the wallpaper picker; `first` is opened the first time | Normal's (`null`) |
+| `cursor` | `{ theme, size }`, set for Hyprland and GTK while the mode is on | Normal's (`null`, your own) |
 
 **Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
 
@@ -114,6 +117,12 @@ Something that appears already showing (a new popup, the bar at startup) plays i
 - If the mode has a `lockTheme`, `darwan set lock.theme <id>` runs too. Failures (e.g. Darwan not installed) are logged, never fatal.
 
 The rules live in `hyprActions()` in `core/lib/modes.js` and are unit-tested.
+
+### Mode look
+
+`services/ModeLook.qml` changes what a mode needs outside Vesta's own drawing; the decisions are in `services/lib/modelook.js` (unit-tested). Entering a mode: its `matugen` file is imported (`Wallpaper.matugenJson`, so kitty, GTK, yazi and `~/.config/hypr/colors.lua` change through your own matugen templates), its wallpaper is set (the last one used in that mode, else `first` from its folder) and its cursor goes on (`hyprctl setcursor`, plus gsettings `cursor-theme` for GTK). While a mode has fixed colours, setting a wallpaper doesn't run `matugen image` (`Wallpaper.fixedColours`). Back in Normal: your wallpaper is set again (which re-makes your colours; with none known, the current one's colours are re-made), Hyprland's cursor returns to `XCURSOR_THEME`/`XCURSOR_SIZE`, and gsettings to the value saved on leaving Normal. A hop from one mode to another keeps your values.
+
+The state is in `~/.local/state/vesta/mode-look.json`: `applied` (whose look is on the desktop), `normalWallpaper`, `lastWallpaper` (per mode) and `gtkCursorBefore`. At startup, if `applied` isn't the current mode (a crash mid-mode, or the mode changed while Vesta was off), it switches from `applied` like a normal switch. Otherwise, and after every `configreloaded`, the cursor alone is set again: Hyprland doesn't keep a `setcursor` across a restart or reload. Failures are logged, never fatal.
 
 ## Commands
 

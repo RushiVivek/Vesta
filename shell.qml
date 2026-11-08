@@ -13,6 +13,9 @@ ShellRoot {
     // Singletons start on first use; Hypr has to run from the start to keep
     // Hyprland in step with the mode, so it's touched here.
     readonly property var hypr: Hypr
+    // ModeLook too: it puts the user's wallpaper and cursor back after a
+    // crash mid-mode, and re-applies the cursor at startup.
+    readonly property var modeLook: ModeLook
 
     Ipc {}
 
