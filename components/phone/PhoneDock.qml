@@ -61,7 +61,7 @@ PanelWindow {
     // A click on the phone (on demand) gave it the keyboard: it now holds
     // it, so PhonePanel must know.
     onActiveChanged: if (active && !PhonePanel.focused)
-        PhonePanel.show(PhonePanel.app)
+        PhonePanel.focus()
 
     PhoneBody {
         id: body

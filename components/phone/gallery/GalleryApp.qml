@@ -77,8 +77,6 @@ Item {
                 radius: 10
                 clip: true
                 color: Qt.rgba(1, 1, 1, 0.08)
-                border.width: index === root.pick ? 2 : 0
-                border.color: Theme.accent
 
                 Image {
                     anchors.fill: parent
@@ -96,6 +94,15 @@ Item {
                     styleColor: Qt.rgba(0, 0, 0, 0.5)
                     font.family: Theme.iconFont
                     font.pixelSize: 30
+                }
+                // The picked tile: an accent frame over the picture.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: index === root.pick
+                    radius: parent.radius
+                    color: Qt.rgba(1, 1, 1, 0.12)
+                    border.width: 3
+                    border.color: Theme.accent
                 }
                 MouseArea {
                     anchors.fill: parent

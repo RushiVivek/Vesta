@@ -16,6 +16,16 @@ TestCase {
         compare(P.appOf(""), "home");
     }
 
+    function test_focusKeepsPlace() {
+        const s = { centre: false, pinned: true, hidden: false, focused: false, app: "notes", sub: "edit" };
+        const f = P.focus(s);
+        compare(f.focused, true);
+        compare(f.app, "notes");
+        compare(f.sub, "edit");
+        compare(P.focus(Object.assign({}, s, { hidden: true })).hidden, false);
+        compare(P.focus(Object.assign({}, s, { pinned: false })).focused, false);
+    }
+
     function test_appForKey() {
         const l = ["music", "clock", "calendar", "weather", "notes", "gallery", "camera", "clipboard", "calculator", "kdeconnect"];
         compare(P.appForKey(l, "1"), "music");

@@ -48,7 +48,7 @@ Item {
                 // Putting away is something the phone does while it has
                 // the keyboard; a click gives it the keyboard first.
                 if (!PhonePanel.focused)
-                    PhonePanel.show(PhonePanel.app);
+                    PhonePanel.focus();
                 PhonePanel.hide();
             }
         }

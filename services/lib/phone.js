@@ -41,6 +41,14 @@ function open(s, app) {
     return with_(s, { centre: true, app: appOf(app), sub: "" });
 }
 
+// A click on the docked phone: it takes the keyboard and stays where it
+// was (the note or picture you had open). Only a docked phone does this.
+function focus(s) {
+    if (!s.pinned)
+        return s;
+    return with_(s, { hidden: false, focused: true });
+}
+
 // Put away from outside (a click elsewhere, another panel opening). A docked
 // phone stays docked and only lets go of the keyboard.
 function close(s) {

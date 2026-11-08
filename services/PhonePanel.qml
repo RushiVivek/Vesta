@@ -117,6 +117,11 @@ Singleton {
         apply(P.open(state(), app), "open");
     }
 
+    // The docked phone was clicked: give it the keyboard, keep its place.
+    function focus() {
+        apply(P.focus(state()), "focus");
+    }
+
     function close() {
         if (centre || focused)
             apply(P.close(state()), "close");
