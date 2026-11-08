@@ -20,6 +20,24 @@ function validate(obj) {
     return obj;
 }
 
+// Roles a palette may add, each mapped to the required role it copies when
+// missing. A comic mode wants true black lines and a second accent; Normal
+// palettes (and the user's wallpaper ones) don't carry them, so they borrow.
+var OPTIONAL_ROLES = { ink: "base", highlight: "accent" };
+
+// validate(), then a copy with every missing or bad optional role filled in.
+// Only required roles decide validity.
+function complete(obj) {
+    if (!validate(obj))
+        return null;
+    const out = Object.assign({}, obj);
+    for (const role in OPTIONAL_ROLES) {
+        if (typeof out[role] !== "string" || !HEX.test(out[role]))
+            out[role] = out[OPTIONAL_ROLES[role]];
+    }
+    return out;
+}
+
 // Where Normal's palette comes from, as a path relative to a known folder:
 // "palettes/<family>-<scheme>.json" in the shell, or
 // "wallpaper/palette-<scheme>.json" in the cache (written by the wallpaper

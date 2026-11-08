@@ -26,7 +26,7 @@ Singleton {
     property string normalPaletteSource: ""
 
     // A mode with its own colours wins; Normal (colors: null) uses normalPalette.
-    readonly property var palette: P.validate(Mode.colors) ?? normalPalette ?? fallback
+    readonly property var palette: P.complete(Mode.colors) ?? normalPalette ?? fallback
 
     // Colours fade to their new values (new wallpaper, mode switch, scheme
     // switch) instead of jumping: `progress` runs 0 -> 1 and each colour is
@@ -40,6 +40,9 @@ Singleton {
     readonly property color accent: blend("accent")
     readonly property color onAccent: blend("onAccent")
     readonly property color urgent: blend("urgent")
+    // Optional roles (palette.js): black ink lines and a second accent.
+    readonly property color ink: blend("ink")
+    readonly property color highlight: blend("highlight")
 
     property var fadeFrom: palette
     property var fadeTo: palette
@@ -61,7 +64,7 @@ Singleton {
         }
         // Start from what's on screen, so a change mid-fade doesn't jump.
         const showing = {};
-        for (const role of P.ROLES)
+        for (const role of P.ROLES.concat(Object.keys(P.OPTIONAL_ROLES)))
             showing[role] = blend(role);
         fadeFrom = showing;
         fadeTo = palette;
@@ -88,7 +91,7 @@ Singleton {
 
     function parse(text) {
         try {
-            return P.validate(JSON.parse(text));
+            return P.complete(JSON.parse(text));
         } catch (e) {
             return null;
         }

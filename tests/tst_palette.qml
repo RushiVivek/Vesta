@@ -85,4 +85,26 @@ TestCase {
     function test_nothingYetUsesFallback() {
         compare(P.next(null, "", null, "s", { f: 1 }), { f: 1 });
     }
+
+    // Optional roles fill from a required one, so Normal palettes need no edits.
+    function test_completeFillsOptional() {
+        const c = P.complete(mocha);
+        compare(c.ink, "#1e1e2e");
+        compare(c.highlight, "#cba6f7");
+        compare(mocha.ink, undefined);
+    }
+
+    function test_completeKeepsOwn() {
+        const c = P.complete(Object.assign({}, mocha, { ink: "#0b0b0f", highlight: "#ffd23f" }));
+        compare(c.ink, "#0b0b0f");
+        compare(c.highlight, "#ffd23f");
+    }
+
+    function test_completeBadOptional() {
+        compare(P.complete(Object.assign({}, mocha, { ink: "red" })).ink, "#1e1e2e");
+    }
+
+    function test_completeInvalid() {
+        compare(P.complete(without(mocha, "accent")), null);
+    }
 }
