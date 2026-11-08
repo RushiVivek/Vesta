@@ -14,10 +14,10 @@ qs -c vesta ipc call settings close
 ```
 
 Vesta never edits your Hyprland config, so the key is yours to add to your
-own binds (SUPER+comma is free):
+own binds (SUPER+Shift+comma here; SUPER+comma opens quick settings):
 
 ```lua
-hl.bind("SUPER + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
+hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
 ```
 
 The sidebar lists the pages in the order below. A page whose component isn't installed is left out (Bar without the bar, Notifications without notifications, Power without both idle and power), so a partial install shows only what it has.

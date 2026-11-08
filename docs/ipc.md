@@ -67,14 +67,14 @@ Suggested keys are the ones each guide uses; any free key works.
 
 | Command | What it does | Suggested key |
 |---|---|---|
-| `quicksettings toggle` | Opens / closes the quick settings panel | |
+| `quicksettings toggle` | Opens / closes the quick settings panel | SUPER+, |
 | `quicksettings open` / `close` | Opens / closes it | |
 
 ## Settings — [guide](components/settings.md)
 
 | Command | What it does | Suggested key |
 |---|---|---|
-| `settings toggle` | Opens / closes the Settings window | SUPER+, |
+| `settings toggle` | Opens / closes the Settings window | SUPER+Shift+, |
 | `settings open <page>` | Opens it on a page: `look`, `bar`, `notifications`, `overview`, `displays`, `audio`, `power`, `nightlight`, `keyboard`, `phone` (an unknown page opens Look) | |
 | `settings close` | Closes it | |
 

@@ -2,7 +2,7 @@
 
 A panel at the right, next to the bar's edge (top or bottom; top when no bar is installed), with the everyday switches. Opens from
 the bar's network, Bluetooth, volume or battery indicator, or `qs -c vesta ipc call quicksettings
-toggle` (bound to SUPER+S); closes on Esc, a click outside, or the same key or
+toggle` (bound to SUPER+,); closes on Esc, a click outside, or the same key or
 click again.
 
 IPC (target `quicksettings`): `toggle`, `open`, `close`.
