@@ -242,7 +242,9 @@ Singleton {
 
     Process {
         id: reader
-        command: ["readlink", "-f", root.home + "/.cache/current_wallpaper_source"]
+        // -e: nothing when the link is missing (-f would print the link's
+        // own path, as if it were a wallpaper).
+        command: ["readlink", "-e", root.home + "/.cache/current_wallpaper_source"]
         stdout: StdioCollector {
             id: readerOut
         }

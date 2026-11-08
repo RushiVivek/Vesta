@@ -69,6 +69,26 @@ function cursorActions(def, now, gtkBefore) {
     return out;
 }
 
+function userWallpaper(path, defs, home) {
+    if (str(path) === "" || path.indexOf(home + "/.cache/current_wallpaper") === 0)
+        return false;
+    for (const m in defs) {
+        const w = defs[m] && defs[m].wallpapers;
+        if (w && path.indexOf(W.expandHome(w.folder, home) + "/") === 0)
+            return false;
+    }
+    return true;
+}
+
+function modeCursor(theme, defs) {
+    for (const m in defs) {
+        const c = defs[m] && defs[m].cursor;
+        if (c && c.theme === theme)
+            return true;
+    }
+    return false;
+}
+
 // `defs[name]` is { matugen, wallpapers, cursor }, already resolved (null
 // where none). `now` is { wallpaper, gtkCursor, home, userCursor: { theme, size } }.
 function transition(state, prev, next, defs, now) {
@@ -77,17 +97,22 @@ function transition(state, prev, next, defs, now) {
     if (prev === next)
         return { state: st, actions: [] };
     // Only Normal's values are the user's; a hop between modes keeps them.
+    // A value that is a mode's own (the state file was lost mid-mode) or the
+    // cache link itself is never saved as the user's.
     if (prev === "normal") {
-        st.normalWallpaper = now.wallpaper || st.normalWallpaper;
-        st.gtkCursorBefore = now.gtkCursor;
+        if (userWallpaper(now.wallpaper, defs, now.home))
+            st.normalWallpaper = now.wallpaper;
+        st.gtkCursorBefore = modeCursor(now.gtkCursor, defs) ? "" : now.gtkCursor;
     }
     const def = defs[next] || null;
     const actions = [];
     if (next === "normal") {
+        // The colours of what's on screen first, so the mode's fixed ones go
+        // even if setting the user's wallpaper fails; a set that works makes
+        // its own colours after this.
+        actions.push(["matugenImage"]);
         if (st.normalWallpaper !== "")
             actions.push(["wallpaper", st.normalWallpaper]);
-        else
-            actions.push(["matugenImage"]);
     } else if (def) {
         // Colours first: the wallpaper set after it skips matugen in a
         // fixed-colour mode, so nothing overwrites them.

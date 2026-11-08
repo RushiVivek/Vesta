@@ -46,7 +46,7 @@ TestCase {
     function test_leaveToNormal() {
         const mid = L.transition(fresh(), "normal", "spiderman", defs, now()).state;
         const r = L.transition(mid, "spiderman", "normal", defs, now({ wallpaper: "/h/sp/a.jpg", gtkCursor: "vesta-spider" }));
-        compare(r.actions, [["wallpaper", "/w/mine.jpg"], ["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
+        compare(r.actions, [["matugenImage"], ["wallpaper", "/w/mine.jpg"], ["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
         compare(r.state.gtkCursorBefore, "");
         compare(r.state.applied, "normal");
     }
@@ -70,7 +70,7 @@ TestCase {
         // debug has no cursor: the user's comes back while it's on.
         compare(hop.actions, [["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
         const r = L.transition(st, "debug", "normal", defs, now({ wallpaper: "/h/sp/a.jpg", gtkCursor: "catppuccin" }));
-        compare(r.actions, [["wallpaper", "/w/mine.jpg"], ["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
+        compare(r.actions, [["matugenImage"], ["wallpaper", "/w/mine.jpg"], ["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
         compare(r.state.gtkCursorBefore, "");
     }
 
@@ -104,5 +104,20 @@ TestCase {
         const r = L.transition(fresh(), "normal", "spiderman", d, now({ userCursor: { theme: "catppuccin", size: 40 } }));
         compare(r.actions[2], ["hyprCursor", "vesta-spider", 40]);
         compare(L.reapply(d, "spiderman", now({ userCursor: { theme: "catppuccin", size: 40 } }))[0], ["hyprCursor", "vesta-spider", 40]);
+    }
+
+    // Wallpaper.current can name the cache link itself; restoring "the link"
+    // would re-show the mode's wallpaper and loop the link.
+    function test_neverSavesCacheLink() {
+        const r = L.transition(fresh(), "normal", "spiderman", defs, now({ wallpaper: "/h/.cache/current_wallpaper_source" }));
+        compare(r.state.normalWallpaper, "");
+    }
+
+    // State file lost mid-mode: startup sees normal -> spiderman, but what's
+    // on the desktop is the mode's, not the user's, so nothing is saved.
+    function test_neverSavesModeLook() {
+        const r = L.transition(fresh(), "normal", "spiderman", defs, now({ wallpaper: "/h/sp/b.jpg", gtkCursor: "vesta-spider" }));
+        compare(r.state.normalWallpaper, "");
+        compare(r.state.gtkCursorBefore, "");
     }
 }
