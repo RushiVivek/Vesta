@@ -1,0 +1,110 @@
+.pragma library
+
+// Decisions for special workspaces (background apps, minimised, scratchpad)
+// and the layout picker. Pure: Specials.qml and the components do the
+// dispatching. A window here is a Windows.list entry
+// ({ address, appClass, workspace (id, negative for special), workspaceName }).
+
+var RESERVED = ["minimized", "scratchpad"];
+var LAYOUTS = ["dwindle", "master", "scrolling", "monocle"];
+
+// Names become `special:<name>`; Hyprland is fine with more, but this keeps
+// names easy to type in a bind line and safe inside a Lua string.
+var NAME_RE = /^[A-Za-z0-9_-]+$/;
+
+function str(v) {
+    return v === undefined || v === null ? "" : String(v).trim();
+}
+
+// "" when the entry can be saved next to `others`, else what's wrong.
+function validateApp(app, others) {
+    const name = str(app?.name);
+    if (!NAME_RE.test(name))
+        return "Name can only use letters, digits, - and _";
+    if (RESERVED.indexOf(name) !== -1)
+        return "Name is reserved";
+    if ((others ?? []).some(o => str(o?.name) === name))
+        return "Name already used";
+    if (str(app?.command) === "")
+        return "Command is empty";
+    if (str(app?.class) === "")
+        return "Window class is empty";
+    return "";
+}
+
+// The setting as saved, cleaned: bad entries and later duplicates dropped.
+function normalizeApps(raw) {
+    if (!Array.isArray(raw))
+        return [];
+    const out = [];
+    for (const a of raw) {
+        const app = { name: str(a?.name), command: str(a?.command), class: str(a?.class) };
+        if (validateApp(app, out) === "")
+            out.push(app);
+    }
+    return out;
+}
+
+function specialOf(workspaceName) {
+    const n = str(workspaceName);
+    return n.indexOf("special:") === 0 ? n.slice(8) : "";
+}
+
+function appFor(window, apps) {
+    const c = str(window?.appClass).toLowerCase();
+    if (c === "")
+        return null;
+    return apps.find(a => a.class.toLowerCase() === c) ?? null;
+}
+
+// Background-app windows out of place: anywhere but their own special
+// workspace, except minimised (the user put them there on purpose).
+function strays(windows, apps) {
+    const out = [];
+    for (const w of windows) {
+        const app = appFor(w, apps);
+        if (!app)
+            continue;
+        const at = specialOf(w.workspaceName);
+        if (at === app.name || at === "minimized")
+            continue;
+        out.push({ address: w.address, name: app.name });
+    }
+    return out;
+}
+
+// What SUPER+H does to the focused window. `regularId` is the regular
+// workspace active on its monitor (where a restore goes).
+function hideAction(window, regularId) {
+    if (!window || !window.address)
+        return null;
+    if (specialOf(window.workspaceName) === "minimized")
+        return { kind: "restore", workspace: regularId };
+    return { kind: "minimise" };
+}
+
+// Picking a background app (menu or launcher). `shownSpecial` is the special
+// workspace shown on the focused monitor ("" if none). A toggle shows it,
+// or hides it when it is the one shown and nothing had to be fetched.
+function pickPlan(app, windows, shownSpecial) {
+    const shown = shownSpecial === app.name;
+    const mine = windows.filter(w => appFor(w, [app]) !== null);
+    if (mine.length === 0)
+        return { start: true, fetch: "", toggle: !shown };
+    const home = mine.find(w => specialOf(w.workspaceName) === app.name);
+    if (home)
+        return { start: false, fetch: "", toggle: true };
+    return { start: false, fetch: mine[0].address, toggle: !shown };
+}
+
+function layoutIndex(current, step) {
+    const i = Math.max(0, LAYOUTS.indexOf(current));
+    const n = LAYOUTS.length;
+    return ((i + step) % n + n) % n;
+}
+
+// The `workspace` a runtime hl.workspace_rule needs (as in the Hyprland
+// wiki's layout-cycling snippet).
+function layoutRuleTarget(workspaceName, isSpecial) {
+    return isSpecial ? workspaceName : "name:" + workspaceName;
+}

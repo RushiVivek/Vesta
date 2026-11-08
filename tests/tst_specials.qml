@@ -1,0 +1,96 @@
+import QtQuick
+import QtTest
+import "../services/lib/specials.js" as S
+
+TestCase {
+    name: "Specials"
+
+    readonly property var fooyin: ({ name: "music", command: "fooyin", class: "fooyin" })
+    readonly property var koto: ({ name: "koto", command: "koto serve", class: "koto" })
+
+    function w(address, appClass, workspace, workspaceName) {
+        return { address: address, appClass: appClass, workspace: workspace, workspaceName: workspaceName };
+    }
+
+    function test_validateOk() {
+        compare(S.validateApp(fooyin, [koto]), "");
+    }
+
+    function test_validateName() {
+        compare(S.validateApp({ name: "my app", command: "x", class: "x" }, []), "Name can only use letters, digits, - and _");
+        compare(S.validateApp({ name: "", command: "x", class: "x" }, []), "Name can only use letters, digits, - and _");
+        compare(S.validateApp({ name: "koto", command: "x", class: "y" }, [koto]), "Name already used");
+        compare(S.validateApp({ name: "scratchpad", command: "x", class: "y" }, []), "Name is reserved");
+    }
+
+    function test_validateFields() {
+        compare(S.validateApp({ name: "a", command: " ", class: "x" }, []), "Command is empty");
+        compare(S.validateApp({ name: "a", command: "x", class: "" }, []), "Window class is empty");
+    }
+
+    function test_normalizeDropsBad() {
+        compare(S.normalizeApps("x"), []);
+        const out = S.normalizeApps([fooyin, { name: "music", command: "y", class: "y" }, { name: "bad name", command: "z", class: "z" }, { name: " koto ", command: "koto serve", class: 5 }]);
+        compare(out.map(a => a.name), ["music", "koto"]);
+        compare(out[1].class, "5");
+    }
+
+    function test_specialOf() {
+        compare(S.specialOf("special:music"), "music");
+        compare(S.specialOf("3"), "");
+    }
+
+    function test_straysCaseInsensitive() {
+        compare(S.strays([w("0x1", "Fooyin", 3, "3")], [fooyin]), [{ address: "0x1", name: "music" }]);
+    }
+
+    function test_straysSkipHome() {
+        compare(S.strays([w("0x1", "fooyin", -98, "special:music")], [fooyin]), []);
+    }
+
+    function test_straysSkipMinimized() {
+        compare(S.strays([w("0x1", "fooyin", -97, "special:minimized")], [fooyin]), []);
+    }
+
+    function test_straysFromOtherSpecial() {
+        compare(S.strays([w("0x1", "fooyin", -96, "special:scratchpad")], [fooyin]), [{ address: "0x1", name: "music" }]);
+    }
+
+    function test_hideActionNone() {
+        compare(S.hideAction(null, 3), null);
+        compare(S.hideAction({ address: "" }, 3), null);
+    }
+
+    function test_hideAction() {
+        compare(S.hideAction(w("0x1", "kitty", 3, "3"), 3), { kind: "minimise" });
+        compare(S.hideAction(w("0x1", "kitty", -96, "special:scratchpad"), 3), { kind: "minimise" });
+        compare(S.hideAction(w("0x1", "kitty", -97, "special:minimized"), 4), { kind: "restore", workspace: 4 });
+    }
+
+    function test_pickPlanStart() {
+        compare(S.pickPlan(fooyin, [], ""), { start: true, fetch: "", toggle: true });
+    }
+
+    function test_pickPlanFetchMinimized() {
+        compare(S.pickPlan(fooyin, [w("0x1", "fooyin", -97, "special:minimized")], ""), { start: false, fetch: "0x1", toggle: true });
+    }
+
+    function test_pickPlanShowHide() {
+        const ws = [w("0x1", "fooyin", -98, "special:music")];
+        compare(S.pickPlan(fooyin, ws, ""), { start: false, fetch: "", toggle: true });
+        compare(S.pickPlan(fooyin, ws, "music"), { start: false, fetch: "", toggle: true });
+        compare(S.pickPlan(fooyin, [w("0x1", "fooyin", -97, "special:minimized")], "music"), { start: false, fetch: "0x1", toggle: false });
+    }
+
+    function test_layoutIndex() {
+        compare(S.layoutIndex("dwindle", 1), 1);
+        compare(S.layoutIndex("monocle", 1), 0);
+        compare(S.layoutIndex("dwindle", -1), 3);
+        compare(S.layoutIndex("weird", 1), 1);
+    }
+
+    function test_layoutRuleTarget() {
+        compare(S.layoutRuleTarget("special:scratchpad", true), "special:scratchpad");
+        compare(S.layoutRuleTarget("3", false), "name:3");
+    }
+}
