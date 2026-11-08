@@ -167,6 +167,21 @@ says to add one in settings. An open list swallows every key but its own and
 `Esc`, so letters never reach the carousel. Both lists are thin wrappers of
 `ListMenu.qml`. `F` hearts for the active profile only.
 
+### Mode profiles
+
+Each installed mode with wallpapers (its pack's `wallpapers`, e.g.
+Spider-Man's `~/Pictures/vesta-modes/spider-man`) adds a profile to the list,
+in every mode. It's read-only: `ProfilesBlock` lists only your own profiles,
+so it can't be renamed, removed or re-pointed, and it's never written to
+`wallpaper.json` (`W.withModeProfiles` adds it to `WallpaperSettings.s` only;
+writes start from the file). If you already have a profile with that name,
+the mode's shows as `<name> (mode)`. While its mode is on, the picker opens it
+by default; picking another profile (`WallpaperSettings.pickProfile`) holds
+until the next mode switch. A mode profile uses the look settings of your
+own active profile (`s.realActive`), which is what "This profile" in the
+settings changes. Keep can copy wallpapers into it, so adding your own is a
+Keep away.
+
 ## Wallhaven
 
 `Wallhaven` (`services/Wallhaven.qml`) holds the results: `search(query)`

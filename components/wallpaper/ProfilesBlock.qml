@@ -13,7 +13,9 @@ Column {
 
     // The profile whose removal is being confirmed, "" for none.
     property string removing: ""
-    readonly property var list: WallpaperSettings.s.profiles
+    // Only the user's own: mode profiles can't be renamed, removed or
+    // re-pointed, and this list is what gets saved.
+    readonly property var list: W.ownProfiles(WallpaperSettings.s.profiles)
 
     spacing: 8
 
@@ -24,7 +26,7 @@ Column {
     // Add the profile in the two boxes, starting with a copy of this
     // profile's settings; the boxes empty when it was saved.
     function addNew() {
-        const active = list.find(p => p.name === WallpaperSettings.s.activeProfile);
+        const active = list.find(p => p.name === WallpaperSettings.s.realActive);
         const r = W.addProfile(list, newName.typed, newFolder.typed, active ? active.settings : null);
         if (r.error !== "") {
             view.say(say(r.error));
@@ -44,7 +46,7 @@ Column {
         }
         const next = to.trim();
         const change = { profiles: r.list };
-        if (WallpaperSettings.s.activeProfile === from)
+        if (WallpaperSettings.s.realActive === from)
             change.activeProfile = next;
         if (view.saveMany(change))
             WallpaperState.renameProfile(from, next);
@@ -101,7 +103,7 @@ Column {
                 spacing: 4
 
                 Text {
-                    visible: WallpaperSettings.s.activeProfile === row.modelData.name && !row.asking
+                    visible: WallpaperSettings.s.realActive === row.modelData.name && !row.asking
                     anchors.verticalCenter: parent.verticalCenter
                     rightPadding: 6
                     text: "In use"

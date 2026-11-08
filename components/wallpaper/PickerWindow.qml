@@ -251,13 +251,15 @@ PanelWindow {
         profileOpen = false;
         if (name === profile)
             return;
-        if (!WallpaperSettings.ready || WallpaperSettings.broken) {
+        const fixed = WallpaperSettings.s.profiles.find(p => p.name === name)?.fixed ?? false;
+        // A mode profile is never saved, so a broken file doesn't stop it.
+        if (!fixed && (!WallpaperSettings.ready || WallpaperSettings.broken)) {
             toast.show("Can't save: wallpaper.json is " + (WallpaperSettings.broken ? "broken" : "not read yet"), true);
             return;
         }
         wanted = "";
         index = 0;
-        WallpaperSettings.set("activeProfile", name);
+        WallpaperSettings.pickProfile(name);
     }
 
     // [ / ]: the previous / next profile, wrapping round.

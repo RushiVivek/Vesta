@@ -13,13 +13,39 @@ import "lib/wallpaper.js" as W
 // apply live. Each profile keeps its own look, Wallhaven filters and GitHub
 // repos (W.PROFILE_KEYS, in its `settings`); `s` repeats the active one's at
 // the top, so s.style etc. follow a profile switch.
+// Each installed mode with wallpapers adds a read-only profile (its pack's
+// `wallpapers`), opened by default while that mode is on. Those live only in
+// `s`, never in the file: writes always start from W.normalize(raw).
 Singleton {
     id: root
 
     // What the file said; anything unreadable counts as empty.
     property var raw: ({})
-    // The settings, every key valid.
-    readonly property var s: W.normalize(raw)
+    // The installed modes' wallpaper profiles, [{ name, folder }].
+    readonly property var modeProfiles: Mode.names.map(n => Mode.defs[n].wallpapers).filter(w => w && typeof w.name === "string" && typeof w.folder === "string")
+    // The active mode's profile name as the pack gives it ("" in Normal).
+    readonly property string modeProfile: Mode.def?.wallpapers?.name ?? ""
+    // The profile picked in the picker since the last mode switch, "" for
+    // none. Kept in memory only: entering a mode always opens its profile.
+    property string sessionPick: ""
+    // The settings, every key valid, with the mode profiles added.
+    readonly property var s: W.withModeProfiles(W.normalize(raw), modeProfiles, sessionPick, modeProfile)
+
+    Connections {
+        target: Mode
+        function onSwitched() {
+            root.sessionPick = "";
+        }
+    }
+
+    // Open a profile in the picker. A user profile is also remembered in the
+    // file, as before; a mode profile only for this session.
+    function pickProfile(name: string) {
+        sessionPick = name;
+        const p = s.profiles.find(q => q.name === name);
+        if (p && !p.fixed)
+            set("activeProfile", name);
+    }
     // The active profile's folder, with ~ expanded.
     readonly property string activeFolder: {
         const p = s.profiles.find(q => q.name === s.activeProfile);

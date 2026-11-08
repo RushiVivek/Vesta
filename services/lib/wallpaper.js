@@ -162,6 +162,33 @@ function applyChange(s, change) {
     return forDisk(normalize(n));
 }
 
+// The settings with each installed mode's wallpaper profile added (virtual:
+// never written to the file). `modeProfiles` is [{ name, folder }], `pick`
+// the profile chosen in the picker this mode ("" = none), `modeProfile` the
+// active mode's profile name ("" in Normal). A mode profile shares the look
+// settings of the user's own active profile, which stays `realActive`.
+function withModeProfiles(s, modeProfiles, pick, modeProfile) {
+    const out = copy(s);
+    const real = out.profiles.find(p => p.name === s.activeProfile);
+    let shownMode = "";
+    for (const m of modeProfiles) {
+        // A user profile with the same name keeps it; both stay reachable.
+        const name = out.profiles.some(p => p.name === m.name) ? m.name + " (mode)" : m.name;
+        out.profiles.push({ name: name, folder: m.folder, settings: copy(real.settings), fixed: true });
+        if (m.name === modeProfile)
+            shownMode = name;
+    }
+    const exists = n => n !== "" && out.profiles.some(p => p.name === n);
+    out.activeProfile = [pick, shownMode].find(exists) || s.activeProfile;
+    out.realActive = s.activeProfile;
+    return out;
+}
+
+// The user's own profiles from a combined list (what the editor may save).
+function ownProfiles(list) {
+    return list.filter(p => !p.fixed);
+}
+
 // "~/x" -> home + "/x".
 function expandHome(path, home) {
     if (path === "~")

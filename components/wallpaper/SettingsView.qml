@@ -165,7 +165,9 @@ Item {
                 OptSection {
                     width: parent.width
                     group: true
-                    title: "This profile — " + root.s.activeProfile
+                    // A mode profile shares the look of your own active
+                    // profile, so that's the one these settings change.
+                    title: "This profile — " + root.s.realActive
                     note: "Each profile keeps its own look, Wallhaven filters and GitHub repos. A new profile starts with a copy of these."
                 }
 

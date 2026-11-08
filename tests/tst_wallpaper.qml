@@ -318,4 +318,49 @@ TestCase {
         compare(W.fileUrl("/home/u/a b/c#1?.png"), "file:///home/u/a%20b/c%231%3F.png");
         compare(W.fileUrl(""), "");
     }
+
+    // ── mode profiles ──
+    readonly property var spidey: [{ name: "Spider-Man", folder: "~/sp" }]
+    function own() {
+        return W.normalize({ profiles: [{ name: "Default", folder: "/d", settings: { style: "glass" } }, { name: "Art", folder: "/a" }], activeProfile: "Art" });
+    }
+    function test_modeProfilesAppended() {
+        const s = W.withModeProfiles(own(), spidey, "", "");
+        compare(s.profiles.map(p => [p.name, p.folder, !!p.fixed]), [["Default", "/d", false], ["Art", "/a", false], ["Spider-Man", "~/sp", true]]);
+        // A mode profile shares the look settings of the user's active one.
+        compare(s.profiles[2].settings, s.profiles[1].settings);
+        verify(s.profiles[2].settings !== s.profiles[1].settings);
+    }
+    function test_modeProfileActiveInMode() {
+        const s = W.withModeProfiles(own(), spidey, "", "Spider-Man");
+        compare(s.activeProfile, "Spider-Man");
+        compare(s.realActive, "Art");
+    }
+    function test_pickWinsInMode() {
+        compare(W.withModeProfiles(own(), spidey, "Default", "Spider-Man").activeProfile, "Default");
+        // A pick that no longer exists is ignored.
+        compare(W.withModeProfiles(own(), spidey, "Gone", "Spider-Man").activeProfile, "Spider-Man");
+    }
+    function test_normalKeepsOwnActive() {
+        const s = W.withModeProfiles(own(), spidey, "", "");
+        compare(s.activeProfile, "Art");
+        compare(s.realActive, "Art");
+    }
+    function test_modeProfileNameClash() {
+        const mine = W.normalize({ profiles: [{ name: "Spider-Man", folder: "/mine" }] });
+        const s = W.withModeProfiles(mine, spidey, "", "Spider-Man");
+        compare(s.profiles.map(p => p.name), ["Spider-Man", "Spider-Man (mode)"]);
+        compare(s.profiles[1].folder, "~/sp");
+        // In the mode, the mode's own profile opens, not the user's namesake.
+        compare(s.activeProfile, "Spider-Man (mode)");
+    }
+    // The profile editor saves the list it shows; mode profiles must never
+    // reach the file through it.
+    function test_modeProfilesNeverWritten() {
+        const s = W.withModeProfiles(own(), spidey, "Spider-Man", "Spider-Man");
+        const disk = W.forDisk(W.applyChange(own(), { profiles: W.ownProfiles(s.profiles), style: "x" }));
+        compare(disk.profiles.map(p => p.name), ["Default", "Art"]);
+        verify(disk.profiles.every(p => p.fixed === undefined));
+        compare(disk.activeProfile, "Art");
+    }
 }
