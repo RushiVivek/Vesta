@@ -9,7 +9,7 @@ Item {
 
     readonly property var layout: B.normalize(Settings.barLayout, Settings.barHidden)
     readonly property var names: ({
-        workspaces: "Workspaces", clock: "Clock", media: "Media",
+        vesta: "Vesta icon", workspaces: "Workspaces", clock: "Clock", media: "Media",
         tray: "Tray", bell: "Notifications", indicators: "Status icons"
     })
 
@@ -33,7 +33,7 @@ Item {
                 title: modelData.charAt(0).toUpperCase() + modelData.slice(1)
                 items: root.layout[modelData]
                 width: (zones.width - 16) / 3
-                height: 44 + 6 * 34
+                height: 44 + B.ITEMS.length * 34
             }
         }
     }

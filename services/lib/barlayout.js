@@ -3,9 +3,9 @@
 // Which bar items sit where: { left, center, right }, each a list of item
 // names in order. An item in none of them isn't on the bar ("unused").
 
-var ITEMS = ["workspaces", "clock", "media", "tray", "bell", "indicators"];
+var ITEMS = ["vesta", "workspaces", "clock", "media", "tray", "bell", "indicators"];
 var ZONES = ["left", "center", "right"];
-var DEFAULT = { left: ["workspaces"], center: ["clock", "media"], right: ["tray", "bell", "indicators"] };
+var DEFAULT = { left: ["vesta", "workspaces"], center: ["clock", "media"], right: ["tray", "bell", "indicators"] };
 
 // The layout to draw from the saved one. Nothing saved yet (or not an
 // object): today's bar, minus anything the older `barHidden` hid. Unknown

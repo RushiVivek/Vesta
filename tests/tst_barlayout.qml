@@ -6,12 +6,12 @@ TestCase {
     name: "BarLayout"
 
     function test_defaultIsTodaysBar() {
-        compare(B.normalize(null, []), { left: ["workspaces"], center: ["clock", "media"], right: ["tray", "bell", "indicators"] });
+        compare(B.normalize(null, []), { left: ["vesta", "workspaces"], center: ["clock", "media"], right: ["tray", "bell", "indicators"] });
         compare(B.normalize({}, undefined), B.DEFAULT);
     }
     // Before barLayout existed, barHidden hid items; those start unused.
     function test_oldHiddenStartUnused() {
-        compare(B.normalize({}, ["tray", "media"]), { left: ["workspaces"], center: ["clock"], right: ["bell", "indicators"] });
+        compare(B.normalize({}, ["tray", "media"]), { left: ["vesta", "workspaces"], center: ["clock"], right: ["bell", "indicators"] });
     }
     function test_savedLayoutWins() {
         const saved = { left: ["clock"], center: [], right: ["workspaces", "bell"] };
@@ -24,11 +24,11 @@ TestCase {
         compare(B.normalize([1, 2], []), B.DEFAULT);
     }
     function test_unused() {
-        compare(B.unused({ left: ["clock"], center: [], right: ["tray"] }), ["workspaces", "media", "bell", "indicators"]);
+        compare(B.unused({ left: ["clock"], center: [], right: ["tray"] }), ["vesta", "workspaces", "media", "bell", "indicators"]);
         compare(B.unused(B.DEFAULT), []);
     }
     function test_moveBetweenZones() {
-        compare(B.move(B.DEFAULT, "tray", "left", 0), { left: ["tray", "workspaces"], center: ["clock", "media"], right: ["bell", "indicators"] });
+        compare(B.move(B.DEFAULT, "tray", "left", 0), { left: ["tray", "vesta", "workspaces"], center: ["clock", "media"], right: ["bell", "indicators"] });
     }
     function test_moveWithinZone() {
         // Index is where it lands among the others in that zone.
@@ -41,8 +41,16 @@ TestCase {
         compare(B.unused(l), ["media"]);
     }
     function test_moveIndexClamped() {
-        compare(B.move(B.DEFAULT, "clock", "left", 99).left, ["workspaces", "clock"]);
-        compare(B.move(B.DEFAULT, "clock", "left", -5).left, ["clock", "workspaces"]);
+        compare(B.move(B.DEFAULT, "clock", "left", 99).left, ["vesta", "workspaces", "clock"]);
+        compare(B.move(B.DEFAULT, "clock", "left", -5).left, ["clock", "vesta", "workspaces"]);
+    }
+    // A layout saved before the Vesta icon existed keeps it off the bar
+    // until it's placed (it shows under Unused in Settings).
+    function test_vestaNewItem() {
+        const saved = { left: ["workspaces"], center: ["clock"], right: ["tray"] };
+        compare(B.normalize(saved, []), saved);
+        compare(B.unused(saved).indexOf("vesta"), 0);
+        compare(B.normalize({ left: ["vesta"], center: [], right: [] }, []).left, ["vesta"]);
     }
     function test_moveDoesNotChangeInput() {
         const before = JSON.stringify(B.DEFAULT);

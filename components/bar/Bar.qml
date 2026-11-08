@@ -4,9 +4,9 @@ import qs.core
 import "../../services/lib/barlayout.js" as B
 
 // The bar window for one monitor. Which items sit left, center and right,
-// and in what order, comes from Settings (barLayout); by default workspaces
-// on the left, clock and media in the middle, tray, bell and indicators on
-// the right.
+// and in what order, comes from Settings (barLayout); by default Vesta's
+// icon and workspaces on the left, clock and media in the middle, tray, bell
+// and indicators on the right.
 PanelWindow {
     id: bar
 
@@ -65,13 +65,17 @@ PanelWindow {
                 required property string modelData
                 anchors.verticalCenter: parent?.verticalCenter
                 sourceComponent: ({
-                    workspaces: workspaces, clock: clock, media: media,
+                    vesta: vesta, workspaces: workspaces, clock: clock, media: media,
                     tray: tray, bell: bell, indicators: indicators
                 })[modelData] ?? null
             }
         }
     }
 
+    Component {
+        id: vesta
+        VestaButton {}
+    }
     Component {
         id: workspaces
         WorkspacePills {
