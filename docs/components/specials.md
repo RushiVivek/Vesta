@@ -12,11 +12,13 @@ Vesta never edits your Hyprland config, so the binds are yours to add (these are
 
 ```lua
 -- Special workspaces (Vesta)
+hl.bind("SUPER + B", hl.dsp.exec_cmd("qs -c vesta ipc call specials menu"))
 hl.bind("SUPER + S", hl.dsp.exec_cmd("qs -c vesta ipc call specials scratchpad"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimise"))
 hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimized"))
 ```
 
+- **SUPER+B** opens the background-apps menu (below).
 - **SUPER+S** shows or hides the scratchpad, even when it's empty.
 - **SUPER+H** minimises the focused window: it moves to `special:minimized` without following it. On a window inside the open minimised workspace, it puts the window back on the regular workspace underneath, and closes minimised. On an empty workspace it does nothing.
 - **SUPER+Shift+H** shows or hides the minimised windows.
@@ -38,6 +40,16 @@ hl.config({ decoration = { blur = { special = true } } })
 Entries with a bad name, an empty command or an empty class are skipped.
 
 A window whose class matches an entry is moved into that entry's special workspace, however it was started: your autostart, the launcher, a terminal. When the shell starts, it also sweeps windows that are already open. Moving a window out onto a regular workspace gets it pulled back. A minimised one is left in minimised until you put it back.
+
+## The menu
+
+SUPER+B opens a small card in the middle of the focused screen listing the background apps, numbered, with a dot on the ones running. Up/Down (or Tab) move, Enter or a click picks, 1-9 pick straight away, Esc or a click outside closes. Picking an app:
+
+- not running: starts it and shows its special workspace (the window lands there when it appears);
+- running in its special workspace: shows it, or hides it if it's the one already showing;
+- running but minimised: pulls it back into its special workspace and shows that.
+
+With no apps set up, the card says so and opens Settings on a click or Enter. The launcher has the same thing as "Show <name>" rows.
 
 ## Install
 

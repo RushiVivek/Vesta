@@ -82,5 +82,11 @@ QtObject {
         ? SP.shown(Registry.components).filter(p => p.file !== "").map(p => row("page:" + p.id, "Settings", "Open " + p.name + " settings", p.icon, () => SettingsPanel.show(p.id)))
         : []
 
-    readonly property var rows: commands.concat(toggles, pages)
+    // Each background app (components/specials): shows its special workspace,
+    // starting the app first if it isn't running.
+    readonly property var backgroundApps: has("specials")
+        ? Specials.apps.map(a => row("special:" + a.name, "Background app", "Show " + a.name, 0xF0328, () => Specials.pick(a.name)))
+        : []
+
+    readonly property var rows: commands.concat(backgroundApps, toggles, pages)
 }

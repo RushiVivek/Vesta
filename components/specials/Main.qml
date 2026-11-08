@@ -8,8 +8,17 @@ import qs.services
 Scope {
     Component.onCompleted: Specials.keeping = true
 
+    AppMenu {
+        id: appMenu
+    }
+
     IpcHandler {
         target: "specials"
+
+        // Opens / closes the background-apps menu.
+        function menu(): void {
+            appMenu.toggle();
+        }
 
         // Shows / hides the scratchpad.
         function scratchpad(): void {

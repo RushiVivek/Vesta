@@ -1,3 +1,4 @@
+| Background app | Show <name>, one per background app: shows its special workspace, starting the app first if needed (see [specials](specials.md)) | `specials` installed |
 # Launcher
 
 Two forms of one launcher, both on the focused monitor, sharing one "last used" record and one typed text.
@@ -18,7 +19,7 @@ A search bar a quarter of the way down the screen. Nothing shows until you type;
 
 Up to 8 matches, then the two fixed rows. ↑/↓ pick, Enter or a click runs, Esc or a click outside closes, Tab switches to the grid.
 
-**Ranking:** how well the text matches (name starts with it 400, a word of the name does 300, the name contains it 200, the generic name or keywords have it 100, its letters appear in order 50) plus a bonus for rows in the record, in proportion to their place in its order (most opened, then most recently opened): the first +250, then down in equal steps to 250 / n for the last of n, unused rows nothing. So a much-used app can beat an unused one that matches better. Ties: the place in that order, then App, Toggle, Vesta, Settings, Action, then A-Z.
+**Ranking:** how well the text matches (name starts with it 400, a word of the name does 300, the name contains it 200, the generic name or keywords have it 100, its letters appear in order 50) plus a bonus for rows in the record, in proportion to their place in its order (most opened, then most recently opened): the first +250, then down in equal steps to 250 / n for the last of n, unused rows nothing. So a much-used app can beat an unused one that matches better. Ties: the place in that order, then App, Toggle, Vesta, Settings, Action, Background app, then A-Z.
 
 ## Grid
 
@@ -26,7 +27,7 @@ Full screen over a dimmed desktop: every app as an icon, most opened first (then
 
 ## Last used
 
-`~/.local/state/vesta/launcher-history.json`: `{ "<row id>": { "count": <times opened>, "last": <ms timestamp> } }` (an older plain timestamp counts as opened once), ids `app:<desktop entry id>`, `cmd:<name>`, `toggle:<name>`, `page:<settings page id>`. Launching an app or one of its actions adds one open to the app; running a command, toggle or page adds one to that row. Web search and run in terminal aren't recorded. Only what the launcher runs counts, not apps started elsewhere. A fresh record is empty (alphabetical until you've launched things); junk in the file is ignored entry by entry. Hand edits apply live.
+`~/.local/state/vesta/launcher-history.json`: `{ "<row id>": { "count": <times opened>, "last": <ms timestamp> } }` (an older plain timestamp counts as opened once), ids `app:<desktop entry id>`, `cmd:<name>`, `toggle:<name>`, `page:<settings page id>`, `special:<background app name>`. Launching an app or one of its actions adds one open to the app; running a command, toggle or page adds one to that row. Web search and run in terminal aren't recorded. Only what the launcher runs counts, not apps started elsewhere. A fresh record is empty (alphabetical until you've launched things); junk in the file is ignored entry by entry. Hand edits apply live.
 
 ## Launching
 
@@ -55,7 +56,7 @@ Moving off vicinae: remove its `SUPER + space` line from `~/.config/hypr/binds/a
 
 - One full-screen layer window (`LauncherWindow`, namespace `vesta-launcher`, overlay, exclusive keyboard while open) draws both forms (`Spotlight`, `AppGrid`, choreography kinds `spotlight` and `appgrid`), so Tab never swaps windows.
 - Hyprland hands the keyboard back to the window underneath when another layer surface goes away while one holds it. So opening the launcher closes the other Vesta panels and, if one was on screen, shows itself 320 ms later, once it's gone; and a row that opens a panel (Settings, the power screen…) runs once the launcher has gone (`LauncherPanel.closeThen`).
-- `AppList` makes the app and action rows at startup (Quickshell only reads the desktop files once something asks). `Catalog` makes the Vesta, toggle and Settings rows. The Settings page list is shared with Settings in `services/lib/settingspages.js`.
+- `AppList` makes the app and action rows at startup (Quickshell only reads the desktop files once something asks). `Catalog` makes the Vesta, background-app, toggle and Settings rows. The Settings page list is shared with Settings in `services/lib/settingspages.js`.
 - Matching, ordering, the record and the command lines are in `services/lib/launcher.js`, tested by `tests/tst_launcher.qml`.
 
 ## Install

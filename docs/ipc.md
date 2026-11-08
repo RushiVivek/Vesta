@@ -1,3 +1,4 @@
+| `specials menu` | Opens / closes the background-apps menu | SUPER+B |
 # IPC commands
 
 Every Vesta command you can bind to a key or run in a terminal, in one place.
