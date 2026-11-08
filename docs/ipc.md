@@ -84,7 +84,7 @@ Suggested keys are the ones each guide uses; any free key works.
 | Command | What it does | Suggested key |
 |---|---|---|
 | `settings toggle` | Opens / closes the Settings window | SUPER+Shift+, |
-| `settings open <page>` | Opens it on a page: `look`, `bar`, `notifications`, `overview`, `displays`, `audio`, `power`, `nightlight`, `keyboard`, `phone` (an unknown page opens Look) | |
+| `settings open <page>` | Opens it on a page: `look`, `bar`, `notifications`, `overview`, `specials`, `displays`, `audio`, `power`, `nightlight`, `keyboard`, `phone` (an unknown page opens Look) | |
 | `settings close` | Closes it | |
 
 ## Wallpaper — [guide](components/wallpaper.md)

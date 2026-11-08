@@ -47,6 +47,24 @@ function normalizeApps(raw) {
     return out;
 }
 
+// Settings page drafts: [{ name, command, class, orig }], `orig` being the
+// saved entry a draft came from (null for a new one). An earlier draft wins a
+// clash of names.
+function draftFields(d) {
+    return { name: str(d?.name), command: str(d?.command), class: str(d?.class) };
+}
+
+function draftErrors(drafts) {
+    return drafts.map((d, i) => validateApp(draftFields(d), drafts.slice(0, i).map(draftFields)));
+}
+
+// What to save: each valid draft, and the saved version of an invalid one.
+function savedFromDrafts(drafts) {
+    const errors = draftErrors(drafts);
+    const list = drafts.map((d, i) => errors[i] === "" ? draftFields(d) : d.orig).filter(e => e);
+    return normalizeApps(list);
+}
+
 function specialOf(workspaceName) {
     const n = str(workspaceName);
     return n.indexOf("special:") === 0 ? n.slice(8) : "";

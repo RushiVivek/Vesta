@@ -40,6 +40,18 @@ TestCase {
         compare(S.normalizeApps({ length: 1, 0: fooyin }).map(a => a.name), ["music"]);
     }
 
+    // Settings drafts: a valid draft is saved; an invalid one keeps its saved
+    // version (`orig`), or is left out when it has none.
+    function test_draftErrors() {
+        const d = [{ name: "music", command: "fooyin", class: "fooyin", orig: null }, { name: "music", command: "x", class: "x", orig: null }, { name: "", command: "", class: "", orig: null }];
+        compare(S.draftErrors(d), ["", "Name already used", "Name can only use letters, digits, - and _"]);
+    }
+
+    function test_savedFromDrafts() {
+        const d = [{ name: "my app", command: "koto serve", class: "koto", orig: koto }, { name: " music ", command: "fooyin", class: "fooyin", orig: null }, { name: "", command: "", class: "", orig: null }];
+        compare(S.savedFromDrafts(d), [koto, fooyin]);
+    }
+
     function test_specialOf() {
         compare(S.specialOf("special:music"), "music");
         compare(S.specialOf("3"), "");

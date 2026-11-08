@@ -18,6 +18,7 @@ Section 1.0 Section.qml
 SettingsWindow 1.0 SettingsWindow.qml
 Sidebar 1.0 Sidebar.qml
 SliderRow 1.0 SliderRow.qml
+SpecialsPage 1.0 SpecialsPage.qml
 StreamRow 1.0 StreamRow.qml
 SwitchRow 1.0 SwitchRow.qml
 TextRow 1.0 TextRow.qml

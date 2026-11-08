@@ -9,6 +9,7 @@ var PAGES = [
     { id: "bar", name: "Bar", icon: 0xF0C9, file: "BarPage.qml", needs: ["bar"] },
     { id: "notifications", name: "Notifications", icon: 0xF009C, file: "NotificationsPage.qml", needs: ["notifications"] },
     { id: "overview", name: "Overview", icon: 0xF0570, file: "OverviewPage.qml", needs: ["overview", "hotcorners"] },
+    { id: "specials", name: "Special workspaces", icon: 0xF0328, file: "SpecialsPage.qml", needs: ["specials"] },
     { id: "displays", name: "Displays", icon: 0xF0379, file: "DisplaysPage.qml", needs: [] },
     { id: "audio", name: "Audio", icon: 0xF057E, file: "AudioPage.qml", needs: [] },
     { id: "power", name: "Power", icon: 0xF0425, file: "PowerPage.qml", needs: ["idle", "power"] },

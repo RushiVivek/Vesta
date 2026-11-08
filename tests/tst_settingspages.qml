@@ -26,12 +26,17 @@ TestCase {
         compare(w.file, "");
     }
 
+    function test_specialsPageNeedsSpecials() {
+        verify(ids(P.shown(["specials"])).includes("specials"));
+        verify(!ids(P.shown([])).includes("specials"));
+    }
+
     function test_phonePageNeedsPhone() {
         verify(ids(P.shown(["phone"])).includes("phone"));
         verify(!ids(P.shown(["bar"])).includes("phone"));
     }
 
     function test_order() {
-        compare(ids(P.shown(R.ALL_COMPONENTS)), ["look", "bar", "notifications", "overview", "displays", "audio", "power", "nightlight", "keyboard", "phone", "wallpaper"]);
+        compare(ids(P.shown(R.ALL_COMPONENTS)), ["look", "bar", "notifications", "overview", "specials", "displays", "audio", "power", "nightlight", "keyboard", "phone", "wallpaper"]);
     }
 }

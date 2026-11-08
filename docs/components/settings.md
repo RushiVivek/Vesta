@@ -70,6 +70,10 @@ Shown when the overview or hotcorners component is installed; each section only 
 - **Hot corners** (hotcorners): per corner an action (Nothing, Focus view, Grid view, Special workspace, App, Command; Focus and Grid only with the overview installed) and, for the last three, a text field for the workspace name, desktop entry or command. Saved as `hotCorners` (`{ corner: { action, arg } }`, always the whole object). Changing a corner's action clears its text (re-picking the same action keeps it). An action that needs an argument is held on the page until one is typed, since it reads back as Nothing while empty; clearing the field later switches the corner off. Without the overview, a default Focus view shows as "Focus view (needs overview)".
 - Values shown go through the components' own normalising, so a hand-edited bad value shows the defaults.
 
+## Special workspaces
+
+Shown when the specials component is installed. **Background apps**: per app a Name, Command and Window class (with a picker of the classes of open windows to fill it from), a Remove link, and an Add app link at the end. Saved as `specialApps` (`[{ name, command, class }]`, always the whole list). Each field saves on Enter or leaving it. An app that doesn't check out (bad or taken name, empty command or class) shows why under it; until fixed its last saved version stays in use, and a new one isn't saved at all. When two apps share a name, the first keeps it.
+
 ## Notifications
 
 Shown only when the notifications component is installed.
