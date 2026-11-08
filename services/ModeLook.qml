@@ -44,17 +44,30 @@ Singleton {
         return out;
     }
 
-    // The user's Hyprland cursor is what Hyprland started with.
+    // The cursor size Hyprland's config gives (its env), and the one in use:
+    // the Cursor size setting when set, else that.
+    readonly property int defaultCursorSize: parseInt(Quickshell.env("HYPRCURSOR_SIZE")) || parseInt(Quickshell.env("XCURSOR_SIZE")) || 24
+    readonly property int cursorSize: Settings.cursorSize > 0 ? Settings.cursorSize : defaultCursorSize
+
+    // The user's cursor theme is what Hyprland started with.
     function now(gtkCursor: string): var {
         return {
             wallpaper: Wallpaper.current,
             gtkCursor: gtkCursor,
             home: Quickshell.env("HOME"),
             userCursor: {
-                theme: Quickshell.env("XCURSOR_THEME") || Quickshell.env("HYPRCURSOR_THEME") || "Adwaita",
-                size: parseInt(Quickshell.env("XCURSOR_SIZE")) || 24
+                theme: Quickshell.env("HYPRCURSOR_THEME") || Quickshell.env("XCURSOR_THEME") || "Adwaita",
+                size: cursorSize
             }
         };
+    }
+
+    // A new size goes on at once, for Hyprland and (gsettings) GTK apps.
+    onCursorSizeChanged: {
+        if (!started)
+            return;
+        run(L.reapply(defs(), Mode.current, now("")));
+        exec(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", String(cursorSize)]);
     }
 
     function transition(prev: string, next: string, gtkCursor: string) {
@@ -144,12 +157,41 @@ Singleton {
                 Wallpaper.matugenJson(a[1]);
             else if (a[0] === "matugenImage")
                 Wallpaper.rematugen();
+            else if (a[0] === "wallpaper" && a.length > 2)
+                setOrFallback(a[1], a[2]);
             else if (a[0] === "wallpaper")
                 Wallpaper.set(a[1], "");
             else if (a[0] === "hyprCursor")
                 exec(["hyprctl", "setcursor", a[1], String(a[2])]);
             else if (a[0] === "gtkCursor")
                 exec(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", a[1]]);
+        }
+    }
+
+    // A mode's wallpaper, or (deleted since) a random one from its folder.
+    function setOrFallback(path: string, folder: string) {
+        fallback.path = path;
+        fallback.mode = Mode.current;
+        fallback.command = ["sh", "-c", '[ -f "$1" ] && exit 0; find "$(readlink -f "$2")" -maxdepth 1 -type f -print0; exit 3', "sh", path, folder];
+        fallback.running = true;
+    }
+
+    Process {
+        id: fallback
+        property string path: ""
+        property string mode: ""
+        stdout: StdioCollector {
+            id: fallbackOut
+        }
+        onExited: code => {
+            const pick = code === 0 ? path : L.fallbackWallpaper(fallbackOut.text.split("\0"), Math.random());
+            // Left the mode meanwhile: its wallpaper no longer belongs.
+            if (Mode.current !== mode)
+                return;
+            if (pick === "")
+                console.warn("ModeLook: no wallpaper in the mode's folder; keeping the current one");
+            else
+                Wallpaper.set(pick, "");
         }
     }
 

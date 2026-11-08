@@ -2,13 +2,17 @@ import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell.Io
 import qs.core
+import qs.services
 import "../../services/lib/lists.js" as Lists
 
-// Look: the mode, and Normal's palette, scheme and lock theme.
+// Look: the mode, Normal's palette, scheme and lock theme (shown only in
+// Normal: other modes bring their own), and the cursor size.
 Page {
     id: root
 
     title: "Look"
+
+    readonly property bool normal: Mode.current === "normal"
 
     // Palette families, from the files in palettes/: "gruvbox-dark.json" and
     // "gruvbox-light.json" are one family, "gruvbox".
@@ -52,28 +56,42 @@ Page {
     }
     ChoiceRow {
         label: "Mode"
-        model: Mode.names.map(n => ({ id: n, name: root.pretty(n) }))
+        model: Mode.names.map(n => ({ id: n, name: Mode.defs[n]?.displayName || root.pretty(n) }))
         current: Mode.current
         onPicked: id => Mode.set(id)
     }
     ChoiceRow {
+        visible: root.normal
         label: "Palette"
         model: [{ id: "wallpaper", name: "Wallpaper" }].concat(root.families.map(f => ({ id: f, name: root.pretty(f) })))
         current: Settings.normalPalette
         onPicked: id => Settings.normalPalette = id
     }
     ChoiceRow {
+        visible: root.normal
         label: "Scheme"
         model: [{ id: "dark", name: "Dark" }, { id: "light", name: "Light" }]
         current: Settings.scheme
         onPicked: id => Settings.scheme = id
     }
     ChoiceRow {
-        visible: root.hasDarwan
+        visible: root.hasDarwan && root.normal
         label: "Lock theme"
         model: [{ id: "", name: "Darwan's own" }].concat(root.themes)
         current: Settings.normalLockTheme
         onPicked: id => Settings.normalLockTheme = id
+    }
+
+    // Starts at the size Hyprland's config gives; back at that size, the
+    // setting is cleared so a later config change is followed again.
+    NumberRow {
+        label: "Cursor size"
+        value: ModeLook.cursorSize
+        from: 16
+        to: 96
+        step: 4
+        suffix: " px"
+        onEdited: v => Settings.cursorSize = v === ModeLook.defaultCursorSize ? 0 : v
     }
 
     Section {

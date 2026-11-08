@@ -44,6 +44,9 @@ Singleton {
     // reduce motion = appear and disappear instantly.
     property alias motionSpeed: adapter.motionSpeed
     property alias reduceMotion: adapter.reduceMotion
+    // Cursor size in px for every mode's cursor (services/ModeLook);
+    // 0 = Hyprland's own (HYPRCURSOR_SIZE / XCURSOR_SIZE from its config).
+    property alias cursorSize: adapter.cursorSize
     // Overview grid (components/overview): "auto" or "fixed", and the fixed
     // grid's columns and rows. Read through normalize() in overview.js.
     property alias overviewGridMode: adapter.overviewGridMode
@@ -156,6 +159,7 @@ Singleton {
             property string batteryCriticalAction: "hibernate"
             property real motionSpeed: 1
             property bool reduceMotion: false
+            property int cursorSize: 0
             property string barPosition: "top"
             property bool clock24h: true
             property bool clockSeconds: false

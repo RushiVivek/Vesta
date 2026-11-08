@@ -17,9 +17,11 @@ qs -c vesta ipc call mode set normal
   `~/.config/hypr/colors.lua` turn a calmer navy, red and yellow. While the mode
   is on, setting a wallpaper keeps these colours.
 - **The wallpaper**: the last one you used in the mode, the dusk skyline
-  (`wallhaven-21z7w6.jpg`) the first time.
-- **The cursor**: `vesta-spider`, for Hyprland and GTK, at your own cursor
-  size.
+  (`wallhaven-21z7w6.jpg`) the first time; if that file was deleted, a random
+  one from the folder.
+- **The cursor**: `vesta-spider`, for Hyprland and GTK, at your cursor size
+  (Settings → Look → Cursor size). Settings → Look hides Palette, Scheme and
+  Lock theme while the mode is on: they only change Normal.
 - **Window borders**: 3 px, red when focused, black otherwise, square corners
   (through `hyprctl eval`; your config files are never edited).
 

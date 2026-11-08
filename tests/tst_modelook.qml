@@ -30,7 +30,7 @@ TestCase {
 
     function test_enterFromNormal() {
         const r = L.transition(fresh(), "normal", "spiderman", defs, now());
-        compare(r.actions, [["matugenJson", "/m.json"], ["wallpaper", "/h/sp/a.jpg"], ["hyprCursor", "vesta-spider", 24], ["gtkCursor", "vesta-spider"]]);
+        compare(r.actions, [["matugenJson", "/m.json"], ["wallpaper", "/h/sp/a.jpg", "/h/sp"], ["hyprCursor", "vesta-spider", 24], ["gtkCursor", "vesta-spider"]]);
         compare(r.state.normalWallpaper, "/w/mine.jpg");
         compare(r.state.gtkCursorBefore, "catppuccin");
         compare(r.state.applied, "spiderman");
@@ -40,7 +40,7 @@ TestCase {
         const st = fresh();
         st.lastWallpaper.spiderman = "/x.png";
         const r = L.transition(st, "normal", "spiderman", defs, now());
-        compare(r.actions[1], ["wallpaper", "/x.png"]);
+        compare(r.actions[1], ["wallpaper", "/x.png", "/h/sp"]);
     }
 
     function test_leaveToNormal() {
@@ -119,5 +119,14 @@ TestCase {
         const r = L.transition(fresh(), "normal", "spiderman", defs, now({ wallpaper: "/h/sp/b.jpg", gtkCursor: "vesta-spider" }));
         compare(r.state.normalWallpaper, "");
         compare(r.state.gtkCursorBefore, "");
+    }
+
+    // The mode's wallpaper was deleted: another from its folder, at random.
+    function test_fallbackWallpaper() {
+        const found = ["/h/sp/a.jpg", "/h/sp/notes.txt", "/h/sp/b.png", ""];
+        compare(L.fallbackWallpaper(found, 0), "/h/sp/a.jpg");
+        compare(L.fallbackWallpaper(found, 0.99), "/h/sp/b.png");
+        compare(L.fallbackWallpaper(["/h/sp/readme"], 0.5), "");
+        compare(L.fallbackWallpaper([], 0.5), "");
     }
 }

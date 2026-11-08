@@ -61,10 +61,12 @@ All plain items; the page wires each signal to `Settings.<key>`.
 
 ## Look
 
-- **Mode**: the installed modes (`Mode.set`).
+- **Mode**: the installed modes by display name (`Mode.set`).
 - **Palette**: "Wallpaper" plus each family in `palettes/` (`<family>-dark.json` / `<family>-light.json` count once).
 - **Scheme**: dark or light.
 - **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
+- Palette, Scheme and Lock theme only change Normal, so they're shown only while Normal is on.
+- **Cursor size**: 16-96 px, step 4 (`cursorSize`). Starts at Hyprland's own size (`HYPRCURSOR_SIZE`/`XCURSOR_SIZE` from its config); choosing that size again clears the setting. Applies to every mode's cursor (`ModeLook`).
 - **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
 
 ## Bar

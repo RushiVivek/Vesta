@@ -18,7 +18,8 @@
 // Actions, run in order:
 //   ["matugenJson", path]      app colours from a fixed file
 //   ["matugenImage"]           app colours from the current wallpaper again
-//   ["wallpaper", path]
+//   ["wallpaper", path, folder?]  with a folder: if path is gone, one
+//                                 from the folder at random
 //   ["hyprCursor", theme, size]
 //   ["gtkCursor", theme]
 
@@ -118,8 +119,10 @@ function transition(state, prev, next, defs, now) {
         // fixed-colour mode, so nothing overwrites them.
         if (def.matugen)
             actions.push(["matugenJson", def.matugen]);
-        if (def.wallpapers)
-            actions.push(["wallpaper", st.lastWallpaper[next] || W.expandHome(def.wallpapers.folder, now.home) + "/" + def.wallpapers.first]);
+        if (def.wallpapers) {
+            const folder = W.expandHome(def.wallpapers.folder, now.home);
+            actions.push(["wallpaper", st.lastWallpaper[next] || folder + "/" + def.wallpapers.first, folder]);
+        }
     }
     const cursors = cursorActions(next === "normal" ? null : def, now, st.gtkCursorBefore);
     if (next === "normal")
@@ -143,6 +146,13 @@ function recordWallpaper(state, mode, path) {
 // gsettings keeps its value, so Normal only needs Hyprland's.
 function reapply(defs, mode, now) {
     return cursorActions(mode === "normal" ? null : defs[mode], now, "");
+}
+
+// A wallpaper from `found` (a folder's files), chosen by `rand` in [0, 1);
+// "" when none is a wallpaper.
+function fallbackWallpaper(found, rand) {
+    const all = found.filter(p => p !== "" && W.isWallpaper(p.split("/").pop()));
+    return all.length === 0 ? "" : all[Math.floor(rand * all.length)];
 }
 
 // `gsettings get` prints "'Adwaita'\n".
