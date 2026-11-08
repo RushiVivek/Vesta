@@ -1,0 +1,44 @@
+# Special workspaces
+
+Hyprland special workspaces for things you want open but out of the way. Each one slides in over your workspace and away again.
+
+- **Background apps**: apps that should stay running without taking up a workspace (a music player, a chat app). Each one lives in its own special workspace, `special:<name>`.
+- **Minimised**: `special:minimized`, for windows you're done with for now.
+- **Scratchpad**: `special:scratchpad`, for a terminal kept handy or a long command you check on now and then. Nothing is started there for you, and whatever you open there stays.
+
+## Keys
+
+Vesta never edits your Hyprland config, so the binds are yours to add (these are the suggested keys):
+
+```lua
+-- Special workspaces (Vesta)
+hl.bind("SUPER + S", hl.dsp.exec_cmd("qs -c vesta ipc call specials scratchpad"))
+hl.bind("SUPER + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimise"))
+hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimized"))
+```
+
+- **SUPER+S** shows or hides the scratchpad, even when it's empty.
+- **SUPER+H** minimises the focused window: it moves to `special:minimized` without following it. On a window inside the open minimised workspace, it puts the window back on the regular workspace underneath, and closes minimised. On an empty workspace it does nothing.
+- **SUPER+Shift+H** shows or hides the minimised windows.
+
+A blur behind special workspaces is Hyprland's own setting, off by default. To have it, add this to your config:
+
+```lua
+hl.config({ decoration = { blur = { special = true } } })
+```
+
+## Background apps
+
+`specialApps` in `~/.config/vesta/settings.json` is the list: `[{ "name": "music", "command": "fooyin", "class": "fooyin" }]`.
+
+- `name`: the special workspace's name (`special:music`). Letters, digits, `-` and `_` only; it must be unique, and `minimized` and `scratchpad` are taken.
+- `command`: what starts the app, run with `sh -c`.
+- `class`: the app's window class (`hyprctl clients` shows it), compared ignoring case. The command alone can't tell which window is the app's (`koto serve` opens none of its own).
+
+Entries with a bad name, an empty command or an empty class are skipped.
+
+A window whose class matches an entry is moved into that entry's special workspace, however it was started: your autostart, the launcher, a terminal. When the shell starts, it also sweeps windows that are already open. Moving a window out onto a regular workspace gets it pulled back. A minimised one is left in minimised until you put it back.
+
+## Install
+
+`./install.sh --components specials` works on its own.

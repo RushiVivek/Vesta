@@ -17,7 +17,7 @@ Singleton {
     // list below is rebuilt.
     property int rev: 0
 
-    // [{ address, title, appClass, pid, workspace, monitor, x, y, w, h, floating, shown, toplevel }]
+    // [{ address, title, appClass, pid, workspace, workspaceName, monitor, x, y, w, h, floating, shown, toplevel }]
     // `address` has the 0x the dispatchers want. Windows Hyprland hasn't
     // reported yet (no address) are left out.
     readonly property var list: {
@@ -35,6 +35,8 @@ Singleton {
                 appClass: o.class ?? "",
                 pid: o.pid ?? 0,
                 workspace: t.workspace?.id ?? o.workspace?.id ?? 0,
+                // "special:<name>" for a special workspace.
+                workspaceName: t.workspace?.name ?? o.workspace?.name ?? "",
                 monitor: monitorName,
                 x: at[0] - origin.x,
                 y: at[1] - origin.y,

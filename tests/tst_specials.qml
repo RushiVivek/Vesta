@@ -35,6 +35,11 @@ TestCase {
         compare(out[1].class, "5");
     }
 
+    // Settings hands a saved list over as an array-like object, not an Array.
+    function test_normalizeArrayLike() {
+        compare(S.normalizeApps({ length: 1, 0: fooyin }).map(a => a.name), ["music"]);
+    }
+
     function test_specialOf() {
         compare(S.specialOf("special:music"), "music");
         compare(S.specialOf("3"), "");

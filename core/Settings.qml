@@ -55,6 +55,9 @@ Singleton {
     // Hot corners (components/hotcorners): an object of corner -> { action,
     // arg }; {} = the defaults. Read through normalizeCorners() in hotcorners.js.
     property alias hotCorners: adapter.hotCorners
+    // Background apps (components/specials): [{ name, command, class }], always
+    // written whole. Read through normalizeApps() in specials.js.
+    property alias specialApps: adapter.specialApps
     // Phone (components/phone): its own wallpaper ("" = the desktop's), and
     // whether the Music app may look lyrics up on lrclib.net.
     property alias phoneWallpaper: adapter.phoneWallpaper
@@ -186,6 +189,8 @@ Singleton {
             property string altTabScope: "all"
             // Hot corners: { topLeft, topRight, bottomLeft, bottomRight } of { action, arg }; {} = the defaults.
             property var hotCorners: ({})
+            // Background apps: [{ name, command, class }].
+            property var specialApps: []
             property string phoneWallpaper: ""
             property bool lyricsOnline: true
             property int alarmSnoozeLimit: 3

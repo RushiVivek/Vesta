@@ -52,4 +52,8 @@ TestCase {
     function test_sysmonIsAComponent() {
         compare(R.ALL_COMPONENTS.indexOf("sysmon") !== -1, true);
     }
+
+    function test_specialsIsAComponent() {
+        compare(R.ALL_COMPONENTS.indexOf("specials") !== -1, true);
+    }
 }

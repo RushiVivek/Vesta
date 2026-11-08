@@ -33,11 +33,13 @@ function validateApp(app, others) {
 }
 
 // The setting as saved, cleaned: bad entries and later duplicates dropped.
+// A list read back from settings.json reaches JS as an array-like object
+// (Array.isArray is false), so anything with a numeric length counts.
 function normalizeApps(raw) {
-    if (!Array.isArray(raw))
+    if (raw === null || typeof raw !== "object" || typeof raw.length !== "number")
         return [];
     const out = [];
-    for (const a of raw) {
+    for (const a of Array.from(raw)) {
         const app = { name: str(a?.name), command: str(a?.command), class: str(a?.class) };
         if (validateApp(app, out) === "")
             out.push(app);

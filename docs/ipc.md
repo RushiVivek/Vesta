@@ -49,6 +49,14 @@ Suggested keys are the ones each guide uses; any free key works.
 | `overview alttab` | Opens the window switcher, or steps forwards | Alt+Tab |
 | `overview alttabBack` | Opens it, or steps backwards | Shift+Alt+Tab |
 
+## Special workspaces — [guide](components/specials.md)
+
+| Command | What it does | Suggested key |
+|---|---|---|
+| `specials scratchpad` | Shows / hides the scratchpad | SUPER+S |
+| `specials minimise` | Minimises the focused window, or puts it back from minimised | SUPER+H |
+| `specials minimized` | Shows / hides the minimised windows | SUPER+Shift+H |
+
 ## Phone — [guide](components/phone.md)
 
 | Command | What it does | Suggested key |
