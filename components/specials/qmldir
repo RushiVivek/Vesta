@@ -1,1 +1,3 @@
 AppMenu 1.0 AppMenu.qml
+LayoutControl 1.0 LayoutControl.qml
+LayoutPicker 1.0 LayoutPicker.qml

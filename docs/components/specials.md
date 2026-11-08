@@ -16,12 +16,15 @@ hl.bind("SUPER + B", hl.dsp.exec_cmd("qs -c vesta ipc call specials menu"))
 hl.bind("SUPER + S", hl.dsp.exec_cmd("qs -c vesta ipc call specials scratchpad"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimise"))
 hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimized"))
+hl.bind("SUPER + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call specials layouts"))
+hl.bind("SUPER + ALT + SHIFT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call specials layoutsBack"))
 ```
 
 - **SUPER+B** opens the background-apps menu (below).
 - **SUPER+S** shows or hides the scratchpad, even when it's empty.
 - **SUPER+H** minimises the focused window: it moves to `special:minimized` without following it. On a window inside the open minimised workspace, it puts the window back on the regular workspace underneath, and closes minimised. On an empty workspace it does nothing.
 - **SUPER+Shift+H** shows or hides the minimised windows.
+- **SUPER+Alt+Tab** opens the layout picker (below).
 
 A blur behind special workspaces is Hyprland's own setting, off by default. To have it, add this to your config:
 
@@ -50,6 +53,12 @@ SUPER+B opens a small card in the middle of the focused screen listing the backg
 - running but minimised: pulls it back into its special workspace and shows that.
 
 With no apps set up, the card says so and opens Settings on a click or Enter. The launcher has the same thing as "Show <name>" rows.
+
+## Layout picker
+
+Hold SUPER+Alt and tap Tab: a strip with Hyprland's four layouts (Dwindle, Master, Scrolling, Monocle) shows in the middle of the focused screen, the next one picked. Tab steps on, Shift+Tab back; letting go of SUPER or Alt applies the picked layout to the workspace you're on (a special workspace if one is showing on that screen), Esc leaves it as it was. A quick tap moves to the next layout without anything showing. SUPER+Alt+Shift+Tab starts backwards.
+
+The layout is a runtime Hyprland rule (`hl.workspace_rule`), so it lasts until Hyprland reloads its config or you log in again; then the workspace goes back to `general:layout`.
 
 ## Install
 

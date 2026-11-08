@@ -107,7 +107,9 @@ TestCase {
     }
 
     function test_layoutRuleTarget() {
-        compare(S.layoutRuleTarget("special:scratchpad", true), "special:scratchpad");
-        compare(S.layoutRuleTarget("3", false), "name:3");
+        compare(S.layoutRuleTarget("special:scratchpad", -97), "special:scratchpad");
+        // Hyprland 0.57: a runtime rule for "name:3" changes nothing; "3" does.
+        compare(S.layoutRuleTarget("3", 3), "3");
+        compare(S.layoutRuleTarget("work", 5), "5");
     }
 }

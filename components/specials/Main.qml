@@ -12,12 +12,25 @@ Scope {
         id: appMenu
     }
 
+    LayoutPicker {
+        id: layoutPicker
+    }
+
     IpcHandler {
         target: "specials"
 
         // Opens / closes the background-apps menu.
         function menu(): void {
             appMenu.toggle();
+        }
+
+        // The layout picker: opens it, or steps on / back while it's open.
+        function layouts(): void {
+            layoutPicker.next();
+        }
+
+        function layoutsBack(): void {
+            layoutPicker.back();
         }
 
         // Shows / hides the scratchpad.

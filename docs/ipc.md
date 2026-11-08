@@ -1,3 +1,5 @@
+| `specials layouts` | Opens the layout picker, or steps on | SUPER+Alt+Tab |
+| `specials layoutsBack` | Opens it, or steps back | SUPER+Alt+Shift+Tab |
 | `specials menu` | Opens / closes the background-apps menu | SUPER+B |
 # IPC commands
 

@@ -123,8 +123,9 @@ function layoutIndex(current, step) {
     return ((i + step) % n + n) % n;
 }
 
-// The `workspace` a runtime hl.workspace_rule needs (as in the Hyprland
-// wiki's layout-cycling snippet).
-function layoutRuleTarget(workspaceName, isSpecial) {
-    return isSpecial ? workspaceName : "name:" + workspaceName;
+// The `workspace` a runtime hl.workspace_rule needs: a special workspace by
+// its name, a regular one by its id (on Hyprland 0.57 a "name:<n>" rule made
+// at runtime didn't change the workspace, a plain "<id>" did).
+function layoutRuleTarget(workspaceName, id) {
+    return String(workspaceName).indexOf("special:") === 0 ? workspaceName : String(id);
 }
