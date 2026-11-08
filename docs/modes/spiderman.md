@@ -1,0 +1,50 @@
+# Spider-Man mode
+
+`modes/spiderman/`. Comic first: flat red and blue, black ink, a yellow pop.
+Design: `docs/superpowers/specs/2026-11-09-spider-man-mode-design.md`.
+
+```sh
+qs -c vesta ipc call mode set spiderman
+qs -c vesta ipc call mode set normal
+```
+
+## What it changes (round 1)
+
+- **Vesta's colours**: navy base, blue surfaces, red accent, plus the optional
+  `ink` (black lines) and `highlight` (yellow) roles.
+- **The apps' colours**: `modes/spiderman/matugen.json` goes through your own
+  matugen templates (`matugen json`), so kitty, GTK, yazi and
+  `~/.config/hypr/colors.lua` turn a calmer navy, red and yellow. While the mode
+  is on, setting a wallpaper keeps these colours.
+- **The wallpaper**: the last one you used in the mode, the dusk skyline
+  (`wallhaven-21z7w6.jpg`) the first time.
+- **The cursor**: `vesta-spider`, for Hyprland and GTK, at your own cursor
+  size.
+- **Window borders**: 3 px, red when focused, black otherwise, square corners
+  (through `hyprctl eval`; your config files are never edited).
+
+Leaving the mode puts back your wallpaper (and so your colours), your cursor
+and your borders, even after a crash mid-mode (`docs/core.md`, "Mode look").
+
+## Wallpapers
+
+The mode's profile in the wallpaper picker, "Spider-Man", lists
+`~/Pictures/vesta-modes/spider-man`. The wallpapers aren't in the repo (they
+belong to their artists). To add more, put files in that folder, or use Keep
+in the picker to copy one there. Any wallpaper can be set while in the mode,
+and the mode's colours stay.
+
+## The cursor
+
+`modes/spiderman/cursor/`: SVG sources in `src/` (original art; hotspots in
+`src/hotspots`), X11 alias names in `aliases`, and the built theme in
+`vesta-spider/` (committed, so installing needs no tools). After editing a
+drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
+and `hyprcursor-util`). `install.sh` copies the theme to
+`${XDG_DATA_HOME:-~/.local/share}/icons/`.
+
+## Not yet
+
+The comic look of Vesta's own parts (round 2), the web swing between
+workspaces, tethers and cobwebs, the skyline overview, image borders, the
+thwip sound and the lock screen come in later rounds.
