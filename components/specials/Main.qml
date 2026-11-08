@@ -40,7 +40,12 @@ Scope {
 
         // Minimises the focused window, or puts it back from minimised.
         function minimise(): void {
-            Specials.hideOrRestore();
+            Specials.sendOrRestore("minimized");
+        }
+
+        // Sends the focused window to the scratchpad, or puts it back from it.
+        function toScratchpad(): void {
+            Specials.sendOrRestore("scratchpad");
         }
 
         // Shows / hides the minimised windows.

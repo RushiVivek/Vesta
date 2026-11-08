@@ -109,14 +109,15 @@ function strays(windows, apps) {
     return out;
 }
 
-// What SUPER+H does to the focused window. `regularId` is the regular
-// workspace active on its monitor (where a restore goes).
-function hideAction(window, regularId) {
+// What SUPER+H (`special` "minimized") or SUPER+Shift+S ("scratchpad") does
+// to the focused window: "send" it to that special workspace, or "restore" it
+// from there to `regularId`, the regular workspace active on its monitor.
+function hideAction(window, regularId, special) {
     if (!window || !window.address)
         return null;
-    if (specialOf(window.workspaceName) === "minimized")
+    if (specialOf(window.workspaceName) === special)
         return { kind: "restore", workspace: regularId };
-    return { kind: "minimise" };
+    return { kind: "send" };
 }
 
 // Picking a background app (menu or launcher). `shownSpecial` is the special

@@ -14,6 +14,7 @@ Vesta never edits your Hyprland config, so the binds are yours to add (these are
 -- Special workspaces (Vesta)
 hl.bind("SUPER + B", hl.dsp.exec_cmd("qs -c vesta ipc call specials menu"))
 hl.bind("SUPER + S", hl.dsp.exec_cmd("qs -c vesta ipc call specials scratchpad"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("qs -c vesta ipc call specials toScratchpad"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimise"))
 hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("qs -c vesta ipc call specials minimized"))
 hl.bind("SUPER + ALT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call specials layouts"))
@@ -22,6 +23,7 @@ hl.bind("SUPER + ALT + SHIFT + TAB", hl.dsp.exec_cmd("qs -c vesta ipc call speci
 
 - **SUPER+B** opens the background-apps menu (below). If a background app is showing on your screen, it hides that instead; with the menu open, it closes it.
 - **SUPER+S** shows or hides the scratchpad, even when it's empty.
+- **SUPER+Shift+S** sends the focused window into the scratchpad without following it. On a window inside the open scratchpad, it puts the window back on the regular workspace underneath, and closes the scratchpad.
 - **SUPER+H** minimises the focused window: it moves to `special:minimized` without following it. On a window inside the open minimised workspace, it puts the window back on the regular workspace underneath, and closes minimised. On an empty workspace it does nothing.
 - **SUPER+Shift+H** shows or hides the minimised windows.
 - **SUPER+Alt+Tab** opens the layout picker (below).

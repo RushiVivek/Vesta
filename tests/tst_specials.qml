@@ -90,14 +90,22 @@ TestCase {
     }
 
     function test_hideActionNone() {
-        compare(S.hideAction(null, 3), null);
-        compare(S.hideAction({ address: "" }, 3), null);
+        compare(S.hideAction(null, 3, "minimized"), null);
+        compare(S.hideAction({ address: "" }, 3, "scratchpad"), null);
     }
 
+    // SUPER+H (minimized) and SUPER+Shift+S (scratchpad): send the window
+    // there, or back to the regular workspace from it.
     function test_hideAction() {
-        compare(S.hideAction(w("0x1", "kitty", 3, "3"), 3), { kind: "minimise" });
-        compare(S.hideAction(w("0x1", "kitty", -96, "special:scratchpad"), 3), { kind: "minimise" });
-        compare(S.hideAction(w("0x1", "kitty", -97, "special:minimized"), 4), { kind: "restore", workspace: 4 });
+        compare(S.hideAction(w("0x1", "kitty", 3, "3"), 3, "minimized"), { kind: "send" });
+        compare(S.hideAction(w("0x1", "kitty", -96, "special:scratchpad"), 3, "minimized"), { kind: "send" });
+        compare(S.hideAction(w("0x1", "kitty", -97, "special:minimized"), 4, "minimized"), { kind: "restore", workspace: 4 });
+    }
+
+    function test_hideActionScratchpad() {
+        compare(S.hideAction(w("0x1", "kitty", 3, "3"), 3, "scratchpad"), { kind: "send" });
+        compare(S.hideAction(w("0x1", "kitty", -96, "special:scratchpad"), 5, "scratchpad"), { kind: "restore", workspace: 5 });
+        compare(S.hideAction(w("0x1", "kitty", -97, "special:minimized"), 5, "scratchpad"), { kind: "send" });
     }
 
     function test_pickPlanStart() {

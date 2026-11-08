@@ -45,21 +45,24 @@ Singleton {
 
     // SUPER+H: minimise the focused window, or put one back from minimised
     // onto the regular workspace under it.
-    function hideOrRestore() {
+    // SUPER+H ("minimized") and SUPER+Shift+S ("scratchpad"): send the
+    // focused window to that special workspace, or put one back from it onto
+    // the regular workspace under it.
+    function sendOrRestore(special: string) {
         const win = Windows.list.find(w => w.address === Windows.active) ?? null;
         const regular = Hyprland.focusedMonitor?.activeWorkspace?.id ?? 0;
-        const act = S.hideAction(win, regular);
+        const act = S.hideAction(win, regular, special);
         if (!act)
             return;
-        if (act.kind === "minimise") {
-            moveTo(win.address, "special:minimized");
+        if (act.kind === "send") {
+            moveTo(win.address, "special:" + special);
             return;
         }
         if (act.workspace <= 0)
             return;
         moveTo(win.address, act.workspace);
-        if (shownOn(focusedMonitor()) === "minimized")
-            toggle("minimized");
+        if (shownOn(focusedMonitor()) === special)
+            toggle(special);
         Windows.focus(win.address);
     }
 

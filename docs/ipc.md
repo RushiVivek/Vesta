@@ -57,6 +57,7 @@ Suggested keys are the ones each guide uses; any free key works.
 | Command | What it does | Suggested key |
 |---|---|---|
 | `specials scratchpad` | Shows / hides the scratchpad | SUPER+S |
+| `specials toScratchpad` | Sends the focused window into the scratchpad, or puts it back from it | SUPER+Shift+S |
 | `specials minimise` | Minimises the focused window, or puts it back from minimised | SUPER+H |
 | `specials minimized` | Shows / hides the minimised windows | SUPER+Shift+H |
 
