@@ -56,4 +56,8 @@ TestCase {
     function test_specialsIsAComponent() {
         compare(R.ALL_COMPONENTS.indexOf("specials") !== -1, true);
     }
+
+    function test_spidermanIsAMode() {
+        compare(R.ALL_MODES.indexOf("spiderman") !== -1, true);
+    }
 }

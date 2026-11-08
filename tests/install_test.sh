@@ -25,6 +25,10 @@ modes_of() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.ar
 check "normal added to modes"    test "$(modes_of "$dest/installed.json")" = '["normal","debug"]'
 
 dest="$(mktemp -d)"
+./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
+check "spiderman pack installed" test -f "$dest/modes/spiderman/ModePack.qml" -a -f "$dest/modes/spiderman/matugen.json"
+
+dest="$(mktemp -d)"
 ./install.sh --components nope --dest "$dest" --no-deps >/dev/null 2>&1
 code=$?
 check "unknown name exits 2"     test "$code" -eq 2
@@ -40,11 +44,12 @@ check "foreign dest untouched"   test -f "$dest/core/mine"
 ./install.sh --dest "$dest" --no-deps --force >/dev/null 2>&1
 check "--force installs anyway"  test -f "$dest/installed.json"
 
+# No --modes: every mode but the test-only debug.
 for c in overview hotcorners power launcher sysmon phone specials; do
     dest="$(mktemp -d)"
     ./install.sh --components "$c" --dest "$dest" --no-deps >/dev/null
     check "$c installed"         test -d "$dest/components/$c"
-    check "installed.json ($c)"  test "$(json "$dest/installed.json")" = "{\"components\":[\"$c\"],\"modes\":[\"normal\"]}"
+    check "installed.json ($c)"  test "$(json "$dest/installed.json")" = "{\"components\":[\"$c\"],\"modes\":[\"normal\",\"spiderman\"]}"
 done
 
 [[ $fail -eq 0 ]] && echo "install: ok"

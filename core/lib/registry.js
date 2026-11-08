@@ -3,7 +3,7 @@
 // Everything the repo can provide. installed.json (written by install.sh)
 // picks a subset; when it's absent (running from the repo) everything loads.
 var ALL_COMPONENTS = ["bar", "notifications", "osd", "quicksettings", "idle", "settings", "wallpaper", "overview", "hotcorners", "power", "launcher", "sysmon", "phone", "specials"];
-var ALL_MODES = ["normal", "debug"];
+var ALL_MODES = ["normal", "debug", "spiderman"];
 
 // `wanted` comes from installed.json, so it may hold names from an older or
 // newer checkout: unknown names are dropped rather than trusted. `required`

@@ -10,6 +10,10 @@ ModeDef {
     hyprLua: ""
     // The user picks it (settings.json), since any Darwan theme suits Normal.
     lockTheme: Settings.normalLockTheme
+    // App colours from the wallpaper, the user's own wallpapers and cursor.
+    matugen: null
+    wallpapers: null
+    cursor: null
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
     // Notifications drop in from the top edge, the OSD rises from below:

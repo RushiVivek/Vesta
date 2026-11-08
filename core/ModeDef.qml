@@ -21,4 +21,15 @@ QtObject {
 
     // Darwan lockscreen theme to switch to; "" = leave Darwan alone.
     property string lockTheme: ""
+
+    // What the mode changes outside Vesta (services/ModeLook.qml). Each is
+    // undefined = Normal's, null = none.
+    // Absolute path to a `matugen json` colour file for the apps (kitty,
+    // GTK, ...); null = colours come from the wallpaper.
+    property var matugen: undefined
+    // The mode's wallpaper profile in the picker:
+    // { name, folder (may start with ~), first (file opened the first time) }.
+    property var wallpapers: undefined
+    // Cursor theme while the mode is on: { theme, size }.
+    property var cursor: undefined
 }
