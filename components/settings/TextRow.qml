@@ -1,8 +1,9 @@
 import QtQuick
 import qs.core
 
-// A line of text, saved when Enter is pressed or the field loses focus. The
-// page writes the setting in onCommitted.
+// A line of text, saved when Enter is pressed or the field loses focus (Tab
+// away, or Esc to stop typing). Clicking or reaching it selects the text, so
+// typing replaces it. The page writes the setting in onCommitted.
 Item {
     id: root
 
@@ -45,10 +46,20 @@ Item {
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            activeFocusOnTab: true
+            Keys.onEscapePressed: root.forceActiveFocus()
+            // After the click has placed the cursor, or it would undo this.
+            onActiveFocusChanged: {
+                if (activeFocus)
+                    Qt.callLater(selectAll);
+            }
             // Follows the setting (a hand edit of the file) except mid-typing.
+            // RestoreNone: letting go must keep the text, not put back the
+            // empty one from before the binding.
             Binding on text {
                 value: root.text
                 when: !field.activeFocus
+                restoreMode: Binding.RestoreNone
             }
             onEditingFinished: root.committed(text)
 

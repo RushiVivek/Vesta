@@ -3,7 +3,8 @@ import qs.core
 import "../../services/lib/schedule.js" as Schedule
 
 // A time of day as "HH:MM". Something that isn't a time is refused: the field
-// goes back to the saved time. The page writes the setting in onCommitted.
+// goes back to the saved time. Clicking or reaching it selects the time, so
+// typing replaces it; Esc stops typing. The page writes the setting in onCommitted.
 Item {
     id: root
 
@@ -49,9 +50,19 @@ Item {
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
             font.pixelSize: 13
+            activeFocusOnTab: true
+            Keys.onEscapePressed: root.forceActiveFocus()
+            // After the click has placed the cursor, or it would undo this.
+            onActiveFocusChanged: {
+                if (activeFocus)
+                    Qt.callLater(selectAll);
+            }
+            // RestoreNone: letting go must keep the time, not put back the
+            // empty text from before the binding.
             Binding on text {
                 value: root.time
                 when: !field.activeFocus
+                restoreMode: Binding.RestoreNone
             }
             onTextEdited: box.bad = false
             onEditingFinished: {

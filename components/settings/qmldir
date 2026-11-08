@@ -5,7 +5,9 @@ BarPage 1.0 BarPage.qml
 ChoiceRow 1.0 ChoiceRow.qml
 ConfirmDisplays 1.0 ConfirmDisplays.qml
 DisplaysPage 1.0 DisplaysPage.qml
+FocusRing 1.0 FocusRing.qml
 KeyboardPage 1.0 KeyboardPage.qml
+Link 1.0 Link.qml
 LookPage 1.0 LookPage.qml
 NightLightPage 1.0 NightLightPage.qml
 NotificationsPage 1.0 NotificationsPage.qml

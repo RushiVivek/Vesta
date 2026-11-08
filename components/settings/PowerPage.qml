@@ -53,19 +53,8 @@ Page {
     }
 
     // "Reset to default" under a command field.
-    component ResetLink: Text {
-        signal clicked
+    component ResetLink: Link {
         text: "Reset to default"
-        color: Theme.accent
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-        font.underline: true
-        HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            onTapped: parent.clicked()
-        }
     }
 
     Group {

@@ -53,12 +53,18 @@ Page {
     Repeater {
         model: Weather.results
 
+        // A city found: click it, or Tab to it and press Space or Enter.
         Rectangle {
+            id: result
             required property var modelData
             width: parent?.width ?? 0
             height: 36
             radius: Theme.radius - 3
             color: pick.containsMouse ? Theme.overlay : Theme.surface
+            activeFocusOnTab: true
+            Keys.onSpacePressed: Weather.choose(modelData)
+            Keys.onReturnPressed: Weather.choose(modelData)
+            Keys.onEnterPressed: Weather.choose(modelData)
 
             Text {
                 anchors.left: parent.left
@@ -79,6 +85,9 @@ Page {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Weather.choose(parent.modelData)
+            }
+            FocusRing {
+                on: result.activeFocus
             }
         }
     }

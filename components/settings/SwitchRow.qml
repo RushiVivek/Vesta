@@ -1,7 +1,8 @@
 import QtQuick
 import qs.core
 
-// A labelled on/off switch. The page writes the setting in onToggled.
+// A labelled on/off switch: click it, or Tab to it and press Space or
+// Enter. The page writes the setting in onToggled.
 Item {
     id: root
 
@@ -11,6 +12,11 @@ Item {
 
     width: parent?.width ?? 0
     implicitHeight: 40
+    activeFocusOnTab: true
+
+    Keys.onSpacePressed: toggled(!checked)
+    Keys.onReturnPressed: toggled(!checked)
+    Keys.onEnterPressed: toggled(!checked)
 
     Text {
         anchors.left: parent.left
@@ -36,6 +42,10 @@ Item {
             height: 12
             radius: 6
             color: root.checked ? Theme.onAccent : Theme.subtext
+        }
+        FocusRing {
+            on: root.activeFocus
+            radius: 12
         }
     }
 

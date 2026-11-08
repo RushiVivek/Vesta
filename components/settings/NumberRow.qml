@@ -1,8 +1,8 @@
 import QtQuick
 import qs.core
 
-// A number nudged with - and +, kept between `from` and `to`. The page
-// writes the setting in onEdited.
+// A number nudged with - and + (or ← and → once Tab reaches it), kept
+// between `from` and `to`. The page writes the setting in onEdited.
 Item {
     id: root
 
@@ -24,6 +24,10 @@ Item {
 
     width: parent?.width ?? 0
     implicitHeight: 40
+    activeFocusOnTab: true
+
+    Keys.onLeftPressed: nudge(-1)
+    Keys.onRightPressed: nudge(1)
 
     Text {
         anchors.left: parent.left
@@ -34,7 +38,13 @@ Item {
         font.pixelSize: 13
     }
 
+    FocusRing {
+        on: root.activeFocus
+        anchors.fill: buttons
+    }
+
     Row {
+        id: buttons
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6

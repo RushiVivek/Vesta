@@ -99,18 +99,9 @@ Page {
         width: 1
         height: Theme.spacing
     }
-    Text {
+    Link {
         text: "Reset to Hyprland config"
-        color: Theme.accent
         opacity: root.locked ? 0.6 : 1
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-        font.underline: true
-        HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            onTapped: Displays.reset()
-        }
+        onClicked: Displays.reset()
     }
 }

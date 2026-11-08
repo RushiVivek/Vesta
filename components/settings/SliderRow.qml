@@ -1,8 +1,10 @@
 import QtQuick
 import qs.core
+import "../../services/lib/keynav.js" as K
 
 // A labelled level from 0 to 1: drag or click the track, scroll for ±5 %.
-// The icon mutes. The page writes the volume in onMoved.
+// The icon mutes. Once Tab reaches it, ← and → move it 5 % and M mutes.
+// The page writes the volume in onMoved.
 Item {
     id: root
 
@@ -15,6 +17,19 @@ Item {
 
     width: parent?.width ?? 0
     implicitHeight: 40
+    activeFocusOnTab: true
+
+    Keys.onLeftPressed: moved(K.level(value, -1))
+    Keys.onRightPressed: moved(K.level(value, 1))
+    Keys.onPressed: event => {
+        // Keys.onPressed lets every key through unless told: mark the ones
+        // used here.
+        event.accepted = true;
+        if (event.key === Qt.Key_M && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            muteClicked();
+        else
+            event.accepted = false;
+    }
 
     Text {
         id: name
@@ -77,7 +92,11 @@ Item {
                 if (pressed)
                     root.moved(at(mouse.x));
             }
-            onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
+            onWheel: wheel => root.moved(K.level(root.value, wheel.angleDelta.y > 0 ? 1 : -1))
+        }
+        FocusRing {
+            on: root.activeFocus
+            radius: 7
         }
     }
 

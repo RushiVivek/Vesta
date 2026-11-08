@@ -1,9 +1,12 @@
 import QtQuick
 import qs.core
+import "../../services/lib/keynav.js" as K
 
 // Pick one of a few. Up to three options sit side by side; more open a list
 // under the row. `model` is [{ id, name }]; the page writes the setting in
-// onPicked.
+// onPicked. From the keyboard: ← and → pick the next option side by side; a
+// list opens on Space or Enter, ↑ and ↓ move through it, Enter picks, Esc
+// closes it unchanged.
 Item {
     id: root
 
@@ -23,14 +26,77 @@ Item {
         const f = filter.toLowerCase();
         return f === "" ? model : model.filter(o => o.name.toLowerCase().includes(f) || o.id.toLowerCase().includes(f));
     }
+    // The list entry ↑ and ↓ have reached (an index in shownModel).
+    property int highlight: -1
     onExpandedChanged: {
         filter = "";
+        highlight = shownModel.findIndex(o => o.id === current);
         if (expanded && searchable)
             filterField.forceActiveFocus();
+    }
+    onFilterChanged: highlight = shownModel.length > 0 ? 0 : -1
+
+    function move(dir) {
+        highlight = K.step(shownModel.length, highlight, dir);
+        // Keep it in sight in a list that scrolls.
+        const top = highlight * 27;
+        if (top < list.contentY)
+            list.contentY = top;
+        else if (top + 26 > list.contentY + list.height)
+            list.contentY = top + 26 - list.height;
+    }
+    // Closing from the filter field hands the keyboard back to the row.
+    function close() {
+        expanded = false;
+        if (filterField.activeFocus)
+            forceActiveFocus();
+    }
+    function choose() {
+        const o = shownModel[highlight];
+        if (o)
+            picked(o.id);
+        close();
+    }
+    // Keys for an open list: from the row, or from its filter field.
+    function listKey(event) {
+        // Keys.onPressed lets every key through unless told: mark the ones
+        // used here, or Esc would close the window too.
+        event.accepted = true;
+        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up)
+            move(event.key === Qt.Key_Down ? 1 : -1);
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            choose();
+        else if (event.key === Qt.Key_Escape)
+            close();
+        else
+            event.accepted = false;
     }
 
     width: parent?.width ?? 0
     implicitHeight: expanded && !segmented ? list.y + list.height + 4 : 40
+    activeFocusOnTab: true
+
+    Keys.onPressed: event => {
+        // Keys.onPressed lets every key through unless told: mark the ones
+        // used here, or Esc would close the window too.
+        event.accepted = true;
+        if (segmented) {
+            const dir = event.key === Qt.Key_Right ? 1 : event.key === Qt.Key_Left ? -1 : 0;
+            const id = dir === 0 ? "" : K.neighbour(model, current, dir);
+            if (id !== "" && id !== current)
+                picked(id);
+            event.accepted = dir !== 0;
+        } else if (expanded) {
+            if (event.key === Qt.Key_Space)
+                choose();
+            else
+                listKey(event);
+        } else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            expanded = true;
+        } else {
+            event.accepted = false;
+        }
+    }
 
     Text {
         anchors.left: parent.left
@@ -41,8 +107,15 @@ Item {
         font.pixelSize: 13
     }
 
+    FocusRing {
+        on: root.activeFocus
+        anchors.fill: root.segmented ? segments : dropButton
+        radius: Theme.radius
+    }
+
     // Few options: one button each, the chosen one filled.
     Row {
+        id: segments
         visible: root.segmented
         anchors.right: parent.right
         y: 6
@@ -80,6 +153,7 @@ Item {
 
     // Many options: a button showing the choice; clicking it opens the list.
     Rectangle {
+        id: dropButton
         visible: !root.segmented
         anchors.right: parent.right
         y: 6
@@ -112,7 +186,12 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.expanded = !root.expanded
+            // The row takes the keyboard too, so Esc closes the list
+            // rather than the window.
+            onClicked: {
+                root.forceActiveFocus();
+                root.expanded = !root.expanded;
+            }
         }
     }
 
@@ -142,6 +221,7 @@ Item {
             font.pixelSize: 12
             text: root.filter
             onTextEdited: root.filter = text
+            Keys.onPressed: event => root.listKey(event)
 
             Text {
                 visible: filterField.text === ""
@@ -174,11 +254,14 @@ Item {
 
                 Rectangle {
                     required property var modelData
+                    required property int index
                     readonly property bool chosen: modelData.id === root.current
                     width: list.width
                     height: 26
                     radius: Theme.radius - 4
-                    color: chosen ? Theme.accent : itemMouse.containsMouse ? Theme.overlay : Theme.surface
+                    color: chosen ? Theme.accent : itemMouse.containsMouse || index === root.highlight ? Theme.overlay : Theme.surface
+                    border.width: index === root.highlight ? 1 : 0
+                    border.color: Theme.accent
 
                     Text {
                         anchors.left: parent.left

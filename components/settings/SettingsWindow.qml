@@ -75,17 +75,29 @@ PanelWindow {
             // While a display change waits for Keep, Esc reverts it instead.
             Keys.onEscapePressed: Displays.confirming ? Displays.revert() : SettingsPanel.close()
 
-            // A text field takes the focus, and when its page goes the focus
-            // would go with it and Esc would stop working. Take it back on
-            // every open and page change.
+            // Tab moves through the sidebar and the page's controls. When the
+            // control holding the keyboard goes (its page changed, a weather
+            // result was picked, an app removed) the focus would go with it
+            // and Esc and Tab would stop working: take it back, as on open.
+            readonly property Item focusItem: Window.activeFocusItem
+            function holds(item: Item): bool {
+                for (let p = item; p; p = p.parent)
+                    if (p === body)
+                        return true;
+                return false;
+            }
+            onFocusItemChanged: {
+                if (SettingsPanel.open && !holds(focusItem))
+                    Qt.callLater(() => {
+                        if (SettingsPanel.open && !holds(Window.activeFocusItem))
+                            body.forceActiveFocus();
+                    });
+            }
             Connections {
                 target: SettingsPanel
                 function onOpenChanged() {
                     if (SettingsPanel.open)
                         body.forceActiveFocus();
-                }
-                function onPageChanged() {
-                    body.forceActiveFocus();
                 }
             }
 

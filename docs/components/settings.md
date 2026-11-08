@@ -20,11 +20,25 @@ own binds (SUPER+Shift+comma here; SUPER+comma opens quick settings):
 hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("qs -c vesta ipc call settings toggle"))
 ```
 
+**From the keyboard**, everything but the two drag editors (bar layout,
+monitor arrangement) works without a mouse:
+
+| Key | Does |
+|---|---|
+| Tab / Shift+Tab | Next / previous: the sidebar, then each control on the page (wraps). The page scrolls to keep it in sight; an accent ring marks it |
+| ↑ ↓ (sidebar) | Open the page above / below. Wallpaper waits for Enter, since it closes the window |
+| Space / Enter | Flip a switch, press a link or a weather result, open a list |
+| ← → | Pick the next option side by side, nudge a number, move a volume 5 % |
+| M (volume) | Mute |
+| ↑ ↓ Enter (open list) | Move through it, pick. Typing goes to its filter, if it has one |
+| Esc | Close an open list, stop typing in a field, else close the window (revert a display change while one waits) |
+
 The sidebar lists the pages in the order below. A page whose component isn't installed is left out (Bar without the bar, Notifications without notifications, Power without both idle and power), so a partial install shows only what it has.
 
 ## The window
 
 - `SettingsWindow.qml`: a layer-shell window (namespace `vesta-settings`), 760 x 520, anchored to no edge so the compositor centres it on the focused monitor. It takes keyboard focus while open, sits in a `ModeSurface { kind: "panel" }`, and uses a `HyprlandFocusGrab` for click outside. While a display change waits for Keep, Esc reverts it instead of closing, and the grab is off (the overlay holding the keyboard would otherwise close the window). (It is not called `Window.qml`: `Window` is a QtQuick type.)
+- When the control holding the keyboard goes away (its page changed, a weather result was picked, an app removed), the window takes the keyboard back so Esc and Tab keep working. Each row takes Tab itself (`activeFocusOnTab`) and draws a `FocusRing` while it has it; arrow steps come from `services/lib/keynav.js` (unit-tested).
 - Open state and the current page live in `services/SettingsPanel.qml`, like `QuickSettings`, so other components can open it.
 - **Adding a page:** one line in `PAGES` in `services/lib/settingspages.js` (`{ id, name, icon, file, needs }`; `needs` lists the components that read it, any one enough, `[]` = always; the launcher offers "Open <name> settings" from the same list) and a `<Name>Page.qml` next to `SettingsWindow.qml`, listed in `qmldir`.
 
@@ -43,7 +57,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 | `TextRow` | `label`, `text`, `placeholder` | `committed(t)`, on Enter or losing focus |
 | `TimeRow` | `label`, `time` | `committed(t)`; text that isn't a valid `HH:MM` (`schedule.minutes` is -1) is refused and the field goes back |
 
-`Page { title }` scrolls its content; `Section { title }` is a heading.
+`Page { title }` scrolls its content, and to the control with the keyboard; `Section { title }` is a heading; `Link { text }` is an underlined action (`clicked`), e.g. "Reset to default".
 
 ## Look
 

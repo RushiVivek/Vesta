@@ -50,20 +50,6 @@ Page {
         save();
     }
 
-    component Link: Text {
-        signal clicked
-        color: Theme.accent
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-        font.underline: true
-        HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            onTapped: parent.clicked()
-        }
-    }
-
     Section {
         title: "Background apps"
     }
