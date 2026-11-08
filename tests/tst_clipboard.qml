@@ -25,12 +25,13 @@ TestCase {
         compare(Cl.filter(l, "zzz"), []);
     }
 
-    function test_pasteKey() {
-        compare(Cl.pasteKey("kitty"), ["wtype", "-M", "ctrl", "-M", "shift", "-k", "v", "-m", "shift", "-m", "ctrl"]);
-        compare(Cl.pasteKey("Alacritty"), Cl.pasteKey("kitty"));
-        compare(Cl.pasteKey("com.mitchellh.ghostty"), Cl.pasteKey("kitty"));
-        compare(Cl.pasteKey("zen"), ["wtype", "-M", "ctrl", "-k", "v", "-m", "ctrl"]);
-        compare(Cl.pasteKey(""), Cl.pasteKey("zen"));
+    function test_pasteCommand() {
+        compare(Cl.pasteCommand("kitty", "0x55aa"), ["hyprctl", "eval",
+            'hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "V", window = "address:0x55aa" }))']);
+        compare(Cl.pasteCommand("com.mitchellh.ghostty", "0x1")[2].indexOf('"CTRL SHIFT"') !== -1, true);
+        compare(Cl.pasteCommand("zen", "0x1")[2].indexOf('mods = "CTRL",') !== -1, true);
+        compare(Cl.pasteCommand("zen", "0x1; os.exit()"), []);
+        compare(Cl.pasteCommand("zen", ""), []);
         verify(!Cl.isTerminal("kittyish"));
     }
 

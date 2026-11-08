@@ -70,3 +70,16 @@ function parseGallery(out, limit) {
     items.sort((a, b) => b.mtime - a.mtime);
     return items.slice(0, limit);
 }
+
+// slurp commands. slurp reads predefined boxes from stdin whenever it isn't
+// a terminal, and waits for it to close before showing anything, so stdin
+// is always closed (or fed and closed) here.
+function slurpRegion(format) {
+    const args = ["sh", "-c", 'exec slurp -d "$@" </dev/null', "sh"];
+    return format !== "" ? args.concat(["-f", format]) : args;
+}
+
+// Pick a window: its outline boxes (windowRects) on stdin.
+function slurpWindow(rects) {
+    return ["sh", "-c", 'printf "%s" "$1" | slurp -r', "sh", rects];
+}

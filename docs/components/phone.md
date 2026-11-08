@@ -8,7 +8,7 @@ own entrance (kind `phone`; Normal lifts it up from below).
 Install: `./install.sh --components phone` (with any others you want).
 Needs `ffmpeg` (for `ffprobe`), `curl`, `zenity`, `libnotify` (`notify-send`),
 `pipewire-audio` (`pw-play`), `sound-theme-freedesktop`, `inotify-tools`,
-`cliphist`, `wl-clipboard`, `wl-clip-persist`, `wtype`, `grim`, `slurp` and
+`cliphist`, `wl-clipboard`, `wl-clip-persist`, `grim`, `slurp` and
 `gpu-screen-recorder`; KDE Connect is optional.
 
 ## Opening it
@@ -197,7 +197,8 @@ C, O, Delete twice.
 ### Camera
 
 - **Screenshot**: **Screen** (the focused monitor), **Region** (draw a box)
-  or **Window** (click one). Saved, copied to the clipboard, and announced.
+  or **Window** (click one). Saved, copied to the clipboard, and announced (click the notice to open
+  the picture).
   A phone in the middle of the screen gets out of the way first; a pinned
   one is in the picture. Esc while drawing cancels. Keys: S, R, W.
 - **Record**: the screen or a region, with the desktop's sound and/or the

@@ -11,8 +11,9 @@ import "lib/notes.js" as N
 // Screenshots: the whole focused monitor, a region you draw, or a window you
 // pick, with grim and slurp. Saved to the screenshots folder
 // (~/Pictures/Screenshots or the one set in Settings → Phone), copied to the
-// clipboard, and announced. A phone in the middle of the screen gets out of
-// the way first; a docked one is in the picture. Esc in slurp cancels
+// clipboard, and announced (click the notice to open it). A phone in the
+// middle of the screen gets out of the way first; a docked one is in the
+// picture. Esc in slurp cancels
 // without a trace.
 Singleton {
     id: root
@@ -32,14 +33,16 @@ Singleton {
             return;
         busy = true;
         mode = how;
-        PhonePanel.outOfWay(() => step(["sh", "-c", 'mkdir -p -- "$1" && ls -1A -- "$1"', "sh", dir], "", (code, out) => {
+        PhonePanel.outOfWay(() => step(["sh", "-c", 'mkdir -p -- "$1" && ls -1A -- "$1"', "sh", dir], (code, out) => {
             if (code !== 0)
                 return fail("Can't make " + dir);
             file = dir + "/" + Ca.fileName("Screenshot", "png", new Date(), out.split("\n"));
             if (mode === "screen")
                 return shoot(["grim", "-o", Hyprland.focusedMonitor?.name ?? "", file]);
-            const rects = mode === "window" ? Ca.windowRects(windows(), Hyprland.monitors.values.map(m => m.activeWorkspace?.id ?? 0)) : "";
-            step(mode === "window" ? ["slurp", "-r"] : ["slurp", "-d"], rects, (code, out) => {
+            const pick = mode === "window"
+                ? Ca.slurpWindow(Ca.windowRects(windows(), Hyprland.monitors.values.map(m => m.activeWorkspace?.id ?? 0)))
+                : Ca.slurpRegion("");
+            step(pick, (code, out) => {
                 if (code !== 0 || out.trim() === "") {
                     busy = false; // cancelled
                     return;
@@ -58,11 +61,13 @@ Singleton {
     }
 
     function shoot(argv: var) {
-        step(argv, "", (code, out, err) => {
+        step(argv, (code, out, err) => {
             if (code !== 0)
                 return fail(err.trim().split("\n").pop() || "grim failed");
-            step(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", file], "", () => {
-                Quickshell.execDetached(["notify-send", "-a", "Vesta", "-i", file, "Screenshot saved", file.slice(file.lastIndexOf("/") + 1)]);
+            step(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", file], () => {
+                // A click on the notification opens the picture.
+                Quickshell.execDetached(["sh", "-c", '[ "$(notify-send -a Vesta -i "$1" -A default=Open -w "Screenshot saved" "$2")" = default ] && exec gio open "$1"',
+                    "sh", file, file.slice(file.lastIndexOf("/") + 1)]);
                 busy = false;
                 saved(file);
             });
@@ -78,15 +83,10 @@ Singleton {
 
     property var then: null
 
-    function step(argv: var, input: string, after: var) {
+    function step(argv: var, after: var) {
         then = after;
         proc.command = argv;
-        proc.stdinEnabled = input !== "";
         proc.running = true;
-        if (input !== "") {
-            proc.write(input);
-            proc.stdinEnabled = false;
-        }
     }
 
     Process {

@@ -56,11 +56,16 @@ function isTerminal(appClass) {
     return TERMINALS.indexOf(appClass.toLowerCase()) !== -1;
 }
 
-// The wtype command that pastes into a window of this class.
-function pasteKey(appClass) {
-    return isTerminal(appClass)
-        ? ["wtype", "-M", "ctrl", "-M", "shift", "-k", "v", "-m", "shift", "-m", "ctrl"]
-        : ["wtype", "-M", "ctrl", "-k", "v", "-m", "ctrl"];
+// The command that presses paste in window `address`: Ctrl+V, or
+// Ctrl+Shift+V in a terminal. Hyprland sends it straight to that window,
+// as the real keyboard's key (a virtual keyboard like wtype's has its own
+// layout, so Hyprland's binds can read its "V" as another key). [] for an
+// address that isn't one.
+function pasteCommand(appClass, address) {
+    if (!/^0x[0-9a-fA-F]+$/.test(address))
+        return [];
+    const mods = isTerminal(appClass) ? "CTRL SHIFT" : "CTRL";
+    return ["hyprctl", "eval", 'hl.dispatch(hl.dsp.send_shortcut({ mods = "' + mods + '", key = "V", window = "address:' + address + '" }))'];
 }
 
 // The window to paste into: the one you came from, if it's still open.

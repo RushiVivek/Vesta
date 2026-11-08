@@ -3,7 +3,8 @@
 // The Calculator's maths: reads an expression like "(1+2)×3" or "200+10%"
 // with a small parser of its own (never JavaScript's eval), and formats the
 // answer. Knows + − × ÷ (also typed as + - * / x), unary minus, brackets,
-// decimals and a percent sign after a number (÷100).
+// decimals, exponents (1e+21, the way big answers are shown) and a percent
+// sign after a number (÷100).
 //
 // evaluate() gives { ok: true, value } or { ok: false, error }, where error
 // is "" while the expression is only unfinished ("3+", "("), so the app
@@ -22,7 +23,15 @@ function tokens(text) {
             let j = i;
             while (j < text.length && /[0-9.]/.test(text[j]))
                 j++;
-            out.push({ num: text.slice(i, j) });
+            // An exponent, as answers show big and tiny numbers: 1e+21, 1e-7.
+            if (text[j] === "e" || text[j] === "E") {
+                j++;
+                if (/[+\-−]/.test(text[j] ?? ""))
+                    j++;
+                while (j < text.length && /[0-9]/.test(text[j]))
+                    j++;
+            }
+            out.push({ num: text.slice(i, j).replace("−", "-").toLowerCase() });
             i = j;
         } else if (OPS[c] !== undefined) {
             out.push({ op: OPS[c] });
@@ -87,7 +96,10 @@ function evaluate(text) {
         const t = need();
         if (t.num !== undefined) {
             at++;
-            if (!/^(\d+\.?\d*|\.\d+)$/.test(t.num))
+            // "1e" or "1e+" still being typed.
+            if (/e[+-]?$/.test(t.num) && at === ts.length)
+                throw "end";
+            if (!/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(t.num))
                 throw "bad";
             return parseFloat(t.num);
         }

@@ -26,6 +26,13 @@ TestCase {
         compare(Ca.recorderArgs("DP-1", "", "/v/r.mp4", false, false).indexOf("-a"), -1);
     }
 
+    function test_slurp() {
+        // slurp reads boxes from a piped stdin until it closes: never leave it open.
+        compare(Ca.slurpRegion(""), ["sh", "-c", 'exec slurp -d "$@" </dev/null', "sh"]);
+        compare(Ca.slurpRegion("%wx%h+%x+%y"), ["sh", "-c", 'exec slurp -d "$@" </dev/null', "sh", "-f", "%wx%h+%x+%y"]);
+        compare(Ca.slurpWindow("1,2 3x4 a\n"), ["sh", "-c", 'printf "%s" "$1" | slurp -r', "sh", "1,2 3x4 a\n"]);
+    }
+
     function test_elapsed() {
         compare(Ca.elapsed(7000), "0:07");
         compare(Ca.elapsed(750000), "12:30");

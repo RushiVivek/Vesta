@@ -25,6 +25,16 @@ TestCase {
         compare(C.pretty("2*3-1/4"), "2×3−1÷4");
     }
 
+    function test_exponent() {
+        compare(C.evaluate("1e+21*2").value, 2e21);
+        compare(C.evaluate("1e-7+1").value, 1.0000001);
+        compare(C.evaluate("2.5e3").value, 2500);
+        compare(C.evaluate(C.format(1e21) + "+1").ok, true);
+        compare(C.evaluate("1e").error, "");
+        compare(C.evaluate("1e+").error, "");
+        compare(C.evaluate("e5").ok, false);
+    }
+
     function test_errors() {
         compare(C.evaluate("3+").error, "");
         compare(C.evaluate("(").error, "");

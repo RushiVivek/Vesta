@@ -172,7 +172,9 @@ Singleton {
             stop();
             if (back) {
                 const w = Windows.list.find(w => w.address === root.target);
-                Quickshell.execDetached(Cl.pasteKey(w?.appClass ?? ""));
+                const cmd = Cl.pasteCommand(w?.appClass ?? "", root.target);
+                if (cmd.length > 0)
+                    Quickshell.execDetached(cmd);
             }
             root.busy = false;
         }

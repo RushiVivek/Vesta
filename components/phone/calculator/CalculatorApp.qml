@@ -33,7 +33,7 @@ Item {
         }
         const map = { "*": "×", "x": "×", "X": "×", "/": "÷", "-": "−", "=": "=" };
         const t = event.text;
-        if (t.length === 1 && (/[0-9.+%()]/.test(t) || map[t] !== undefined)) {
+        if (t.length === 1 && (/[0-9.+%()e]/.test(t) || map[t] !== undefined)) {
             Calculator.press(map[t] ?? t);
             return true;
         }

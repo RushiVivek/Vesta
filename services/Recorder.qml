@@ -38,7 +38,7 @@ Singleton {
             file = dir + "/" + Ca.fileName("Recording", "mp4", new Date(), out.split("\n"));
             if (target === "screen")
                 return begin(Hyprland.focusedMonitor?.name ?? "", "");
-            step(["slurp", "-d", "-f", "%wx%h+%x+%y"], (code, out) => {
+            step(Ca.slurpRegion("%wx%h+%x+%y"), (code, out) => {
                 if (code !== 0 || out.trim() === "") {
                     starting = false; // cancelled
                     return;
