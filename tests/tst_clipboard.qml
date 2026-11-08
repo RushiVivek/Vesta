@@ -43,7 +43,8 @@ TestCase {
 
     function test_watchers() {
         compare(Cl.WATCHERS, [
-            ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"]
+            ["setpriv", "--pdeathsig", "TERM", "--", "wl-paste", "--watch", "cliphist", "store"],
+            ["setpriv", "--pdeathsig", "TERM", "--", "wl-clip-persist", "--clipboard", "regular"]
         ]);
     }
 

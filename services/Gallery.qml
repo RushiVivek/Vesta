@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 import "lib/capture.js" as Ca
+import "lib/wallpaper.js" as W
 
 // The Gallery's pictures and recordings: what's in the screenshots and
 // recordings folders, newest first (at most 300). Read when the Gallery
@@ -19,8 +20,13 @@ Singleton {
     property var items: []
     // The file shown big ("" = the grid).
     property string viewing: ""
-    // Apps showing the gallery right now (only then does it follow new shots).
+    // Apps showing the gallery right now (only then does it follow new
+    // shots). Once nothing shows it, thumbnails still waiting aren't made.
     property int wantedBy: 0
+    onWantedByChanged: if (wantedBy <= 0) {
+        queue = queue.filter(j => !j.thumb);
+        queued = ({});
+    }
 
     readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/vesta/thumbs"
 
@@ -41,17 +47,19 @@ Singleton {
     property var queued: ({})
     function thumb(item: var): string {
         if (!item.video)
-            return "file://" + item.path;
+            return W.fileUrl(item.path);
         const out = thumbDir + "/" + Qt.md5(item.path + item.mtime) + ".jpg";
         if (made[out])
-            return "file://" + out;
+            return W.fileUrl(out);
         if (!queued[out]) {
             queued[out] = true;
-            run(["sh", "-c", 'mkdir -p -- "$(dirname -- "$2")"; [ -s "$2" ] || ffmpeg -v error -y -ss 1 -i "$1" -frames:v 1 -vf scale=360:-2 "$2" 2>/dev/null; [ -s "$2" ] || ffmpeg -v error -y -ss 0 -i "$1" -frames:v 1 -vf scale=360:-2 "$2"', "sh", item.path, out], () => {
+            run(["sh", "-c", 'mkdir -p -- "$(dirname -- "$2")"; [ -s "$2" ] || ffmpeg -nostdin -v error -y -ss 1 -i "$1" -frames:v 1 -vf scale=360:-2 "$2" 2>/dev/null; [ -s "$2" ] || ffmpeg -nostdin -v error -y -ss 0 -i "$1" -frames:v 1 -vf scale=360:-2 "$2"', "sh", item.path, out], code => {
+                if (code !== 0)
+                    return;
                 const m = Object.assign({}, made);
                 m[out] = true;
                 made = m;
-            });
+            }, true);
         }
         return "";
     }
@@ -67,7 +75,7 @@ Singleton {
         if (mime !== "")
             run(["sh", "-c", 'wl-copy --type "$2" < "$1"', "sh", path, mime], null);
         else
-            run(["wl-copy", "--type", "text/uri-list", encodeURI("file://" + path)], null);
+            run(["wl-copy", "--type", "text/uri-list", W.fileUrl(path)], null);
     }
 
     function open(path: string) {
@@ -86,8 +94,8 @@ Singleton {
 
     property var queue: []
 
-    function run(argv: var, then: var) {
-        queue = queue.concat([{ argv: argv, then: then }]);
+    function run(argv: var, then: var, thumb: bool) {
+        queue = queue.concat([{ argv: argv, then: then, thumb: thumb === true }]);
         next();
     }
 
@@ -103,9 +111,9 @@ Singleton {
     Process {
         id: worker
         property var job: null
-        onExited: {
+        onExited: code => {
             if (worker.job?.then)
-                worker.job.then();
+                worker.job.then(code);
             Qt.callLater(root.next);
         }
     }

@@ -209,17 +209,17 @@ C, O, Delete twice.
 ### Clipboard
 
 Everything you copy, text and pictures, newest first (kept by `cliphist`;
-Vesta runs `wl-paste --watch cliphist store` itself). Type to filter.
+Vesta runs `wl-paste --watch cliphist store` and `wl-clip-persist` itself). Type to filter.
 **Click** an item to paste it into the window you were in (Ctrl+Shift+V
 for terminals); **Enter** only copies it. Delete removes the picked one;
 **Clear all** asks twice.
 
 **Replacing cursor-clip:** add the SUPER+V bind above, then remove
 `hl.exec_cmd("cursor-clip --daemon")` from your autostart and the old
-`SUPER + V` line from `binds/applications.lua`. Until cursor-clip is gone,
-Vesta doesn't run `wl-clip-persist` (keeping a copy after its app closes):
-two of those fight over every copy, which breaks the clipboard and can
-freeze the shell. Tell Vesta to take over once cursor-clip is removed.
+`SUPER + V` line from `binds/applications.lua`. Vesta runs `wl-clip-persist`
+(a copy survives its app closing), so don't run another program that does
+the same (cursor-clip's daemon, clipse, …): two of them fight over every
+copy, which breaks the clipboard and can freeze the shell.
 
 ### Calculator
 

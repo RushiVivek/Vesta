@@ -7,9 +7,10 @@ import qs.core
 import "lib/clipboard.js" as Cl
 
 // The clipboard history, kept by cliphist. While the phone is installed,
-// Vesta runs the watcher that feeds it, `wl-paste --watch cliphist store`
-// (every copy, text or picture; see lib/clipboard.js for why there's no
-// wl-clip-persist yet). It's the only thing here that runs
+// Vesta runs its two watchers: `wl-paste --watch cliphist store` (every
+// copy, text or picture) and `wl-clip-persist` (a copy outlives the app it
+// came from; don't run another program that does this, see
+// lib/clipboard.js). They're the only things here that run
 // while the phone is closed; the list itself is read when the Clipboard app
 // opens and after each change, never on a timer.
 //
@@ -37,14 +38,23 @@ Singleton {
     }
     property bool again: false
 
+    // Puts item `id` on the clipboard. Fails (and leaves the clipboard
+    // alone) if cliphist no longer has it.
+    function copyCommand(id: string): var {
+        return ["sh", "-c", 'f=$(mktemp) || exit 1; cliphist decode "$1" > "$f" && [ -s "$f" ] && wl-copy < "$f"; r=$?; rm -f -- "$f"; exit $r', "sh", id];
+    }
+
     // Copies an item, nothing more.
     function copy(id: string) {
-        run(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", id], null);
+        run(copyCommand(id), null);
     }
 
     // Enter: copies it and lets the phone go, so you paste yourself.
     function copyAndLeave(id: string) {
-        run(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", id], () => PhonePanel.letGo());
+        run(copyCommand(id), code => {
+            if (code === 0)
+                PhonePanel.letGo();
+        });
     }
 
     // A click: copies it and pastes it into the window you were in.
@@ -54,7 +64,12 @@ Singleton {
         busy = true;
         const centre = PhonePanel.centre;
         target = centre ? Windows.active : PhonePanel.prev;
-        run(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", id], () => {
+        run(copyCommand(id), code => {
+            // Gone from the history: nothing to paste.
+            if (code !== 0) {
+                busy = false;
+                return;
+            }
             PhonePanel.letGo();
             waitedMs = 0;
             settled = false;
@@ -72,7 +87,9 @@ Singleton {
     function clear() {
         run(["cliphist", "wipe"], null);
         run(["rm", "-rf", "--", cacheDir], () => {
+            // cliphist numbers from 1 again after a wipe.
             decoded = ({});
+            pendingThumbs = ({});
         });
     }
 
@@ -87,7 +104,10 @@ Singleton {
             return "file://" + path;
         if (!pendingThumbs[item.id]) {
             pendingThumbs[item.id] = true;
-            run(["sh", "-c", 'mkdir -p -- "$(dirname "$2")" && cliphist decode "$1" > "$2"', "sh", item.id, path], () => {
+            run(["sh", "-c", 'mkdir -p -- "$(dirname "$2")" && cliphist decode "$1" > "$2" && [ -s "$2" ] || { rm -f -- "$2"; exit 1; }', "sh", item.id, path], code => {
+                // A picture that won't decode keeps no thumbnail (and isn't tried again).
+                if (code !== 0)
+                    return;
                 const d = Object.assign({}, decoded);
                 d[item.id] = true;
                 decoded = d;
@@ -101,7 +121,8 @@ Singleton {
 
     property var queue: []
 
-    // `then` runs after it finishes; `quiet` jobs don't re-read the list.
+    // `then(exitCode)` runs after it finishes; `quiet` jobs don't re-read
+    // the list.
     function run(argv: var, then: var, quiet: bool) {
         queue = queue.concat([{ argv: argv, then: then, quiet: quiet === true }]);
         next();
@@ -119,10 +140,10 @@ Singleton {
     Process {
         id: worker
         property var job: null
-        onExited: {
+        onExited: code => {
             const job = worker.job;
             if (job.then)
-                job.then();
+                job.then(code);
             if (!job.quiet && root.queue.length === 0)
                 root.refresh();
             Qt.callLater(root.next);
@@ -186,8 +207,11 @@ Singleton {
         id: watcher
         property var exits: []
         property bool gaveUp: false
-        running: root.wanted && !gaveUp
+        // Between an exit and its restart.
+        property bool resting: false
+        running: root.wanted && !gaveUp && !resting
         onExited: {
+            resting = true;
             const now = Date.now();
             exits = exits.filter(t => now - t < 60000).concat([now]);
             if (exits.length >= 5) {
@@ -199,12 +223,14 @@ Singleton {
         }
         property Timer restart: Timer {
             interval: 2000
-            onTriggered: if (root.wanted && !watcher.gaveUp)
-                watcher.running = true
+            onTriggered: watcher.resting = false
         }
     }
 
     Watcher {
         command: Cl.WATCHERS[0]
+    }
+    Watcher {
+        command: Cl.WATCHERS[1]
     }
 }
