@@ -1,0 +1,18 @@
+# shape hotspot_x hotspot_y, on the 32x32 artboard
+default 4 3
+pointer 12 3
+text 16 16
+wait 16 16
+progress 4 3
+crosshair 16 16
+not-allowed 16 16
+grab 16 14
+grabbing 16 16
+move 16 16
+help 4 3
+ns-resize 16 16
+ew-resize 16 16
+nesw-resize 16 16
+nwse-resize 16 16
+col-resize 16 16
+row-resize 16 16

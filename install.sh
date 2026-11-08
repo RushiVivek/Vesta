@@ -129,9 +129,26 @@ mkdir -p "$dest/components" "$dest/modes"
 for c in $components; do cp -r "$repo/components/$c" "$dest/components/"; done
 for m in $modes; do cp -r "$repo/modes/$m" "$dest/modes/"; done
 
+# A mode's own cursor theme (modes/<m>/cursor/<theme>/, built and committed)
+# goes where Hyprland and GTK look for themes. An older copy is replaced.
+icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+cursors=""
+for m in $modes; do
+    for theme in "$repo/modes/$m"/cursor/*/index.theme; do
+        [[ -f "$theme" ]] || continue
+        dir="$(dirname "$theme")"
+        name="$(basename "$dir")"
+        mkdir -p "$icons"
+        rm -rf -- "${icons:?}/$name"
+        cp -r "$dir" "$icons/$name"
+        cursors+="$name "
+    done
+done
+
 to_json() { local out="" n; for n in $1; do out+="\"$n\","; done; echo "[${out%,}]"; }
 printf '{\n    "components": %s,\n    "modes": %s\n}\n' "$(to_json "$components")" "$(to_json "$modes")" > "$dest/installed.json"
 
 echo "installed to $dest"
 echo "  components: ${components:-none}"
 echo "  modes:      $modes"
+if [[ -n "$cursors" ]]; then echo "  cursor theme: $cursors"; fi

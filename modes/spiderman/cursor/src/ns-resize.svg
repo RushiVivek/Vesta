@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<!-- vesta-spider: original comic-ink cursor art for Vesta's Spider-Man mode. -->
+<defs><filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="0.8" result="grown"/><feFlood flood-color="#ffffff"/><feComposite in2="grown" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<!-- A thin white edge round everything, so the ink outline reads on dark windows too. -->
+<g filter="url(#edge)"><g transform="rotate(90 16 16)"><path d="M2 16 L9 9 V13 H23 V9 L30 16 L23 23 V19 H9 V23 Z" fill="#c8102e" stroke="#0b0b0f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.5 14.6 H22.5" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/></g></g>
+</svg>

@@ -7,6 +7,9 @@ check() { # description, condition...
     local what="$1"; shift
     if "$@"; then :; else echo "install: FAIL: $what"; fail=1; fi
 }
+# Mode cursor themes install into $XDG_DATA_HOME/icons: keep them out of the
+# real one.
+export XDG_DATA_HOME="$(mktemp -d)"
 json() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$1"; }
 
 dest="$(mktemp -d)"
@@ -27,6 +30,11 @@ check "normal added to modes"    test "$(modes_of "$dest/installed.json")" = '["
 dest="$(mktemp -d)"
 ./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
 check "spiderman pack installed" test -f "$dest/modes/spiderman/ModePack.qml" -a -f "$dest/modes/spiderman/matugen.json"
+check "spiderman cursor installed" test -f "$XDG_DATA_HOME/icons/vesta-spider/index.theme" -a -f "$XDG_DATA_HOME/icons/vesta-spider/hyprcursors/default.hlc" -a -L "$XDG_DATA_HOME/icons/vesta-spider/cursors/left_ptr"
+
+export XDG_DATA_HOME="$(mktemp -d)"
+./install.sh --modes normal --dest "$(mktemp -d)" --no-deps >/dev/null
+check "no cursor without the mode" test ! -e "$XDG_DATA_HOME/icons/vesta-spider"
 
 dest="$(mktemp -d)"
 ./install.sh --components nope --dest "$dest" --no-deps >/dev/null 2>&1

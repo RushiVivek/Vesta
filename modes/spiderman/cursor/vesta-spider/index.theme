@@ -1,0 +1,5 @@
+[Icon Theme]
+Name=vesta-spider
+Comment=Vesta's Spider-Man mode cursor
+# Shapes not drawn here come from Adwaita.
+Inherits=Adwaita
