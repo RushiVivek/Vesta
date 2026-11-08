@@ -54,7 +54,7 @@ Suggested keys are the ones each guide uses; any free key works.
 | Command | What it does | Suggested key |
 |---|---|---|
 | `phone toggle` | Opens / closes it. Pinned: gives it the keyboard, or gives it back | SUPER+A |
-| `phone pin` | Pins it to the right edge, or unpins it into the middle | SUPER+Shift+A |
+| `phone pin` | Pins it to the right edge, or unpins and closes it | SUPER+Shift+A |
 | `phone open <app>` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `gallery`, `camera`, `clipboard`, `calculator`, `kdeconnect` | SUPER+V (`clipboard`) |
 | `phone close` | Closes it. Pinned: gives the keyboard back | |
 | `phone timer <seconds>` | Starts the Clock's timer | |

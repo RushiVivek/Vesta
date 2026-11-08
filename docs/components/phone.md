@@ -28,7 +28,7 @@ hl.bind("Print", hl.dsp.exec_cmd("qs -c vesta ipc call phone screenshot region")
 | `qs -c vesta ipc call phone toggle` | Opens / closes it (pinned: gives it the keyboard, or gives it back) |
 | `qs -c vesta ipc call phone open music` | Opens straight into an app: `home`, `music`, `clock`, `calendar`, `weather`, `notes`, `gallery`, `camera`, `clipboard`, `calculator`, `kdeconnect` |
 | `qs -c vesta ipc call phone close` | Closes it (pinned: gives the keyboard back) |
-| `qs -c vesta ipc call phone pin` | Pins it to the side, or unpins it into the middle |
+| `qs -c vesta ipc call phone pin` | Pins it to the side, or unpins and closes it |
 | `qs -c vesta ipc call phone timer 300` | Starts a 5-minute timer |
 | `qs -c vesta ipc call phone stopRinging` | Stops every alarm and timer that's ringing |
 | `qs -c vesta ipc call phone screenshot region` | A screenshot: `screen`, `region` or `window` |
@@ -54,7 +54,8 @@ has the keyboard, so you can see where your typing goes.
   and windows shrink to make room. It never takes the keyboard by itself.
   SUPER+A (or a click on it, or `open <app>`) gives it the keyboard; Esc on
   the home screen, SUPER+A again or a click into a window gives it back to
-  the window you were in.
+  the window you were in. Unpinning with the pin button floats it into the
+  middle; SUPER+SHIFT+A unpins and closes it.
 - **Put away** (Shift+Esc, or the › button): it
   disappears and windows get the space back, but it stays pinned; the next
   SUPER+A brings it back.

@@ -93,6 +93,14 @@ function togglePin(s) {
     return s.pinned ? unpin(s) : pin(s);
 }
 
+// SUPER+Shift+A: pins it; when it's already pinned, unpins and closes it
+// (the pin button instead floats it into the middle).
+function pinKey(s) {
+    if (!s.pinned)
+        return pin(s);
+    return with_(s, { centre: false, pinned: false, hidden: false, focused: false, app: "home", sub: "" });
+}
+
 // phone.json: { pinned, hidden, monitor }. Anything odd counts as unset.
 function parseState(text) {
     let o = null;
@@ -113,7 +121,8 @@ function parseState(text) {
 // already where it should go, and sending it back could pull you to another
 // workspace.
 function handsBack(action) {
-    return action === "toggle" || action === "esc" || action === "hide" || action === "paste";
+    return action === "toggle" || action === "esc" || action === "hide" || action === "paste"
+        || action === "pinKey";
 }
 
 // The window to give the keyboard back to: the one it came from, if it's

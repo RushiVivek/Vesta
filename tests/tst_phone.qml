@@ -26,6 +26,21 @@ TestCase {
         compare(P.focus(Object.assign({}, s, { pinned: false })).focused, false);
     }
 
+    function test_pinKey() {
+        const docked = { centre: false, pinned: true, hidden: false, focused: true, app: "notes", sub: "edit" };
+        const k = P.pinKey(docked);
+        compare(k.pinned, false);
+        compare(k.centre, false);
+        compare(k.focused, false);
+        compare(k.app, "home");
+        compare(P.pinKey(Object.assign({}, docked, { hidden: true })).pinned, false);
+        // Not pinned: the key pins it, as before.
+        compare(P.pinKey({ centre: true, pinned: false, hidden: false, focused: false, app: "home", sub: "" }).pinned, true);
+        verify(P.handsBack("pinKey"));
+        // The button still floats it into the middle.
+        compare(P.togglePin(docked).centre, true);
+    }
+
     function test_appForKey() {
         const l = ["music", "clock", "calendar", "weather", "notes", "gallery", "camera", "clipboard", "calculator", "kdeconnect"];
         compare(P.appForKey(l, "1"), "music");

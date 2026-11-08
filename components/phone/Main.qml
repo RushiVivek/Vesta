@@ -7,7 +7,7 @@ import qs.services
 //   qs -c vesta ipc call phone toggle        (SUPER+A)
 //   qs -c vesta ipc call phone open music    (straight into an app)
 //   qs -c vesta ipc call phone open clipboard  (SUPER+V)
-//   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin)
+//   qs -c vesta ipc call phone pin           (SUPER+SHIFT+A: pin / unpin and close)
 //   qs -c vesta ipc call phone timer 300     (a 5-minute timer)
 //   qs -c vesta ipc call phone stopRinging   (silence alarms and timers)
 //   qs -c vesta ipc call phone screenshot region   (screen, region or window)
@@ -37,9 +37,9 @@ Scope {
         function close(): void {
             PhonePanel.close();
         }
-        // Pins the phone to the side, or unpins it back into the middle.
+        // Pins the phone to the side, or unpins and closes it.
         function pin(): void {
-            PhonePanel.togglePin();
+            PhonePanel.pinKey();
         }
         // Starts the Clock's countdown for this many seconds.
         function timer(seconds: int): void {

@@ -186,6 +186,11 @@ Singleton {
         apply(P.togglePin(state()), pinned ? "unpin" : "pin");
     }
 
+    // SUPER+Shift+A: pin, or unpin and close.
+    function pinKey() {
+        apply(P.pinKey(state()), "pinKey");
+    }
+
     function unpin() {
         apply(P.unpin(state()), "unpin");
     }
