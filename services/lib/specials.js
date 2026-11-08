@@ -29,6 +29,11 @@ function validateApp(app, others) {
         return "Command is empty";
     if (str(app?.class) === "")
         return "Window class is empty";
+    // One class, one app: otherwise the first entry would keep pulling the
+    // window away from the second.
+    const cls = str(app?.class).toLowerCase();
+    if ((others ?? []).some(o => str(o?.class).toLowerCase() === cls))
+        return "Window class already used";
     return "";
 }
 
@@ -48,14 +53,25 @@ function normalizeApps(raw) {
 }
 
 // Settings page drafts: [{ name, command, class, orig }], `orig` being the
-// saved entry a draft came from (null for a new one). An earlier draft wins a
-// clash of names.
+// saved entry a draft came from (null for a new one). A draft clashing with
+// another draft, as edited or as saved, is invalid, so renaming one app onto
+// another's name never drops the other.
 function draftFields(d) {
     return { name: str(d?.name), command: str(d?.command), class: str(d?.class) };
 }
 
 function draftErrors(drafts) {
-    return drafts.map((d, i) => validateApp(draftFields(d), drafts.slice(0, i).map(draftFields)));
+    return drafts.map((d, i) => {
+        const others = [];
+        drafts.forEach((o, j) => {
+            if (j === i)
+                return;
+            others.push(draftFields(o));
+            if (o.orig)
+                others.push(o.orig);
+        });
+        return validateApp(draftFields(d), others);
+    });
 }
 
 // What to save: each valid draft, and the saved version of an invalid one.
@@ -77,16 +93,16 @@ function appFor(window, apps) {
     return apps.find(a => a.class.toLowerCase() === c) ?? null;
 }
 
-// Background-app windows out of place: anywhere but their own special
-// workspace, except minimised (the user put them there on purpose).
+// Background-app windows out of place: on a regular workspace. One the user
+// put in a special workspace (minimised, the scratchpad, one of their own)
+// stays there.
 function strays(windows, apps) {
     const out = [];
     for (const w of windows) {
         const app = appFor(w, apps);
         if (!app)
             continue;
-        const at = specialOf(w.workspaceName);
-        if (at === app.name || at === "minimized")
+        if (specialOf(w.workspaceName) !== "")
             continue;
         out.push({ address: w.address, name: app.name });
     }

@@ -44,7 +44,21 @@ TestCase {
     // version (`orig`), or is left out when it has none.
     function test_draftErrors() {
         const d = [{ name: "music", command: "fooyin", class: "fooyin", orig: null }, { name: "music", command: "x", class: "x", orig: null }, { name: "", command: "", class: "", orig: null }];
-        compare(S.draftErrors(d), ["", "Name already used", "Name can only use letters, digits, - and _"]);
+        compare(S.draftErrors(d), ["Name already used", "Name already used", "Name can only use letters, digits, - and _"]);
+    }
+
+    // Renaming an app to another's name must not drop the other one.
+    function test_renameOntoSavedNameKeepsBoth() {
+        const a = { name: "a", command: "x", class: "ca" };
+        const b = { name: "b", command: "y", class: "cb" };
+        const d = [{ name: "b", command: "x", class: "ca", orig: a }, { name: "b", command: "y", class: "cb", orig: b }];
+        compare(S.savedFromDrafts(d), [a, b]);
+        compare(S.draftErrors(d)[0], "Name already used");
+    }
+
+    function test_validateDuplicateClass() {
+        compare(S.validateApp({ name: "n", command: "x", class: "FOOYIN" }, [fooyin]), "Window class already used");
+        compare(S.normalizeApps([fooyin, { name: "n", command: "x", class: "fooyin" }]).map(a => a.name), ["music"]);
     }
 
     function test_savedFromDrafts() {
@@ -70,7 +84,9 @@ TestCase {
     }
 
     function test_straysFromOtherSpecial() {
-        compare(S.strays([w("0x1", "fooyin", -96, "special:scratchpad")], [fooyin]), [{ address: "0x1", name: "music" }]);
+        // Only regular workspaces count as out of place (the spec): one the user
+        // put in the scratchpad or a special workspace of their own stays.
+        compare(S.strays([w("0x1", "fooyin", -96, "special:scratchpad")], [fooyin]), []);
     }
 
     function test_hideActionNone() {

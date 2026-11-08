@@ -38,11 +38,11 @@ hl.config({ decoration = { blur = { special = true } } })
 
 - `name`: the special workspace's name (`special:music`). Letters, digits, `-` and `_` only; it must be unique, and `minimized` and `scratchpad` are taken.
 - `command`: what starts the app, run with `sh -c`.
-- `class`: the app's window class (`hyprctl clients` shows it), compared ignoring case. The command alone can't tell which window is the app's (`koto serve` opens none of its own).
+- `class`: the app's window class (`hyprctl clients` shows it), compared ignoring case; two apps can't share one. The command alone can't tell which window is the app's (`koto serve` opens none of its own).
 
 Entries with a bad name, an empty command or an empty class are skipped.
 
-A window whose class matches an entry is moved into that entry's special workspace, however it was started: your autostart, the launcher, a terminal. When the shell starts, it also sweeps windows that are already open. Moving a window out onto a regular workspace gets it pulled back. A minimised one is left in minimised until you put it back.
+A window whose class matches an entry is moved into that entry's special workspace, however it was started: your autostart, the launcher, a terminal. When the shell starts, it also sweeps windows that are already open. Moving it onto a regular workspace gets it pulled back. One you put in another special workspace (minimised, the scratchpad, one of your own) stays there.
 
 ## The menu
 

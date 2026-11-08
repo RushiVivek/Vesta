@@ -78,11 +78,13 @@ Page {
     }
 
     Repeater {
-        model: root.drafts
+        // By count, so saving a field doesn't rebuild the rows (and drop the
+        // focus a click just gave the next field); only adding or removing does.
+        model: root.drafts.length
 
         Column {
             id: entry
-            required property var modelData
+            readonly property var modelData: root.drafts[index] ?? ({ name: "", command: "", class: "", orig: null })
             required property int index
             readonly property string error: root.errors[index] ?? ""
             width: parent?.width ?? 0
