@@ -13,6 +13,7 @@ Item {
     property bool active: false
     property bool urgent: false
     property bool filled: false
+    property int index: 0
 
     // Hints: Normal's look for this component (see Frame).
     property real radius: Theme.radius
@@ -36,6 +37,10 @@ Item {
     readonly property color alert: loader.item ? loader.item.alert : Theme.urgent
     readonly property int extraHeight: loader.item ? loader.item.extraHeight : 0
     readonly property int inset: loader.item ? loader.item.inset : 0
+    // The component applies these itself (rotation, margins), where it
+    // makes sense for it.
+    readonly property real tilt: loader.item ? loader.item.tilt : 0
+    readonly property int padding: loader.item ? loader.item.padding : 0
 
     default property alias content: holder.data
 
@@ -49,6 +54,7 @@ Item {
             item.active = Qt.binding(() => root.active);
             item.urgent = Qt.binding(() => root.urgent);
             item.filled = Qt.binding(() => root.filled);
+            item.index = Qt.binding(() => root.index);
             item.radius = Qt.binding(() => root.radius);
             item.color = Qt.binding(() => root.color);
             item.borderColor = Qt.binding(() => root.borderColor);

@@ -24,6 +24,7 @@ QtObject {
     function corner(r) { return r * corners; }
     readonly property real bodyScale: 1
     function body(px) { return Math.round(px * bodyScale); }
+    function title(px) { return Math.round(px * titleScale); }
     readonly property int spacing: 8
     readonly property int barHeight: 36
 }

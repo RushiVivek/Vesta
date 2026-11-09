@@ -115,6 +115,11 @@ Singleton {
     function body(px: real): int {
         return Math.round(px * bodyScale);
     }
+    // A heading or display size (the phone's big time), in the mode's
+    // heading lettering: bigger for narrow capitals.
+    function title(px: real): int {
+        return Math.round(px * titleScale);
+    }
 
     function corner(r: real): real {
         return r * corners;

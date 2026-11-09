@@ -45,10 +45,14 @@ TestCase {
         for (const role of M.FRAME_ROLES)
             verify(f[role] !== undefined, role);
         compare(f.title, null);
+        // The phone's boxes Normal never drew: nothing, no padding.
+        compare(f.caption, null);
+        compare(f.tag, null);
+        compare(f.strip, null);
     }
 
     function test_rolesListed() {
-        compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob"]);
+        compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob", "caption", "tile", "badge", "tag", "strip", "key"]);
     }
 
     function test_framesFallBackPerRole() {
@@ -64,6 +68,24 @@ TestCase {
         compare(s.titleScale, 1);
         compare(s.bodyFont, "Inter");
         compare(s.bodyScale, 1);
+        // The phone's Home key: a plain circle.
+        compare(s.homeGlyph, 0xF0766);
+    }
+
+    // A frame learns its place in a row (index) and may tilt and pad what
+    // it holds; with no frame, nothing tilts or pads.
+    function test_indexTiltPaddingPass() {
+        const c = Qt.createQmlObject('import QtQuick; import qs.core\n'
+            + 'Component { Frame { objectName: "f"; tilt: -2; padding: 5 } }', this, "c");
+        const m = modeFrame(c);
+        m.index = 4;
+        compare(m.tilt, -2);
+        compare(m.padding, 5);
+        compare(findChild(m, "f").index, 4);
+        m.frame = null;
+        wait(0);
+        compare(m.tilt, 0);
+        compare(m.padding, 0);
     }
 
     function test_plainDrawsHints() {

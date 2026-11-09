@@ -31,7 +31,7 @@ function resolve(defs, current, key, kind) {
 //           a button, a choice, a tab, a list row, a text field)
 //   track   a slider's or a switch's track
 //   knob    a switch's knob
-var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob"];
+var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob", "caption", "tile", "badge", "tag", "strip", "key"];
 
 // The mode actually used: the saved one if it's installed, else Normal.
 function effectiveMode(installed, wanted) {

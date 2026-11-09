@@ -18,6 +18,9 @@ Item {
     property bool urgent: false
     // Has content (a workspace with windows).
     property bool filled: false
+    // Its place in a row of the same thing (an app on the home screen), for
+    // a mode that varies them in turn.
+    property int index: 0
 
     // Hints.
     property real radius: 0
@@ -47,4 +50,8 @@ Item {
     // bottom edges beyond the left and top: content shifts its far edge in
     // by this much to keep even margins.
     property int inset: 0
+    // Degrees to turn the component by (a comic caption set at a slant),
+    // and room to keep around its content (a box drawn around a label).
+    property real tilt: 0
+    property int padding: 0
 }
