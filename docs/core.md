@@ -143,10 +143,16 @@ The active mode's frame for that role is drawn behind the content
 | `control` | a tile, button, choice, tab, list row or text field inside a panel |
 | `track` | a slider's or switch's track |
 | `knob` | a switch's knob |
+| `caption` | a display box: the phone's big time, a ringing alarm (Normal: none) |
+| `tile` | an app's tile on the phone's home screen |
+| `badge` | an app's number key on its tile |
+| `tag` | a small label box: an app's name, the date, key hints (Normal: none) |
+| `strip` | a bar across the phone's screen: status, navigation (Normal: none) |
+| `key` | a key on the phone's navigation bar |
 
 **What goes in and out:**
 - **In**, from the component:
-  - the state (`active`, `urgent`, `filled`);
+  - the state (`active`, `urgent`, `filled`), and `index`: its place in a row of the same thing (a mode may colour app tiles in turn);
   - the **hints**: `radius`, `color`, `borderColor`, `borderWidth`, `textColor`, `mutedColor`. These are what Normal draws. Normal's one frame, `modes/normal/Plain.qml`, draws exactly the hints, so Normal looks the way components drew themselves before. Another mode may use a hint (a round button staying round) or ignore it.
 - **Out**, from the frame:
   - `foreground`, `muted`, `emphasis` and `alert`: colours that read on it. A white speech bubble wants dark text; the red comic bar wants yellow accents, not red.
@@ -155,6 +161,8 @@ The active mode's frame for that role is drawn behind the content
   - `capitalization` and `strong`: how text on it is set (a comic button's label in bold capitals). Text inside a control uses them.
   - `extraHeight`: room it needs below the content (a bubble's tail).
   - `inset`: how much a hard shadow takes from the right and bottom edges. Fixed-size layouts add it, or keep their content clear of it.
+  - `padding`: room it wants around its content (a tag around a label). Components that size a box to its text add it on each side.
+  - `tilt`: degrees the component may turn itself by (a comic caption at a slant). Only components where that suits (the phone's time) apply it.
 - The bar's items read the bar frame's colours through `BarColors` (`components/bar`).
 
 **Rules for a frame:**
@@ -164,7 +172,8 @@ The active mode's frame for that role is drawn behind the content
 
 **Headings** are `ModeTitle { text; pixelSize }`. That's the `title` frame
 (Normal: none) with the text in `Theme.titleFont` at
-`pixelSize * Theme.titleScale`.
+`pixelSize * Theme.titleScale`. Display text that isn't a heading (the
+phone's big time, timers) uses `Theme.titleFont` at `Theme.title(px)`.
 
 **`style.corners`** scales corners:
 - `Theme.radius` is `10 * corners`.

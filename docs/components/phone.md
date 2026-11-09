@@ -75,6 +75,10 @@ wallpaper in the wallpaper picker.
 With the phone holding the keyboard, **1**–**9** open the apps in order and
 **0** the tenth; each icon shows its number.
 
+A mode dresses the home screen, the bars and the apps' controls through its
+frames (the time's `caption`, the apps' `tile`, `badge` and `tag`, the
+`strip`s and `key`s; see `docs/core.md`); Spider-Man makes it a comic page.
+
 ## Apps
 
 While the phone has the keyboard, a line above the navigation bar lists the

@@ -44,7 +44,17 @@ Every part of Vesta is drawn as a comic panel (`frames` and `style` in
   Bangers and dark text; an urgent one is outlined in orange.
 - **The OSD, overview cards, Alt+Tab items, the power ring and the system
   monitor's cards** are inked. The selected one is yellow.
-- **The phone** has a red case.
+- **The phone** has a red case, and inside it is a comic page over your
+  wallpaper (or the phone's own; a Spider-Man mask picture suits it):
+  - the time in red Bangers on a tilted yellow caption box, the date and
+    weather on a white box under it;
+  - what's playing in a white speech bubble;
+  - app tiles red, blue and yellow in turn, each with a yellow starburst
+    for its number key and its name on a white tag;
+  - black status and navigation strips, white keys edged in yellow, and a
+    spider for Home;
+  - inside the apps, the same white inked controls as the panels, and
+    headings and big numbers (timers, the temperature) in Bangers.
 - **Corners** are square everywhere except things round by meaning
   (switches, dots, the power ring).
 - **All other Vesta text** is Comic Neue, a comic hand, 15 % bigger than
