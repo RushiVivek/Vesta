@@ -134,7 +134,7 @@ function pickPlan(app, windows, shownSpecial) {
     return { start: false, fetch: mine[0].address, toggle: !shown };
 }
 
-// What SUPER+B does: "close" the open menu, "hide" the background app's
+// What SUPER+Z does: "close" the open menu, "hide" the background app's
 // special workspace showing on this monitor (`shownSpecial`), else "open".
 function menuKeyAction(menuOpen, shownSpecial, apps) {
     if (menuOpen)

@@ -21,7 +21,7 @@ Scope {
 
         // Opens / closes the background-apps menu.
         function menu(): void {
-            appMenu.superB();
+            appMenu.menuKey();
         }
 
         // The layout picker: opens it, or steps on / back while it's open.

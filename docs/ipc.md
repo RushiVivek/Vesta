@@ -1,6 +1,6 @@
 | `specials layouts` | Opens the layout picker, or steps on | SUPER+Alt+Tab |
 | `specials layoutsBack` | Opens it, or steps back | SUPER+Alt+Shift+Tab |
-| `specials menu` | Opens / closes the background-apps menu; hides a background app showing on the focused screen instead | SUPER+B |
+| `specials menu` | Opens / closes the background-apps menu; hides a background app showing on the focused screen instead | SUPER+Z |
 # IPC commands
 
 Every Vesta command you can bind to a key or run in a terminal, in one place.

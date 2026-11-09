@@ -6,7 +6,7 @@ import qs.core
 import qs.services
 import "../../services/lib/specials.js" as S
 
-// The background-apps menu (SUPER+B): the apps from Settings, a dot on the
+// The background-apps menu (SUPER+Z): the apps from Settings, a dot on the
 // running ones. Picking one shows its special workspace, starting the app
 // first if needed (Specials.pick). Up/Down, Enter, 1-9, Esc, or the mouse.
 PanelWindow {
@@ -22,9 +22,9 @@ PanelWindow {
 
     readonly property var apps: Specials.apps
 
-    // SUPER+B: closes the menu, hides a background app showing here, or
+    // SUPER+Z: closes the menu, hides a background app showing here, or
     // opens the menu.
-    function superB() {
+    function menuKey() {
         const monitor = Hyprland.focusedMonitor?.name ?? "";
         const shown = Specials.shownOn(monitor);
         const act = S.menuKeyAction(open, shown, apps);

@@ -56,7 +56,7 @@ Page {
     Text {
         width: parent?.width ?? 0
         wrapMode: Text.Wrap
-        text: "Apps kept running in their own special workspace, picked from SUPER+B or the launcher. A window with the class below is moved there however it was started."
+        text: "Apps kept running in their own special workspace, picked from SUPER+Z or the launcher. A window with the class below is moved there however it was started."
         color: Theme.subtext
         font.family: Theme.fontFamily
         font.pixelSize: Theme.body(12)
