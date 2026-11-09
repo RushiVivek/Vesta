@@ -270,6 +270,17 @@ TestCase {
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
 
+    // The phone's case has an even outline: no offset shadow peeking out at
+    // its rounded corners.
+    function test_phoneCaseEven() {
+        const f = frame("ComicDevice", { width: 300, height: 600, radius: 44 });
+        compare(f.inset, 0);
+        const box = f.children[0];
+        compare(box.shadow, 0);
+        compare(box.strokeWidth, 4);
+        f.destroy();
+    }
+
     // ── the swing: a side-scroller figure made of moves ──
 
     function test_workspaceSwitch() {
