@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../core/lib/modes.js" as M
 
 TestCase {
     name: "SpiderMan"
@@ -67,5 +68,63 @@ TestCase {
         compare(p.cursor.theme, "vesta-spider");
         verify(p.matugen.startsWith("/") && p.matugen.endsWith("/modes/spiderman/matugen.json"), p.matugen);
         p.destroy();
+    }
+
+    // ── round 2: the comic look ──
+
+    // One frame from source, with qs.core the test stand-in (tests/stubs).
+    function frame(name, props) {
+        const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/" + name + ".qml"));
+        if (c.status !== Component.Ready)
+            fail(c.errorString());
+        return c.createObject(this, Object.assign({ width: 120, height: 40 }, props ?? {}));
+    }
+
+    function fileSize(path) {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", Qt.resolvedUrl(path), false);
+        xhr.send();
+        return xhr.response ? xhr.responseText.length : 0;
+    }
+
+    // Nothing may fall back to Normal's look.
+    function test_everyRoleIsComic() {
+        const f = pack().frames;
+        for (const role of M.FRAME_ROLES)
+            verify(f[role] !== undefined && f[role] !== null, role);
+    }
+
+    function test_style() {
+        const s = pack().style;
+        compare(s.radius, 0);
+        compare(s.titleFont, "Bangers");
+    }
+
+    function test_everyFrameBuilds() {
+        for (const name of ["ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
+            verify(frame(name) !== null, name);
+    }
+
+    function test_bubbleIsReadable() {
+        const b = frame("Bubble");
+        compare(b.foreground, Qt.color("#0b0b0f"));
+        verify(b.extraHeight > 0);
+    }
+
+    function test_activePillIsYellowWithInk() {
+        const p = frame("Pill", { active: true });
+        compare(p.fillColor, Qt.color("#ffd23f"));
+        compare(p.foreground, Qt.color("#0b0b0f"));
+        compare(frame("Pill", { filled: true }).fillColor, Qt.color("#1c3f94"));
+    }
+
+    function test_barEdgeFacesWindows() {
+        compare(frame("ComicBar", { barAtBottom: true }).edgeAtTop, true);
+        compare(frame("ComicBar", { barAtBottom: false }).edgeAtTop, false);
+    }
+
+    function test_fontAndArtShipped() {
+        for (const f of ["fonts/Bangers-Regular.ttf", "fonts/OFL.txt", "art/halftone.png", "art/halftone.svg"])
+            verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
 }

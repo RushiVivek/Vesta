@@ -1,0 +1,5 @@
+<!-- One halftone dot on a 7 px grid; Halftone.qml tiles it and sets how
+     strong it is. Render: rsvg-convert -w 7 -h 7 halftone.svg -o halftone.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 7 7">
+  <circle cx="3.5" cy="3.5" r="1.3" fill="#ffffff"/>
+</svg>

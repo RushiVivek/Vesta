@@ -1,0 +1,24 @@
+import QtQuick
+import qs.core
+
+// The bar: flat comic red with an ink edge on the side facing the windows.
+Frame {
+    id: root
+
+    property bool barAtBottom: Settings.barPosition === "bottom"
+    readonly property bool edgeAtTop: barAtBottom
+
+    foreground: Theme.onAccent
+    muted: Qt.rgba(1, 1, 1, 0.8)
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.accent
+    }
+    Rectangle {
+        width: parent.width
+        height: 3
+        y: root.edgeAtTop ? 0 : parent.height - height
+        color: Theme.ink
+    }
+}

@@ -31,6 +31,7 @@ dest="$(mktemp -d)"
 ./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
 check "spiderman pack installed" test -f "$dest/modes/spiderman/ModePack.qml" -a -f "$dest/modes/spiderman/matugen.json"
 check "spiderman cursor installed" test -f "$XDG_DATA_HOME/icons/vesta-spider/index.theme" -a -f "$XDG_DATA_HOME/icons/vesta-spider/hyprcursors/default.hlc" -a -L "$XDG_DATA_HOME/icons/vesta-spider/cursors/left_ptr"
+check "spiderman font and art installed" test -f "$dest/modes/spiderman/fonts/Bangers-Regular.ttf" -a -f "$dest/modes/spiderman/art/halftone.png"
 
 export XDG_DATA_HOME="$(mktemp -d)"
 ./install.sh --modes normal --dest "$(mktemp -d)" --no-deps >/dev/null

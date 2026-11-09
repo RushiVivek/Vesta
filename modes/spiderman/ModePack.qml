@@ -2,8 +2,9 @@ import QtQuick
 import qs.core
 
 // Spider-Man, comic first: flat red and blue, black ink, a yellow pop.
-// Round 1 is the switch itself: colours, the app palette, wallpapers, the
-// cursor and borders. Choreographies are left to Normal until round 2.
+// Round 1: colours, the app palette, wallpapers, the cursor and borders.
+// Round 2: every surface drawn as a comic panel (frames, style).
+// Choreographies are left to Normal until round 3.
 ModeDef {
     name: "spiderman"
     displayName: "Spider-Man"
@@ -30,4 +31,28 @@ ModeDef {
     // Thick inked borders with square comic-panel corners. Applied with
     // `hyprctl eval`; leaving the mode reloads the user's own config.
     hyprLua: 'hl.config({ general = { border_size = 3, ["col.active_border"] = "0xffc8102e", ["col.inactive_border"] = "0xff0b0b0f" }, decoration = { rounding = 0 } })'
+
+    // Comic lettering for headings and the clock (SIL OFL, fonts/OFL.txt).
+    readonly property FontLoader bangers: FontLoader {
+        source: Qt.resolvedUrl("fonts/Bangers-Regular.ttf")
+    }
+    style: ({
+        radius: 0,
+        titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
+        titleWeight: Font.Normal
+    })
+
+    // Every role is drawn, so nothing keeps Normal's look.
+    readonly property Component comicBar: Component { ComicBar {} }
+    readonly property Component comicPanel: Component { ComicPanel {} }
+    readonly property Component bubble: Component { Bubble {} }
+    readonly property Component pill: Component { Pill {} }
+    readonly property Component titleStrip: Component { TitleStrip {} }
+    readonly property Component comicCard: Component { ComicCard {} }
+    readonly property Component comicButton: Component { ComicButton {} }
+    readonly property Component scrim: Component { Scrim {} }
+    frames: ({
+        bar: comicBar, panel: comicPanel, bubble: bubble, osd: comicPanel, pill: pill,
+        title: titleStrip, card: comicCard, button: comicButton, scrim: scrim
+    })
 }
