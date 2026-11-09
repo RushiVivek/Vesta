@@ -15,6 +15,19 @@ function resolve(defs, current, key, kind) {
     return own !== undefined ? own : pick(defs.normal);
 }
 
+// Every way a surface can be drawn (ModeDef.frames). Normal defines all of
+// them, so any mode may leave one out.
+//   bar     the bar's background
+//   panel   any floating window or menu, small or big
+//   bubble  a notification
+//   osd     the volume / brightness popup
+//   pill    a workspace in the bar
+//   title   behind a heading (ModeTitle)
+//   card    an inner box that stands out (overview workspace, stat card)
+//   button  a standalone action button (the power ring's)
+//   scrim   the dimmed backdrop behind full-screen views
+var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim"];
+
 // The mode actually used: the saved one if it's installed, else Normal.
 function effectiveMode(installed, wanted) {
     return installed.indexOf(wanted) !== -1 ? wanted : "normal";

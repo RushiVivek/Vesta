@@ -15,6 +15,15 @@ QtObject {
     // Choreography. Kinds left out fall back to Normal's.
     property var choreographies: undefined
 
+    // How surfaces are drawn: role (core/lib/modes.js FRAME_ROLES) ->
+    // Component whose root is a Frame. Roles left out fall back to Normal's;
+    // null draws nothing behind the content.
+    property var frames: undefined
+
+    // Shape tokens: { radius (corners of every inner box), titleFont,
+    // titleWeight }. Each key left out falls back to Normal's.
+    property var style: undefined
+
     // Lua run through `hyprctl eval` while this mode is active, on top of
     // the user's own Hyprland config. "" = the user's config untouched.
     property string hyprLua: ""

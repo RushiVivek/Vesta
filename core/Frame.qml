@@ -1,0 +1,35 @@
+import QtQuick
+
+// Base for "how a surface is drawn" in a mode (ModeDef.frames). ModeFrame
+// loads one behind a component's content and hands it the role, the state
+// and the hints.
+//
+// Contract:
+// - background only: no MouseArea, no focus, no `enabled`; input belongs to
+//   the content on top;
+// - draw inside your own bounds (windows clip anything outside), so a
+//   shadow or a tail takes room from the inside;
+// - the hints are what Normal draws for this component; a mode may use
+//   them (a round button staying round) or ignore them.
+Item {
+    property string role
+    property bool active: false
+    property bool urgent: false
+    // Has content (a workspace with windows).
+    property bool filled: false
+
+    // Hints.
+    property real radius: 0
+    property color color: "transparent"
+    property color borderColor: "transparent"
+    property real borderWidth: 0
+    property color textColor: "white"
+    property color mutedColor: "gray"
+
+    // What the frame tells the content: the colours that read on it, and
+    // how much taller than its content it needs to be (a speech bubble's
+    // tail).
+    property color foreground: textColor
+    property color muted: mutedColor
+    property int extraHeight: 0
+}

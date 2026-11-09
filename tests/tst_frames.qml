@@ -1,0 +1,98 @@
+import QtQuick
+import QtTest
+import "../core/lib/modes.js" as M
+
+// The drawing seam: modes say how surfaces are drawn (frames, style), and
+// Normal's single Plain frame draws exactly what the component asks for.
+TestCase {
+    name: "Frames"
+
+    // qs.core is the test stand-in (tests/stubs, given with -import).
+    function build(path) {
+        const c = Qt.createComponent(Qt.resolvedUrl(path));
+        if (c.status !== Component.Ready)
+            fail(c.errorString());
+        return c.createObject(this);
+    }
+
+    function normalPack() {
+        return build("../modes/normal/ModePack.qml");
+    }
+
+
+    function plain(props) {
+        const p = build("../modes/normal/Plain.qml");
+        for (const k in props)
+            p[k] = props[k];
+        return p;
+    }
+
+    // A ModeFrame with every hint given, so nothing reads Mode or Theme.
+    function modeFrame(frame) {
+        const m = Qt.createQmlObject('import QtQuick; import qs.core\n'
+            + 'ModeFrame { width: 50; height: 20; radius: 3; color: "#000000"; borderColor: "#000000"; borderWidth: 1; textColor: "#010203"; mutedColor: "#040506"\n'
+            + '  Item { objectName: "kid" } }', this, "frame");
+        m.frame = frame;
+        return m;
+    }
+
+    function plainUrlComponent() {
+        return Qt.createComponent(Qt.resolvedUrl("../modes/normal/Plain.qml"));
+    }
+
+    function test_normalDefinesEveryRole() {
+        const f = normalPack().frames;
+        for (const role of M.FRAME_ROLES)
+            verify(f[role] !== undefined, role);
+        compare(f.title, null);
+    }
+
+    function test_framesFallBackPerRole() {
+        const defs = { normal: { frames: { panel: "N", bar: "B" } }, x: { frames: { bar: "X" } } };
+        compare(M.resolve(defs, "x", "frames", "panel"), "N");
+        compare(M.resolve(defs, "x", "frames", "bar"), "X");
+    }
+
+    function test_normalStyle() {
+        const s = normalPack().style;
+        compare(s.radius, 10);
+        compare(s.titleFont, "Inter");
+    }
+
+    function test_plainDrawsHints() {
+        const p = plain({ radius: 7, color: "#123456", borderColor: "#abcdef", borderWidth: 2, textColor: "#ffffff" });
+        const r = findChild(p, "fill");
+        compare(r.radius, 7);
+        compare(r.color, Qt.color("#123456"));
+        compare(r.border.width, 2);
+        compare(r.border.color, Qt.color("#abcdef"));
+        compare(p.foreground, Qt.color("#ffffff"));
+        compare(p.extraHeight, 0);
+    }
+
+    function test_nullFrameStillShowsContent() {
+        const m = modeFrame(null);
+        // Not hidden by the frame (the test window itself isn't shown).
+        const kid = findChild(m, "kid");
+        verify(kid !== null);
+        compare(kid.parent.visible, m.visible);
+        compare(m.foreground, Qt.color("#010203"));
+        compare(m.muted, Qt.color("#040506"));
+        compare(m.extraHeight, 0);
+    }
+
+    function test_frameSwapKeepsChildren() {
+        const c = plainUrlComponent();
+        const m = modeFrame(c);
+        verify(findChild(m, "fill") !== null);
+        const kid = findChild(m, "kid");
+        m.frame = null;
+        wait(0); // the old frame is deleted later
+        compare(findChild(m, "fill"), null);
+        m.frame = c;
+        compare(findChild(m, "kid"), kid);
+        verify(findChild(m, "fill") !== null);
+        // The hints reach the loaded frame.
+        compare(findChild(m, "fill").radius, 3);
+    }
+}

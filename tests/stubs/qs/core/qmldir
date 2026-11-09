@@ -1,0 +1,12 @@
+module qs.core
+# Tests only: qs.core without Quickshell. The plain types are the real
+# files; the singletons are stand-ins with fixed values (Spider-Man's
+# colours), since the real ones need Quickshell.
+ModeDef 1.0 ../../../../core/ModeDef.qml
+Choreography 1.0 ../../../../core/Choreography.qml
+Frame 1.0 ../../../../core/Frame.qml
+ModeFrame 1.0 ../../../../core/ModeFrame.qml
+ModeTitle 1.0 ../../../../core/ModeTitle.qml
+singleton Settings 1.0 Settings.qml
+singleton Theme 1.0 Theme.qml
+singleton Mode 1.0 Mode.qml

@@ -84,7 +84,12 @@ Singleton {
     readonly property string fontFamily: "Inter"
     // Icons are Nerd Font glyphs (see components/bar/lib/icons.js).
     readonly property string iconFont: "FantasqueSansM Nerd Font"
-    readonly property int radius: 10
+    // From the mode (ModeDef.style); the fallbacks cover startup, before
+    // the packs load.
+    readonly property int radius: Mode.style("radius") ?? 10
+    // Headings (ModeTitle) and the bar clock; body text stays fontFamily.
+    readonly property string titleFont: Mode.style("titleFont") ?? fontFamily
+    readonly property int titleWeight: Mode.style("titleWeight") ?? Font.DemiBold
     readonly property int spacing: 8
     // The bar's height; panels that draw over reserved space leave it clear.
     readonly property int barHeight: 36

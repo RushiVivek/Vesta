@@ -31,6 +31,17 @@ Singleton {
         return M.resolve(defs, current, "choreographies", kind) ?? null;
     }
 
+    // How the active mode draws `role` (see ModeFrame); null for nothing.
+    function frame(role: string): Component {
+        return M.resolve(defs, current, "frames", role) ?? null;
+    }
+
+    // One of the active mode's shape tokens (ModeDef.style); undefined
+    // until the packs load.
+    function style(key: string): var {
+        return M.resolve(defs, current, "style", key);
+    }
+
     function set(name: string): bool {
         if (!(name in defs))
             return false;
