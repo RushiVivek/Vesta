@@ -277,7 +277,9 @@ local function command(r)
         .. "({ workspace = " .. luaString(ws) .. " })"
     -- qs exits 0 even when Vesta runs without the handler, so the answer
     -- decides: anything but "ok" switches through Hyprland directly.
-    return '[ "$(' .. call .. " " .. r.kind .. " " .. shq(ws) .. ')" = ok ] || hyprctl dispatch ' .. shq(dispatch)
+    -- `test`, not `[ … ]`: Hyprland's exec reads a leading [ … ] as window
+    -- rules and drops it.
+    return 'test "$(' .. call .. " " .. r.kind .. " " .. shq(ws) .. ')" = ok || hyprctl dispatch ' .. shq(dispatch)
 end
 
 -- ── Rerouting ──
