@@ -44,7 +44,9 @@ A dark bezel around a rounded screen, with a status bar on top (time,
 network, battery; just for looking) and a navigation bar at the bottom:
 back (like Esc), home, pin / unpin, and while pinned, put away (like
 Shift+Esc). Pinned, the bezel glows in the accent colour while the phone
-has the keyboard, so you can see where your typing goes.
+has the keyboard, so you can see where your typing goes. (The case is the
+mode's `device` frame: a themed mode may draw it its own way, like
+Spider-Man's red case with a yellow edge.)
 
 ## In the middle, or pinned
 

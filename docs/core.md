@@ -16,8 +16,8 @@ How the shell is put together. Read this before any component guide.
 
 - **`Paths`**: config dir (`~/.config/vesta`), cache dir (`~/.cache/vesta`), the shell's own dir.
 - **`Settings`**: `settings.json`. `mode`, `normalPalette` (`"wallpaper"` or a palette family), `scheme` (`"dark"`, the default, or `"light"`) `normalLockTheme` (Darwan theme for Normal; `""` leaves Darwan alone) `nightLight` (night light on/off), and the idle and battery keys listed in `docs/components/idle.md`. The keys the Settings window (`docs/components/settings.md`) owns: `motionSpeed` (0.5-2), `reduceMotion`, `cursorSize` (px; 0 = Hyprland's own, from `HYPRCURSOR_SIZE`/`XCURSOR_SIZE`), `barPosition` (`"top"`/`"bottom"`), `clock24h`, `clockSeconds`, `barLayout` (`{ left, center, right }`; `barHidden`, the older list of hidden items, is read only until it's saved), `notifPosition`, `notifTimeout` (seconds), `dndSchedule`/`dndFrom`/`dndTo`/`dndFullscreen`, `mutedApps` (list), `suspendCommand`, `hibernateCommand`, `nightLightTemp` (K), `nightLightSchedule`/`nightLightFrom`/`nightLightTo`, and `hyprOverrides` (`{ key: { value, base } }`, an object). The overview keys (`docs/components/overview.md`): `overviewGridMode`, `overviewGridCols`, `overviewGridRows`, `altTabScope`, and `hotCorners` (`docs/components/hotcorners.md`). Hand edits apply live.
-- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`, written by the matugen templates in `extras/matugen/`, installed with the shell; see `docs/components/wallpaper.md`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms. Two roles are optional: `ink` (black lines; falls back to `base`) and `highlight` (a second accent; falls back to `accent`).
-- **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
+- **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`, written by the matugen templates in `extras/matugen/`, installed with the shell; see `docs/components/wallpaper.md`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms. Two roles are optional: `ink` (black lines; falls back to `base`) and `highlight` (a second accent; falls back to `accent`). Shapes and lettering come from the mode's `style` (see "Frames"): `Theme.radius`, `Theme.corner(r)`, `Theme.titleFont`, `Theme.titleWeight`, `Theme.titleScale`.
+- **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, `Mode.frame(role)`, `Mode.style(key)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
 
 ## Services
@@ -67,6 +67,8 @@ Also:
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
 | `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
+| `frames` | `{ role: Component }`: how each kind of surface is drawn (see "Frames") | Normal's, per role |
+| `style` | `{ corners, titleFont, titleWeight, titleScale }` | Normal's, per key |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 | `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
@@ -102,6 +104,73 @@ ModeSurface {
 The `overview` kind gets the whole full-screen view as its target and, as `anchorItem`, the workspace card it opens from or goes to; Normal's (`Zoom`) scales the view up until that card covers the screen and back, so the desktop seems to shrink into its card.
 
 Something that appears already showing (a new popup, the bar at startup) plays its entrance. When the mode switches, the new choreography takes over instantly without replaying one. If a mode has no choreography for a kind (`null`, or a kind nobody defines), the content just appears and disappears instantly. The same happens for every kind while Reduce motion is on (`ModeSurface` loads no choreography); turning it on or off leaves whatever is showing in place.
+
+## Frames: how things are drawn
+
+Choreographies decide how things move; frames decide how they're drawn.
+Where a component would draw its own background it places a `ModeFrame`,
+and its content goes inside:
+
+```qml
+ModeFrame {
+    role: "panel"
+    // Normal's look, as hints:
+    radius: Theme.radius
+    color: Theme.base
+    borderWidth: 1
+    borderColor: Theme.overlay
+    // content…
+}
+```
+
+The active mode's frame for that role is drawn behind the content
+(`core/Frame.qml` is the base type).
+
+**Roles** (`FRAME_ROLES` in `core/lib/modes.js`):
+
+| Role | Draws |
+|---|---|
+| `bar` | the bar |
+| `panel` | any floating window or menu |
+| `bubble` | a notification |
+| `osd` | the volume/brightness popup |
+| `pill` | a workspace in the bar |
+| `title` | the backing of a heading |
+| `card` | an inner box that stands out |
+| `button` | a standalone button |
+| `scrim` | the dimming behind full-screen views |
+| `device` | the phone's case |
+
+**What goes in and out:**
+- **In**, from the component:
+  - the state (`active`, `urgent`, `filled`);
+  - the **hints**: `radius`, `color`, `borderColor`, `borderWidth`, `textColor`, `mutedColor`. These are what Normal draws. Normal's one frame, `modes/normal/Plain.qml`, draws exactly the hints, so Normal looks the way components drew themselves before. Another mode may use a hint (a round button staying round) or ignore it.
+- **Out**, from the frame:
+  - `foreground`, `muted`, `emphasis` and `alert`: colours that read on it. A white speech bubble wants dark text; the red comic bar wants yellow accents, not red.
+  - `extraHeight`: room it needs below the content (a bubble's tail).
+  - `inset`: how much a hard shadow takes from the right and bottom edges. Fixed-size layouts add it, or keep their content clear of it.
+- The bar's items read the bar frame's colours through `BarColors` (`components/bar`).
+
+**Rules for a frame:**
+- Background only: no input, no focus.
+- It draws inside its own bounds, since windows clip.
+- Switching mode swaps only the frame, so focus and scroll positions survive.
+
+**Headings** are `ModeTitle { text; pixelSize }`. That's the `title` frame
+(Normal: none) with the text in `Theme.titleFont` at
+`pixelSize * Theme.titleScale`.
+
+**`style.corners`** scales corners:
+- `Theme.radius` is `10 * corners`.
+- `Theme.corner(r)` scales a radius a component picked itself (a pill's `height / 2`).
+- Things round by meaning (a switch knob, a dot) keep their own radius.
+
+**`tests/frames_test.sh`** fails if a file with a `ModeSurface` draws nothing
+through a frame, so no part keeps Normal's look in a themed mode. A surface
+drawn entirely by another file is listed in its `DRAWN_BY` map.
+
+**Tests** see `qs.core` through the stand-in module in `tests/stubs`:
+`QML_XHR_ALLOW_FILE_READ=1 qmltestrunner -import tests/stubs -input tests`.
 
 ## Hyprland
 

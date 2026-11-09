@@ -25,6 +25,30 @@ qs -c vesta ipc call mode set normal
 - **Window borders**: 3 px, red when focused, black otherwise, square corners
   (through `hyprctl eval`; your config files are never edited).
 
+## What it changes (round 2): the comic look
+
+Every part of Vesta is drawn as a comic panel (`frames` and `style` in
+`modes/spiderman/`):
+- **The bar** is red with an ink edge on the side facing the windows.
+  Workspaces are skewed blocks: yellow for the current one, blue with
+  windows, navy when empty. The clock is in comic lettering, and accents on
+  the bar turn yellow.
+- **Panels and menus** are navy panels with faint halftone dots, a 3 px ink
+  outline and a hard ink shadow. Headings sit on red caption strips in
+  Bangers.
+- **Notifications** are white speech bubbles with dark text; an urgent one is
+  outlined in orange.
+- **The OSD, overview cards, Alt+Tab items, the power ring and the system
+  monitor's cards** are inked. The selected one is yellow.
+- **The phone** has a red case.
+- **Corners** are square everywhere except things round by meaning
+  (switches, dots, the power ring).
+- **Body text** stays Inter, so lists and settings read as usual.
+
+Bangers is SIL Open Font License (`fonts/OFL.txt`). The halftone dot is
+`art/halftone.svg`, rendered to `halftone.png` with
+`rsvg-convert -w 7 -h 7`.
+
 Leaving the mode puts back your wallpaper (and so your colours), your cursor
 and your borders, even after a crash mid-mode (`docs/core.md`, "Mode look").
 
@@ -47,6 +71,7 @@ and `hyprcursor-util`). `install.sh` copies the theme to
 
 ## Not yet
 
-The comic look of Vesta's own parts (round 2), the web swing between
-workspaces, tethers and cobwebs, the skyline overview, image borders, the
-thwip sound and the lock screen come in later rounds.
+The web swing between workspaces and web entrances for every part
+(Normal's fades until then), tethers, cobwebs and flicking notifications
+away, the skyline overview, image borders, the thwip sound and the lock
+screen come in later rounds.
