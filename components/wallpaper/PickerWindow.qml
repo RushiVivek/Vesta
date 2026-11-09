@@ -206,8 +206,11 @@ PanelWindow {
 
     // ── profiles and keep ──
 
-    // The profiles Keep can copy to: all but the active one.
-    readonly property var keepTargets: WallpaperSettings.s.profiles.map(p => p.name).filter(n => n !== profile)
+    // The profiles the picker lists, steps through and keeps into: hidden
+    // ones are reached only by typing the name in search.
+    readonly property var shownProfiles: W.visibleProfiles(WallpaperSettings.s.profiles).map(p => p.name)
+    // The profiles Keep can copy to: all shown but the active one.
+    readonly property var keepTargets: shownProfiles.filter(n => n !== profile)
 
     // Keep: with one other profile straight there, with more a list opens.
     function keep() {
@@ -251,8 +254,10 @@ PanelWindow {
         profileOpen = false;
         if (name === profile)
             return;
-        const fixed = WallpaperSettings.s.profiles.find(p => p.name === name)?.fixed ?? false;
-        // A mode profile is never saved, so a broken file doesn't stop it.
+        const p = WallpaperSettings.s.profiles.find(q => q.name === name);
+        const fixed = (p?.fixed ?? false) || (p?.hidden ?? false);
+        // A mode or hidden profile is never saved, so a broken file doesn't
+        // stop it.
         if (!fixed && (!WallpaperSettings.ready || WallpaperSettings.broken)) {
             toast.show("Can't save: wallpaper.json is " + (WallpaperSettings.broken ? "broken" : "not read yet"), true);
             return;
@@ -262,9 +267,17 @@ PanelWindow {
         WallpaperSettings.pickProfile(name);
     }
 
-    // [ / ]: the previous / next profile, wrapping round.
+    // [ / ]: the previous / next profile, wrapping round. In a hidden one,
+    // either goes back to where it was entered from.
     function cycleProfile(step: int) {
-        const names = WallpaperSettings.s.profiles.map(p => p.name);
+        if (WallpaperSettings.hiddenActive) {
+            wanted = "";
+            index = 0;
+            WallpaperSettings.leaveHidden();
+            toast.show("Profile: " + profile, false);
+            return;
+        }
+        const names = shownProfiles;
         if (names.length < 2) {
             toast.show("Add another profile in settings to switch", false);
             return;
@@ -284,7 +297,16 @@ PanelWindow {
     }
 
     // Search runs on Enter; Wallhaven and GitHub have something to search.
+    // A hidden profile's exact name opens it instead, on any source, and
+    // leaves nothing behind in the field.
     function runSearch(text: string) {
+        const secret = W.hiddenNamed(WallpaperSettings.s.profiles, text);
+        if (secret !== "") {
+            topBar.clearSearch();
+            takeKeys();
+            pickProfile(secret);
+            return;
+        }
         if (source !== "wallhaven" && source !== "github")
             return;
         wanted = "";
@@ -396,8 +418,12 @@ PanelWindow {
 
         function onOpenChanged(): void {
             root.holding = false;
-            if (!WallpaperPanel.open)
+            // A hidden profile is left on closing, so no later opening
+            // shows it.
+            if (!WallpaperPanel.open) {
+                WallpaperSettings.leaveHidden();
                 return;
+            }
             // The profile (or its filters) may have changed while closed.
             if (root.browsing)
                 root.refreshWallhaven();
@@ -738,7 +764,7 @@ PanelWindow {
             ProfileMenu {
                 id: profileMenu
                 visible: root.profileOpen
-                names: WallpaperSettings.s.profiles.map(q => q.name)
+                names: root.shownProfiles
                 marked: root.profile
                 x: Math.max(16, Math.min(keys.width - width - 16, topBar.x))
                 y: topBar.y + topBar.height + 8

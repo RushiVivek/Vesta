@@ -364,6 +364,62 @@ TestCase {
         compare(disk.activeProfile, "Art");
     }
 
+    // ── hidden profiles ──
+    function secret() {
+        return W.normalize({ profiles: [{ name: "A", folder: "/a", settings: { style: "arc" } },
+                                        { name: "S", folder: "/s", hidden: true, settings: { style: "deck" } },
+                                        { name: "B", folder: "/b" }], activeProfile: "A" });
+    }
+    function test_hiddenKeptOnlyWhenTrue() {
+        const s = W.normalize({ profiles: [{ name: "A", folder: "/a", hidden: "yes" }, { name: "S", folder: "/s", hidden: true }] });
+        compare(s.profiles[0].hidden, undefined);
+        compare(s.profiles[1].hidden, true);
+        compare(W.forDisk(s).profiles[1].hidden, true);
+    }
+    // The file never opens on a hidden profile.
+    function test_hiddenNeverTheSavedActive() {
+        const s = W.normalize({ profiles: [{ name: "S", folder: "/s", hidden: true }, { name: "A", folder: "/a" }], activeProfile: "S" });
+        compare(s.activeProfile, "A");
+        // All hidden: the first shows again, so there is always one to open.
+        const all = W.normalize({ profiles: [{ name: "S", folder: "/s", hidden: true }, { name: "T", folder: "/t", hidden: true }] });
+        compare(all.profiles[0].hidden, undefined);
+        compare(all.activeProfile, "S");
+    }
+    function test_visibleProfiles() {
+        compare(W.visibleProfiles(secret().profiles).map(p => p.name), ["A", "B"]);
+    }
+    // Only an exact name (spaces around ignored) of a hidden one opens it.
+    function test_hiddenNamed() {
+        const l = secret().profiles;
+        compare(W.hiddenNamed(l, " S "), "S");
+        compare(W.hiddenNamed(l, "s"), "");
+        compare(W.hiddenNamed(l, "A"), "");
+        compare(W.hiddenNamed(l, ""), "");
+    }
+    // Picked for the session: its own look, and edits go to it.
+    function test_hiddenPickUsesItsOwnSettings() {
+        const s = W.withModeProfiles(secret(), [], "S", "");
+        compare(s.activeProfile, "S");
+        compare(s.realActive, "S");
+        compare(s.style, "deck");
+        const disk = W.applyChange(secret(), { style: "slices" }, s.realActive);
+        compare(disk.profiles[1].settings.style, "slices");
+        compare(disk.profiles[0].settings.style, "arc");
+        compare(disk.activeProfile, "A");
+    }
+    function test_setHidden() {
+        const l = W.ownProfiles(secret().profiles);
+        compare(W.setHidden(l, "B", true).list[2].hidden, true);
+        compare(W.setHidden(l, "S", false).list[1].hidden, undefined);
+        // The last visible one stays visible.
+        compare(W.setHidden(W.setHidden(l, "B", true).list, "A", true).error, "last");
+    }
+    function test_removeKeepsOneVisible() {
+        const l = W.setHidden(W.ownProfiles(secret().profiles), "B", true).list;
+        compare(W.removeProfile(l, "A").error, "last");
+        compare(W.removeProfile(l, "B").list.map(p => p.name), ["A", "S"]);
+    }
+
     // ── matugen ──
     function test_matugenArgsImage() {
         compare(W.matugenArgs("image", "/s.png", "light"), ["image", "/s.png", "-m", "light", "--source-color-index", "0"]);

@@ -16,6 +16,8 @@ Column {
     // Only the user's own: mode profiles can't be renamed, removed or
     // re-pointed, and this list is what gets saved.
     readonly property var list: W.ownProfiles(WallpaperSettings.s.profiles)
+    // The rows: a hidden profile only while it is the one in use.
+    readonly property var shown: list.filter(p => !p.hidden || p.name === WallpaperSettings.s.realActive)
 
     spacing: 8
 
@@ -46,10 +48,34 @@ Column {
         }
         const next = to.trim();
         const change = { profiles: r.list };
-        if (WallpaperSettings.s.realActive === from)
+        if (WallpaperSettings.savedActive === from)
             change.activeProfile = next;
-        if (view.saveMany(change))
+        if (view.saveMany(change)) {
             WallpaperState.renameProfile(from, next);
+            // Stay in it (a hidden or this-mode pick lives only in memory).
+            if (WallpaperSettings.sessionPick === from)
+                WallpaperSettings.sessionPick = next;
+        }
+    }
+
+    // Hide it from the picker's list, [ ], Keep and this list (it opens by
+    // typing its name in search), or show it again. Hiding the one in use
+    // stays in it for now; showing it makes it the saved one.
+    function setHidden(name: string, hidden: bool) {
+        const r = W.setHidden(list, name, hidden);
+        if (r.error !== "") {
+            view.say("Can't hide the last visible profile");
+            return;
+        }
+        const inUse = WallpaperSettings.s.realActive === name;
+        if (hidden && inUse && !WallpaperSettings.hiddenActive) {
+            WallpaperSettings.beforeHidden = "";
+            WallpaperSettings.sessionPick = name;
+        }
+        const change = { profiles: r.list };
+        if (!hidden && inUse)
+            change.activeProfile = name;
+        view.saveMany(change);
     }
 
     function refolder(name: string, folder: string) {
@@ -64,13 +90,13 @@ Column {
         removing = "";
         const r = W.removeProfile(list, name);
         if (r.error !== "")
-            view.say("Can't remove the last profile");
+            view.say("Can't remove the last visible profile");
         else
             view.save("profiles", r.list);
     }
 
     Repeater {
-        model: root.list
+        model: root.shown
 
         Item {
             id: row
@@ -115,10 +141,19 @@ Column {
                 PillButton {
                     activeFocusOnTab: true
                     visible: !row.asking
+                    // Eye shut while hidden.
+                    icon: String.fromCodePoint(row.modelData.hidden ? 0xF0209 : 0xF0208)
+                    active: row.modelData.hidden === true
+                    onClicked: root.setHidden(row.modelData.name, row.modelData.hidden !== true)
+                }
+
+                PillButton {
+                    activeFocusOnTab: true
+                    visible: !row.asking
                     icon: String.fromCodePoint(0xF01B4)
                     onClicked: {
-                        if (root.list.length <= 1)
-                            root.view.say("Can't remove the last profile");
+                        if (W.removeProfile(root.list, row.modelData.name).error !== "")
+                            root.view.say("Can't remove the last visible profile");
                         else
                             root.removing = row.modelData.name;
                     }
