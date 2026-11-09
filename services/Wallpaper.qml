@@ -197,19 +197,37 @@ Singleton {
     // A mode's fixed colours (ModeLook). The same queue as the wallpaper's,
     // so an image run started earlier can't finish after it and win.
     function matugenJson(path: string) {
-        runMatugen(W.matugenArgs("json", path, "dark"));
-    }
-
-    // The matugen arguments waiting for the running one, or null.
-    property var matugenNext: null
-
-    function runMatugen(args: var) {
-        if (matugenProc.running) {
-            matugenNext = args;
+        modeColourFile.path = path;
+        const text = W.modeColours(modeColourFile.text(), home);
+        if (text === "") {
+            console.warn("Wallpaper: mode colours aren't a JSON object:", path);
+            runMatugen(W.matugenArgs("json", path, "dark"));
             return;
         }
+        // Written by the same command that runs matugen, so it's on disk first.
+        const out = Paths.cacheDir + "/mode-colours.json";
+        runMatugen(W.matugenArgs("json", out, "dark"), { file: out, text: text });
+    }
+
+    FileView {
+        id: modeColourFile
+        // Read when asked, in matugenJson.
+        blockLoading: true
+        printErrors: false
+    }
+
+    // The run waiting for the running one ({ args, write }), or null.
+    property var matugenNext: null
+
+    // `write`: { file, text } to write just before matugen runs, or none.
+    function runMatugen(args: var, write: var) {
+        if (matugenProc.running) {
+            matugenNext = { args: args, write: write ?? null };
+            return;
+        }
+        const w = write ?? { file: "", text: "" };
         // Argument 2 (the still or the colour file) must exist.
-        matugenProc.command = ["sh", "-c", '[ -e "$2" ] && command -v matugen >/dev/null && exec nice -n 19 matugen "$@"', "sh"].concat(args);
+        matugenProc.command = ["sh", "-c", 'f=$1 t=$2; shift 2; if [ -n "$f" ]; then printf "%s" "$t" > "$f" || exit 1; fi; [ -e "$2" ] && command -v matugen >/dev/null && exec nice -n 19 matugen "$@"', "sh", w.file, w.text].concat(args);
         matugenProc.running = true;
     }
 
@@ -220,7 +238,7 @@ Singleton {
                 return;
             const next = root.matugenNext;
             root.matugenNext = null;
-            root.runMatugen(next);
+            root.runMatugen(next.args, next.write);
         }
     }
 

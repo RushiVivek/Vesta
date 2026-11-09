@@ -198,6 +198,28 @@ function matugenArgs(kind, path, scheme) {
     return ["image", path, "-m", scheme, "--source-color-index", "0"];
 }
 
+// A mode's colour file (ModeDef.matugen) as matugen should read it. User
+// templates are written for `matugen image`, which gives them {{mode}} and
+// {{image}}; `matugen json` doesn't, and stops at the first template that
+// reads one, leaving kitty, yazi and GTK on the old colours. So both are
+// added, as an image run of the current wallpaper would set them, unless the
+// file has its own. "" when the file isn't a JSON object.
+function modeColours(text, home) {
+    let obj;
+    try {
+        obj = JSON.parse(text);
+    } catch (e) {
+        return "";
+    }
+    if (obj === null || typeof obj !== "object" || Array.isArray(obj))
+        return "";
+    if (obj.mode === undefined)
+        obj.mode = "dark";
+    if (obj.image === undefined)
+        obj.image = home + "/.cache/current_wallpaper";
+    return JSON.stringify(obj);
+}
+
 // "~/x" -> home + "/x".
 function expandHome(path, home) {
     if (path === "~")

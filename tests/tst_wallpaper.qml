@@ -369,6 +369,27 @@ TestCase {
         compare(W.matugenArgs("image", "/s.png", "light"), ["image", "/s.png", "-m", "light", "--source-color-index", "0"]);
     }
     // Mode palettes are dark only, whatever the scheme.
+    // A mode's colour file gets what templates written for `matugen image`
+    // read ({{mode}}, {{image}}); without them matugen stops part-way and
+    // kitty, yazi and GTK keep the old colours.
+    function test_modeColoursAddsImageContext() {
+        const out = JSON.parse(W.modeColours('{"colors":{"surface":{"dark":{"color":"#0f1a33"}}}}', "/home/u"));
+        compare(out.colors.surface.dark.color, "#0f1a33");
+        compare(out.mode, "dark");
+        compare(out.image, "/home/u/.cache/current_wallpaper");
+    }
+
+    function test_modeColoursKeepsOwnValues() {
+        const out = JSON.parse(W.modeColours('{"colors":{},"mode":"light","image":"/x.png"}', "/home/u"));
+        compare(out.mode, "light");
+        compare(out.image, "/x.png");
+    }
+
+    function test_modeColoursBadFile() {
+        compare(W.modeColours("not json", "/home/u"), "");
+        compare(W.modeColours("[1]", "/home/u"), "");
+    }
+
     function test_matugenArgsJson() {
         compare(W.matugenArgs("json", "/m.json", "light"), ["json", "/m.json", "-m", "dark"]);
     }
