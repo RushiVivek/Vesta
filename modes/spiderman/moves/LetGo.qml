@@ -1,0 +1,35 @@
+import QtQuick
+import qs.core
+import "../../../core/lib/sprites.js" as Sp
+import "../lib/swing.js" as Sw
+
+// He lets go: the web snaps back to the seam and its splat dissolves; he
+// flies on, tumbling, and comes down as the switch ends.
+SpriteMove {
+    function end(c) {
+        return Math.max(c.tSlide + c.slide, c.t0 + 220);
+    }
+
+    function landX(c) {
+        return c.w / 2 + c.dir * c.w * 0.06;
+    }
+
+    function pose(c, t) {
+        const rel = c.start ? { x: c.start.x, y: c.start.y } : { x: c.w / 2, y: c.h / 2 };
+        const flip = c.roles?.flip ?? [];
+        const m = c.metric(flip[0] ?? "");
+        const T = (end(c) - c.t0) / 1000, dt = (t - c.t0) / 1000;
+        const p = Sw.flight(rel, landX(c), c.ground - m.h * c.scale, T, dt, 2400 * c.h / 540);
+        const a = { x: c.seam(t), y: c.anchorY };
+        const back = Math.min(1, (t - c.t0) / 160);
+        const ends = c.tipEnd ?? [];
+        const i = Math.floor((t - c.t0) / 40);
+        return {
+            role: flip.length > 0 ? flip[Math.floor((t - c.t0) / 70) % flip.length] : "",
+            by: "hand", x: p.x, y: p.y, angle: 0, alpha: 1,
+            strip: back < 1 ? { from: { x: rel.x + (a.x - rel.x) * back, y: rel.y + (a.y - rel.y) * back }, to: a, alpha: 1 - back } : null,
+            splat: i < ends.length ? { name: ends[i], x: a.x, y: a.y } : null,
+            word: null
+        };
+    }
+}

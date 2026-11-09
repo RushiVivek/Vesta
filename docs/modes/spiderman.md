@@ -116,34 +116,37 @@ its default colours only.
 
 ## The web swing
 
-Switching workspace from the keyboard fires a web (`Swing.qml`, through
-`workspaceSwitch` in the pack; the core side is "Leading workspace
-switches" in `docs/core.md`):
+Switching workspace from the keyboard plays a little side-scroller: Spider-Man
+runs in along the bottom of the screen, fires a web at the top of the
+incoming workspace's edge (**THWIP!**), and the switch goes out. He swings
+under the edge as the workspace slides in, lets go at halfway (the web snaps
+back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 
-- **Your binds:** every keyboard bind that goes to a workspace, or moves
-  the window and follows it, is rerouted through Vesta while the mode is on
-  (SUPER+1–9, SUPER+U/I, SUPER+Page_Up/Down and their move versions, on this
-  machine). Leaving the mode gives them back. If Vesta isn't running, they
-  still switch, without the web.
-- **A lead:** your arm rises from the bottom of the screen, the web fires
-  (**THWIP!**) and its cone sticks to the seam on the side you're going,
-  the line goes taut, and about 300 ms after the key the workspace slides.
-  Hyprland slides on the mode's curve (`[0.5, 0, 0.3, 1.12]`, 500 ms), and
-  the hooked point reels down the line with the seam. At halfway the hand
-  lets go and the web and cone vanish.
-- **Already stuck:** switches Vesta didn't start (SUPER+wheel, a touchpad
-  swipe, the overview, other tools), and a second press while the arm is
-  winding up, show the web already stuck and pulling.
-- **Reduce motion** turns the swing off: keys switch at once. Motion speed
-  speeds the swing and Hyprland's slide up together.
-- Only the monitor that's switching shows it.
+- **Your binds:** every keyboard bind that goes to a workspace, or moves the
+  window and follows it, is rerouted through Vesta while the mode is on (on
+  this machine SUPER+1–9, SUPER+U/I, SUPER+Page_Up/Down and their move
+  versions). Leaving the mode gives them back. If Vesta isn't running they
+  still switch, without the swing.
+- **Quick presses** while he's out: the other way, he fires a new web from
+  wherever he is and swings straight back; the same way, he fires the next
+  web and keeps going. No windup, no THWIP.
+- **Switches Vesta didn't start** (SUPER+wheel, a swipe, the overview) show
+  him already swinging, from mid-air.
+- **Settings → Look → Switch animation:** the figure (Marvel Cosmic Invasion
+  or Luka), its skin and its size (1×, 1.5×, 2×). Changes show on the next
+  switch.
+- **Without built figures** (see "The swing's figures") only the web plays,
+  drawn with `art/web.png`. Deleting the sprites while Vesta runs isn't
+  noticed until the next restart (the files are watched, not the folder).
+- **Reduce motion** turns it off: keys switch at once. Motion speed speeds it
+  up together with Hyprland's slide. Only the switching monitor shows it.
 
-**Replacing the hand.** The arm and hand are placeholder art in
-`art/swing/` (`hand.svg`, `arm.svg`, drawn by `frames.py`; run
-`uv run modes/spiderman/art/swing/frames.py`, which needs `rsvg-convert`,
-to remake the PNGs). Only `SwingArm.qml` knows the drawing: set its
-`nozzle` (where the web leaves the shooter) and `wristY` (where the hand
-tips) to the new drawing's, in its 120 × 200 units.
+**How it's built:** `Swing.qml` is a `SpriteSwitch` (the core sprite engine,
+`docs/core.md`) listing moves, one file each in `moves/`: `RunIn`, `WebShot`
+(its end is when the switch is dispatched), `WebSwing`, `LetGo`, `Land`. A
+quick press plays `WebShot { quick: true }`, `WebSwing`, `LetGo`, `Land`. The
+swing's maths is `lib/swing.js`. To add an animation (a wall-run, a flip
+before landing), write a move and put it in the list; nothing else changes.
 
 ## Not yet
 

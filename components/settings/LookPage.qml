@@ -102,7 +102,7 @@ Page {
     }
     readonly property var figureIndex: figureSource.index
     readonly property var figurePick: figureSource.pick
-    readonly property var pickedPack: figurePick ? figureIndex.packs.find(p => p.id === figurePick.pack) : null
+    readonly property var pickedPack: figurePick ? (figureIndex?.packs ?? []).find(p => p.id === figurePick.pack) ?? null : null
 
     Section {
         visible: root.figurePick !== null

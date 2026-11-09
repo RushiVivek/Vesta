@@ -270,16 +270,19 @@ TestCase {
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
 
-    // ── round 3: the swing ──
+    // ── the swing: a side-scroller figure made of moves ──
 
     function test_workspaceSwitch() {
         const p = pack();
         compare(p.workspaceSwitch.curve, [0.5, 0, 0.3, 1.12]);
         compare(p.workspaceSwitch.ms, 500);
+        compare(p.workspaceSwitch.figures, "sprites");
         verify(p.workspaceSwitch.overlay instanceof Component);
         p.destroy();
     }
 
+    // No figure data: the moves still run (the web alone), so a fresh
+    // install from GitHub still switches.
     function swing(props) {
         const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/Swing.qml"));
         if (c.status !== Component.Ready)
@@ -293,13 +296,16 @@ TestCase {
         return spy;
     }
 
+    // The windup is the run-in and the shot, about 370 ms.
     function test_leadFiresOnce() {
         const s = swing();
         const spy = spyOn(s);
         s.lead(1);
         verify(s.busy);
-        tryCompare(spy, "count", 1, 600);
-        wait(1200);
+        wait(250);
+        compare(spy.count, 0);
+        tryCompare(spy, "count", 1, 300);
+        wait(400);
         compare(spy.count, 1);
         tryCompare(s, "busy", false, 2000);
         s.destroy();
@@ -309,7 +315,7 @@ TestCase {
         const s = swing({ speed: 2 });
         const spy = spyOn(s);
         s.lead(-1);
-        tryCompare(spy, "count", 1, 250);
+        tryCompare(spy, "count", 1, 230);
         s.destroy();
     }
 
@@ -323,19 +329,49 @@ TestCase {
         s.destroy();
     }
 
-    // A second lead mid-windup: the first still fires, never dropped.
-    function test_relead() {
+    // Without figures the web still shoots and swings.
+    function test_noArtStillFires() {
         const s = swing();
         const spy = spyOn(s);
         s.lead(1);
-        wait(50);
-        s.lead(-1);
-        tryCompare(spy, "count", 2, 1000);
+        tryCompare(spy, "count", 1, 450);
+        wait(80);
+        verify(s.pose !== null && s.pose.strip !== null, JSON.stringify(s.pose));
+        compare(s.pose.role, "");
+        tryCompare(s, "busy", false, 2000);
         s.destroy();
     }
 
-    function test_swingArtShipped() {
-        for (const f of ["art/swing/hand.png", "art/swing/arm.png", "art/swing/frames.py"])
+    // A quick press the other way mid-swing: he swings straight back.
+    function test_chainKeepsBusy() {
+        const s = swing();
+        const spy = spyOn(s);
+        s.lead(1);
+        wait(550);
+        const before = s.pose;
+        s.follow(-1);
+        wait(30);
+        verify(s.pose !== null && s.pose.strip !== null);
+        wait(650);
+        verify(s.busy, "still swinging back");
+        tryCompare(s, "busy", false, 2000);
+        compare(spy.count, 1);
+        s.destroy();
+    }
+
+    // He lands as the switch ends: run 300 + shot 70 + slide 500.
+    function test_landsAfterSwitch() {
+        const s = swing();
+        s.lead(1);
+        wait(800);
+        verify(s.pose.by !== "feet" || s.pose.y < s.ground, "still in the air at 800 ms");
+        wait(150);
+        compare(s.pose.by, "feet");
+        s.destroy();
+    }
+
+    function test_artShipped() {
+        for (const f of ["art/web.png", "sprites/packs.json", "sprites/build.py"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
 }
