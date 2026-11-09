@@ -47,11 +47,29 @@ end
 -- so every call into the fake counts, and reading stops after too many.
 -- (A loop that never calls hl would hang Hyprland's own load just the same.)
 local calls = 0
+-- A unique error, re-raised through the config's own pcall (see env below),
+-- so a config retrying under pcall can't swallow it and loop on.
+local GUARD = setmetatable({}, { __tostring = function() return "reading the config took too long" end })
 local function count()
     calls = calls + 1
     if calls > 100000 then
-        error("reading the config took too long", 0)
+        error(GUARD, 0)
     end
+end
+local function passGuard(ok, err, ...)
+    if not ok and err == GUARD then
+        error(GUARD, 0)
+    end
+    return ok, err, ...
+end
+local function safePcall(f, ...)
+    return passGuard(pcall(f, ...))
+end
+local function safeXpcall(f, handler, ...)
+    return passGuard(xpcall(f, function(e)
+        if e == GUARD then return GUARD end
+        return handler(e)
+    end, ...))
 end
 
 -- hl.dsp.window.move(args) -> { path = "window.move", args = args }
@@ -95,8 +113,11 @@ local fake = setmetatable({
         for _, a in ipairs({ ... }) do
             if type(a) == "function" then
                 inSubmap = true
-                pcall(a)
+                local ok, err = pcall(a)
                 inSubmap = false
+                if not ok and err == GUARD then
+                    error(GUARD, 0)
+                end
             end
         end
     end,
@@ -105,7 +126,7 @@ local fake = setmetatable({
 local env = {
     string = string, table = table, math = math, utf8 = utf8,
     pairs = pairs, ipairs = ipairs, next = next, select = select, type = type,
-    tostring = tostring, tonumber = tonumber, pcall = pcall, xpcall = xpcall,
+    tostring = tostring, tonumber = tonumber, pcall = safePcall, xpcall = safeXpcall,
     error = error, assert = assert, unpack = table.unpack,
     setmetatable = setmetatable, getmetatable = getmetatable,
     rawget = rawget, rawset = rawset, rawequal = rawequal, rawlen = rawlen,
@@ -254,7 +275,9 @@ local function command(r)
     local ws = wsText(r.d.args.workspace)
     local dispatch = (r.kind == "focus" and "hl.dsp.focus" or "hl.dsp.window.move")
         .. "({ workspace = " .. luaString(ws) .. " })"
-    return call .. " " .. r.kind .. " " .. shq(ws) .. " || hyprctl dispatch " .. shq(dispatch)
+    -- qs exits 0 even when Vesta runs without the handler, so the answer
+    -- decides: anything but "ok" switches through Hyprland directly.
+    return '[ "$(' .. call .. " " .. r.kind .. " " .. shq(ws) .. ')" = ok ] || hyprctl dispatch ' .. shq(dispatch)
 end
 
 -- ── Rerouting ──

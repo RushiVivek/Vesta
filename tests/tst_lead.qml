@@ -72,6 +72,14 @@ TestCase {
         compare(L.goPlan({ animated: true, pending: false, dir: -1 }), "lead");
     }
 
+    // Held or mashed keys: a press soon after a switch went out goes at
+    // once (shown as a follow), not into a second windup.
+    function test_quickRepeatGoesNow() {
+        compare(L.goPlan({ animated: true, pending: false, dir: 1, recent: true }), "now");
+        compare(L.goPlan({ animated: true, pending: false, dir: 1, recent: false }), "lead");
+        compare(L.goPlan({ animated: true, pending: true, dir: 1, recent: true }), "flush");
+    }
+
     function test_repeatDuringWindupFlushes() {
         compare(L.goPlan({ animated: true, pending: true, dir: -1 }), "flush");
         // Even a press that wouldn't slide must not overtake the pending one.

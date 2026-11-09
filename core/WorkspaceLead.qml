@@ -32,6 +32,8 @@ Singleton {
     // monitor -> when we dispatched a lead there: its workspace event is
     // ours, already animated, not a follow.
     property var dispatched: ({})
+    // When the last switch went out, to tell a held or mashed key.
+    property real lastSent: 0
 
     function go(kind: string, target: string) {
         const lua = L.dispatchLua(kind, target);
@@ -46,10 +48,13 @@ Singleton {
         const ids = all.filter(ws => ws.monitor?.name === name).map(ws => ws.id).sort((a, b) => a - b);
         const elsewhere = all.filter(ws => ws.monitor?.name !== name).map(ws => ws.id);
         const dir = L.direction(here, L.targetId(target, here, ids, elsewhere));
-        const plan = L.goPlan({ animated: animated, pending: pending !== null, dir: dir });
+        const slideMs = (spec?.ms ?? 500) / Math.max(0.5, Math.min(2, Settings.motionSpeed));
+        const recent = Date.now() - lastSent < slideMs;
+        const plan = L.goPlan({ animated: animated, pending: pending !== null, dir: dir, recent: recent });
         if (plan === "flush")
             fire();
         if (plan !== "lead") {
+            lastSent = Date.now();
             Hypr.dispatch(lua);
             return;
         }
@@ -66,6 +71,7 @@ Singleton {
         pending = null;
         safety.stop();
         dispatched[p.monitor] = Date.now();
+        lastSent = Date.now();
         Hypr.dispatch(p.lua);
     }
 

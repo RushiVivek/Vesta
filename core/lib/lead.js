@@ -69,11 +69,13 @@ function followDir(lastActive, monitor, id) {
 
 // What a press does: "lead" plays the windup first; "now" dispatches at
 // once; "flush" first sends the switch still winding up, so a quick second
-// press is never lost or put ahead of the first.
+// press is never lost or put ahead of the first. `recent`: a switch went out
+// less than a slide ago, so this is a held or mashed key: it goes at once
+// (seen as a follow) rather than winding up again.
 function goPlan(s) {
     if (s.pending)
         return "flush";
-    if (!s.animated || s.dir === 0)
+    if (!s.animated || s.dir === 0 || s.recent)
         return "now";
     return "lead";
 }

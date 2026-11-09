@@ -26,8 +26,11 @@ Scope {
     IpcHandler {
         target: "workspace"
 
-        function go(kind: string, target: string): void {
+        // Answers "ok": the bind falls back to Hyprland unless it hears it
+        // (qs exits 0 even when this handler isn't there).
+        function go(kind: string, target: string): string {
             WorkspaceLead.go(kind, target);
+            return "ok";
         }
     }
 }
