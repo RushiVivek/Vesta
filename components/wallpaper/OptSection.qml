@@ -21,13 +21,22 @@ Column {
         color: Qt.rgba(1, 1, 1, 0.12)
     }
 
+    // A group heading: plain and big.
     Text {
-        topPadding: root.group ? 6 : 0
+        visible: root.group
+        topPadding: 6
         text: root.title
-        color: root.group ? Theme.text : Theme.accent
+        color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.body(root.group ? 18 : 15)
-        font.weight: root.group ? Font.Bold : Font.DemiBold
+        font.pixelSize: Theme.body(18)
+        font.weight: Font.Bold
+    }
+    // A section heading: in the mode's heading style.
+    ModeTitle {
+        visible: !root.group
+        text: root.title
+        textColor: Theme.accent
+        pixelSize: 15
     }
 
     Text {
