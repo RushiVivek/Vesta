@@ -62,15 +62,17 @@ Item {
 
     // The bezel, with a soft shadow that turns into an accent glow while
     // the docked phone has the keyboard.
-    Rectangle {
+    ModeFrame {
         id: frame
+        role: "device"
+        active: root.keyed
         anchors.fill: parent
         radius: root.screenRadius + root.bezel
         color: "#0e0e12"
-        border.width: root.keyed ? 2 : 1
-        border.color: root.keyed ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
+        borderWidth: root.keyed ? 2 : 1
+        borderColor: root.keyed ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
 
-        Behavior on border.color {
+        Behavior on borderColor {
             ColorAnimation {
                 duration: 150
             }
@@ -97,6 +99,9 @@ Item {
         id: screen
         anchors.fill: parent
         anchors.margins: root.bezel
+        // Clear of a mode's shadow on the case (its frame's inset).
+        anchors.rightMargin: root.bezel + frame.inset
+        anchors.bottomMargin: root.bezel + frame.inset
         layer.enabled: true
         layer.effect: MultiEffect {
             maskEnabled: true

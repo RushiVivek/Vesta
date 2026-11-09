@@ -27,7 +27,7 @@ ModeDef {
     // Every surface draws what its component asks for (its hints); headings
     // are plain text.
     readonly property Component plain: Component { Plain {} }
-    frames: ({ bar: plain, panel: plain, bubble: plain, osd: plain, pill: plain, title: null, card: plain, button: plain, scrim: plain })
+    frames: ({ bar: plain, panel: plain, bubble: plain, osd: plain, pill: plain, title: null, card: plain, button: plain, scrim: plain, device: plain })
     style: ({ radius: 10, titleFont: "Inter", titleWeight: Font.DemiBold, titleScale: 1 })
 
     choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise, overview: zoom, power: fadeSlide, spotlight: fadeSlide, appgrid: fadeSlide, sysmon: fadeSlide, phone: lift })

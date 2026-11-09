@@ -85,14 +85,16 @@ PanelWindow {
             kind: "panel"
             shown: root.showing
 
-            Rectangle {
+            ModeFrame {
                 id: body
-                width: strip.width + 24
-                height: strip.height + 24
+                role: "panel"
+                // The frame's inset keeps the strip clear of a mode's shadow.
+                width: strip.width + 24 + inset
+                height: strip.height + 24 + inset
                 radius: Theme.radius
                 color: Theme.base
-                border.width: 1
-                border.color: Theme.overlay
+                borderWidth: 1
+                borderColor: Theme.overlay
 
                 // A click on the card but between layouts does nothing.
                 MouseArea {

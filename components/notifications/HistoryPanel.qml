@@ -45,12 +45,14 @@ PanelWindow {
         kind: "panel"
         shown: Notifs.historyOpen
 
-        Rectangle {
+        ModeFrame {
+            id: frame
+            role: "panel"
             anchors.fill: parent
             radius: Theme.radius
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
             focus: true
             Keys.onEscapePressed: Notifs.closeHistory()
 
@@ -58,16 +60,14 @@ PanelWindow {
                 id: header
                 x: 12
                 y: 12
-                width: parent.width - 24
+                // Clear of a mode's shadow too (the frame's inset).
+                width: parent.width - 24 - frame.inset
                 height: 24
 
-                Text {
+                ModeTitle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Notifications"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
+                    pixelSize: 14
                 }
 
                 Row {
@@ -114,8 +114,8 @@ PanelWindow {
                 id: list
                 x: 10
                 y: header.y + header.height + Theme.spacing
-                width: parent.width - 20
-                height: parent.height - y - 12
+                width: parent.width - 20 - frame.inset
+                height: parent.height - y - 12 - frame.inset
                 clip: true
                 spacing: 6
                 model: Notifs.history

@@ -54,14 +54,16 @@ Row {
 
     spacing: 10
 
-    component Bar: Rectangle {
-        default property alias content: inner.data
+    component Bar: ModeFrame {
+        // Its own name: ModeFrame's default property is `content`.
+        default property alias buttons: inner.data
+        role: "panel"
         implicitWidth: inner.implicitWidth + 8
         implicitHeight: 42
         radius: height / 2
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.82)
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        borderWidth: 1
+        borderColor: Qt.rgba(1, 1, 1, 0.08)
 
         Row {
             id: inner
@@ -96,7 +98,7 @@ Row {
     }
 
     Bar {
-        border.color: field.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
+        borderColor: field.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
 
         Item {
             width: 250

@@ -2,6 +2,7 @@ Bubble 1.0 Bubble.qml
 ComicBar 1.0 ComicBar.qml
 ComicButton 1.0 ComicButton.qml
 ComicCard 1.0 ComicCard.qml
+ComicDevice 1.0 ComicDevice.qml
 ComicPanel 1.0 ComicPanel.qml
 Halftone 1.0 Halftone.qml
 InkBox 1.0 InkBox.qml

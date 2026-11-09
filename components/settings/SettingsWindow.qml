@@ -64,13 +64,14 @@ PanelWindow {
         kind: "panel"
         shown: SettingsPanel.open
 
-        Rectangle {
+        ModeFrame {
             id: body
+            role: "panel"
             anchors.fill: parent
             radius: Theme.radius
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
             focus: true
             // While a display change waits for Keep, Esc reverts it instead.
             Keys.onEscapePressed: Displays.confirming ? Displays.revert() : SettingsPanel.close()

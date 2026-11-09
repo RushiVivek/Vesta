@@ -3,10 +3,11 @@ import qs.core
 
 // A short message in the picker (a failed set, say) that fades after a few
 // seconds. show() again replaces it and restarts the clock.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
-    property bool urgent: false
+    // `urgent` (an error) is ModeFrame's own: the mode may show it.
 
     function show(message: string, isUrgent: bool) {
         label.text = message;
@@ -19,8 +20,8 @@ Rectangle {
     implicitHeight: label.implicitHeight + 20
     radius: Math.min(height / 2, 18)
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.94)
-    border.width: 1
-    border.color: urgent ? Theme.urgent : Qt.rgba(1, 1, 1, 0.1)
+    borderWidth: 1
+    borderColor: urgent ? Theme.urgent : Qt.rgba(1, 1, 1, 0.1)
     opacity: 0
     visible: opacity > 0
 

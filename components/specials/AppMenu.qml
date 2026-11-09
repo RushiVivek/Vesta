@@ -161,14 +161,16 @@ PanelWindow {
             kind: "panel"
             shown: root.grabbing
 
-            Rectangle {
+            ModeFrame {
                 id: body
-                width: 320
-                height: list.height + 24
+                role: "panel"
+                // The frame's inset keeps the rows clear of a mode's shadow.
+                width: 320 + inset
+                height: list.height + 24 + inset
                 radius: Theme.radius
                 color: Theme.base
-                border.width: 1
-                border.color: Theme.overlay
+                borderWidth: 1
+                borderColor: Theme.overlay
 
                 // Clicks on the card don't reach the close-on-click area.
                 MouseArea {
@@ -179,7 +181,7 @@ PanelWindow {
                     id: list
                     x: 12
                     y: 12
-                    width: parent.width - 24
+                    width: parent.width - 24 - body.inset
 
                     Text {
                         visible: root.apps.length === 0

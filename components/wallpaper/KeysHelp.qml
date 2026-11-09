@@ -3,8 +3,9 @@ import qs.core
 
 // The picker's keys, shown with ? (and the ? button). Any click or key
 // hides it again.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     signal dismissed
 
@@ -31,8 +32,8 @@ Rectangle {
     implicitHeight: column.implicitHeight + 44
     radius: 20
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.95)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.1)
+    borderWidth: 1
+    borderColor: Qt.rgba(1, 1, 1, 0.1)
 
     MouseArea {
         anchors.fill: parent
@@ -45,12 +46,9 @@ Rectangle {
         width: parent.width - 48
         spacing: 9
 
-        Text {
+        ModeTitle {
             text: "Keys"
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: 16
-            font.weight: Font.DemiBold
+            pixelSize: 16
             bottomPadding: 4
         }
 

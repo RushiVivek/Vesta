@@ -56,14 +56,17 @@ Item {
         kind: "spotlight"
         shown: root.shown
 
-        Rectangle {
+        ModeFrame {
             id: body
+            role: "panel"
             width: 600
-            height: field.height + (list.count > 0 ? list.height + 12 : 0)
+            // The frame's inset keeps the field and list clear of a mode's
+            // shadow.
+            height: field.height + (list.count > 0 ? list.height + 12 : 0) + inset
             radius: Theme.radius + 4
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
 
             // Clicks on the bar stay here; outside it they close the launcher.
             MouseArea {
@@ -72,7 +75,7 @@ Item {
 
             Item {
                 id: field
-                width: parent.width
+                width: parent.width - body.inset
                 height: 56
 
                 Text {
@@ -133,6 +136,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.margins: 6
+                anchors.rightMargin: 6 + body.inset
                 height: contentHeight
                 interactive: false
                 model: root.results

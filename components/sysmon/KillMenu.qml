@@ -2,8 +2,9 @@ import QtQuick
 import qs.core
 
 // The small menu a right-click on a row opens: Close / Force kill.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     // The row's key, or "" while closed.
     property string key: ""
@@ -12,11 +13,11 @@ Rectangle {
     signal chose(bool force)
 
     width: 180
-    height: column.implicitHeight + 12
+    height: column.implicitHeight + 12 + inset
     radius: Theme.radius
     color: Theme.base
-    border.width: 1
-    border.color: Theme.overlay
+    borderWidth: 1
+    borderColor: Theme.overlay
     visible: key !== ""
 
     // Clicks inside the menu don't reach the rows behind it.
@@ -28,7 +29,7 @@ Rectangle {
         id: column
         x: 6
         y: 6
-        width: parent.width - 12
+        width: parent.width - 12 - root.inset
 
         Repeater {
             model: [{ label: "Close", force: false }, { label: "Force kill", force: true }]

@@ -80,14 +80,11 @@ Variants {
             Keys.onReturnPressed: Displays.keep()
             Keys.onEnterPressed: Displays.keep()
 
-            Text {
+            ModeTitle {
                 x: 20
                 y: 18
                 text: "Keep these settings?"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: 16
-                font.weight: Font.DemiBold
+                pixelSize: 16
             }
             Text {
                 x: 20

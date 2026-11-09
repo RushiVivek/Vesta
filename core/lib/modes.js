@@ -26,7 +26,8 @@ function resolve(defs, current, key, kind) {
 //   card    an inner box that stands out (overview workspace, stat card)
 //   button  a standalone action button (the power ring's)
 //   scrim   the dimmed backdrop behind full-screen views
-var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim"];
+//   device  the phone's case
+var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device"];
 
 // The mode actually used: the saved one if it's installed, else Normal.
 function effectiveMode(installed, wanted) {

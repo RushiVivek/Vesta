@@ -30,13 +30,10 @@ Item {
     }
     onFocusedChanged: reveal()
 
-    Text {
+    ModeTitle {
         id: heading
         text: root.title
-        color: Theme.text
-        font.family: Theme.fontFamily
-        font.pixelSize: 18
-        font.weight: Font.DemiBold
+        pixelSize: 18
     }
 
     Flickable {

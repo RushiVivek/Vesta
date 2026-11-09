@@ -8,15 +8,13 @@ Item {
     width: parent?.width ?? 0
     implicitHeight: 30
 
-    Text {
+    ModeTitle {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 4
         text: parent.title
-        color: Theme.accent
-        font.family: Theme.fontFamily
-        font.pixelSize: 11
-        font.weight: Font.DemiBold
-        font.capitalization: Font.AllUppercase
+        textColor: Theme.accent
+        pixelSize: 11
+        capitalization: Font.AllUppercase
     }
 }

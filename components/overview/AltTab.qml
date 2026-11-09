@@ -163,14 +163,16 @@ PanelWindow {
             kind: "panel"
             shown: root.showing
 
-            Rectangle {
+            ModeFrame {
                 id: body
-                width: root.rowW + 32
-                height: root.itemH + 32
+                role: "panel"
+                // The frame's inset keeps the row clear of a mode's shadow.
+                width: root.rowW + 32 + inset
+                height: root.itemH + 32 + inset
                 radius: Theme.radius
                 color: Theme.base
-                border.width: 1
-                border.color: Theme.overlay
+                borderWidth: 1
+                borderColor: Theme.overlay
 
                 ListView {
                     id: row

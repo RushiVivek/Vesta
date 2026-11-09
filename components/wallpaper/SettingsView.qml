@@ -72,7 +72,10 @@ Item {
             filter(key, text);
     }
 
-    Rectangle {
+    ModeFrame {
+        role: "scrim"
+        radius: 0
+        borderWidth: 0
         anchors.fill: parent
         color: Qt.rgba(0, 0, 0, 0.45)
 
@@ -84,16 +87,17 @@ Item {
         }
     }
 
-    Rectangle {
+    ModeFrame {
         id: card
+        role: "panel"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(760, parent.width - 48)
         height: Math.min(parent.height - 80, 760)
         radius: Theme.radius
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.96)
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        borderWidth: 1
+        borderColor: Qt.rgba(1, 1, 1, 0.08)
 
         // Clicking the empty card drops the focus out of a field (saving it).
         MouseArea {
@@ -117,13 +121,10 @@ Item {
                 onClicked: root.leave()
             }
 
-            Text {
+            ModeTitle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Wallpaper settings"
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: 17
-                font.weight: Font.DemiBold
+                pixelSize: 17
             }
         }
 

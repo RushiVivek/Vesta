@@ -791,7 +791,10 @@ PanelWindow {
             }
 
             // The keys over a darker picker; a click anywhere hides them.
-            Rectangle {
+            ModeFrame {
+                role: "scrim"
+                radius: 0
+                borderWidth: 0
                 anchors.fill: parent
                 visible: root.helpOpen
                 color: Qt.rgba(0, 0, 0, 0.5)

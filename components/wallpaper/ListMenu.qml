@@ -4,8 +4,9 @@ import qs.core
 // A small list of profile names in a popover: Up/Down and Enter work while it's
 // open (the window passes them on), clicks pick too. `marked` gets a tick.
 // ProfileMenu and KeepMenu are this with their own title.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     property string title
     property var names: []
@@ -50,8 +51,8 @@ Rectangle {
     implicitHeight: Math.min(column.implicitHeight + 12, maxHeight)
     radius: 16
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.94)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.1)
+    borderWidth: 1
+    borderColor: Qt.rgba(1, 1, 1, 0.1)
 
     // Clicks inside never fall through to the backdrop (which closes it).
     MouseArea {

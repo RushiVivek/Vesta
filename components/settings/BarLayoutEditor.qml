@@ -77,15 +77,13 @@ Item {
             return i;
         }
 
-        Text {
+        ModeTitle {
             x: 10
             y: 8
             text: box.title
-            color: Theme.subtext
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
-            font.capitalization: Font.AllUppercase
+            textColor: Theme.subtext
+            pixelSize: 11
+            capitalization: Font.AllUppercase
         }
 
         Flow {

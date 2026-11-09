@@ -35,4 +35,8 @@ Item {
     property color emphasis: Theme.accent
     property color alert: Theme.urgent
     property int extraHeight: 0
+    // How far its drawing (a hard shadow) reaches in from the right and
+    // bottom edges beyond the left and top: content shifts its far edge in
+    // by this much to keep even margins.
+    property int inset: 0
 }

@@ -3,8 +3,9 @@ import qs.core
 
 // Shown instead of the carousel when a source has nothing to show, on a
 // panel of its own so it reads over any wallpaper.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     property string icon
     property string title
@@ -17,8 +18,8 @@ Rectangle {
     implicitHeight: column.implicitHeight + 56
     radius: 22
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.88)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    borderWidth: 1
+    borderColor: Qt.rgba(1, 1, 1, 0.08)
 
     Column {
         id: column

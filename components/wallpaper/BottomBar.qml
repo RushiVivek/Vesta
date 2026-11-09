@@ -5,8 +5,9 @@ import "../../services/lib/units.js" as U
 // The picker's bottom row: what the middle wallpaper is, and what can be
 // done with it (heart, Fit, Keep, Set). It only shows things and reports
 // clicks; the window acts on them.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     // The middle wallpaper ({ path, name, size, kind }) or null.
     property var item: null
@@ -34,8 +35,8 @@ Rectangle {
     implicitHeight: 50
     radius: height / 2
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.82)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    borderWidth: 1
+    borderColor: Qt.rgba(1, 1, 1, 0.08)
 
     Row {
         id: row

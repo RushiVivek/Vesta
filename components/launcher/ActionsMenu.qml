@@ -4,18 +4,19 @@ import qs.services
 
 // The small menu a right-click on a grid icon opens: that app's own
 // actions ("New private window"). Picking one launches it.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     property var entry: null
     signal done
 
     width: 240
-    height: column.implicitHeight + 12
+    height: column.implicitHeight + 12 + inset
     radius: Theme.radius
     color: Theme.base
-    border.width: 1
-    border.color: Theme.overlay
+    borderWidth: 1
+    borderColor: Theme.overlay
     visible: entry !== null
 
     // Clicks inside the menu don't reach the grid behind it.
@@ -27,7 +28,7 @@ Rectangle {
         id: column
         x: 6
         y: 6
-        width: parent.width - 12
+        width: parent.width - 12 - root.inset
 
         Repeater {
             model: root.entry?.actions ?? []

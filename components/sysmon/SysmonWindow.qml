@@ -59,8 +59,11 @@ PanelWindow {
         kind: "sysmon"
         shown: root.open
 
-        Rectangle {
+        ModeFrame {
             id: keys
+            role: "scrim"
+            radius: 0
+            borderWidth: 0
             width: root.width
             height: root.height
             color: Qt.rgba(0, 0, 0, 0.5)
@@ -82,8 +85,10 @@ PanelWindow {
                 onClicked: SysmonPanel.close()
             }
 
-            Rectangle {
+            ModeFrame {
                 id: panel
+                role: "panel"
+                borderWidth: 0
                 anchors.centerIn: parent
                 width: Math.min(1100, parent.width - 96)
                 height: parent.height - 96

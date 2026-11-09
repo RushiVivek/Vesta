@@ -7,21 +7,11 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 PENDING=(
     components/launcher/AppGrid.qml
-    components/launcher/Spotlight.qml
-    components/notifications/HistoryPanel.qml
     components/notifications/Popups.qml
     components/osd/Osd.qml
-    components/overview/AltTab.qml
     components/overview/FocusView.qml
     components/overview/OverviewGrid.qml
-    components/phone/PhoneCentre.qml
     components/power/PowerScreen.qml
-    components/quicksettings/Panel.qml
-    components/settings/SettingsWindow.qml
-    components/specials/AppMenu.qml
-    components/specials/LayoutPicker.qml
-    components/sysmon/SysmonWindow.qml
-    components/wallpaper/PickerWindow.qml
 )
 fail=0
 pending() { local f; for f in "${PENDING[@]}"; do [[ "$f" == "$1" ]] && return 0; done; return 1; }

@@ -47,6 +47,10 @@ TestCase {
         compare(f.title, null);
     }
 
+    function test_rolesListed() {
+        compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device"]);
+    }
+
     function test_framesFallBackPerRole() {
         const defs = { normal: { frames: { panel: "N", bar: "B" } }, x: { frames: { bar: "X" } } };
         compare(M.resolve(defs, "x", "frames", "panel"), "N");
@@ -69,6 +73,7 @@ TestCase {
         compare(r.border.color, Qt.color("#abcdef"));
         compare(p.foreground, Qt.color("#ffffff"));
         compare(p.extraHeight, 0);
+        compare(p.inset, 0);
     }
 
     function test_nullFrameStillShowsContent() {
@@ -80,6 +85,7 @@ TestCase {
         compare(m.foreground, Qt.color("#010203"));
         compare(m.muted, Qt.color("#040506"));
         compare(m.extraHeight, 0);
+        compare(m.inset, 0);
         // Accents and alerts drawn on it: the theme's.
         compare(m.emphasis, Qt.color("#c8102e"));
         compare(m.alert, Qt.color("#ff5a3c"));
@@ -98,5 +104,19 @@ TestCase {
         verify(findChild(m, "fill") !== null);
         // The hints reach the loaded frame.
         compare(findChild(m, "fill").radius, 3);
+    }
+
+    // Normal's heading is exactly the Text it replaces: same size, colour
+    // and letters, no padding.
+    function test_titleOnNormalIsPlainText() {
+        const t = Qt.createQmlObject('import QtQuick; import qs.core\n'
+            + 'ModeTitle { frame: null; text: "Keys"; pixelSize: 16; textColor: "#112233"; capitalization: Font.AllUppercase; bottomPadding: 4 }', this, "title");
+        const ref = Qt.createQmlObject('import QtQuick\n'
+            + 'Text { text: "Keys"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: 16; font.capitalization: Font.AllUppercase; bottomPadding: 4 }', this, "ref");
+        compare(t.implicitWidth, ref.implicitWidth);
+        compare(t.implicitHeight, ref.implicitHeight);
+        const label = findChild(t, "label");
+        compare(label.color, Qt.color("#112233"));
+        compare(label.font.capitalization, Font.AllUppercase);
     }
 }

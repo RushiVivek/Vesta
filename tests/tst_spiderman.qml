@@ -103,7 +103,7 @@ TestCase {
     }
 
     function test_everyFrameBuilds() {
-        for (const name of ["ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
+        for (const name of ["ComicDevice", "ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
             verify(frame(name) !== null, name);
     }
 
@@ -123,6 +123,15 @@ TestCase {
     function test_barEdgeFacesWindows() {
         compare(frame("ComicBar", { barAtBottom: true }).edgeAtTop, true);
         compare(frame("ComicBar", { barAtBottom: false }).edgeAtTop, false);
+    }
+
+    // The hard shadow takes room at the right and bottom: content keeps
+    // clear of it by this much.
+    function test_shadowInsets() {
+        compare(frame("ComicPanel").inset, 6);
+        compare(frame("ComicCard").inset, 3);
+        compare(frame("ComicButton").inset, 4);
+        compare(frame("TitleStrip").inset, 3);
     }
 
     // Red on the red bar would vanish: accents turn yellow, alerts ink.

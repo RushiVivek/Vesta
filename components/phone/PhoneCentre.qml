@@ -45,7 +45,10 @@ PanelWindow {
         kind: "phone"
         shown: root.open
 
-        Rectangle {
+        ModeFrame {
+            role: "scrim"
+            radius: 0
+            borderWidth: 0
             width: root.width
             height: root.height
             color: Qt.rgba(0, 0, 0, 0.5)

@@ -31,6 +31,7 @@ Item {
     readonly property color emphasis: loader.item ? loader.item.emphasis : Theme.accent
     readonly property color alert: loader.item ? loader.item.alert : Theme.urgent
     readonly property int extraHeight: loader.item ? loader.item.extraHeight : 0
+    readonly property int inset: loader.item ? loader.item.inset : 0
 
     default property alias content: holder.data
 

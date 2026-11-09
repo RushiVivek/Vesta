@@ -28,7 +28,7 @@ PanelWindow {
     margins.bottom: barGap + 4
     margins.right: Theme.spacing
     implicitWidth: 360
-    implicitHeight: Math.min(content.implicitHeight + 28, screen.height * 0.85)
+    implicitHeight: Math.min(content.implicitHeight + 28 + body.inset, screen.height * 0.85)
     WlrLayershell.namespace: "vesta-quicksettings"
     WlrLayershell.keyboardFocus: QuickSettings.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -51,13 +51,14 @@ PanelWindow {
         kind: "panel"
         shown: QuickSettings.open
 
-        Rectangle {
+        ModeFrame {
             id: body
+            role: "panel"
             anchors.fill: parent
             radius: Theme.radius
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
             focus: true
             Keys.onEscapePressed: QuickSettings.close()
 
@@ -79,20 +80,18 @@ PanelWindow {
                 id: content
                 x: 14
                 y: 14
-                width: parent.width - 28
+                // Clear of a mode's shadow too (the frame's inset).
+                width: parent.width - 28 - body.inset
                 spacing: Theme.spacing * 1.5
 
                 Item {
                     width: parent.width
                     height: 20
 
-                    Text {
+                    ModeTitle {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Quick settings"
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        pixelSize: 14
                     }
                     Text {
                         anchors.right: parent.right
