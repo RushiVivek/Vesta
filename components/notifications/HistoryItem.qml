@@ -29,7 +29,8 @@ Item {
         anchors.top: parent.top
         anchors.margins: 6
         text: "×"
-        color: remove.containsMouse ? Theme.text : Theme.subtext
+        // The colours that read on the card (dark on a white bubble).
+        color: remove.containsMouse ? card.foreground : card.muted
         font.family: Theme.fontFamily
         font.pixelSize: 16
 

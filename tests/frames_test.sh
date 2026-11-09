@@ -7,19 +7,24 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 PENDING=(
     components/launcher/AppGrid.qml
-    components/notifications/Popups.qml
     components/osd/Osd.qml
     components/overview/FocusView.qml
     components/overview/OverviewGrid.qml
     components/power/PowerScreen.qml
 )
+# Surfaces whose drawing is all in another file (popups are only cards):
+# that file must use a frame instead.
+declare -A DRAWN_BY=(
+    [components/notifications/Popups.qml]=components/notifications/Card.qml
+)
 fail=0
 pending() { local f; for f in "${PENDING[@]}"; do [[ "$f" == "$1" ]] && return 0; done; return 1; }
 while IFS= read -r file; do
-    if grep -qE "ModeFrame|ModeTitle" "$file"; then
+    drawn="${DRAWN_BY[$file]:-$file}"
+    if grep -qE "ModeFrame|ModeTitle" "$drawn"; then
         pending "$file" && { echo "frames: $file is converted; take it off PENDING"; fail=1; }
     else
-        pending "$file" || { echo "frames: $file has a ModeSurface but no ModeFrame"; fail=1; }
+        pending "$file" || { echo "frames: $file has a ModeSurface but $drawn has no ModeFrame"; fail=1; }
     fi
 done < <(grep -rl "ModeSurface {" components --include='*.qml' | sort)
 [[ $fail -eq 0 ]] && echo "frames: ok"

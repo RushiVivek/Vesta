@@ -5,9 +5,14 @@ import qs.core
 
 // One notification drawn as a card: icon, heading, body. Used for popups
 // (a live notification) and in the history panel (a saved entry); both have
-// appIcon, image, appName, summary and body.
-Rectangle {
+// appIcon, image, appName, summary and body. The mode draws it (its
+// `bubble` frame: Normal a card, Spider-Man a speech bubble), and the text
+// takes the colours the frame says read on it.
+ModeFrame {
     id: root
+
+    role: "bubble"
+    urgent: entry?.urgency === 2
 
     required property var entry
     // History shows how long ago it arrived; popups don't need to.
@@ -16,11 +21,12 @@ Rectangle {
     property int headerInset: 0
 
     width: 380
-    implicitHeight: content.implicitHeight + 24
+    // A bubble's tail needs room under the text (extraHeight).
+    implicitHeight: content.implicitHeight + 24 + extraHeight
     radius: Theme.radius
     color: Theme.surface
-    border.width: 1
-    border.color: entry?.urgency === 2 ? Theme.urgent : Theme.overlay
+    borderWidth: 1
+    borderColor: urgent ? Theme.urgent : Theme.overlay
 
     // A picture sent with the notification wins (chat avatar, album art);
     // otherwise the app's icon from the icon theme, or nothing.
@@ -74,7 +80,7 @@ Rectangle {
                 Text {
                     width: parent.width - (age.visible ? age.width + 6 : 0)
                     text: root.entry?.summary || root.entry?.appName || ""
-                    color: Theme.text
+                    color: root.foreground
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -85,7 +91,7 @@ Rectangle {
                     id: age
                     visible: root.showAge
                     text: root.showAge ? root.age(root.entry?.time ?? 0) : ""
-                    color: Theme.subtext
+                    color: root.muted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
@@ -95,7 +101,7 @@ Rectangle {
                 visible: text !== ""
                 width: parent.width
                 text: root.entry?.body ?? ""
-                color: Theme.subtext
+                color: root.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 wrapMode: Text.Wrap

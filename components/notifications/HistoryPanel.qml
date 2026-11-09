@@ -21,8 +21,9 @@ PanelWindow {
     margins.top: 4
     margins.bottom: 4
     margins.right: Theme.spacing
-    implicitWidth: 400
-    implicitHeight: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24, screen.height * 0.6)
+    // Cards are 380 wide; a mode's shadow (the frame's inset) adds to that.
+    implicitWidth: 400 + frame.inset
+    implicitHeight: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
     WlrLayershell.namespace: "vesta-history"
     WlrLayershell.keyboardFocus: Notifs.historyOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
