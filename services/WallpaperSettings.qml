@@ -35,17 +35,32 @@ Singleton {
         target: Mode
         function onSwitched() {
             root.sessionPick = "";
+            root.beforeHidden = "";
         }
     }
 
     // Open a profile in the picker. A user profile is also remembered in the
-    // file, as before; a mode profile only for this session.
+    // file, as before; a mode or hidden profile only for this session.
     function pickProfile(name: string) {
-        sessionPick = name;
         const p = s.profiles.find(q => q.name === name);
-        if (p && !p.fixed)
+        if (p && p.hidden && !hiddenActive)
+            beforeHidden = sessionPick;
+        sessionPick = name;
+        if (p && !p.fixed && !p.hidden)
             set("activeProfile", name);
     }
+    // True while a hidden profile is open.
+    readonly property bool hiddenActive: s.profiles.some(q => q.name === s.activeProfile && q.hidden)
+    // The pick to go back to on leaving a hidden profile.
+    property string beforeHidden: ""
+    // Back to where the hidden profile was entered from (the picker closing,
+    // [ or ]).
+    function leaveHidden() {
+        if (hiddenActive)
+            sessionPick = beforeHidden;
+    }
+    // The profile the file opens on (never a hidden one).
+    readonly property string savedActive: W.normalize(raw).activeProfile
     // The active profile's folder, with ~ expanded.
     readonly property string activeFolder: {
         const p = s.profiles.find(q => q.name === s.activeProfile);
@@ -81,7 +96,7 @@ Singleton {
             console.warn("WallpaperSettings: not saving " + Object.keys(change).join(", ") + " (" + refusal() + ")");
             return;
         }
-        write(W.applyChange(W.normalize(raw), change));
+        write(W.applyChange(W.normalize(raw), change, s.realActive));
     }
 
     function write(obj: var) {

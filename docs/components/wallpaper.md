@@ -136,7 +136,7 @@ it, else goes to its first. The window stays on the monitor it opened on.
 | `/` | the search field (Esc leaves it) |
 | `K` | Keep: copy to another profile |
 | `P` | the profile list |
-| `[` / `]` | previous / next profile (wraps; also while hidden, which it stays) |
+| `[` / `]` | previous / next profile (wraps; also while hidden, which it stays; in a hidden profile, back to the one before) |
 | `G` / `C` | GitHub: the repo list / the folder list |
 | `F5` | GitHub: list the repo again |
 | `H`, the eye button | hide everything but the wallpaper, undimmed, to see it as it would be set; every key above still works, and `H`, `Esc` or a click brings the rest back |
@@ -166,6 +166,26 @@ straight there, with more `KeepMenu` lists them (same keys), with none a toast
 says to add one in settings. An open list swallows every key but its own and
 `Esc`, so letters never reach the carousel. Both lists are thin wrappers of
 `ListMenu.qml`. `F` hearts for the active profile only.
+
+### Hidden profiles
+
+A profile marked hidden (the eye button by it in the settings view, or
+`"hidden": true` on it in `wallpaper.json`) is left out of the profile list,
+`[` / `]`, Keep's targets and the settings view's profile rows (`W.visibleProfiles`).
+To open it, type its exact name in the search field and press Enter on the
+Folder or Favourites tab (`W.hiddenNamed`); the field is cleared. On
+Wallhaven and GitHub, Enter always searches as usual.
+It is held in memory only (`WallpaperSettings.sessionPick`), never saved as
+`activeProfile`: `normalize` moves a hidden `activeProfile` to the first
+visible one, and if every profile is hidden the first shows again. While in
+it, its own look settings apply and the settings view edits it
+(`s.realActive`, `W.applyChange(..., target)`) and lists its row. `[` or `]`
+goes back to the profile it was entered from, `P` lists the visible ones,
+and closing the picker leaves it the same way (`WallpaperSettings.leaveHidden`),
+so a later opening, or a restart, never shows it. Hiding the profile in use
+keeps you in it until you leave; showing it again saves it as the active
+one. The last visible profile can't be hidden or removed. Its favourites,
+downloads and folder work as for any profile.
 
 ### Mode profiles
 

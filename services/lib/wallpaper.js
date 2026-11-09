@@ -114,14 +114,22 @@ function normalize(raw) {
                 continue;
             if (profiles.some(q => q.name === p.name))
                 continue;
-            profiles.push({ name: p.name, folder: p.folder, settings: profileSettings(p.settings, r) });
+            const entry = { name: p.name, folder: p.folder, settings: profileSettings(p.settings, r) };
+            if (p.hidden === true)
+                entry.hidden = true;
+            profiles.push(entry);
         }
     }
     if (profiles.length > 0)
         out.profiles = profiles;
     else
         out.profiles[0].settings = profileSettings(null, r);
-    out.activeProfile = out.profiles.some(p => p.name === r.activeProfile) ? r.activeProfile : out.profiles[0].name;
+    // Always one to open: all hidden, the first shows again.
+    if (out.profiles.every(p => p.hidden))
+        delete out.profiles[0].hidden;
+    // The file never opens on a hidden profile (it is picked per session).
+    const shown = visibleProfiles(out.profiles);
+    out.activeProfile = shown.some(p => p.name === r.activeProfile) ? r.activeProfile : shown[0].name;
 
     out.wallpaperCommand = (typeof r.wallpaperCommand === "string" && r.wallpaperCommand.trim() !== "") ? r.wallpaperCommand : DEFAULTS.wallpaperCommand;
     out.closeOnSet = bool(r.closeOnSet, DEFAULTS.closeOnSet);
@@ -144,17 +152,20 @@ function forDisk(s) {
 
 // The file after `change` ({ key: value }) to the cleaned settings `s`. A
 // per-profile key goes to the active profile (the new one, when the change
-// switches profile too); the rest to the top. A `profiles` change should
-// carry whole entries: a missing or partial `settings` has its gaps filled
-// from the active profile's values, not that profile's own.
-function applyChange(s, change) {
+// switches profile too, else `target` when it is a profile: the one in use,
+// which may be a hidden one never saved as active); the rest to the top. A
+// `profiles` change should carry whole entries: a missing or partial
+// `settings` has its gaps filled from the active profile's values, not that
+// profile's own.
+function applyChange(s, change, target) {
     const next = copy(s);
     for (const k in change) {
         if (PROFILE_KEYS.indexOf(k) < 0)
             next[k] = change[k];
     }
     const n = normalize(next);
-    const p = n.profiles.find(q => q.name === n.activeProfile);
+    const into = !("activeProfile" in change) && n.profiles.some(q => q.name === target) ? target : n.activeProfile;
+    const p = n.profiles.find(q => q.name === into);
     for (const k in change) {
         if (PROFILE_KEYS.indexOf(k) >= 0)
             p.settings[k] = copy(change[k]);
@@ -166,7 +177,9 @@ function applyChange(s, change) {
 // never written to the file). `modeProfiles` is [{ name, folder }], `pick`
 // the profile chosen in the picker this mode ("" = none), `modeProfile` the
 // active mode's profile name ("" in Normal). A mode profile shares the look
-// settings of the user's own active profile, which stays `realActive`.
+// settings of the user's own active profile, which stays `realActive`. A
+// pick of the user's own (a hidden one, which the file never holds as
+// active) becomes `realActive`, its settings repeated at the top.
 function withModeProfiles(s, modeProfiles, pick, modeProfile) {
     const out = copy(s);
     const real = out.profiles.find(p => p.name === s.activeProfile);
@@ -180,13 +193,28 @@ function withModeProfiles(s, modeProfiles, pick, modeProfile) {
     }
     const exists = n => n !== "" && out.profiles.some(p => p.name === n);
     out.activeProfile = [pick, shownMode].find(exists) || s.activeProfile;
-    out.realActive = s.activeProfile;
+    const picked = out.profiles.find(p => p.name === out.activeProfile && !p.fixed);
+    out.realActive = picked ? picked.name : s.activeProfile;
+    if (picked)
+        Object.assign(out, copy(picked.settings));
     return out;
 }
 
 // The user's own profiles from a combined list (what the editor may save).
 function ownProfiles(list) {
     return list.filter(p => !p.fixed);
+}
+
+// The profiles the picker lists, steps through and keeps into.
+function visibleProfiles(list) {
+    return list.filter(p => !p.hidden);
+}
+
+// The hidden profile `text` names exactly (the search field's secret), or "".
+function hiddenNamed(list, text) {
+    const n = String(text).trim();
+    const p = list.find(q => q.hidden && q.name === n);
+    return p ? p.name : "";
 }
 
 // The arguments after `matugen`. "image" takes the colours from a still,
@@ -355,10 +383,29 @@ function refolderProfile(list, name, folder) {
     return list.map(p => p.name === name ? Object.assign({}, p, { folder: folder }) : p);
 }
 
-function removeProfile(list, name) {
-    if (list.length <= 1)
+// Hide or show; the last visible one stays visible.
+function setHidden(list, name, hidden) {
+    const next = list.map(p => {
+        if (p.name !== name)
+            return p;
+        const q = Object.assign({}, p);
+        if (hidden)
+            q.hidden = true;
+        else
+            delete q.hidden;
+        return q;
+    });
+    if (visibleProfiles(next).length === 0)
         return { list: list, error: "last" };
-    return { list: list.filter(p => p.name !== name), error: "" };
+    return { list: next, error: "" };
+}
+
+// Never the last visible one (a hidden one would have to show).
+function removeProfile(list, name) {
+    const next = list.filter(p => p.name !== name);
+    if (list.length <= 1 || visibleProfiles(next).length === 0)
+        return { list: list, error: "last" };
+    return { list: next, error: "" };
 }
 
 // A renamed profile keeps its favourites and its downloaded remote files

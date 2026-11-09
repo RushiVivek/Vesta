@@ -52,6 +52,10 @@ Row {
         field.selectAll();
     }
 
+    function clearSearch() {
+        field.text = "";
+    }
+
     spacing: 10
 
     component Bar: ModeFrame {
