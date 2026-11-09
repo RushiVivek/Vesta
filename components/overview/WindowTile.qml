@@ -42,7 +42,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.surface
-        radius: 4
+        radius: Theme.corner(4)
         visible: !shot.hasContent
 
         Image {

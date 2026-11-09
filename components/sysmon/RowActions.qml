@@ -32,7 +32,7 @@ Row {
             visible: root.canClose || root.canForce
             width: 26
             height: 26
-            radius: 13
+            radius: Theme.corner(13)
             color: mouse.containsMouse && enabled ? (modelData.force ? Theme.urgent : Theme.overlay) : "transparent"
             opacity: enabled ? 1 : 0.35
 

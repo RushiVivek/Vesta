@@ -80,13 +80,14 @@ PanelWindow {
         kind: "osd"
         shown: root.shown
 
-        Rectangle {
+        ModeFrame {
             id: pill
+            role: "osd"
             anchors.fill: parent
             radius: height / 2
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
 
             readonly property int edge: 24
             readonly property bool level: root.value >= 0
@@ -132,7 +133,7 @@ PanelWindow {
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 height: 8
-                radius: 4
+                radius: Theme.corner(4)
                 color: Theme.surface
 
                 Rectangle {

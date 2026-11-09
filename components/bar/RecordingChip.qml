@@ -11,7 +11,7 @@ Rectangle {
     visible: Recorder.recording
     width: visible ? row.implicitWidth + 16 : 0
     height: 20
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: BarColors.alert
 
     property real now: Date.now()

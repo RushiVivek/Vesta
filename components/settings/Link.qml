@@ -26,6 +26,6 @@ Text {
     }
     FocusRing {
         on: root.activeFocus
-        radius: 4
+        radius: Theme.corner(4)
     }
 }

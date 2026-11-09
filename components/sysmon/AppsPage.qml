@@ -208,7 +208,7 @@ Item {
         anchors.right: parent.right
         anchors.topMargin: 12
         height: 40
-        radius: height / 2
+        radius: Theme.corner(height / 2)
         color: Theme.surface
 
         Text {

@@ -5,17 +5,13 @@
 # already converted fails too, so the list can't go stale.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-PENDING=(
-    components/launcher/AppGrid.qml
-    components/osd/Osd.qml
-    components/overview/FocusView.qml
-    components/overview/OverviewGrid.qml
-    components/power/PowerScreen.qml
-)
+PENDING=()
 # Surfaces whose drawing is all in another file (popups are only cards):
 # that file must use a frame instead.
 declare -A DRAWN_BY=(
     [components/notifications/Popups.qml]=components/notifications/Card.qml
+    [components/overview/FocusView.qml]=components/overview/Backdrop.qml
+    [components/overview/OverviewGrid.qml]=components/overview/Backdrop.qml
 )
 fail=0
 pending() { local f; for f in "${PENDING[@]}"; do [[ "$f" == "$1" ]] && return 0; done; return 1; }

@@ -49,7 +49,7 @@ ListView {
             anchors.centerIn: parent
             width: root.thumbW
             height: root.thumbH
-            radius: 6
+            radius: Theme.corner(6)
             color: Theme.surface
             clip: true
             opacity: cell.on ? 1 : 0.7

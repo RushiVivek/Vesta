@@ -24,12 +24,14 @@ Item {
     width: thumbW + pad * 2
     height: thumbH + pad * 3 + 20
 
-    Rectangle {
+    ModeFrame {
+        role: "card"
+        active: root.selected
         anchors.fill: parent
         radius: Theme.radius
         color: root.selected ? Theme.overlay : "transparent"
-        border.width: root.selected ? 2 : 0
-        border.color: Theme.accent
+        borderWidth: root.selected ? 2 : 0
+        borderColor: Theme.accent
     }
 
     WindowTile {
@@ -58,7 +60,7 @@ Item {
         y: root.pad + 6
         width: badge.implicitWidth + 12
         height: 18
-        radius: 9
+        radius: Theme.corner(9)
         color: Theme.surface
 
         Text {

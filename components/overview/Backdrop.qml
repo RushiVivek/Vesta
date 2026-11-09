@@ -21,9 +21,12 @@ Rectangle {
         fillMode: Image.PreserveAspectCrop
     }
 
-    Rectangle {
+    // The dimming: the mode's scrim (Normal: plain black).
+    ModeFrame {
         anchors.fill: parent
-        color: "black"
-        opacity: root.dim
+        role: "scrim"
+        radius: 0
+        borderWidth: 0
+        color: Qt.rgba(0, 0, 0, root.dim)
     }
 }

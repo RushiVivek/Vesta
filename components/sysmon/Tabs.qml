@@ -17,7 +17,7 @@ Row {
 
             width: label.implicitWidth + 36
             height: 34
-            radius: height / 2
+            radius: Theme.corner(height / 2)
             color: active ? Theme.accent : (hover.hovered ? Theme.surface : "transparent")
 
             Text {

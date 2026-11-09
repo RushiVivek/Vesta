@@ -5,8 +5,9 @@ import qs.services
 // How the wallpaper fills the screen: Fill, Fit, Stretch or Center. Shown
 // above the Fit button. Up/Down and Enter work while it's open (the window
 // passes them on); the backdrop shows a choice as soon as it's made.
-Rectangle {
+ModeFrame {
     id: root
+    role: "panel"
 
     property string fit: "fill"
     signal chosen(string fit)
@@ -30,8 +31,8 @@ Rectangle {
     implicitHeight: column.implicitHeight + 12
     radius: 16
     color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.94)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.1)
+    borderWidth: 1
+    borderColor: Qt.rgba(1, 1, 1, 0.1)
 
     // Clicks inside never fall through to the backdrop (which closes it).
     MouseArea {

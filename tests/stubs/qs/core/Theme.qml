@@ -19,7 +19,9 @@ QtObject {
     readonly property string titleFont: "Inter"
     readonly property int titleWeight: Font.DemiBold
     readonly property real titleScale: 1
+    readonly property real corners: 1
     readonly property int radius: 10
+    function corner(r) { return r * corners; }
     readonly property int spacing: 8
     readonly property int barHeight: 36
 }

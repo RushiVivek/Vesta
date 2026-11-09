@@ -285,7 +285,7 @@ PanelWindow {
                     width: root.cardW * 1.08
                     height: Math.max(4, root.gap * 0.18)
                     y: gap * root.pitch + root.cardH + (root.gap - height) / 2
-                    radius: height / 2
+                    radius: Theme.corner(height / 2)
                     color: Theme.accent
                 }
 

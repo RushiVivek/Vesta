@@ -59,7 +59,7 @@ TestCase {
 
     function test_normalStyle() {
         const s = normalPack().style;
-        compare(s.radius, 10);
+        compare(s.corners, 1);
         compare(s.titleFont, "Inter");
         compare(s.titleScale, 1);
     }

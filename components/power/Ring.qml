@@ -24,14 +24,15 @@ Item {
     height: width
 
     // The middle: what's selected and what to do next.
-    Rectangle {
+    ModeFrame {
+        role: "button"
         anchors.centerIn: parent
         width: 160
         height: 160
         radius: width / 2
         color: Theme.base
-        border.width: 1
-        border.color: Theme.overlay
+        borderWidth: 1
+        borderColor: Theme.overlay
 
         Column {
             anchors.centerIn: parent
@@ -71,12 +72,15 @@ Item {
             x: root.width / 2 + root.radius * at.x - width / 2
             y: root.height / 2 + root.radius * at.y - height / 2
 
-            Rectangle {
+            ModeFrame {
+                role: "button"
+                id: ringButton
+                active: option.chosen
                 anchors.fill: parent
                 radius: width / 2
                 color: option.chosen ? Theme.surface : Theme.base
-                border.width: option.chosen ? 2 : 1
-                border.color: option.chosen ? Theme.accent : Theme.overlay
+                borderWidth: option.chosen ? 2 : 1
+                borderColor: option.chosen ? Theme.accent : Theme.overlay
 
                 Column {
                     anchors.centerIn: parent
@@ -85,14 +89,16 @@ Item {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: String.fromCodePoint(option.modelData.icon)
-                        color: option.chosen ? Theme.accent : Theme.text
+                        // The colours that read on the button (ink on a
+                        // chosen comic button).
+                        color: option.chosen ? ringButton.emphasis : ringButton.foreground
                         font.family: Theme.iconFont
                         font.pixelSize: 24
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: option.modelData.name
-                        color: Theme.text
+                        color: ringButton.foreground
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
@@ -100,7 +106,7 @@ Item {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: option.modelData.key.toUpperCase()
-                        color: option.chosen ? Theme.accent : Theme.subtext
+                        color: option.chosen ? ringButton.emphasis : ringButton.muted
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                         font.weight: Font.DemiBold

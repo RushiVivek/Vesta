@@ -109,7 +109,7 @@ Item {
         anchors.centerIn: parent
         width: root.frameW
         height: root.frameH
-        radius: 14
+        radius: Theme.corner(14)
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.85)
 
         // Small, so a long folder scrolls lightly.

@@ -17,7 +17,7 @@ Rectangle {
 
     implicitHeight: 34
     implicitWidth: row.implicitWidth + (label !== "" ? 28 : 18)
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: accent || active ? Theme.accent : mouse.containsMouse ? Theme.surface : "transparent"
     opacity: enabled ? 1 : 0.35
     // Reachable with Tab where a view asks for it (the settings view).

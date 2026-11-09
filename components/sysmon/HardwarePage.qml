@@ -136,7 +136,7 @@ Flickable {
                         Rectangle {
                             width: parent.width * Math.min(1, parent.parent.modelData.usedKb / Math.max(1, parent.parent.modelData.totalKb))
                             height: parent.height
-                            radius: 3
+                            radius: Theme.corner(3)
                             color: Theme.accent
                         }
                     }

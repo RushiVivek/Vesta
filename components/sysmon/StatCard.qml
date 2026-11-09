@@ -5,8 +5,10 @@ import qs.core
 // line (in the urgent colour when `hot`), an optional second line, any extra
 // content, and a 60-second graph when `history` is given. The graph takes
 // whatever height the card is given beyond its text.
-Rectangle {
+ModeFrame {
     id: root
+    role: "card"
+    borderWidth: 0
 
     property string title: ""
     property string big: ""
@@ -14,7 +16,8 @@ Rectangle {
     property bool hot: false
     property string extra: ""
     property var history: null
-    default property alias content: more.data
+    // Not `content`: that is ModeFrame's own default property.
+    default property alias rows: more.data
 
     implicitHeight: column.implicitHeight + 36 + (history !== null ? 86 : 0)
     radius: Theme.radius * 2

@@ -24,7 +24,7 @@ Rectangle {
 
     implicitHeight: 34
     implicitWidth: 200
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: Qt.rgba(1, 1, 1, 0.05)
     border.width: 1
     border.color: input.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)

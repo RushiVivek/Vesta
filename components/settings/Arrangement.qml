@@ -37,7 +37,7 @@ Rectangle {
             y: homeY
             width: modelData.w * root.factor
             height: modelData.h * root.factor
-            radius: 4
+            radius: Theme.corner(4)
             color: handle.drag.active ? Theme.overlay : Theme.base
             border.width: 1
             border.color: handle.drag.active ? Theme.accent : Theme.overlay

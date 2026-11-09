@@ -20,7 +20,8 @@ QtObject {
     // null draws nothing behind the content.
     property var frames: undefined
 
-    // Shape tokens: { radius (corners of every inner box), titleFont,
+    // Shape tokens: { corners (how round corners are: 1 as drawn, 0
+    // square; see Theme.corner), titleFont,
     // titleWeight, titleScale (title sizes are multiplied by it, for
     // lettering that runs small) }. Each key left out falls back to Normal's.
     property var style: undefined

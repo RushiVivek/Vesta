@@ -88,8 +88,11 @@ PanelWindow {
         kind: "power"
         shown: PowerPanel.open
 
-        Rectangle {
+        ModeFrame {
             id: keys
+            role: "scrim"
+            radius: 0
+            borderWidth: 0
             anchors.fill: parent
             color: Qt.rgba(0, 0, 0, 0.5)
             focus: true

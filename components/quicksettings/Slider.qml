@@ -40,7 +40,7 @@ Item {
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         height: 8
-        radius: 4
+        radius: Theme.corner(4)
         color: Theme.surface
 
         Rectangle {

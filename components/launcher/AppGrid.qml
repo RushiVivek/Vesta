@@ -44,7 +44,10 @@ Item {
         kind: "appgrid"
         shown: root.shown
 
-        Rectangle {
+        ModeFrame {
+            role: "scrim"
+            radius: 0
+            borderWidth: 0
             width: root.width
             height: root.height
             color: Qt.rgba(0, 0, 0, 0.6)
@@ -60,16 +63,17 @@ Item {
                 }
             }
 
-            Rectangle {
+            ModeFrame {
                 id: field
+                role: "panel"
                 x: Math.round((parent.width - width) / 2)
                 y: 64
                 width: 420
                 height: 42
                 radius: height / 2
                 color: Theme.base
-                border.width: 1
-                border.color: Theme.overlay
+                borderWidth: 1
+                borderColor: Theme.overlay
 
                 Text {
                     id: glass

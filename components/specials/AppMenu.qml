@@ -258,7 +258,7 @@ PanelWindow {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 8
                                     height: 8
-                                    radius: 4
+                                    radius: Theme.corner(4)
                                     color: Theme.accent
                                     opacity: root.running(rowItem.modelData) ? 1 : 0
                                 }

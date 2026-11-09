@@ -86,7 +86,10 @@ Singleton {
     readonly property string iconFont: "FantasqueSansM Nerd Font"
     // From the mode (ModeDef.style); the fallbacks cover startup, before
     // the packs load.
-    readonly property int radius: Mode.style("radius") ?? 10
+    // How round corners are (ModeDef.style.corners): 1 as each component
+    // draws them, 0 square.
+    readonly property real corners: Mode.style("corners") ?? 1
+    readonly property int radius: Math.round(10 * corners)
     // Headings (ModeTitle) and the bar clock; body text stays fontFamily.
     readonly property string titleFont: Mode.style("titleFont") ?? fontFamily
     readonly property int titleWeight: Mode.style("titleWeight") ?? Font.DemiBold
@@ -94,6 +97,13 @@ Singleton {
     readonly property int spacing: 8
     // The bar's height; panels that draw over reserved space leave it clear.
     readonly property int barHeight: 36
+
+    // A corner radius a component picked (a pill's height / 2, a 4 px
+    // tile), as the mode wants it. Things round by meaning (a switch's knob,
+    // a dot, the power ring) keep their own radius instead.
+    function corner(r: real): real {
+        return r * corners;
+    }
 
     function parse(text) {
         try {

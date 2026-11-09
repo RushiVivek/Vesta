@@ -96,7 +96,7 @@ TestCase {
 
     function test_style() {
         const s = pack().style;
-        compare(s.radius, 0);
+        compare(s.corners, 0);
         compare(s.titleFont, "Bangers");
         // Bangers is narrow capitals: bigger to read the same.
         compare(s.titleScale, 1.25);

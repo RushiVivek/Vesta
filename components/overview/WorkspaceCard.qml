@@ -156,10 +156,13 @@ Item {
         opacity: root.dropTarget ? 0.18 : 0
     }
 
-    Rectangle {
+    ModeFrame {
+        role: "card"
+        active: root.selected || root.dropTarget
+        radius: 0
         anchors.fill: parent
         color: "transparent"
-        border.width: root.selected || root.dropTarget ? 3 : 1
-        border.color: root.selected || root.dropTarget ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
+        borderWidth: root.selected || root.dropTarget ? 3 : 1
+        borderColor: root.selected || root.dropTarget ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
     }
 }

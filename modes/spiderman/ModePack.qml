@@ -37,7 +37,7 @@ ModeDef {
         source: Qt.resolvedUrl("fonts/Bangers-Regular.ttf")
     }
     style: ({
-        radius: 0,
+        corners: 0, // square comic panels
         titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
         titleWeight: Font.Normal,
         // Narrow capitals: a size up to read like the body font.
