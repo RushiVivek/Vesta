@@ -134,6 +134,23 @@ TestCase {
         compare(frame("TitleStrip").inset, 3);
     }
 
+    // A card with no fill of its own (the overview's, drawn over the
+    // workspace's windows) must not hide what's under it: the hard shadow
+    // only shows outside the box.
+    function test_transparentCardShowsThrough() {
+        const card = frame("ComicCard", { width: 60, height: 40, color: "transparent" });
+        const box = findChild(card, "inkBody");
+        // Not drawn as an opaque box (whose full shadow sits behind it)...
+        compare(box.parent.opaque, false);
+        // ...but as strips entirely right of or below the box.
+        for (const name of ["shadowRight", "shadowBottom"]) {
+            const k = findChild(card, name);
+            verify(k.width > 0 && k.height > 0, name);
+            verify(k.x >= box.width || k.y >= box.height, name + " covers the box");
+        }
+        compare(frame("ComicCard", { color: "#123456" }).children[0].opaque, true);
+    }
+
     // Red on the red bar would vanish: accents turn yellow, alerts ink.
     function test_barAccentsRead() {
         const b = frame("ComicBar");

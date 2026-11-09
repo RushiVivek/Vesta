@@ -15,18 +15,44 @@ Item {
     // clipped to a rectangle).
     property real dots: 0
 
+    // An opaque box hides most of its shadow, so the shadow is one offset
+    // copy (it follows a rounded shape). A see-through box (a card drawn over
+    // a workspace's windows) would show it through itself, so its shadow is
+    // only the two strips outside the box.
+    readonly property bool opaque: fill.a >= 1
+
     Rectangle {
+        objectName: "shadowFull"
         x: root.shadow
         y: root.shadow
         width: root.width - root.shadow
         height: root.height - root.shadow
         radius: root.radius
         color: root.stroke
-        visible: root.shadow > 0
+        visible: root.shadow > 0 && root.opaque
+    }
+    Rectangle {
+        objectName: "shadowRight"
+        x: root.width - root.shadow
+        y: root.shadow
+        width: root.shadow
+        height: root.height - root.shadow
+        color: root.stroke
+        visible: root.shadow > 0 && !root.opaque
+    }
+    Rectangle {
+        objectName: "shadowBottom"
+        x: root.shadow
+        y: root.height - root.shadow
+        width: root.width - 2 * root.shadow
+        height: root.shadow
+        color: root.stroke
+        visible: root.shadow > 0 && !root.opaque
     }
 
     Rectangle {
         id: body
+        objectName: "inkBody"
         width: root.width - root.shadow
         height: root.height - root.shadow
         radius: root.radius
