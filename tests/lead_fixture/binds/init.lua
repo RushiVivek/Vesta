@@ -1,0 +1,22 @@
+-- One bind per case in tests/lead_lua_test.sh.
+local m = hl.get_active_monitor() -- the sandbox's stubs return nil
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+hl.bind("SUPER + 1", hl.dsp.focus({ workspace = "1" }))
+hl.bind("SUPER + U", hl.dsp.focus({ workspace = "e+1" }), { repeating = true })
+hl.bind("SUPER + SHIFT + 1", hl.dsp.window.move({ workspace = 1 }))
+hl.bind("SUPER + SHIFT + 2", hl.dsp.window.move({ workspace = "2", follow = false }))
+hl.bind("SUPER + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind("SUPER + F1", function() hl.dispatch(hl.dsp.focus({ workspace = "1" })) end)
+hl.bind("SUPER + F2", hl.dsp.focus({ workspace = "2" }))
+hl.bind("SUPER+F2", function() end)
+hl.bind("SUPER + CTRL + down", hl.dsp.focus({ monitor = "d" }))
+hl.bind("SUPER + CTRL + down", hl.dsp.window.move({ workspace = "e+1" }))
+hl.bind("SUPER + N", hl.dsp.focus({ workspace = "it's mine" }))
+hl.bind("SUPER + Q", hl.dsp.window.close())
+hl.bind("SUPER + 3", hl.dsp.focus({ workspace = "3" }))
+hl.unbind("SUPER + 3")
+hl.define_submap("resize", function()
+    hl.bind("SUPER + 4", hl.dsp.focus({ workspace = "4" }))
+end)
