@@ -17,13 +17,11 @@ SpriteMove {
         const v = Math.min(1, (t - c.t0) / (end(c) - c.t0));
         const a = { x: c.seam(t), y: c.anchorY };
         const hang = c.roles?.swing ?? [];
-        const m = c.metric(hang[0] ?? "");
-        const p = Sw.pendulum(p0, a, v, c.ground - (m.h - m.hy) * c.scale);
+        const role = c.rotate ? (hang[0] ?? "") : Sp.frameAt(hang, v);
+        const p = Sw.swingPose(p0, a, v, c.ground, c.metric(role), c.rotate, c.dir, c.scale);
         const word = st?.thwipAt >= 0 ? { text: "THWIP!", x: st.word?.x ?? p.x, y: st.word?.y ?? p.y, t: (t - st.thwipAt) / 280 } : null;
         return {
-            role: c.rotate ? (hang[0] ?? "") : Sp.frameAt(hang, v),
-            by: "hand", x: p.x, y: p.y,
-            angle: c.rotate ? -p.angle * 0.8 : 0, alpha: 1,
+            role: role, by: "hand", x: p.x, y: p.y, angle: p.angle, alpha: 1,
             strip: { from: { x: p.x, y: p.y }, to: a, alpha: 1 },
             splat: c.tip ? { name: c.tip, x: a.x, y: a.y } : null,
             word: word, thwipAt: st?.thwipAt ?? -1

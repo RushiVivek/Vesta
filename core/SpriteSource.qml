@@ -4,8 +4,10 @@ import "lib/sprites.js" as Sp
 
 // A mode's built sprite figures (ModeDef.workspaceSwitch.figures): reads
 // <Paths.dataDir>/<figures>/index.json and the picked skin's frames.json,
-// following the Switch animation settings. Both files are watched, so a
-// rebuild or a settings change shows on the next frame.
+// following the Switch animation settings. A settings change shows at once.
+// The build step replaces the folders (a watched file that's deleted stops
+// being watched, and one that didn't exist yet never was), so users call
+// refresh() when it matters: at the start of each switch, on opening Look.
 Item {
     id: root
 
@@ -27,7 +29,15 @@ Item {
         }
     }
 
+    function refresh() {
+        if (indexView.path !== "")
+            indexView.reload();
+        if (framesView.path !== "")
+            framesView.reload();
+    }
+
     FileView {
+        id: indexView
         path: root.folder !== "" ? root.folder + "/index.json" : ""
         watchChanges: true
         printErrors: false
@@ -37,6 +47,7 @@ Item {
     }
 
     FileView {
+        id: framesView
         path: root.dir !== "" ? root.dir + "/frames.json" : ""
         watchChanges: true
         printErrors: false

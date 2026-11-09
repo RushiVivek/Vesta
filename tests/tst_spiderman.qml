@@ -381,6 +381,51 @@ TestCase {
         s.destroy();
     }
 
+    // A fake figure: sizes only (no images needed to place him).
+    readonly property var fakeMeta: ({
+        rotate: false, web: "web", tip: null, tipEnd: [],
+        roles: { run: ["r"], shoot: "s", swing: ["h"], flip: ["f0", "f1", "f2", "f3", "f4"], land: ["l0", "l1"], stand: "st" },
+        frames: {
+            r: { w: 50, h: 40, hx: 30, hy: 2 }, s: { w: 40, h: 60, hx: 10, hy: 0 }, h: { w: 67, h: 56, hx: 13, hy: 0 },
+            f0: { w: 40, h: 81, hx: 8, hy: 0 }, f1: { w: 40, h: 70, hx: 8, hy: 0 }, f2: { w: 50, h: 60, hx: 20, hy: 3 },
+            f3: { w: 44, h: 56, hx: 30, hy: 0 }, f4: { w: 40, h: 66, hx: 8, hy: 0 },
+            l0: { w: 60, h: 50, hx: 40, hy: 0 }, l1: { w: 60, h: 48, hx: 40, hy: 0 }, st: { w: 50, h: 65, hx: 20, hy: 0 }
+        }
+    })
+
+    // Where the drawn frame's bottom and centre are, for a pose.
+    function frameBox(s, pose) {
+        const m = s.metric(pose.role), k = s.pixel, face = s.dir < 0 ? -1 : 1;
+        if (pose.by === "feet")
+            return { bottom: pose.y, centre: pose.x };
+        return { bottom: pose.y + (m.h - m.hy) * k, centre: pose.x + face * (m.w / 2 - m.hx) * k };
+    }
+
+    // No jump when he lands: the tumble ends with its frame on the ground,
+    // and the landing starts where the tumble's frame was.
+    function test_landingDoesNotSnap() {
+        for (const d of [1, -1]) {
+            const s = swing({ packMeta: fakeMeta, packDir: "/nonexistent" });
+            s.lead(d);
+            let last = null, first = null;
+            for (let i = 0; i < 200 && !first; i++) {
+                wait(5);
+                const p = s.pose;
+                if (!p)
+                    continue;
+                if (p.by === "feet" && last && last.by === "hand" && s.clock > 600)
+                    first = p;
+                else if (p.by === "hand" && s.clock > 600)
+                    last = p;
+            }
+            verify(last && first, "saw the tumble and the landing");
+            const a = frameBox(s, last), b = frameBox(s, first);
+            verify(Math.abs(a.bottom - b.bottom) < 12, "dir " + d + ": bottom " + a.bottom + " -> " + b.bottom + " " + JSON.stringify(last) + " px " + s.pixel);
+            verify(Math.abs(a.centre - b.centre) < 12, "dir " + d + ": centre " + a.centre + " -> " + b.centre);
+            s.destroy();
+        }
+    }
+
     function test_artShipped() {
         for (const f of ["art/web.png", "sprites/packs.json", "sprites/build.py"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);

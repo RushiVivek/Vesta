@@ -17,15 +17,19 @@ SpriteMove {
     function pose(c, t) {
         const rel = c.start ? { x: c.start.x, y: c.start.y } : { x: c.w / 2, y: c.h / 2 };
         const flip = c.roles?.flip ?? [];
-        const m = c.metric(flip[0] ?? "");
-        const T = (end(c) - c.t0) / 1000, dt = (t - c.t0) / 1000;
-        const p = Sw.flight(rel, landX(c), c.ground - m.h * c.scale, T, dt, 2400 * c.h / 540);
+        const frameAt = tt => flip.length > 0 ? flip[Math.floor((tt - c.t0) / 70) % flip.length] : "";
+        // Aimed so the frame showing as he comes down ends with its bottom on
+        // the ground: Land then carries on from there without a jump.
+        const tEnd = end(c);
+        const m = c.metric(frameAt(tEnd));
+        const T = (tEnd - c.t0) / 1000, dt = (t - c.t0) / 1000;
+        const p = Sw.flight(rel, landX(c), c.ground - (m.h - m.hy) * c.scale, T, dt, 2400 * c.h / 540);
         const a = { x: c.seam(t), y: c.anchorY };
         const back = Math.min(1, (t - c.t0) / 160);
         const ends = c.tipEnd ?? [];
         const i = Math.floor((t - c.t0) / 40);
         return {
-            role: flip.length > 0 ? flip[Math.floor((t - c.t0) / 70) % flip.length] : "",
+            role: frameAt(Math.min(t, tEnd)),
             by: "hand", x: p.x, y: p.y, angle: 0, alpha: 1,
             strip: back < 1 ? { from: { x: rel.x + (a.x - rel.x) * back, y: rel.y + (a.y - rel.y) * back }, to: a, alpha: 1 - back } : null,
             splat: i < ends.length ? { name: ends[i], x: a.x, y: a.y } : null,

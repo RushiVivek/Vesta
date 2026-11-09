@@ -100,6 +100,9 @@ Page {
         id: figureSource
         figures: WorkspaceLead.spec?.figures ?? ""
     }
+    // Figures built since the page was last shown.
+    onVisibleChanged: if (visible)
+        figureSource.refresh()
     readonly property var figureIndex: figureSource.index
     readonly property var figurePick: figureSource.pick
     readonly property var pickedPack: figurePick ? (figureIndex?.packs ?? []).find(p => p.id === figurePick.pack) ?? null : null

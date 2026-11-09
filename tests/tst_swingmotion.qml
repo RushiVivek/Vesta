@@ -49,4 +49,27 @@ TestCase {
         const mid = Sw.flight(rel, 1000, 900, 0.25, 0.1, 4800);
         verify(mid.x > 900 && mid.x < 1000);
     }
+
+    // A turned hang frame reaches lower than its height (its body sticks out
+    // sideways from the hand): measured on its turned corners.
+    function test_hangDepthTurned() {
+        const m = { w: 67, h: 56, hx: 13, hy: 0 };
+        compare(Sw.hangDepth(m, 0, 1), 56);
+        verify(Sw.hangDepth(m, 0.5, 1) > 56, Sw.hangDepth(m, 0.5, 1));
+        verify(Sw.hangDepth(m, -0.5, -1) > 56, "mirrored the same");
+        fuzzyCompare(Sw.hangDepth(m, 0.5, 1), Sw.hangDepth(m, -0.5, -1), 0.001);
+    }
+
+    // The whole turned frame stays on screen through the swing, at size 2.
+    function test_swingPoseFrameAboveGround() {
+        const m = { w: 67, h: 56, hx: 13, hy: 0 }, scale = 4, ground = 1054;
+        for (const face of [1, -1]) {
+            const p0 = Sw.pendulumStart({ x: 960 - face * 200, y: 800 }, { x: face > 0 ? 1920 : 0, y: 108 });
+            for (let v = 0; v <= 1; v += 0.02) {
+                const p = Sw.swingPose(p0, { x: face > 0 ? 1920 - 900 * v : 900 * v, y: 108 }, v, ground, m, true, face, scale);
+                const bottom = p.y + Sw.hangDepth(m, p.angle, face) * scale;
+                verify(bottom <= ground + 0.001, "face " + face + " v " + v + " bottom " + bottom);
+            }
+        }
+    }
 }

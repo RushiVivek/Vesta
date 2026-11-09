@@ -41,3 +41,24 @@ function flight(rel, landX, handAtLand, T, dt, g) {
     const vy = (handAtLand - rel.y - 0.5 * g * T * T) / T;
     return { x: rel.x + vx * dt, y: rel.y + vy * dt + 0.5 * g * dt * dt };
 }
+
+// How far below the hand a frame reaches once mirrored (face -1) and turned
+// by `angle` (radians, clockwise, as drawn): the lowest of its corners, in
+// sprite px. A turned frame's body sticks out sideways, so it can reach
+// lower than its own height.
+function hangDepth(m, angle, face) {
+    const s = Math.sin(angle), c = Math.cos(angle);
+    let low = -Infinity;
+    for (const dx of [-m.hx, m.w - m.hx])
+        for (const dy of [-m.hy, m.h - m.hy])
+            low = Math.max(low, face * dx * s + dy * c);
+    return low;
+}
+
+// The hand and the frame's turn while swinging, with the whole drawn frame
+// (`m` at `scale`, turned when `rotate`) kept above `ground`.
+function swingPose(start, anchor, v, ground, m, rotate, face, scale) {
+    const p = pendulum(start, anchor, v, Infinity);
+    const angle = rotate ? -p.angle * 0.8 : 0;
+    return { x: p.x, y: Math.min(p.y, ground - hangDepth(m, angle, face) * scale), angle: angle };
+}

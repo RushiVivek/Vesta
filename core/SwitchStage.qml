@@ -73,12 +73,17 @@ Scope {
                 Connections {
                     target: WorkspaceLead
                     function onLeadStarted(monitor, dir) {
-                        if (monitor === loader.modelData.name && overlay.item)
-                            overlay.item.lead(dir);
+                        if (monitor !== loader.modelData.name || !overlay.item)
+                            return;
+                        // Picks up figures built while the shell runs.
+                        figureSource.refresh();
+                        overlay.item.lead(dir);
                     }
                     function onFollowed(monitor, dir) {
-                        if (monitor === loader.modelData.name && overlay.item)
-                            overlay.item.follow(dir);
+                        if (monitor !== loader.modelData.name || !overlay.item)
+                            return;
+                        figureSource.refresh();
+                        overlay.item.follow(dir);
                     }
                 }
             }

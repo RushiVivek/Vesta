@@ -27,7 +27,9 @@ SwitchOverlay {
     // The current pose (see SpriteMove), null when nothing is drawn.
     property var pose: null
 
-    readonly property real pixel: Sp.scaleFor(packMeta?.frames?.[packMeta?.roles?.stand]?.h ?? 48, Settings.switchSize, height)
+    // The Size setting, kept to its choices' range (a hand edit could say anything).
+    readonly property real size: Math.max(1, Math.min(2, Number(Settings.switchSize) || 1))
+    readonly property real pixel: Sp.scaleFor(packMeta?.frames?.[packMeta?.roles?.stand]?.h ?? 48, size, height)
     readonly property real ground: height - Math.round(26 * height / 540)
 
     // ms since the animation started, at Motion speed.

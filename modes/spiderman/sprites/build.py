@@ -203,7 +203,10 @@ def main():
         print("nothing built")
         return 1
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "index.json").write_text(json.dumps(index, indent=2) + "\n")
+    # Written whole then moved in, so the shell never reads half a file.
+    tmp_index = args.out / ".index.json.new"
+    tmp_index.write_text(json.dumps(index, indent=2) + "\n")
+    os.replace(tmp_index, args.out / "index.json")
     print(f"wrote {args.out}")
     return 0
 
