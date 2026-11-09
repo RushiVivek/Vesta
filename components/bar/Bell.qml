@@ -18,7 +18,7 @@ Loader {
         Glyph {
             id: glyph
             text: String.fromCodePoint(Notifs.dnd ? 0xF009B : 0xF009A) // bell-off : bell
-            color: Notifs.historyOpen ? Theme.accent : Theme.text
+            color: Notifs.historyOpen ? BarColors.emphasis : BarColors.foreground
         }
 
         Rectangle {
@@ -26,7 +26,7 @@ Loader {
             width: 7
             height: 7
             radius: 3.5
-            color: Theme.accent
+            color: BarColors.emphasis
             anchors.right: glyph.right
             anchors.top: glyph.top
             anchors.topMargin: 2

@@ -39,7 +39,9 @@ ModeDef {
     style: ({
         radius: 0,
         titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
-        titleWeight: Font.Normal
+        titleWeight: Font.Normal,
+        // Narrow capitals: a size up to read like the body font.
+        titleScale: 1.25
     })
 
     // Every role is drawn, so nothing keeps Normal's look.

@@ -31,9 +31,12 @@ PanelWindow {
         anchors.fill: parent
         kind: "bar"
 
-        Rectangle {
+        ModeFrame {
             anchors.fill: parent
+            role: "bar"
+            radius: 0
             color: Theme.base
+            borderWidth: 0
         }
 
         Zone {

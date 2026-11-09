@@ -11,7 +11,7 @@ for dir in components/*/ components/*/*/ modes/*/; do
         name="$(basename "$file" .qml)"
         # Entry points are loaded by path and never referenced as types.
         [[ "$name" == Main || "$name" == ModePack ]] && continue
-        if ! grep -qE "^$name [0-9.]+ $name\.qml$" "${dir}qmldir" 2>/dev/null; then
+        if ! grep -qE "^(singleton )?$name [0-9.]+ $name\.qml$" "${dir}qmldir" 2>/dev/null; then
             echo "qmldir: ${dir}qmldir is missing '$name 1.0 $name.qml'"
             fail=1
         fi

@@ -20,7 +20,10 @@ Row {
             : (Settings.clockSeconds ? "h:mm:ss AP" : "h:mm AP")
 
         text: Qt.formatTime(clock.date, format)
-        font.weight: Font.DemiBold
+        // The mode's lettering (Spider-Man: comic; Normal: Inter DemiBold).
+        font.family: Theme.titleFont
+        font.weight: Theme.titleWeight
+        font.pixelSize: Math.round(13 * Theme.titleScale)
 
         MouseArea {
             anchors.fill: parent

@@ -1,9 +1,9 @@
 import QtQuick
 import qs.core
 
-// Bar text in the theme's font and colour.
+// Bar text in the theme's font, in the colour that reads on the bar.
 Text {
-    color: Theme.text
+    color: BarColors.foreground
     font.family: Theme.fontFamily
     font.pixelSize: 13
     verticalAlignment: Text.AlignVCenter

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core // explicit: tests swap in stand-in singletons (tests/stubs)
 
 // Put this where a component would draw its own background. The active mode
 // decides how it's drawn (its frame for `role`); the component gives the
@@ -27,6 +28,8 @@ Item {
     // Colours to draw the content in, and extra height the frame needs.
     readonly property color foreground: loader.item ? loader.item.foreground : textColor
     readonly property color muted: loader.item ? loader.item.muted : mutedColor
+    readonly property color emphasis: loader.item ? loader.item.emphasis : Theme.accent
+    readonly property color alert: loader.item ? loader.item.alert : Theme.urgent
     readonly property int extraHeight: loader.item ? loader.item.extraHeight : 0
 
     default property alias content: holder.data

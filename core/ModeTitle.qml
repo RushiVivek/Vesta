@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core // explicit: tests swap in stand-in singletons (tests/stubs)
 
 // A heading, in the mode's lettering on the mode's `title` frame (Normal:
 // plain text; Spider-Man: comic letters on a red strip). Sized by its text
@@ -26,6 +27,6 @@ ModeFrame {
         color: root.foreground
         font.family: Theme.titleFont
         font.weight: Theme.titleWeight
-        font.pixelSize: root.pixelSize
+        font.pixelSize: Math.round(root.pixelSize * Theme.titleScale)
     }
 }

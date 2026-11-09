@@ -90,6 +90,7 @@ Singleton {
     // Headings (ModeTitle) and the bar clock; body text stays fontFamily.
     readonly property string titleFont: Mode.style("titleFont") ?? fontFamily
     readonly property int titleWeight: Mode.style("titleWeight") ?? Font.DemiBold
+    readonly property real titleScale: Mode.style("titleScale") ?? 1
     readonly property int spacing: 8
     // The bar's height; panels that draw over reserved space leave it clear.
     readonly property int barHeight: 36

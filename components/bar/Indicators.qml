@@ -26,7 +26,7 @@ Row {
             Glyph {
                 visible: Bluetooth.available && Bluetooth.on
                 text: Icons.bluetooth(Bluetooth.on, Bluetooth.connectedDevice !== null)
-                color: Bluetooth.connectedDevice !== null ? Theme.accent : Theme.text
+                color: Bluetooth.connectedDevice !== null ? BarColors.emphasis : BarColors.foreground
             }
         }
 
@@ -54,7 +54,7 @@ Row {
             }
             Label {
                 text: Math.round(Audio.volume * 100) + "%"
-                color: Audio.muted ? Theme.subtext : Theme.text
+                color: Audio.muted ? BarColors.muted : BarColors.foreground
             }
         }
 
@@ -87,7 +87,7 @@ Row {
 
             Glyph {
                 text: Icons.battery(Battery.percent, Battery.charging)
-                color: Battery.percent <= 15 && !Battery.charging ? Theme.urgent : Theme.text
+                color: Battery.percent <= 15 && !Battery.charging ? BarColors.alert : BarColors.foreground
             }
             Label {
                 text: Battery.percent + "%"

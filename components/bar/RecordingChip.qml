@@ -12,7 +12,7 @@ Rectangle {
     width: visible ? row.implicitWidth + 16 : 0
     height: 20
     radius: height / 2
-    color: Theme.urgent
+    color: BarColors.alert
 
     property real now: Date.now()
 

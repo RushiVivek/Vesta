@@ -16,13 +16,13 @@ Item {
 
         Glyph {
             text: String.fromCodePoint(Media.playing ? 0xF03E4 : 0xF040A) // pause : play
-            color: Theme.accent
+            color: BarColors.emphasis
         }
 
         Label {
             width: Math.min(implicitWidth, 320)
             elide: Text.ElideRight
-            color: Theme.subtext
+            color: BarColors.muted
             text: Media.artist !== "" ? Media.title + " — " + Media.artist : Media.title
             // Track titles come from whatever file is playing: never markup.
             textFormat: Text.PlainText

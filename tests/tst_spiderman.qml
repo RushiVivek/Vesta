@@ -98,6 +98,8 @@ TestCase {
         const s = pack().style;
         compare(s.radius, 0);
         compare(s.titleFont, "Bangers");
+        // Bangers is narrow capitals: bigger to read the same.
+        compare(s.titleScale, 1.25);
     }
 
     function test_everyFrameBuilds() {
@@ -121,6 +123,14 @@ TestCase {
     function test_barEdgeFacesWindows() {
         compare(frame("ComicBar", { barAtBottom: true }).edgeAtTop, true);
         compare(frame("ComicBar", { barAtBottom: false }).edgeAtTop, false);
+    }
+
+    // Red on the red bar would vanish: accents turn yellow, alerts ink.
+    function test_barAccentsRead() {
+        const b = frame("ComicBar");
+        compare(b.emphasis, Qt.color("#ffd23f"));
+        compare(b.alert, Qt.color("#0b0b0f"));
+        compare(b.foreground, Qt.color("#ffffff"));
     }
 
     function test_fontAndArtShipped() {

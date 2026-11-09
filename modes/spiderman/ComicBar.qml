@@ -10,6 +10,10 @@ Frame {
 
     foreground: Theme.onAccent
     muted: Qt.rgba(1, 1, 1, 0.8)
+    // The accent is the bar itself: yellow stands out on it instead, and
+    // ink for alerts (low battery).
+    emphasis: Theme.highlight
+    alert: Theme.ink
 
     Rectangle {
         anchors.fill: parent

@@ -57,6 +57,7 @@ TestCase {
         const s = normalPack().style;
         compare(s.radius, 10);
         compare(s.titleFont, "Inter");
+        compare(s.titleScale, 1);
     }
 
     function test_plainDrawsHints() {
@@ -79,6 +80,9 @@ TestCase {
         compare(m.foreground, Qt.color("#010203"));
         compare(m.muted, Qt.color("#040506"));
         compare(m.extraHeight, 0);
+        // Accents and alerts drawn on it: the theme's.
+        compare(m.emphasis, Qt.color("#c8102e"));
+        compare(m.alert, Qt.color("#ff5a3c"));
     }
 
     function test_frameSwapKeepsChildren() {

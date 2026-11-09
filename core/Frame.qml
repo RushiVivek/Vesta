@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core // explicit: tests swap in stand-in singletons (tests/stubs)
 
 // Base for "how a surface is drawn" in a mode (ModeDef.frames). ModeFrame
 // loads one behind a component's content and hands it the role, the state
@@ -26,10 +27,12 @@ Item {
     property color textColor: "white"
     property color mutedColor: "gray"
 
-    // What the frame tells the content: the colours that read on it, and
-    // how much taller than its content it needs to be (a speech bubble's
-    // tail).
+    // What the frame tells the content: the colours that read on it (text,
+    // quieter text, an accent, an alert), and how much taller than its
+    // content it needs to be (a speech bubble's tail).
     property color foreground: textColor
     property color muted: mutedColor
+    property color emphasis: Theme.accent
+    property color alert: Theme.urgent
     property int extraHeight: 0
 }
