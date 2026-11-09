@@ -22,6 +22,8 @@ Item {
     readonly property bool opaque: fill.a >= 1
 
     Rectangle {
+        // Smooth edges when a component turns the box (a tilted caption).
+        antialiasing: true
         objectName: "shadowFull"
         x: root.shadow
         y: root.shadow
@@ -32,6 +34,7 @@ Item {
         visible: root.shadow > 0 && root.opaque
     }
     Rectangle {
+        antialiasing: true
         objectName: "shadowRight"
         x: root.width - root.shadow
         y: root.shadow
@@ -41,6 +44,7 @@ Item {
         visible: root.shadow > 0 && !root.opaque
     }
     Rectangle {
+        antialiasing: true
         objectName: "shadowBottom"
         x: root.shadow
         y: root.height - root.shadow
@@ -52,6 +56,7 @@ Item {
 
     Rectangle {
         id: body
+        antialiasing: true
         objectName: "inkBody"
         width: root.width - root.shadow
         height: root.height - root.shadow
@@ -68,6 +73,7 @@ Item {
         // The outline on top of the dots.
         Rectangle {
             anchors.fill: parent
+            antialiasing: true
             radius: root.radius
             color: "transparent"
             border.width: root.strokeWidth

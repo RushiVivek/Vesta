@@ -91,7 +91,9 @@ Item {
             id: label
             x: nameTag.padding
             y: nameTag.padding
-            width: Math.min(implicitWidth, 76 - 2 * nameTag.padding)
+            // Every tag the same length, the name centred on it.
+            width: 76 - 2 * nameTag.padding
+            horizontalAlignment: Text.AlignHCenter
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 8
             text: root.name

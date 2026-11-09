@@ -3,6 +3,7 @@ import Quickshell
 import qs.core
 import qs.services
 import "../../services/lib/icons.js" as Icons
+import "../../services/lib/phone.js" as P
 
 // The phone's status bar: the time on the left, a camera dot in the middle,
 // network and battery on the right. Just for looking at; it doesn't open.
@@ -26,15 +27,35 @@ Item {
         precision: SystemClock.Minutes
     }
 
+    // A block behind the time, if the mode draws one (Normal: none); the
+    // time stays where it is.
+    ModeFrame {
+        id: timeBlock
+        role: "pill"
+        active: true
+        textColor: strip.foreground
+        x: statusTime.x - 10
+        width: statusTime.width + 20
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: 4
+        color: "transparent"
+        borderWidth: 0
+    }
+
     Text {
+        id: statusTime
         anchors.left: parent.left
         anchors.leftMargin: 24
         anchors.verticalCenter: parent.verticalCenter
-        text: Qt.formatTime(clock.date, Settings.clock24h ? "HH:mm" : "h:mm")
-        color: strip.foreground
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.body(13)
-        font.weight: strip.strong ? Font.ExtraBold : Font.DemiBold
+        // As the bar shows it: 12-hour with AM / PM.
+        readonly property var face: P.clockFace(clock.hours, clock.minutes, Settings.clock24h)
+        text: face.ap === "" ? face.time : face.time + " " + face.ap
+        color: timeBlock.foreground
+        // The mode's lettering, like the bar's clock.
+        font.family: Theme.titleFont
+        font.pixelSize: Theme.title(13)
+        font.weight: Theme.titleWeight
     }
 
     // The front camera.

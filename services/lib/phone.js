@@ -145,3 +145,13 @@ function appForKey(listed, key) {
     const i = "1234567890".indexOf(key);
     return key.length === 1 && i !== -1 && i < listed.length ? listed[i] : "";
 }
+
+// The time as the bar shows it: 24-hour "07:09", or 12-hour "3:24" with
+// its "AM" / "PM" apart, so a mode can set it small beside the hours.
+function clockFace(hours, minutes, h24) {
+    var mm = (minutes < 10 ? "0" : "") + minutes;
+    if (h24)
+        return { time: (hours < 10 ? "0" : "") + hours + ":" + mm, ap: "" };
+    var h = hours % 12 === 0 ? 12 : hours % 12;
+    return { time: h + ":" + mm, ap: hours < 12 ? "AM" : "PM" };
+}

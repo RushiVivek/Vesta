@@ -55,7 +55,10 @@ ModeDef {
         // Comic Neue runs small and thin next to Inter: a size up.
         bodyScale: 1.15,
         // The phone's Home key: a spider (Material Design Icons "spider").
-        homeGlyph: 0xF11EA
+        homeGlyph: 0xF11EA,
+        // The phone's home screen: a short date beside the weather, and a
+        // small AM/PM by a 12-hour time.
+        phone: { dateFormat: "ddd, d MMM", dateInline: true, meridiem: true }
     })
 
     // Every role is drawn, so nothing keeps Normal's look.

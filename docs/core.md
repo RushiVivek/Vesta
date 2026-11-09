@@ -162,6 +162,7 @@ The active mode's frame for that role is drawn behind the content
   - `extraHeight`: room it needs below the content (a bubble's tail).
   - `inset`: how much a hard shadow takes from the right and bottom edges. Fixed-size layouts add it, or keep their content clear of it.
   - `padding`: room it wants around its content (a tag around a label). Components that size a box to its text add it on each side.
+  - `letterSpacing`: extra room between letters on it (a caption's big numbers).
   - `tilt`: degrees the component may turn itself by (a comic caption at a slant). Only components where that suits (the phone's time) apply it.
 - The bar's items read the bar frame's colours through `BarColors` (`components/bar`).
 

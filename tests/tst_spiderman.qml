@@ -106,6 +106,10 @@ TestCase {
         compare(s.bodyScale, 1.15);
         // The phone's Home key: a spider.
         compare(s.homeGlyph, 0xF11EA);
+        // The phone's date short, beside the weather; a small AM/PM.
+        compare(s.phone.dateFormat, "ddd, d MMM");
+        compare(s.phone.dateInline, true);
+        compare(s.phone.meridiem, true);
     }
 
     // The phone as mockup A: a tilted yellow caption with red lettering,
@@ -114,11 +118,18 @@ TestCase {
     function test_phoneLikeMockup() {
         const cap = frame("Caption");
         compare(findChild(cap, "inkBody").color, Qt.color("#ffd23f"));
+        // Under it, a second yellow plate (not a black shadow).
+        const plate = findChild(cap, "plate");
+        verify(plate !== null);
+        verify(plate.color.r > 0.8 && plate.color.g > 0.6 && plate.color.b < 0.4, plate.color);
+        compare(findChild(cap, "shadowFull").visible, false);
+        // The numbers a little apart.
+        compare(cap.letterSpacing, 3);
         compare(cap.foreground, Qt.color("#c8102e"));
         compare(cap.letterShadow, Qt.color("#0b0b0f"));
         compare(cap.tilt, -2);
         compare(cap.padding, 8);
-        compare(cap.inset, 4);
+        compare(cap.inset, 6);
 
         const fills = ["#c8102e", "#1c3f94", "#ffd23f", "#c8102e"];
         for (let i = 0; i < 4; i++)
@@ -143,6 +154,8 @@ TestCase {
         compare(findChild(strip, "strip").color, Qt.color("#0b0b0f"));
         compare(strip.foreground, Qt.color("#ffffff"));
         compare(strip.strong, true);
+        // A yellow rule along its edges.
+        compare(findChild(strip, "edge").color, Qt.color("#ffd23f"));
 
         const key = frame("ComicKey");
         compare(findChild(key, "inkBody").color, Qt.color("#f2f2f2"));
@@ -222,6 +235,10 @@ TestCase {
         compare(findChild(frame("ComicControl", { color: "#1c3f94", active: true }), "inkBody").color, Qt.color("#ffd23f"));
         // A main action (filled) is yellow too.
         compare(findChild(frame("ComicControl", { color: "#1c3f94", filled: true }), "inkBody").color, Qt.color("#ffd23f"));
+        // A destructive action (urgent) is red with white letters.
+        const del = frame("ComicControl", { color: "#ff5a3c", urgent: true });
+        compare(findChild(del, "inkBody").color, Qt.color("#c8102e"));
+        compare(del.foreground, Qt.color("#ffffff"));
         // Not drawn: its text stays the panel's own, as written.
         const bare = frame("ComicControl", { color: "transparent", textColor: "#f2f2f2" });
         compare(bare.drawn, false);

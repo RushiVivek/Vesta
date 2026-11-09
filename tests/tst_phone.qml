@@ -9,6 +9,16 @@ TestCase {
         return Object.assign({ centre: false, pinned: false, hidden: false, focused: false, app: "home", sub: "" }, o);
     }
 
+    // The time as the bar shows it: 12-hour has its own hours and AM/PM
+    // apart (Qt's "h" alone is 24-hour).
+    function test_clockFace() {
+        compare(P.clockFace(15, 24, false), { time: "3:24", ap: "PM" });
+        compare(P.clockFace(0, 5, false), { time: "12:05", ap: "AM" });
+        compare(P.clockFace(12, 0, false), { time: "12:00", ap: "PM" });
+        compare(P.clockFace(15, 24, true), { time: "15:24", ap: "" });
+        compare(P.clockFace(7, 9, true), { time: "07:09", ap: "" });
+    }
+
     function test_appOf() {
         compare(P.appOf("music"), "music");
         compare(P.appOf("kdeconnect"), "kdeconnect");

@@ -41,6 +41,7 @@ Item {
     // makes sense for it.
     readonly property real tilt: loader.item ? loader.item.tilt : 0
     readonly property int padding: loader.item ? loader.item.padding : 0
+    readonly property real letterSpacing: loader.item ? loader.item.letterSpacing : 0
 
     default property alias content: holder.data
 

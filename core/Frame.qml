@@ -54,4 +54,6 @@ Item {
     // and room to keep around its content (a box drawn around a label).
     property real tilt: 0
     property int padding: 0
+    // Extra room between letters on it (a caption's big numbers).
+    property real letterSpacing: 0
 }

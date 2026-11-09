@@ -32,6 +32,8 @@ Item {
         id: clock
         precision: SystemClock.Minutes
     }
+    // The time as the bar shows it (12- or 24-hour).
+    readonly property var face: P.clockFace(clock.hours, clock.minutes, Settings.clock24h)
 
     Column {
         anchors.fill: parent
@@ -50,7 +52,10 @@ Item {
                 id: timeBox
                 role: "caption"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: time.implicitWidth + 2 * padding + inset
+                // A mode's caption runs wide like a comic caption (most of
+                // the screen); Normal's is just the text.
+                readonly property real textWidth: time.implicitWidth + (meridiem.visible ? meridiem.implicitWidth + 4 : 0)
+                width: Math.max(textWidth + 6 * padding, padding > 0 ? parent.width * 0.82 : 0) + inset
                 height: time.implicitHeight + 2 * padding + inset
                 rotation: tilt
                 antialiasing: tilt !== 0
@@ -60,8 +65,8 @@ Item {
 
                 // The frame's ink drop under the letters, if it wants one.
                 Text {
-                    x: time.x + 3
-                    y: time.y + 3
+                    x: time.x + 5
+                    y: time.y + 5
                     visible: timeBox.letterShadow.a > 0
                     text: time.text
                     color: timeBox.letterShadow
@@ -69,12 +74,27 @@ Item {
                 }
                 Text {
                     id: time
-                    x: timeBox.padding
+                    // Centred in the box, clear of the plate or shadow.
+                    x: (timeBox.width - timeBox.inset - timeBox.textWidth) / 2
                     y: timeBox.padding
-                    text: Qt.formatTime(clock.date, Settings.clock24h ? "HH:mm" : "h:mm")
+                    text: root.face.time
                     color: timeBox.foreground
                     font.family: Theme.titleFont
                     font.pixelSize: Theme.title(72)
+                    font.weight: Theme.titleWeight
+                    font.letterSpacing: timeBox.letterSpacing
+                }
+                // A small AM / PM by a 12-hour time, if the mode wants it.
+                Text {
+                    id: meridiem
+                    visible: root.face.ap !== "" && (Mode.style("phone")?.meridiem ?? false)
+                    anchors.left: time.right
+                    anchors.leftMargin: 4
+                    anchors.baseline: time.baseline
+                    text: root.face.ap
+                    color: timeBox.foreground
+                    font.family: Theme.titleFont
+                    font.pixelSize: Theme.title(18)
                     font.weight: Theme.titleWeight
                 }
             }
@@ -92,17 +112,23 @@ Item {
                 textColor: "white"
                 mutedColor: Qt.rgba(1, 1, 1, 0.8)
 
-                Column {
+                // Under each other, or side by side (the mode's choice), each
+                // centred.
+                Grid {
                     id: dateColumn
+                    readonly property var look: Mode.style("phone") ?? {}
                     x: dateBox.padding
                     y: dateBox.padding
-                    spacing: 4
+                    columns: look.dateInline ? 2 : 1
+                    rowSpacing: 4
+                    columnSpacing: 12
+                    horizontalItemAlignment: Grid.AlignHCenter
+                    verticalItemAlignment: Grid.AlignVCenter
 
                     Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
                         // Its own length, up to the screen's width.
                         width: Math.min(implicitWidth, dateBox.parent.width - 2 * dateBox.padding)
-                        text: Qt.formatDate(clock.date, "dddd, d MMMM")
+                        text: Qt.formatDate(clock.date, dateColumn.look.dateFormat ?? "dddd, d MMMM")
                         elide: Text.ElideRight
                         color: dateBox.muted
                         font.family: Theme.fontFamily
@@ -111,7 +137,6 @@ Item {
                         font.weight: dateBox.strong ? Font.Bold : Font.Normal
                     }
                     Loader {
-                        anchors.horizontalCenter: parent.horizontalCenter
                         active: Weather.set
                         visible: Weather.data !== null
                         sourceComponent: WeatherGlance {

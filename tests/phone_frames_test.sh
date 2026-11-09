@@ -8,7 +8,7 @@ ROLES=(
     HomeScreen:caption HomeScreen:tag
     AppIcon:tile AppIcon:badge AppIcon:tag
     NowPlayingStrip:bubble
-    StatusBar:strip NavBar:strip NavButton:key
+    StatusBar:strip StatusBar:pill NavBar:strip NavButton:key
     TopButton:control
     PhoneBody:tag
     common/PillButton:control common/Tabs:control common/Chips:control

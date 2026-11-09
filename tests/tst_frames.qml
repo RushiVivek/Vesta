@@ -70,22 +70,28 @@ TestCase {
         compare(s.bodyScale, 1);
         // The phone's Home key: a plain circle.
         compare(s.homeGlyph, 0xF0766);
+        // The phone's date: long, under the time, no AM/PM.
+        compare(s.phone.dateFormat, "dddd, d MMMM");
+        compare(s.phone.dateInline, false);
+        compare(s.phone.meridiem, false);
     }
 
     // A frame learns its place in a row (index) and may tilt and pad what
     // it holds; with no frame, nothing tilts or pads.
     function test_indexTiltPaddingPass() {
         const c = Qt.createQmlObject('import QtQuick; import qs.core\n'
-            + 'Component { Frame { objectName: "f"; tilt: -2; padding: 5 } }', this, "c");
+            + 'Component { Frame { objectName: "f"; tilt: -2; padding: 5; letterSpacing: 3 } }', this, "c");
         const m = modeFrame(c);
         m.index = 4;
         compare(m.tilt, -2);
         compare(m.padding, 5);
+        compare(m.letterSpacing, 3);
         compare(findChild(m, "f").index, 4);
         m.frame = null;
         wait(0);
         compare(m.tilt, 0);
         compare(m.padding, 0);
+        compare(m.letterSpacing, 0);
     }
 
     function test_plainDrawsHints() {
