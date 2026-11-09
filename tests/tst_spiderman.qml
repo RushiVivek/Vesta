@@ -104,10 +104,51 @@ TestCase {
         compare(s.bodyFont, "Comic Neue");
         // Comic Neue runs small and thin: a size up.
         compare(s.bodyScale, 1.15);
+        // The phone's Home key: a spider.
+        compare(s.homeGlyph, 0xF11EA);
+    }
+
+    // The phone as mockup A: a tilted yellow caption with red lettering,
+    // red/blue/yellow tiles in turn, starburst numbers, white name tags,
+    // black strips and white keys edged in yellow.
+    function test_phoneLikeMockup() {
+        const cap = frame("Caption");
+        compare(findChild(cap, "inkBody").color, Qt.color("#ffd23f"));
+        compare(cap.foreground, Qt.color("#c8102e"));
+        compare(cap.letterShadow, Qt.color("#0b0b0f"));
+        compare(cap.tilt, -2);
+        compare(cap.padding, 8);
+        compare(cap.inset, 4);
+
+        const fills = ["#c8102e", "#1c3f94", "#ffd23f", "#c8102e"];
+        for (let i = 0; i < 4; i++)
+            compare(findChild(frame("ComicTile", { index: i }), "inkBody").color, Qt.color(fills[i]), "tile " + i);
+        compare(frame("ComicTile", { index: 0 }).foreground, Qt.color("#ffffff"));
+        compare(frame("ComicTile", { index: 2 }).foreground, Qt.color("#0b0b0f"));
+
+        const star = frame("Starburst", { width: 20, height: 20 });
+        compare(findChild(star, "star").fillColor, Qt.color("#ffd23f"));
+        compare(star.foreground, Qt.color("#0b0b0f"));
+
+        const tag = frame("Tag");
+        compare(findChild(tag, "inkBody").color, Qt.color("#f2f2f2"));
+        compare(tag.foreground, Qt.color("#0b0b0f"));
+        compare(tag.capitalization, Font.AllUppercase);
+        compare(tag.strong, true);
+        compare(tag.padding, 4);
+
+        const strip = frame("InkStrip");
+        compare(findChild(strip, "strip").color, Qt.color("#0b0b0f"));
+        compare(strip.foreground, Qt.color("#ffffff"));
+        compare(strip.strong, true);
+
+        const key = frame("ComicKey");
+        compare(findChild(key, "inkBody").color, Qt.color("#f2f2f2"));
+        compare(key.foreground, Qt.color("#0b0b0f"));
     }
 
     function test_everyFrameBuilds() {
-        for (const name of ["ComicControl", "ComicTrack", "ComicKnob", "ComicDevice", "ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
+        for (const name of ["ComicControl", "ComicTrack", "ComicKnob", "ComicDevice", "ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim", "Caption", "ComicTile", "Starburst", "Tag", "InkStrip", "ComicKey"])
             verify(frame(name) !== null, name);
     }
 

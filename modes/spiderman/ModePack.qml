@@ -53,7 +53,9 @@ ModeDef {
         titleScale: 1.45,
         bodyFont: comicNeue.status === FontLoader.Ready ? comicNeue.name : "Comic Neue",
         // Comic Neue runs small and thin next to Inter: a size up.
-        bodyScale: 1.15
+        bodyScale: 1.15,
+        // The phone's Home key: a spider (Material Design Icons "spider").
+        homeGlyph: 0xF11EA
     })
 
     // Every role is drawn, so nothing keeps Normal's look.
@@ -69,9 +71,16 @@ ModeDef {
     readonly property Component comicControl: Component { ComicControl {} }
     readonly property Component comicTrack: Component { ComicTrack {} }
     readonly property Component comicKnob: Component { ComicKnob {} }
+    readonly property Component caption: Component { Caption {} }
+    readonly property Component comicTile: Component { ComicTile {} }
+    readonly property Component starburst: Component { Starburst {} }
+    readonly property Component tag: Component { Tag {} }
+    readonly property Component inkStrip: Component { InkStrip {} }
+    readonly property Component comicKey: Component { ComicKey {} }
     frames: ({
         bar: comicBar, panel: comicPanel, bubble: bubble, osd: comicPanel, pill: pill,
         title: titleStrip, card: comicCard, button: comicButton, scrim: scrim,
-        device: comicDevice, control: comicControl, track: comicTrack, knob: comicKnob
+        device: comicDevice, control: comicControl, track: comicTrack, knob: comicKnob,
+        caption: caption, tile: comicTile, badge: starburst, tag: tag, strip: inkStrip, key: comicKey
     })
 }
