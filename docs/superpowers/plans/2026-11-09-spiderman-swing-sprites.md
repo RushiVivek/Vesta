@@ -4,7 +4,7 @@
 
 **Goal:** Replace the first-person arm with a small pixel-art Spider-Man who runs, fires the sprite set's own web at the seam, swings across the switch, lands and disappears; figure set, skin and size are settings; quick presses chain.
 
-**Architecture:** Round 3's plumbing stays (rerouted binds, `WorkspaceLead`, `SwitchStage`, Hyprland's slide). The art is never in the repo: `modes/spiderman/sprites/build.py` turns the user's downloaded sheets into ready frames plus `frames.json` (sizes, hand points) under `$XDG_DATA_HOME/vesta/sprites/<pack>/<skin>/`, with an `index.json` listing packs and skins. `Swing.qml` (rewritten) reads the chosen pack and draws it; the motion is pure functions in `modes/spiderman/lib/swing.js`. Without the art, only the web plays.
+**Architecture (revised: each animation is its own component, reusable by other modes, e.g. Iron Man):** a mode-neutral sprite engine in core — `SpritePack` (loads `index.json`/`frames.json`, picks figure and skin from Settings), `SpriteFigure` (draws one frame: scale, mirror, rotation about the hand), `SpriteStrip` (tiles a texture along a line: a web, a thruster trail), `SpriteMove` (base for one animation: when it ends and what the figure looks like at a moment), and `SpriteSwitch` (a `SwitchOverlay` that plays a mode's `lead` and `chain` lists of moves, keeps the seam and camera maths, chains quick presses and emits `fired` at the end of the move marked `fires`). Spider-Man supplies only its moves (`modes/spiderman/moves/`: RunIn, WebShot, WebSwing, LetGo, Land) and the pendulum/flight maths (`modes/spiderman/lib/swing.js`). Round 3's plumbing stays (rerouted binds, `WorkspaceLead`, `SwitchStage`, Hyprland's slide). The art is never in the repo: `modes/spiderman/sprites/build.py` turns the user's downloaded sheets into ready frames plus `frames.json` (sizes, hand points) under `$XDG_DATA_HOME/vesta/sprites/<pack>/<skin>/`, with an `index.json` listing packs and skins. `Swing.qml` (rewritten) reads the chosen pack and draws it; the motion is pure functions in `modes/spiderman/lib/swing.js`. Without the art, only the web plays.
 
 **Tech Stack:** QML (Qt 6, FrameAnimation), Python + Pillow via `uv run` (PEP 723 script deps), qmltestrunner, bash.
 
@@ -49,53 +49,28 @@
 
 ### Task 2: Settings: figure, skin, size
 
-**Files:**
-- Modify: `core/Settings.qml`, `core/Paths.qml`, `core/ModeDef.qml` (doc of `workspaceSwitch.figures`), `components/settings/LookPage.qml`, `docs/core.md`, `docs/components/settings.md`
-- Create: `modes/spiderman/lib/figures.js`? — no: the pick rule goes in `core/lib/lead.js` (it's the seam's).
-- Test: `tests/tst_lead.qml`
+As planned above, except `pickFigure` lives in `core/lib/sprites.js` (the sprite seam's rules) and its test in `tests/tst_sprites.qml`. Settings keys `switchFigure`, `switchSkin`, `switchSize`; `Paths.dataDir`; LookPage "Switch animation" rows shown when `WorkspaceLead.spec?.figures` is set and the index lists a pack. Commit `feat(settings): switch animation figure, skin and size`.
+
+### Task 3: The sprite engine (core, mode-neutral)
+
+**Files:** Create `core/SpritePack.qml`, `core/SpriteFigure.qml`, `core/SpriteStrip.qml`, `core/SpriteMove.qml`, `core/SpriteSwitch.qml`, `core/lib/sprites.js`; modify `tests/stubs/qs/core/qmldir`, `docs/core.md`; test `tests/tst_sprites.qml`.
 
 **Interfaces:**
-- `Settings.switchFigure: string` (default `""`), `Settings.switchSkin: string` (`""`), `Settings.switchSize: real` (1).
-- `Paths.dataDir` = `${XDG_DATA_HOME:-~/.local/share}/vesta`.
-- `workspaceSwitch.figures`: folder name under `Paths.dataDir` holding `index.json` (Spider-Man: `"sprites"`); absent = no figure rows.
-- `L.pickFigure(index: object|null, figure: string, skin: string): { pack: string, skin: string } | null` — the named pack if listed else the first; the named skin if that pack lists it else its first; null when the index has no packs.
-- LookPage: a "Switch animation" Section with ChoiceRows Figure, Skin (of the picked pack), Size (`1×`, `1.5×`, `2×`), shown only when `WorkspaceLead.spec?.figures` is set and the index lists a pack; reads `index.json` with a watched FileView.
+- `sprites.js`: `pickFigure(index, figure, skin)` (Task 2); `bezier(curve, x)`; `seamX(dir, target, cam, w)` = `(target − cam + (dir > 0 ? 0 : 1))·w`; `frameAt(names, progress)` = the name at `floor(progress·n)` clamped; `scaleFor(standH, size, h)` = `max(0.5, round(130·size·(h/1080)/standH·4)/4)`.
+- `SpritePack { root: string }`: `ready`, `pack`, `skin`, `frames` (`frames.json` object), `url(name)`, `metric(name)` → `{w,h,hx,hy}`, `reload()` (re-reads index + frames, picking with Settings).
+- `SpriteMove` (QtObject): `property bool fires`; `function end(c): real` (ms in the segment when it ends; default `c.t0 + duration / 1`); `function pose(c, t0, t): Pose` where `c` = `{ w, h, dir, ground, seam(t), tSlide, slide, start: Pose|null (pose at this move's start), quick, scale, pack }` and `Pose = { role, progress, by: "hand"|"feet", x, y, angle, alpha, strip: {from,to,alpha}|null, splat: {name,x,y}|null, word: {text,x,y,t}|null }`.
+- `SpriteSwitch` (root `SwitchOverlay`): `property string figures` (folder under `Paths.dataDir`); `property list<Component> lead`, `chain`; `property url fallbackStrip`; `readonly property var pose` (current, for tests); a FrameAnimation clock (`× speed`). `lead(d)`: reload pack, segment `{dir, quick:false, cam:0, target:d}`, play `lead`; `follow(d)`: if busy, a chained segment from the current pose (`quick:true`, `target += d`, `cam` continuous) playing `chain`; else a fresh quick segment playing `chain` with `start: null`. `tSlide` = end of the `fires` move (0 when quick: the switch is already out). `fired()` once at the end of a `fires` move in a non-quick segment, also if a new lead replaces one still winding up. `busy` false after the last move ends.
+- Drawing: one `SpriteFigure`, one `SpriteStrip` (pack's `web` tile, or `fallbackStrip`), one splat `Image`, one word `Text` (Theme title font, ink drop) — all driven by `pose`.
 
-- [ ] **Step 1: Failing tests** `test_pickFigure`: index `{packs:[{id:"cosmic",skins:[{id:"default"},{id:"red"}]},{id:"luka",skins:[{id:"default"}]}]}` → `("luka","x")` = `{pack:"luka",skin:"default"}`; `("gone","red")` = `{pack:"cosmic",skin:"red"}`; `("","")` = `{pack:"cosmic",skin:"default"}`; `null` index or `{packs:[]}` → null.
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → green.
-- [ ] **Step 5: Docs** (settings keys, Paths.dataDir, the Look rows). **Commit** `feat(settings): switch animation figure, skin and size`.
+- [ ] **Step 1: Failing tests** (`tst_sprites.qml`): pure — `test_pickFigure`, `test_seamX`, `test_frameAt`, `test_scaleFor`; engine with two inline test moves (A: 100 ms, `fires`; B: 200 ms) and `figures` pointing at a missing folder — `test_leadFiresOnceAtFiresMove` (fired between 90 and 200 ms, once), `test_followNeverFires`, `test_busyEndsAfterLastMove` (busy false by 400 ms), `test_chainRestartsFromPose` (lead, follow(-1) at 150 ms → busy past 300, the chain's first move gets `start` equal to the pose at 150 ms), `test_newLeadFlushesWindup` (lead, lead again at 50 ms → fired count 1 by 60 ms, 2 by 200 ms).
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** `scripts/test.sh` → green. **Commit** `feat(core): sprite engine for switch animations`.
 
-### Task 3: The motion (`modes/spiderman/lib/swing.js`)
+### Task 4: Spider-Man's moves
 
-**Files:** Create `modes/spiderman/lib/swing.js`; Test `tests/tst_swingmotion.qml`.
+**Files:** Create `modes/spiderman/moves/RunIn.qml`, `WebShot.qml`, `WebSwing.qml`, `LetGo.qml`, `Land.qml`, `modes/spiderman/moves/qmldir`, `modes/spiderman/lib/swing.js`, `modes/spiderman/art/web.png`; rewrite `modes/spiderman/Swing.qml` as a `SpriteSwitch` with `figures: "sprites"`, `lead: [RunIn, WebShot{fires}, WebSwing, LetGo, Land]`, `chain: [WebShot{quick}, WebSwing, LetGo, Land]`; delete `SwingArm.qml`, `SwingWeb.qml`, `art/swing/`; modify `ModePack.qml` (`figures: "sprites"`), `qmldir`, `docs/modes/spiderman.md`; tests `tests/tst_swingmotion.qml` (swing.js) and `tests/tst_spiderman.qml`.
 
-**Interfaces** (all positions in screen px; `dir` ±1; times ms at speed 1; the caller divides by Motion speed by scaling its clock):
-- `T = { run: 300, shot: 70, quickShot: 60, slide: 500, land: 300, fade: 200 }`, `CURVE = [0.5, 0, 0.3, 1.12]`.
-- `bezier(x: real): real` on `CURVE`.
-- `start(press: { dir, quick, hand|null, cam, target }, w, h): Seg` — a segment; `quick` with a `hand` starts from it; `tSlide` = 0 when quick else `run + shot`.
-- `at(seg, t, fig: { standH, hangBelow, flipH }, w, h): State` where `State = { phase: "run"|"shot"|"swing"|"fly"|"land"|"done", cam, hand: {x,y}, feet: {x,y}|null, anchor: {x,y}, web: { from, to, alpha }|null, frameIndex: real (0..1 progress within the phase), angle (radians, for rotating sets), thwip: real (-1 = none), splat: "tip"|"end"|null, splatT, alpha }`. Ground = `h - 26·(h/540)`, anchor y = `0.1·h`, run from `w/2 − dir·0.32w` to `w/2 − dir·0.04w`, land at `w/2 + dir·0.06w`; pendulum from the hand's angle to −0.7 of it, radius reeled to 65 %; hand y never below `ground − hangBelow`; flight is ballistic (g = 2400 px/s² scaled by h/540) landing at `tSlide + slide`; the seam is `(target − cam + (dir > 0 ? 0 : 1))·w` (the mock's rules).
-- `chain(prev: State, dir, seg): Seg` — next segment for a quick press: `quick: true`, `hand` from `prev`, `cam` from `prev.cam`, `target = seg.target + dir`.
+**Interfaces:** `swing.js`: `runX(dir, w, u)`; `pendulum(start, anchor, v, hangBelow, ground)` → `{x, y, angle}` (from the start's angle to −0.7 of it, radius reeled to 65 %, y clamped to `ground − hangBelow`); `flight(rel, landX, tRel, tLand, t, g, handAtLand)` → `{x, y}`. Timing and positions as in the Global Constraints and the mock (anchor y 0.1·h, land x `w/2 + dir·0.06w`, the windup 300 + 70 ms, chain shot 60 ms, land hold 300 + fade 200 ms).
 
-- [ ] **Step 1: Failing tests:** `test_leadTimeline` (phase at t=100 is run, 330 shot, 500 swing, 700 fly, 900 land, 1400 done for w=1920,h=1080); `test_swingStaysAboveGround` (every 10 ms of the swing, `hand.y ≤ ground − hangBelow`, with hangBelow 300); `test_landsAtSlideEnd` (at t = tSlide+slide, phase is land and `feet.x` ≈ landX within 1 px); `test_chainOpposite` (a lead right, at t=600 chain left: the new segment's swing starts with `hand` equal to the old state's hand, its seam is at `(target − cam + 1)·w` and its phase at +10 ms is shot with no thwip); `test_chainSame` (target goes +2, cam continuous); `test_followFromIdle` (quick with no hand: starts mid-air, no run, no thwip).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement** (port the mock). **Step 4: Run** → green. **Commit** `feat(spiderman): swing motion as pure functions`.
-
-### Task 4: `Swing.qml`, the sprite overlay
-
-**Files:**
-- Rewrite: `modes/spiderman/Swing.qml`
-- Delete: `modes/spiderman/SwingArm.qml`, `modes/spiderman/SwingWeb.qml`, `modes/spiderman/art/swing/`
-- Create: `modes/spiderman/art/web.png` (an original 3×8 ink web strand for the no-art fallback, made by the test-free `magick` command in the step)
-- Modify: `modes/spiderman/ModePack.qml` (`workspaceSwitch.figures: "sprites"`), `modes/spiderman/qmldir`, `docs/modes/spiderman.md`
-- Test: `tests/tst_spiderman.qml`
-
-**Interfaces:**
-- Consumes: `SwitchOverlay` (dir, curve, ms, speed, busy, fired, lead, follow), `L.pickFigure`, `swing.js`, `Settings.switch*`, `Paths.dataDir`.
-- `Swing` properties for tests: `artDir: string` (default `Paths.dataDir + "/sprites"`), read-only `state` (the last `S.at` result).
-- Drawing: a FrameAnimation advances a clock by `frameTime·1000·speed` while busy; the figure is an `Image` (smooth false, mirrored for dir < 0, rotated by `state.angle` when the pack rotates); the web is an `Image` with `fillMode: Image.TileVertically`, width = tile width × scale, height = web length, rotated from hand to anchor; the splat is `tip` while held, `tipEnd[i]` (40 ms each) after letting go; THWIP as now (leads only). Packs, skins and frames are re-read from `index.json`/`frames.json` at each `lead`/`follow` that starts from idle, so a rebuild or a settings change applies on the next switch.
-- `follow` while busy = `chain` from the current state; from idle = a quick segment with no hand.
-
-- [ ] **Step 1: Failing tests** (Swing built with `artDir` set to a temp folder the test fills, or a missing one): `test_leadFiresOnce` (fires once within 450 ms at speed 1; busy false within 2000 ms); `test_followNeverFires`; `test_noArtStillFires` (`artDir` missing → fires within 450 ms; `state.web` non-null during the swing); `test_chainKeepsBusy` (lead, then `follow(-1)` at 600 ms → busy stays true past 1200 ms, ends within 2600 ms, fired count 1); `test_workspaceSwitchFigures` (pack's `workspaceSwitch.figures === "sprites"`). Replace the arm tests (`test_fastSpeedFiresSooner` stays with 250 ms → the windup is 370 ms at 1× so at speed 2 within 230 ms).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement**; remove the arm files; the fallback web tile: `magick -size 3x8 xc:none -fill '#0b0b0f' -draw 'rectangle 0,0 2,7' -fill '#f2f2f2' -draw 'line 1,0 1,7' modes/spiderman/art/web.png`.
-- [ ] **Step 4: Run** `scripts/test.sh` → green.
-- [ ] **Step 5: Live:** install, clean restart, Spider-Man mode: `workspace go focus e+1`/`e-1` via the bind command through Hyprland's exec; screenshots mid-swing and at landing for cosmic default, cosmic black, luka; quick chain (two calls 200 ms apart, then opposite); Settings → Look shows the three rows; rename the sprites folder → web-only swing still switches; rename back.
-- [ ] **Step 6: Docs** (`docs/modes/spiderman.md` "The web swing" rewritten for the figure; arm removed). **Commit** `feat(spiderman): the side-scroller swing`.
+- [ ] **Step 1: Failing tests:** `test_swingStaysAboveGround`, `test_landsAtSlideEnd`, `test_chainOpposite` (pendulum starting from a given hand on the other side), `test_runX`; `tst_spiderman`: `test_workspaceSwitchFigures`, `test_leadFiresOnce` (≤ 450 ms), `test_fastSpeedFiresSooner` (speed 2 ≤ 230 ms), `test_followNeverFires`, `test_noArtStillFires` (pose has a strip during the swing).
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement**; fallback web tile with `magick -size 3x8 xc:none -fill '#0b0b0f' -draw 'rectangle 0,0 2,7' -fill '#f2f2f2' -draw 'line 1,0 1,7' modes/spiderman/art/web.png`. **Step 4: Run** → green.
+- [ ] **Step 5: Live** (as before: cosmic default/black, luka, chain, Look rows, no-art fallback). **Step 6: Docs** — `docs/modes/spiderman.md` (the swing, its moves, adding a move), `docs/core.md` (the sprite engine: how another mode, e.g. Iron Man, plugs in its own moves). **Commit** `feat(spiderman): the side-scroller swing as moves`.
