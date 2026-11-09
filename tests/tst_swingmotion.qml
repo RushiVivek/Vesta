@@ -72,4 +72,19 @@ TestCase {
             }
         }
     }
+
+    // The window being moved, drawn where its workspace is during the slide:
+    // the web pulling it hooks the point of it nearest to him.
+    function test_tetherPoint() {
+        // Going right: the new workspace starts at the seam.
+        const win = { x: 100, y: 200, w: 400, h: 300, old: false };
+        compare(Sw.tetherPoint(win, 1000, 1, 1920, { x: 900, y: 800 }), { x: 1100, y: 350 });
+        compare(Sw.tetherPoint(win, 1000, 1, 1920, { x: 1300, y: 800 }), { x: 1300, y: 350 });
+        // Still on the old workspace (Hyprland hasn't moved it yet): it sits
+        // left of the seam.
+        compare(Sw.tetherPoint({ x: 100, y: 200, w: 400, h: 300, old: true }, 1000, 1, 1920, { x: 900, y: 800 }), { x: -420, y: 350 });
+        // Going left: the new workspace ends at the seam.
+        compare(Sw.tetherPoint(win, 1000, -1, 1920, { x: 1500, y: 800 }), { x: 1000 - 1920 + 500, y: 350 });
+        compare(Sw.tetherPoint(null, 1000, 1, 1920, { x: 0, y: 0 }), null);
+    }
 }

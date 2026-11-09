@@ -10,6 +10,12 @@ SpriteMove {
         return Math.max(c.tSlide + c.slide / 2, c.t0 + 120);
     }
 
+    function pull(c, t, hand) {
+        const from = Sw.otherHand(hand, c.dir, c.scale);
+        const to = Sw.tetherPoint(c.carry ? c.carry() : null, c.seam(t), c.dir, c.w, from);
+        return to ? { from: from, to: to, alpha: 1 } : null;
+    }
+
     function pose(c, t) {
         const st = c.start;
         const hand0 = st ? { x: st.x, y: st.y } : { x: c.w / 2, y: c.h / 2 };
@@ -24,6 +30,8 @@ SpriteMove {
             role: role, by: "hand", x: p.x, y: p.y, angle: p.angle, alpha: 1,
             strip: { from: { x: p.x, y: p.y }, to: a, alpha: 1 },
             splat: c.tip ? { name: c.tip, x: a.x, y: a.y } : null,
+            // A window moving with him: his other hand pulls it on a web.
+            tether: pull(c, t, p),
             word: word, thwipAt: st?.thwipAt ?? -1
         };
     }

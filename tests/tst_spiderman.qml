@@ -426,6 +426,20 @@ TestCase {
         }
     }
 
+    // Moving a window across with him: a second web pulls it, only then.
+    function test_pullsMovedWindow() {
+        const s = swing({ carryRect: () => ({ x: 200, y: 300, w: 600, h: 400, old: false }) });
+        s.lead(1);
+        wait(560);
+        verify(s.pose && s.pose.tether, "a tether while swinging: " + JSON.stringify(s.pose));
+        s.destroy();
+        const t = swing();
+        t.lead(1);
+        wait(560);
+        compare(t.pose.tether ?? null, null);
+        t.destroy();
+    }
+
     function test_artShipped() {
         for (const f of ["art/web.png", "sprites/packs.json", "sprites/build.py"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);

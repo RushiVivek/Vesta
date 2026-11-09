@@ -19,6 +19,11 @@ SwitchOverlay {
 
     property string packDir: ""
     property var packMeta: null
+    // A window going along with the switch (a move-and-follow bind): a
+    // function giving its rect { x, y, w, h, old } in this monitor's px
+    // (`old`: still on the workspace being left), or null. Moves may tie a
+    // second line to it (pose.tether).
+    property var carryRect: null
 
     // The moves, made once: they keep no state between switches.
     readonly property var leadMoves: leadSequence.map(c => c.createObject(root))
@@ -62,6 +67,7 @@ SwitchOverlay {
             roles: packMeta?.roles ?? null, rotate: packMeta?.rotate ?? false,
             tip: packMeta?.tip ?? null, tipEnd: packMeta?.tipEnd ?? [],
             seam: t => Sp.seamX(s.dir, s.target, root.camAt(s, t), w),
+            carry: root.carryRect,
             metric: n => root.metric(n)
         };
     }
@@ -159,6 +165,15 @@ SwitchOverlay {
         opacity: root.pose?.strip?.alpha ?? 0
         from: root.pose?.strip ? Qt.point(root.pose.strip.from.x, root.pose.strip.from.y) : Qt.point(0, 0)
         to: root.pose?.strip ? Qt.point(root.pose.strip.to.x, root.pose.strip.to.y) : Qt.point(0, 0)
+        source: root.packMeta ? root.url(root.packMeta.web) : root.fallbackStrip
+        pixel: root.pixel
+    }
+
+    SpriteStrip {
+        visible: root.pose?.tether != null && (root.pose?.tether?.alpha ?? 0) > 0
+        opacity: root.pose?.tether?.alpha ?? 0
+        from: root.pose?.tether ? Qt.point(root.pose.tether.from.x, root.pose.tether.from.y) : Qt.point(0, 0)
+        to: root.pose?.tether ? Qt.point(root.pose.tether.to.x, root.pose.tether.to.y) : Qt.point(0, 0)
         source: root.packMeta ? root.url(root.packMeta.web) : root.fallbackStrip
         pixel: root.pixel
     }

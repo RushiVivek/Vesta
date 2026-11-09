@@ -62,3 +62,21 @@ function swingPose(start, anchor, v, ground, m, rotate, face, scale) {
     const angle = rotate ? -p.angle * 0.8 : 0;
     return { x: p.x, y: Math.min(p.y, ground - hangDepth(m, angle, face) * scale), angle: angle };
 }
+
+// Where the web pulling a moved window hooks it: the point at mid-height
+// nearest to `from` (him). `win` is the window in its workspace ({ x, y, w,
+// h }, monitor px; `old` while Hyprland still has it on the workspace being
+// left); workspaces sit either side of the seam, the new one on the side
+// he's going. null without a window.
+function tetherPoint(win, seam, dir, w, from) {
+    if (!win)
+        return null;
+    const newLeft = dir > 0 ? seam : seam - w;
+    const left = (win.old ? (dir > 0 ? seam - w : seam) : newLeft) + win.x;
+    return { x: Math.max(left, Math.min(left + win.w, from.x)), y: win.y + win.h / 2 };
+}
+
+// His other hand, holding the web that pulls the window.
+function otherHand(hand, dir, scale) {
+    return { x: hand.x - dir * 12 * scale, y: hand.y + 18 * scale };
+}

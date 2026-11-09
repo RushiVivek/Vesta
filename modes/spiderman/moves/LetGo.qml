@@ -14,6 +14,14 @@ SpriteMove {
         return c.w / 2 + c.dir * c.w * 0.06;
     }
 
+    function pullBack(c, t, rel, back) {
+        if (back >= 1)
+            return null;
+        const from = Sw.otherHand(rel, c.dir, c.scale);
+        const to = Sw.tetherPoint(c.carry ? c.carry() : null, c.seam(t), c.dir, c.w, from);
+        return to ? { from: { x: from.x + (to.x - from.x) * back, y: from.y + (to.y - from.y) * back }, to: to, alpha: 1 - back } : null;
+    }
+
     function pose(c, t) {
         const rel = c.start ? { x: c.start.x, y: c.start.y } : { x: c.w / 2, y: c.h / 2 };
         const flip = c.roles?.flip ?? [];
@@ -33,6 +41,8 @@ SpriteMove {
             by: "hand", x: p.x, y: p.y, angle: 0, alpha: 1,
             strip: back < 1 ? { from: { x: rel.x + (a.x - rel.x) * back, y: rel.y + (a.y - rel.y) * back }, to: a, alpha: 1 - back } : null,
             splat: i < ends.length ? { name: ends[i], x: a.x, y: a.y } : null,
+            // The pull web lets go too, snapping onto the window.
+            tether: pullBack(c, t, rel, back),
             word: null
         };
     }

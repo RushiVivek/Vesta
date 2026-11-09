@@ -12,6 +12,8 @@ import QtQuick
 //   ground      y of the figure's feet on the ground
 //   anchorY     y where a line from the figure sticks to the seam
 //   seam(t)     x of the incoming workspace's edge at time t
+//   carry       null, or a function giving the window going along with the
+//               switch: { x, y, w, h, old } (see SpriteSwitch.carryRect)
 //   tSlide      when Hyprland's slide starts; slide = its length (ms)
 //   t0          when this move started; start = the pose then (null at the
 //               very start of a fresh switch)
@@ -25,7 +27,8 @@ import QtQuick
 //
 // A pose: { role (frame name, "" = none), by ("hand": x, y is the raised
 // hand; "feet": the bottom centre), x, y, angle (radians), alpha,
-// strip ({ from, to, alpha }: the web or trail, or null), splat ({ name, x,
+// strip ({ from, to, alpha }: the web or trail, or null), tether (a second
+// one, e.g. pulling a carried window, or null), splat ({ name, x,
 // y } or null), word ({ text, x, y, t: 0..1 } or null) }.
 QtObject {
     // The windup ends with this move: the switch is dispatched then.

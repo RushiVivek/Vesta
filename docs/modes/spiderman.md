@@ -130,6 +130,9 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 - **Quick presses** while he's out: the other way, he fires a new web from
   wherever he is and swings straight back; the same way, he fires the next
   web and keeps going. No windup, no THWIP.
+- **Moving a window along** (a move-and-follow bind such as SUPER+SHIFT+1):
+  his other hand holds a second web on the window, pulling it across with
+  him; it lets go with the first.
 - **Switches Vesta didn't start** (SUPER+wheel, a swipe, the overview) show
   him already swinging, from mid-air.
 - **Settings → Look → Switch animation:** the figure (Marvel Cosmic Invasion

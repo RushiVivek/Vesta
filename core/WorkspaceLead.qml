@@ -32,6 +32,12 @@ Singleton {
     // monitor -> when we dispatched a lead there: its workspace event is
     // ours, already animated, not a follow.
     property var dispatched: ({})
+    // A move-and-follow press: the window going along (Hyprland's address
+    // form, as on its toplevels) and when, so an overlay can draw it being
+    // carried. "" for a plain switch.
+    property string carry: ""
+    property real carryAt: 0
+
     // When the last switch went out, to tell a held or mashed key.
     property real lastSent: 0
 
@@ -41,6 +47,8 @@ Singleton {
             console.warn("WorkspaceLead: unknown kind", kind);
             return;
         }
+        carry = kind === "move" ? (Hyprland.activeToplevel?.address ?? "") : "";
+        carryAt = Date.now();
         const mon = Hyprland.focusedMonitor;
         const name = mon?.name ?? "";
         const here = mon?.activeWorkspace?.id ?? 0;
