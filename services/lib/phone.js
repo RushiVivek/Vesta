@@ -126,9 +126,22 @@ function handsBack(action) {
 }
 
 // The window to give the keyboard back to: the one it came from, if it's
-// still open.
-function handBack(prev, live) {
-    return prev !== "" && live.indexOf(prev) !== -1 ? prev : "";
+// still open on a workspace you're looking at; else the most recently used
+// window there (or any window there). Focusing a window on another workspace would switch you to
+// it, so after a workspace switch the one it came from is left alone.
+// windows: [{ address, workspace }]; shown: workspace ids on screen; order:
+// addresses, most recently used first.
+function handBack(prev, windows, shown, order) {
+    const here = w => w && shown.indexOf(w.workspace) !== -1;
+    const byAddress = a => windows.find(w => w.address === a);
+    if (prev !== "" && here(byAddress(prev)))
+        return prev;
+    const recent = order.find(a => here(byAddress(a)));
+    if (recent !== undefined)
+        return recent;
+    // One not used since the shell started still beats leaving it to
+    // Hyprland, which goes back to the last window it had, wherever it is.
+    return windows.find(here)?.address ?? "";
 }
 
 // The monitor the docked phone sits on: the one it was pinned on while it's
@@ -154,4 +167,20 @@ function clockFace(hours, minutes, h24) {
         return { time: (hours < 10 ? "0" : "") + hours + ":" + mm, ap: "" };
     var h = hours % 12 === 0 ? 12 : hours % 12;
     return { time: h + ":" + mm, ap: hours < 12 ? "AM" : "PM" };
+}
+
+// What to do once a Vesta panel that held the keyboard has let it go (see
+// services/FocusReturn.qml). Hyprland gives the keyboard back to the last
+// window it had, even on another workspace, which switches you there. So if
+// you switched workspace while the panel held it: return to where you were
+// if Hyprland pulled you back, else give the keyboard to `target` (a window
+// on the workspace you're on, from handBack), if any.
+// start / release / now: the workspace when the panel took the keyboard,
+// when it let go, and a moment after.
+function afterRelease(start, release, now, target) {
+    if (release === start)
+        return { act: "none" };
+    if (now !== release)
+        return { act: "workspace", workspace: release };
+    return target !== "" ? { act: "focus", window: target } : { act: "none" };
 }

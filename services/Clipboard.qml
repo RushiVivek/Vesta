@@ -63,7 +63,7 @@ Singleton {
             return;
         busy = true;
         const centre = PhonePanel.centre;
-        target = centre ? Windows.active : PhonePanel.prev;
+        target = centre ? Windows.active : PhonePanel.backTarget();
         run(copyCommand(id), code => {
             // Gone from the history: nothing to paste.
             if (code !== 0) {

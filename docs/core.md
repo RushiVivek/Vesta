@@ -59,6 +59,7 @@ Also:
 - **`Gallery`**: the screenshots and recordings folders (`items`, `viewing`, `thumb`, `copy`, `open`, `trash`).
 - **`LaunchHistory`**: the launcher's "last used" record (`record`, `use(id)`), `~/.local/state/vesta/launcher-history.json`.
 - **`Apps`**: starts apps and their actions (terminal apps in a terminal), web searches and typed commands; test hook `VESTA_LAUNCH_COMMAND`.
+- **`FocusReturn`** (started by `shell.qml`): when a Vesta panel that held the keyboard (launcher, Settings, power, quick settings, wallpaper, sysmon, the background-apps menu and layout picker, the middle phone) lets go after you switched workspace meanwhile, keeps you there: Hyprland would hand the keyboard to the last window it had and pull you back to its workspace. It gives the keyboard to a window on the workspace you're on, or returns you there if Hyprland already jumped (`afterRelease` in `services/lib/phone.js`). The docked phone does the same itself (`PhonePanel.backTarget`); the overview is left alone. Hyprland has no "focus nothing", so on an empty workspace the old window keeps the keyboard until you click or switch.
 - **`AppFocus`**: `bringForward(desktopEntry, appName)` brings an app's window forward and Hyprland switches to its workspace: the window that turns urgent within 0.8 s, else the most recently used one of that app (`N.appWindow`), else the app started from its desktop entry. Notifications use it on a click (`docs/components/notifications.md`).
 
 ## A mode pack

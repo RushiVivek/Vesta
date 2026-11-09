@@ -16,6 +16,9 @@ ShellRoot {
     // ModeLook too: it puts the user's wallpaper and cursor back after a
     // crash mid-mode, and re-applies the cursor at startup.
     readonly property var modeLook: ModeLook
+    // Keeps you on the workspace you switched to while a panel held the
+    // keyboard (it must watch from the start).
+    readonly property var focusReturn: FocusReturn
 
     Ipc {}
     // A mode's workspace-switch animation (ModeDef.workspaceSwitch).

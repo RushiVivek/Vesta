@@ -143,10 +143,26 @@ TestCase {
         compare(P.handsBack("unpin"), false);
     }
 
+    // windows: [{ address, workspace }]; shown: the workspaces on screen;
+    // order: most recently used first.
     function test_handBack() {
-        compare(P.handBack("0xa", ["0xa", "0xb"]), "0xa");
-        compare(P.handBack("0xa", ["0xb"]), "");
-        compare(P.handBack("", ["0xb"]), "");
+        const wins = [{ address: "0xa", workspace: 1 }, { address: "0xb", workspace: 1 }];
+        compare(P.handBack("0xa", wins, [1], ["0xb", "0xa"]), "0xa");
+        compare(P.handBack("0xa", [{ address: "0xb", workspace: 1 }], [1], ["0xb"]), "0xb");
+        compare(P.handBack("", wins, [1], ["0xb", "0xa"]), "0xb");
+    }
+
+    // Switched workspace while the phone had the keyboard: the window it came
+    // from is elsewhere now; going back to it would pull you back there.
+    function test_handBackStaysOnWorkspace() {
+        const wins = [{ address: "0xa", workspace: 1 }, { address: "0xc", workspace: 3 }, { address: "0xd", workspace: 3 }];
+        compare(P.handBack("0xa", wins, [3], ["0xa", "0xd", "0xc"]), "0xd");
+        // Nothing on the workspace you're on: nobody gets it back.
+        compare(P.handBack("0xa", wins, [2], ["0xa", "0xd"]), "");
+        // A window there that hasn't been used since the shell started.
+        compare(P.handBack("0xa", wins, [3], ["0xa"]), "0xc");
+        // Two monitors: a window on either shown workspace is fine.
+        compare(P.handBack("0xa", wins, [3, 1], ["0xd", "0xa"]), "0xa");
     }
 
     function test_dockScreen() {
@@ -154,5 +170,20 @@ TestCase {
         compare(P.dockScreen("DP-9", ["eDP-1"], "eDP-1"), "eDP-1");
         compare(P.dockScreen("", ["eDP-1"], ""), "eDP-1");
         compare(P.dockScreen("", [], ""), "");
+    }
+
+    // After any Vesta panel that took the keyboard lets it go (FocusReturn):
+    // start = the workspace when it took it, release = when it let go, now =
+    // a moment later (after Hyprland's own refocus).
+    function test_afterRelease() {
+        // Nothing switched: leave it to Hyprland.
+        compare(P.afterRelease(3, 3, 3, "0xa"), { act: "none" });
+        // Switched while it held the keyboard: give it to a window here.
+        compare(P.afterRelease(3, 4, 4, "0xb"), { act: "focus", window: "0xb" });
+        // Switched, and Hyprland pulled you back to the window it had: return.
+        compare(P.afterRelease(3, 5, 3, ""), { act: "workspace", workspace: 5 });
+        compare(P.afterRelease(3, 5, 3, "0xb"), { act: "workspace", workspace: 5 });
+        // Switched to an empty workspace and stayed: nothing to give it to.
+        compare(P.afterRelease(3, 5, 5, ""), { act: "none" });
     }
 }

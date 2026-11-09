@@ -92,12 +92,39 @@ Singleton {
         sub = next.sub;
 
         if (lettingGo) {
-            const back = P.handsBack(action) ? P.handBack(prev, Windows.list.map(w => w.address)) : "";
+            if (P.handsBack(action)) {
+                // Once the phone has let go: Hyprland gives the keyboard to
+                // the last window it had the moment the phone releases it,
+                // even on another workspace, so ours must come after that.
+                handBackTimer.target = backTarget();
+                handBackTimer.workspace = Hyprland.focusedMonitor?.activeWorkspace?.id ?? 0;
+                handBackTimer.restart();
+            }
             prev = "";
-            if (back !== "")
-                Windows.focus(back);
         }
         save();
+    }
+
+    Timer {
+        id: handBackTimer
+        property string target: ""
+        property int workspace: 0
+        interval: 150
+        onTriggered: {
+            if (target !== "")
+                Windows.focus(target);
+            else if (workspace > 0 && (Hyprland.focusedMonitor?.activeWorkspace?.id ?? 0) !== workspace)
+                // Nothing to give it to here (an empty workspace), and
+                // Hyprland went back to the window it had: back to where you were.
+                Hypr.dispatch("hl.dsp.focus({ workspace = " + workspace + " })");
+        }
+    }
+
+    // The window the docked phone gives the keyboard back to (P.handBack):
+    // the one it came from, unless you've switched workspace since.
+    function backTarget(): string {
+        const shown = Hyprland.monitors.values.map(m => m.activeWorkspace?.id ?? 0);
+        return P.handBack(prev, Windows.list, shown, Windows.order);
     }
 
     function toggle() {
