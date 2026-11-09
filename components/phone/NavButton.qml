@@ -1,9 +1,9 @@
 import QtQuick
 import qs.core
 
-// A button on the phone's navigation bar: a white icon, with a soft round
-// highlight under the pointer.
-Item {
+// A key on the phone's navigation bar, drawn by the mode (Normal: a white
+// icon with a soft round highlight under the pointer).
+ModeFrame {
     id: root
 
     property int glyph
@@ -11,19 +11,19 @@ Item {
     signal clicked
 
     Accessible.name: tip
+    role: "key"
+    active: mouse.pressed
     width: 40
     height: 40
-
-    Rectangle {
-        anchors.fill: parent
-        radius: 20
-        color: Qt.rgba(1, 1, 1, mouse.pressed ? 0.25 : mouse.containsMouse ? 0.14 : 0)
-    }
+    radius: 20
+    borderWidth: 0
+    textColor: "white"
+    color: Qt.rgba(1, 1, 1, mouse.pressed ? 0.25 : mouse.containsMouse ? 0.14 : 0)
 
     Text {
         anchors.centerIn: parent
         text: String.fromCodePoint(root.glyph)
-        color: "white"
+        color: root.foreground
         font.family: Theme.iconFont
         font.pixelSize: 20
     }

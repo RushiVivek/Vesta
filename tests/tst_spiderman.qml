@@ -129,6 +129,8 @@ TestCase {
         const star = frame("Starburst", { width: 20, height: 20 });
         compare(findChild(star, "star").fillColor, Qt.color("#ffd23f"));
         compare(star.foreground, Qt.color("#0b0b0f"));
+        // Bigger than Normal's dot: the number reads inside the points.
+        compare(star.padding, 5);
 
         const tag = frame("Tag");
         compare(findChild(tag, "inkBody").color, Qt.color("#f2f2f2"));

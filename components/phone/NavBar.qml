@@ -11,6 +11,14 @@ Item {
 
     height: 48
 
+    // The mode may draw a strip behind the keys (Normal: none).
+    ModeFrame {
+        role: "strip"
+        anchors.fill: parent
+        color: "transparent"
+        borderWidth: 0
+    }
+
     Row {
         anchors.centerIn: parent
         spacing: 28
@@ -21,7 +29,8 @@ Item {
             onClicked: PhonePanel.back()
         }
         NavButton {
-            glyph: 0xF0766 // circle-outline
+            // The mode's Home glyph (Normal: a circle outline).
+            glyph: Mode.style("homeGlyph") ?? 0xF0766
             tip: "Home"
             onClicked: PhonePanel.goTo("home")
         }

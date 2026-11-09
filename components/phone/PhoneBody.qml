@@ -174,20 +174,41 @@ Item {
 
             // The open app's keys (its `keyHints`), while they'd work: the
             // phone has the keyboard.
-            Text {
+            // On the mode's tag (Normal: none, quiet text on the wallpaper).
+            Item {
                 id: hints
                 anchors.bottom: nav.top
                 anchors.left: parent.left
                 anchors.right: parent.right
                 readonly property string hintText: appLoader.item?.keyHints ?? ""
                 visible: hintText !== "" && (PhonePanel.centre || PhonePanel.focused)
-                height: visible ? 20 : 0
-                horizontalAlignment: Text.AlignHCenter
-                text: hintText
-                elide: Text.ElideRight
-                color: Qt.rgba(1, 1, 1, 0.5)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.body(11)
+                height: visible ? 20 + 2 * hintBox.padding : 0
+
+                ModeFrame {
+                    id: hintBox
+                    role: "tag"
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: hintLabel.width + 2 * padding
+                    height: hintLabel.implicitHeight + 2 * padding
+                    color: "transparent"
+                    borderWidth: 0
+                    mutedColor: Qt.rgba(1, 1, 1, 0.5)
+
+                    Text {
+                        id: hintLabel
+                        x: hintBox.padding
+                        y: hintBox.padding
+                        width: Math.min(implicitWidth, hints.width - 2 * hintBox.padding)
+                        text: hints.hintText
+                        elide: Text.ElideRight
+                        color: hintBox.muted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.body(11)
+                        font.capitalization: hintBox.capitalization
+                        font.weight: hintBox.strong ? Font.Bold : Font.Normal
+                    }
+                }
             }
 
             RingPopup {

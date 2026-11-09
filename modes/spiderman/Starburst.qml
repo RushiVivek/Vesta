@@ -11,6 +11,8 @@ Frame {
     readonly property real line: 1.5
 
     foreground: Theme.ink
+    // Room for the points around the number.
+    padding: 5
 
     Shape {
         anchors.fill: parent

@@ -6,10 +6,20 @@ import "../../services/lib/icons.js" as Icons
 
 // The phone's status bar: the time on the left, a camera dot in the middle,
 // network and battery on the right. Just for looking at; it doesn't open.
+// The mode may draw a strip behind it (Normal: none, the wallpaper shows).
 Item {
     id: root
 
     height: 30
+
+    ModeFrame {
+        id: strip
+        role: "strip"
+        anchors.fill: parent
+        color: "transparent"
+        borderWidth: 0
+        textColor: "white"
+    }
 
     SystemClock {
         id: clock
@@ -21,10 +31,10 @@ Item {
         anchors.leftMargin: 24
         anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatTime(clock.date, Settings.clock24h ? "HH:mm" : "h:mm")
-        color: "white"
+        color: strip.foreground
         font.family: Theme.fontFamily
         font.pixelSize: Theme.body(13)
-        font.weight: Font.DemiBold
+        font.weight: strip.strong ? Font.ExtraBold : Font.DemiBold
     }
 
     // The front camera.
@@ -47,7 +57,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Icons.network(Network.kind, Network.strength)
-            color: "white"
+            color: strip.foreground
             font.family: Theme.iconFont
             font.pixelSize: 14
         }
@@ -55,7 +65,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: Battery.present
             text: Icons.battery(Battery.percent, Battery.charging)
-            color: "white"
+            color: strip.foreground
             font.family: Theme.iconFont
             font.pixelSize: 14
         }
@@ -63,9 +73,10 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: Battery.present
             text: Battery.percent + "%"
-            color: "white"
+            color: strip.foreground
             font.family: Theme.fontFamily
             font.pixelSize: Theme.body(12)
+            font.weight: strip.strong ? Font.Bold : Font.Normal
         }
     }
 }
