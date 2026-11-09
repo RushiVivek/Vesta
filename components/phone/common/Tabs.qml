@@ -28,7 +28,7 @@ Row {
                 text: parent.modelData.name
                 color: parent.on ? "white" : Qt.rgba(1, 1, 1, 0.65)
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
                 font.weight: parent.on ? Font.DemiBold : Font.Normal
             }
             MouseArea {

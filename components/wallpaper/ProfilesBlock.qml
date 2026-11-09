@@ -109,7 +109,7 @@ Column {
                     text: "In use"
                     color: Theme.subtext
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.body(12)
                 }
 
                 PillButton {
@@ -154,7 +154,7 @@ Column {
         wrapMode: Text.Wrap
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     Item {

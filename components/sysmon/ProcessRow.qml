@@ -116,7 +116,7 @@ ModeFrame {
                 elide: Text.ElideRight
                 color: root.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: root.isGroup ? 14 : 13
+                font.pixelSize: Theme.body(root.isGroup ? 14 : 13)
                 font.capitalization: root.capitalization
                 font.weight: root.strong ? Font.ExtraBold : Font.Normal
             }
@@ -128,7 +128,7 @@ ModeFrame {
                     : "PID " + (root.item?.pid ?? "")
                 color: root.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
                 font.capitalization: root.capitalization
                 font.weight: root.strong ? Font.ExtraBold : Font.Normal
             }
@@ -138,7 +138,7 @@ ModeFrame {
             text: root.note
             color: Theme.urgent
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             font.capitalization: root.capitalization
             font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
@@ -160,7 +160,7 @@ ModeFrame {
                 text: modelData
                 color: root.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
             }
         }
     }

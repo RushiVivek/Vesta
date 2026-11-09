@@ -134,7 +134,7 @@ PanelWindow {
                                 text: parent.modelData.charAt(0).toUpperCase() + parent.modelData.slice(1)
                                 color: parent.selected ? Theme.text : Theme.subtext
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.body(13)
                             }
                         }
                     }

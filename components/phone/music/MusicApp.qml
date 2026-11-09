@@ -95,7 +95,7 @@ Item {
         text: "Nothing playing"
         color: Qt.rgba(1, 1, 1, 0.7)
         font.family: Theme.fontFamily
-        font.pixelSize: 16
+        font.pixelSize: Theme.body(16)
     }
 
     Item {

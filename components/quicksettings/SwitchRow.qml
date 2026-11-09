@@ -38,7 +38,7 @@ ModeFrame {
             text: root.title
             color: root.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             font.capitalization: root.capitalization
             font.weight: root.strong ? Font.ExtraBold : Font.Normal
             wrapMode: Text.Wrap
@@ -49,7 +49,7 @@ ModeFrame {
             text: root.detail
             color: root.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             wrapMode: Text.Wrap
         }
     }

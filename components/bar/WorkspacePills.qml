@@ -33,7 +33,7 @@ Row {
             Label {
                 anchors.centerIn: parent
                 text: pill.modelData.id
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
                 color: pill.foreground
             }
 

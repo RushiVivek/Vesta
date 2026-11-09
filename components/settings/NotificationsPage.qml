@@ -75,7 +75,7 @@ Page {
         text: "Apps that send notifications will be listed here."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
     Repeater {
         model: root.apps

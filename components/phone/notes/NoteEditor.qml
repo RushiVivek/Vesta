@@ -44,7 +44,7 @@ Item {
             text: Notes.dirty ? "Saving…" : "Saved"
             color: Qt.rgba(1, 1, 1, 0.55)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
         PillButton {
             anchors.right: parent.right
@@ -92,7 +92,7 @@ Item {
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
-            font.pixelSize: 15
+            font.pixelSize: Theme.body(15)
             onTextChanged: if (!root.loading) Notes.edit(text)
             onCursorRectangleChanged: flick.ensureVisible(cursorRectangle)
 

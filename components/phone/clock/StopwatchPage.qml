@@ -18,7 +18,7 @@ Item {
         text: C.stopwatch(root.elapsed)
         color: "white"
         font.family: Theme.fontFamily
-        font.pixelSize: 52
+        font.pixelSize: Theme.body(52)
         font.weight: Font.DemiBold
         font.features: { "tnum": 1 }
     }
@@ -66,7 +66,7 @@ Item {
                 text: "Lap " + parent.number
                 color: Qt.rgba(1, 1, 1, 0.7)
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -74,7 +74,7 @@ Item {
                 text: C.stopwatch(parent.split)
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.features: { "tnum": 1 }
             }
             Text {
@@ -83,7 +83,7 @@ Item {
                 text: C.stopwatch(parent.modelData)
                 color: Qt.rgba(1, 1, 1, 0.7)
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.features: { "tnum": 1 }
             }
         }

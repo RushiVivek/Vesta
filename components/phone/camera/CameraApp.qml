@@ -104,14 +104,14 @@ Item {
                             text: modelData.name
                             color: "white"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.body(16)
                             font.weight: Font.DemiBold
                         }
                         Text {
                             text: modelData.hint
                             color: Qt.rgba(1, 1, 1, 0.6)
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.body(12)
                         }
                     }
                 }
@@ -157,7 +157,7 @@ Item {
                     text: modelData.name
                     color: "white"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.body(15)
                 }
                 Switch {
                     anchors.right: parent.right
@@ -175,7 +175,7 @@ Item {
             text: Ca.elapsed(clock.now - Recorder.startedAt)
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 56
+            font.pixelSize: Theme.body(56)
             font.weight: Font.DemiBold
 
             QtObject {

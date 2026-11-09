@@ -51,7 +51,9 @@ ModeDef {
         titleWeight: Font.Normal,
         // Narrow capitals: a size up to read like the body font.
         titleScale: 1.45,
-        bodyFont: comicNeue.status === FontLoader.Ready ? comicNeue.name : "Comic Neue"
+        bodyFont: comicNeue.status === FontLoader.Ready ? comicNeue.name : "Comic Neue",
+        // Comic Neue runs small and thin next to Inter: a size up.
+        bodyScale: 1.15
     })
 
     // Every role is drawn, so nothing keeps Normal's look.

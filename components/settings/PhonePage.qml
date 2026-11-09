@@ -29,7 +29,7 @@ Page {
         text: "Lyrics come from the song's own tags or a .lrc file beside it first. Online, the artist and title are sent to lrclib.net."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     Section {
@@ -77,7 +77,7 @@ Page {
                 elide: Text.ElideRight
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
             }
             MouseArea {
                 id: pick
@@ -103,7 +103,7 @@ Page {
         text: "Your city is sent to open-meteo.com, only while the phone shows the weather."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     Section {

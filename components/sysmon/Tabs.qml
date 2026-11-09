@@ -31,7 +31,7 @@ Row {
                 text: tab.modelData.label
                 color: tab.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.weight: tab.strong ? Font.ExtraBold : Font.DemiBold
                 font.capitalization: tab.capitalization
             }

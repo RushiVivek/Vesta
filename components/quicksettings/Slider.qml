@@ -77,6 +77,6 @@ Item {
         text: Math.round(root.value * 100) + "%"
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: Theme.body(11)
     }
 }

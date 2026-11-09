@@ -11,7 +11,7 @@ Text {
     activeFocusOnTab: true
     color: Theme.accent
     font.family: Theme.fontFamily
-    font.pixelSize: 12
+    font.pixelSize: Theme.body(12)
     font.underline: true
 
     Keys.onSpacePressed: clicked()

@@ -121,7 +121,7 @@ PanelWindow {
                 textFormat: Text.PlainText
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 20
+                font.pixelSize: Theme.body(20)
                 font.weight: Font.DemiBold
             }
 
@@ -158,7 +158,7 @@ PanelWindow {
                 textFormat: Text.PlainText
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 18
+                font.pixelSize: Theme.body(18)
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }

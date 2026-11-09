@@ -32,7 +32,7 @@ Item {
         // The colours that read on the card (dark on a white bubble).
         color: remove.containsMouse ? card.foreground : card.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 16
+        font.pixelSize: Theme.body(16)
 
         MouseArea {
             id: remove

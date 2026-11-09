@@ -50,7 +50,7 @@ ModeFrame {
                     elide: Text.ElideRight
                     color: Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.body(13)
                 }
                 MouseArea {
                     id: mouse

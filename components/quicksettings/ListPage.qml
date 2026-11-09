@@ -16,7 +16,7 @@ Column {
         text: "‹  " + root.title
         color: back.containsMouse ? Theme.text : Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
         font.weight: Font.DemiBold
 
         MouseArea {

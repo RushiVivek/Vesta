@@ -14,7 +14,7 @@ Page {
         text: "Install hyprsunset to use night light."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
 
     Section {

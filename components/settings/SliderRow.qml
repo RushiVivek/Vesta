@@ -40,7 +40,7 @@ Item {
         text: root.label
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
 
     Text {
@@ -111,6 +111,6 @@ Item {
         text: Math.round(root.value * 100) + "%"
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: Theme.body(11)
     }
 }

@@ -65,7 +65,7 @@ Item {
             text: "Set your city"
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pixelSize: Theme.body(18)
             font.weight: Font.DemiBold
         }
         PillButton {
@@ -82,7 +82,7 @@ Item {
         text: Weather.state === "error" ? "Couldn't reach Open-Meteo" : "Loading…"
         color: Qt.rgba(1, 1, 1, 0.7)
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.body(15)
     }
 
     Flickable {
@@ -109,7 +109,7 @@ Item {
                     elide: Text.ElideRight
                     color: "white"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 20
+                    font.pixelSize: Theme.body(20)
                     font.weight: Font.DemiBold
                 }
                 Row {
@@ -128,7 +128,7 @@ Item {
                         text: root.temp(root.d?.now.temp)
                         color: "white"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 64
+                        font.pixelSize: Theme.body(64)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -138,7 +138,7 @@ Item {
                     text: root.d ? W.describe(root.d.now.code, root.d.now.isDay).label : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.body(15)
                 }
             }
 
@@ -170,7 +170,7 @@ Item {
                             text: parent.modelData.text
                             color: Qt.rgba(1, 1, 1, 0.85)
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.body(13)
                         }
                     }
                 }
@@ -201,7 +201,7 @@ Item {
                             text: Settings.clock24h ? parent.modelData.time : Qt.formatTime(new Date(2000, 0, 1, Number(parent.modelData.time.slice(0, 2))), "h AP")
                             color: Qt.rgba(1, 1, 1, 0.65)
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.body(11)
                         }
                         Text {
                             width: parent.width
@@ -217,7 +217,7 @@ Item {
                             text: root.temp(parent.modelData.temp)
                             color: "white"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.body(13)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -252,7 +252,7 @@ Item {
                                 text: parent.index === 0 ? "Today" : Qt.formatDate(new Date(parent.modelData.date + "T12:00"), "ddd")
                                 color: "white"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.body(14)
                             }
                             Text {
                                 x: 70
@@ -269,7 +269,7 @@ Item {
                                 text: parent.modelData.rain + "%"
                                 color: "#8cc8ff"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.body(12)
                             }
                             Text {
                                 anchors.right: parent.right
@@ -277,7 +277,7 @@ Item {
                                 text: root.temp(parent.modelData.min) + "  " + root.temp(parent.modelData.max)
                                 color: "white"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.body(14)
                                 font.features: { "tnum": 1 }
                             }
                         }
@@ -290,7 +290,7 @@ Item {
                 text: (Weather.state === "loading" ? "Updating…" : Weather.state === "error" ? "Couldn't reach Open-Meteo · tap to retry" : "Updated " + Qt.formatTime(new Date(Weather.fetchedAt), Settings.clock24h ? "HH:mm" : "h:mm AP"))
                 color: Qt.rgba(1, 1, 1, 0.55)
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
 
                 MouseArea {
                     anchors.fill: parent

@@ -138,7 +138,7 @@ Item {
             text: "⠿  " + (root.names[chip.name] ?? chip.name)
             color: chip.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.capitalization: chip.capitalization
             font.weight: chip.strong ? Font.ExtraBold : Font.Normal
         }
@@ -208,7 +208,7 @@ Item {
             text: "⠿  " + ghost.label
             color: ghost.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.capitalization: ghost.capitalization
             font.weight: ghost.strong ? Font.ExtraBold : Font.Normal
         }

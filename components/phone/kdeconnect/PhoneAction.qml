@@ -33,7 +33,7 @@ Rectangle {
             text: root.label
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
         }
     }
 

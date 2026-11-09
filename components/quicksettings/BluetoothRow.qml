@@ -79,7 +79,7 @@ Column {
             textFormat: Text.PlainText
             color: root.d.paired ? row.foreground : row.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             elide: Text.ElideRight
             font.capitalization: row.capitalization
             font.weight: row.strong ? Font.ExtraBold : Font.Normal
@@ -98,7 +98,7 @@ Column {
                 text: root.status
                 color: row.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
                 font.capitalization: row.capitalization
                 font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
@@ -109,7 +109,7 @@ Column {
                 text: "Forget"
                 color: forget.containsMouse ? Theme.urgent : row.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
 
                 MouseArea {
                     id: forget
@@ -144,7 +144,7 @@ Column {
             text: "Needs a code — pair in bluetuith"
             color: codeHint.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.capitalization: codeHint.capitalization
             font.weight: codeHint.strong ? Font.ExtraBold : Font.Normal
         }

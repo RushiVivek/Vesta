@@ -23,7 +23,7 @@ Item {
         text: Qt.formatTime(clock.date, Settings.clock24h ? "HH:mm" : "h:mm")
         color: "white"
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
         font.weight: Font.DemiBold
     }
 
@@ -65,7 +65,7 @@ Item {
             text: Battery.percent + "%"
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
     }
 }

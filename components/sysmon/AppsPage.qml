@@ -235,7 +235,7 @@ Item {
             color: search.foreground
             selectionColor: Theme.accent
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
             activeFocusOnTab: false
             focus: true
 
@@ -303,7 +303,7 @@ Item {
             text: label + (root.sortBy === column ? (root.sortDesc ? " ▾" : " ▴") : "")
             color: root.sortBy === column ? Theme.text : Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.weight: Font.DemiBold
             MouseArea {
                 anchors.fill: parent
@@ -391,7 +391,7 @@ Item {
                 text: cell.row?.section === "background" ? "BACKGROUND" : "APPS"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
                 font.letterSpacing: 1
                 font.weight: Font.DemiBold
             }
@@ -429,7 +429,7 @@ Item {
         text: "→ / ← expand  ·  Del close  ·  Shift+Del force kill  ·  click a column to sort"
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: Theme.body(11)
     }
 
     // A click anywhere else closes the menu.

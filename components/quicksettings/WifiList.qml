@@ -44,7 +44,7 @@ ListPage {
             text: Network.wifiOn ? "Looking for networks…" : "Wi-Fi is off"
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             topPadding: 6
             bottomPadding: 6
         }

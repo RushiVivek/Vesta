@@ -33,7 +33,7 @@ Rectangle {
         selectionColor: Theme.accent
         selectedTextColor: Theme.onAccent
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pixelSize: Theme.body(14)
         onAccepted: root.accepted(text)
     }
     Text {

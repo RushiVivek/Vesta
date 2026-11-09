@@ -64,7 +64,7 @@ Item {
             maximumLineCount: 3
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: Calculator.expr.length > 14 ? 26 : 38
+            font.pixelSize: Theme.body(Calculator.expr.length > 14 ? 26 : 38)
         }
         Text {
             width: parent.width
@@ -74,7 +74,7 @@ Item {
             text: r.ok ? (C.format(r.value) !== Calculator.expr ? "= " + C.format(r.value) : "") : r.error
             color: r.ok ? Qt.rgba(1, 1, 1, 0.6) : Theme.urgent
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pixelSize: Theme.body(18)
         }
 
         Grid {
@@ -131,7 +131,7 @@ Item {
                     textFormat: Text.PlainText
                     color: Qt.rgba(1, 1, 1, 0.5)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.body(12)
                 }
                 Text {
                     anchors.right: parent.right
@@ -139,7 +139,7 @@ Item {
                     textFormat: Text.PlainText
                     color: Qt.rgba(1, 1, 1, 0.8)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.body(15)
                 }
             }
             MouseArea {
@@ -171,7 +171,7 @@ Item {
             text: key.label
             color: key.tone === "equals" ? Theme.onAccent : key.tone === "op" ? Theme.accent : "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 22
+            font.pixelSize: Theme.body(22)
             font.weight: Font.DemiBold
         }
         MouseArea {

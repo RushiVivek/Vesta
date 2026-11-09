@@ -63,6 +63,7 @@ TestCase {
         compare(s.titleFont, "Inter");
         compare(s.titleScale, 1);
         compare(s.bodyFont, "Inter");
+        compare(s.bodyScale, 1);
     }
 
     function test_plainDrawsHints() {

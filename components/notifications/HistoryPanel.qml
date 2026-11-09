@@ -98,7 +98,7 @@ PanelWindow {
                         text: "Clear all"
                         color: clear.containsMouse ? Theme.text : Theme.subtext
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
 
                         MouseArea {
                             id: clear
@@ -129,7 +129,7 @@ PanelWindow {
                 text: "No notifications"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
         }
     }

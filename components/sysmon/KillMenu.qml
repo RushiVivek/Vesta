@@ -51,7 +51,7 @@ ModeFrame {
                     text: parent.enabled ? parent.modelData.label : parent.modelData.label + " (Protected)"
                     color: parent.modelData.force && parent.enabled ? Theme.urgent : Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.body(13)
                 }
                 MouseArea {
                     id: mouse

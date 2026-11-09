@@ -50,7 +50,7 @@ Item {
                 text: Qt.formatTime(clock.date, Settings.clock24h ? "HH:mm" : "h:mm")
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 72
+                font.pixelSize: Theme.body(72)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -59,7 +59,7 @@ Item {
                 text: Qt.formatDate(clock.date, "dddd, d MMMM")
                 color: Qt.rgba(1, 1, 1, 0.8)
                 font.family: Theme.fontFamily
-                font.pixelSize: 15
+                font.pixelSize: Theme.body(15)
             }
             // The weather, once a city is set and it has a reading.
             Loader {

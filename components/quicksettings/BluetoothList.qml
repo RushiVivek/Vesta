@@ -31,7 +31,7 @@ ListPage {
             text: Bluetooth.on ? "Looking for devices…" : "Bluetooth is off"
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             topPadding: 6
             bottomPadding: 6
         }

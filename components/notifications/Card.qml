@@ -95,7 +95,7 @@ ModeFrame {
                     text: root.showAge ? root.age(root.entry?.time ?? 0) : ""
                     color: root.muted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.body(11)
                 }
             }
 
@@ -105,7 +105,7 @@ ModeFrame {
                 text: root.entry?.body ?? ""
                 color: root.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight

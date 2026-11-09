@@ -52,7 +52,7 @@ Item {
         text: "No screenshots or recordings yet"
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.body(15)
     }
 
     GridView {

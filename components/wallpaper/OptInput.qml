@@ -53,7 +53,7 @@ ModeFrame {
         selectionColor: Theme.accent
         selectedTextColor: Theme.onAccent
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
         // Long text shows from its start.
         onTextChanged: {
             if (!activeFocus)

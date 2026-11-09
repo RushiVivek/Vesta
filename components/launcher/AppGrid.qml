@@ -97,7 +97,7 @@ Item {
                     color: Theme.text
                     selectionColor: Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.body(15)
                     activeFocusOnTab: false
 
                     Text {
@@ -195,7 +195,7 @@ Item {
                         // What reads on the cell's box (white on Normal's).
                         color: cellBox.foreground
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                         font.capitalization: cellBox.capitalization
                         font.weight: cellBox.strong ? Font.ExtraBold : Font.Normal
                     }

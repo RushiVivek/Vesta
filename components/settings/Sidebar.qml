@@ -81,7 +81,7 @@ Column {
                 text: entry.modelData.name
                 color: entry.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
                 font.capitalization: entry.capitalization
                 font.weight: entry.strong ? Font.ExtraBold : Font.Normal
             }

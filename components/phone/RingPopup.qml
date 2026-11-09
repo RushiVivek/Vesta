@@ -60,7 +60,7 @@ Column {
                 elide: Text.ElideRight
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 16
+                font.pixelSize: Theme.body(16)
                 font.weight: Font.DemiBold
             }
             Row {

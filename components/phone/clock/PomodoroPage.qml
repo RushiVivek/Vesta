@@ -25,7 +25,7 @@ Item {
             text: ({ "": "Ready", work: "Focus", short: "Short break", long: "Long break" })[root.phase]
             color: Qt.rgba(1, 1, 1, 0.75)
             font.family: Theme.fontFamily
-            font.pixelSize: 16
+            font.pixelSize: Theme.body(16)
         }
         Text {
             width: parent.width
@@ -33,7 +33,7 @@ Item {
             text: root.phase === "" ? M.clock(Alarms.pomodoro.work * 60) : M.clock(Math.ceil(root.remaining / 1000))
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 56
+            font.pixelSize: Theme.body(56)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -44,7 +44,7 @@ Item {
             text: Alarms.pomoDone + (Alarms.pomoDone === 1 ? " block done" : " blocks done")
             color: Qt.rgba(1, 1, 1, 0.6)
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
 
         Item {

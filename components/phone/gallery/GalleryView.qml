@@ -110,7 +110,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
         Text {
             width: parent.width
@@ -118,7 +118,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             color: Qt.rgba(1, 1, 1, 0.6)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
     }
 

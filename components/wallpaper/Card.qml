@@ -194,7 +194,7 @@ Item {
             text: "In use"
             color: Theme.onAccent
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             font.weight: Font.DemiBold
         }
     }
@@ -216,7 +216,7 @@ Item {
             text: root.item?.kind === "video" ? "Video" : "GIF"
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             font.weight: Font.DemiBold
         }
     }

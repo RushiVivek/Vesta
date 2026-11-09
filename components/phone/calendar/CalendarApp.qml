@@ -108,7 +108,7 @@ Item {
                 text: Qt.formatDate(root.sel, "MMMM yyyy")
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 18
+                font.pixelSize: Theme.body(18)
                 font.weight: Font.DemiBold
 
                 MouseArea {
@@ -141,7 +141,7 @@ Item {
                     text: Qt.locale().dayName((root.firstDow + index) % 7, Locale.NarrowFormat)
                     color: Qt.rgba(1, 1, 1, 0.55)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.body(12)
                 }
             }
             Repeater {
@@ -172,7 +172,7 @@ Item {
                         color: cell.picked ? Theme.onAccent : "white"
                         opacity: cell.inMonth ? 1 : 0.35
                         font.family: Theme.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.body(14)
                         font.features: { "tnum": 1 }
                     }
                     Rectangle {
@@ -201,7 +201,7 @@ Item {
             text: Qt.formatDate(root.sel, "dddd, d MMMM")
             color: Qt.rgba(1, 1, 1, 0.75)
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
             font.weight: Font.DemiBold
         }
 
@@ -213,7 +213,7 @@ Item {
             text: "Nothing on this day"
             color: Qt.rgba(1, 1, 1, 0.5)
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
         }
 
         ListView {
@@ -256,7 +256,7 @@ Item {
                         elide: Text.ElideRight
                         color: "white"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.body(14)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -264,7 +264,7 @@ Item {
                             : Alarms.timeText(modelData.start.getHours(), modelData.start.getMinutes()) + " – " + Alarms.timeText(modelData.end.getHours(), modelData.end.getMinutes())
                         color: Qt.rgba(1, 1, 1, 0.65)
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                     }
                 }
                 MouseArea {

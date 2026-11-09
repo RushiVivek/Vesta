@@ -26,7 +26,7 @@ Column {
         text: root.title
         color: root.group ? Theme.text : Theme.accent
         font.family: Theme.fontFamily
-        font.pixelSize: root.group ? 18 : 15
+        font.pixelSize: Theme.body(root.group ? 18 : 15)
         font.weight: root.group ? Font.Bold : Font.DemiBold
     }
 
@@ -37,6 +37,6 @@ Column {
         wrapMode: Text.Wrap
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 }

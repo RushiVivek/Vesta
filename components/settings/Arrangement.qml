@@ -51,7 +51,7 @@ Rectangle {
                 text: screenRect.modelData.name
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
 
             MouseArea {

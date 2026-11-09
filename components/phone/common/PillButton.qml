@@ -40,7 +40,7 @@ Rectangle {
             text: root.text
             color: root.ink
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
             font.weight: Font.DemiBold
         }
     }

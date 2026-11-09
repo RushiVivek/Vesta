@@ -43,7 +43,7 @@ ModeFrame {
             text: root.title
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 17
+            font.pixelSize: Theme.body(17)
             font.weight: Font.DemiBold
         }
 
@@ -55,7 +55,7 @@ ModeFrame {
             text: root.detail
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
 
         PillButton {

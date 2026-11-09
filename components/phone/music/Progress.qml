@@ -69,7 +69,7 @@ Column {
             text: M.clock(root.dragging >= 0 ? root.dragging * Media.length : Media.position)
             color: Qt.rgba(1, 1, 1, 0.7)
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
         }
         Text {
             anchors.right: parent.right
@@ -77,7 +77,7 @@ Column {
             text: M.clock(Media.length)
             color: Qt.rgba(1, 1, 1, 0.7)
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
         }
     }
 }

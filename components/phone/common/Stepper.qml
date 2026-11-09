@@ -39,7 +39,7 @@ Item {
         text: root.label
         color: "white"
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pixelSize: Theme.body(14)
     }
 
     Row {
@@ -58,7 +58,7 @@ Item {
             text: root.text !== "" ? root.text : root.value + root.suffix
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 16
+            font.pixelSize: Theme.body(16)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }

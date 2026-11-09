@@ -58,7 +58,7 @@ Column {
             textFormat: Text.PlainText
             color: row.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             elide: Text.ElideRight
             font.capitalization: row.capitalization
             font.weight: row.strong ? Font.ExtraBold : Font.Normal
@@ -77,7 +77,7 @@ Column {
                 visible: text !== ""
                 color: row.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
                 font.capitalization: row.capitalization
                 font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
@@ -88,7 +88,7 @@ Column {
                 text: "Forget"
                 color: forget.containsMouse ? Theme.urgent : row.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
 
                 MouseArea {
                     id: forget
@@ -139,7 +139,7 @@ Column {
                 echoMode: TextInput.Password
                 color: box.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
                 clip: true
                 text: root.draft
                 onTextEdited: root.draftEdited(text)
@@ -184,7 +184,7 @@ Column {
                 // Normal: onAccent on the accent fill.
                 color: join.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
                 font.weight: join.strong ? Font.ExtraBold : Font.DemiBold
                 font.capitalization: join.capitalization
             }
@@ -202,7 +202,7 @@ Column {
             text: "Couldn't connect: wrong password? Try again."
             color: Theme.urgent
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
         }
     }
 }

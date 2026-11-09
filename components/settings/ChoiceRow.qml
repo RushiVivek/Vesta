@@ -104,7 +104,7 @@ Item {
         text: root.label
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
 
     FocusRing {
@@ -143,7 +143,7 @@ Item {
                     text: seg.modelData.name
                     color: seg.foreground
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.body(12)
                     font.capitalization: seg.capitalization
                     font.weight: seg.strong ? Font.ExtraBold : Font.Normal
                 }
@@ -179,7 +179,7 @@ Item {
             text: root.currentName
             color: dropButton.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.capitalization: dropButton.capitalization
             font.weight: dropButton.strong ? Font.ExtraBold : Font.Normal
         }
@@ -190,7 +190,7 @@ Item {
             text: root.expanded ? "▴" : "▾"
             color: dropButton.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.capitalization: dropButton.capitalization
             font.weight: dropButton.strong ? Font.ExtraBold : Font.Normal
         }
@@ -232,7 +232,7 @@ Item {
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             text: root.filter
             onTextEdited: root.filter = text
             Keys.onPressed: event => root.listKey(event)
@@ -288,7 +288,7 @@ Item {
                         text: item.modelData.name
                         color: item.foreground
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                         font.capitalization: item.capitalization
                         font.weight: item.strong ? Font.ExtraBold : Font.Normal
                     }

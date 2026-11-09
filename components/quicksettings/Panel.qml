@@ -99,7 +99,7 @@ PanelWindow {
                         text: Qt.formatDate(new Date(), "ddd, MMM d")
                         color: Theme.subtext
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                     }
                 }
 

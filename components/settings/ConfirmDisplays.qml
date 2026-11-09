@@ -34,7 +34,7 @@ Variants {
             text: button.label
             color: button.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             font.weight: button.strong ? Font.ExtraBold : Font.DemiBold
             font.capitalization: button.capitalization
         }
@@ -101,7 +101,7 @@ Variants {
                 text: "Reverting in " + Displays.secondsLeft + " s"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
             }
             Row {
                 anchors.right: parent.right

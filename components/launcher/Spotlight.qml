@@ -100,7 +100,7 @@ Item {
                     color: Theme.text
                     selectionColor: Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.body(18)
                     activeFocusOnTab: false
                     focus: true
 

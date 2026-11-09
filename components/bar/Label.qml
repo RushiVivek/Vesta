@@ -5,6 +5,6 @@ import qs.core
 Text {
     color: BarColors.foreground
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.body(13)
     verticalAlignment: Text.AlignVCenter
 }

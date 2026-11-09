@@ -69,7 +69,7 @@ Item {
             text: root.special
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
         }
     }
 
@@ -100,7 +100,7 @@ Item {
             elide: Text.ElideRight
             color: root.selected ? Theme.text : Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
     }
 }

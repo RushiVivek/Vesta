@@ -30,7 +30,7 @@ Flow {
                 text: parent.modelData.name
                 color: parent.on ? Theme.onAccent : "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
             MouseArea {
                 anchors.fill: parent

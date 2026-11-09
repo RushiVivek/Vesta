@@ -127,7 +127,7 @@ Row {
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.onAccent
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
                 Keys.onEscapePressed: root.searchLeft()
                 Keys.onReturnPressed: root.searchRun(text)
                 Keys.onEnterPressed: root.searchRun(text)
@@ -166,7 +166,7 @@ Row {
                     text: "/"
                     color: Theme.subtext
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.body(11)
                 }
             }
 

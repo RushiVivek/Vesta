@@ -62,7 +62,7 @@ Page {
         text: "Nothing is playing or recording."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
     Repeater {
         model: Audio.streams

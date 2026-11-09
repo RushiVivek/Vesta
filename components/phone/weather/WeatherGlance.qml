@@ -27,7 +27,7 @@ Row {
         text: root.now && root.now.temp !== null ? root.now.temp + "°" : ""
         color: "white"
         font.family: Theme.fontFamily
-        font.pixelSize: 17
+        font.pixelSize: Theme.body(17)
         font.weight: Font.DemiBold
     }
     Text {
@@ -35,6 +35,6 @@ Row {
         text: root.now ? W.describe(root.now.code, root.now.isDay).label : ""
         color: Qt.rgba(1, 1, 1, 0.8)
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.body(15)
     }
 }

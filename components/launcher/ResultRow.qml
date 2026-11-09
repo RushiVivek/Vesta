@@ -60,7 +60,7 @@ ModeFrame {
             elide: Text.ElideRight
             color: root.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
             font.capitalization: root.capitalization
             font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
@@ -71,7 +71,7 @@ ModeFrame {
             elide: Text.ElideRight
             color: root.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             font.capitalization: root.capitalization
             font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
@@ -85,7 +85,7 @@ ModeFrame {
         text: root.row.kind
         color: root.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: Theme.body(11)
         font.capitalization: root.capitalization
         font.weight: root.strong ? Font.ExtraBold : Font.Normal
     }

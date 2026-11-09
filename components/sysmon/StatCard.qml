@@ -34,7 +34,7 @@ ModeFrame {
             text: root.title
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.weight: Font.DemiBold
             font.letterSpacing: 1
         }
@@ -43,7 +43,7 @@ ModeFrame {
             text: root.big
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 30
+            font.pixelSize: Theme.body(30)
             font.weight: Font.DemiBold
         }
         Text {
@@ -51,14 +51,14 @@ ModeFrame {
             text: root.detail
             color: root.hot ? Theme.urgent : Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
         Text {
             visible: root.extra !== ""
             text: root.extra
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
         Column {
             id: more

@@ -118,14 +118,14 @@ Flickable {
                             text: parent.parent.modelData.mount
                             color: Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.body(14)
                         }
                         Text {
                             anchors.right: parent.right
                             text: root.gb(parent.parent.modelData.usedKb) + " / " + root.gb(parent.parent.modelData.totalKb) + " GB"
                             color: Theme.subtext
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.body(13)
                         }
                     }
                     Rectangle {
@@ -147,7 +147,7 @@ Flickable {
                 text: "NVMe " + root.deg(Hardware.nvmeTemp)
                 color: H.isHot("nvme", Hardware.nvmeTemp) ? Theme.urgent : Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
             }
         }
     }

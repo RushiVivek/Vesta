@@ -61,7 +61,7 @@ ModeFrame {
             textFormat: Text.PlainText
             color: root.fg
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             font.weight: root.strong ? Font.ExtraBold : Font.DemiBold
             font.capitalization: root.capitalization
             elide: Text.ElideRight
@@ -74,7 +74,7 @@ ModeFrame {
             color: root.fg
             opacity: 0.75
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
             elide: Text.ElideRight
         }
     }
@@ -96,7 +96,7 @@ ModeFrame {
             text: "›"
             color: root.fg
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pixelSize: Theme.body(18)
         }
         MouseArea {
             id: moreMouse

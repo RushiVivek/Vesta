@@ -192,7 +192,7 @@ PanelWindow {
                         text: "No background apps — add them in Settings"
                         color: Theme.subtext
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.body(13)
 
                         MouseArea {
                             anchors.fill: parent
@@ -229,7 +229,7 @@ PanelWindow {
                                     text: rowItem.index < 9 ? String(rowItem.index + 1) : ""
                                     color: rowItem.muted
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.body(12)
                                     font.capitalization: rowItem.capitalization
                                     font.weight: rowItem.strong ? Font.ExtraBold : Font.Normal
                                 }
@@ -254,7 +254,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     color: rowItem.selected ? rowItem.foreground : rowItem.muted
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.body(13)
                                     font.capitalization: rowItem.capitalization
                                     font.weight: rowItem.strong ? Font.ExtraBold : Font.Normal
                                 }

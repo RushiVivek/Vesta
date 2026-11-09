@@ -36,7 +36,7 @@ Column {
         text: "No repos yet."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     Repeater {
@@ -58,7 +58,7 @@ Column {
                 elide: Text.ElideMiddle
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.body(13)
             }
 
             OptInput {

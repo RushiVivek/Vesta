@@ -187,7 +187,7 @@ Item {
                 elide: Text.ElideRight
                 color: Qt.rgba(1, 1, 1, 0.5)
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
             }
 
             RingPopup {

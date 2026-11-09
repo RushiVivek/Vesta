@@ -40,7 +40,7 @@ Item {
             text: Alarms.timeText(root.hour, root.minute)
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 44
+            font.pixelSize: Theme.body(44)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -91,7 +91,7 @@ Item {
                         text: "SMTWTFS"[parent.modelData]
                         color: parent.on ? Theme.onAccent : "white"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.body(14)
                         font.weight: Font.DemiBold
                     }
                     MouseArea {
@@ -107,7 +107,7 @@ Item {
             text: "Snooze for"
             color: Qt.rgba(1, 1, 1, 0.65)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
         Chips {
             model: [{ id: 5, name: "5 min" }, { id: 10, name: "10 min" }, { id: 15, name: "15 min" }]
@@ -118,7 +118,7 @@ Item {
             text: "Snoozes"
             color: Qt.rgba(1, 1, 1, 0.65)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
         Chips {
             model: [{ id: -1, name: "Default (" + (Settings.alarmSnoozeLimit === 0 ? "forever" : Settings.alarmSnoozeLimit) + ")" }, { id: 1, name: "1" }, { id: 3, name: "3" },

@@ -104,7 +104,7 @@ Item {
                 text: Qt.formatDate(root.d.start, "ddd, d MMMM yyyy")
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 15
+                font.pixelSize: Theme.body(15)
                 font.weight: Font.DemiBold
             }
             PillButton {
@@ -122,7 +122,7 @@ Item {
                 text: "All day"
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
             }
             Switch {
                 anchors.right: parent.right
@@ -149,7 +149,7 @@ Item {
                         text: modelData === "start" ? "Starts" : root.d.end.getDate() !== root.d.start.getDate() ? "Ends (next day)" : "Ends"
                         color: Qt.rgba(1, 1, 1, 0.65)
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                     }
                     Field {
                         id: timeField
@@ -171,7 +171,7 @@ Item {
             text: "Reminder"
             color: Qt.rgba(1, 1, 1, 0.65)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
         Chips {
             model: root.reminders
@@ -186,7 +186,7 @@ Item {
             text: "Repeats — shown on its first date only"
             color: Qt.rgba(1, 1, 1, 0.6)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
     }
 

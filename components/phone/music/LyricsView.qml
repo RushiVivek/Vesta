@@ -51,7 +51,7 @@ Item {
                 elide: Text.ElideRight
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -61,7 +61,7 @@ Item {
                 elide: Text.ElideRight
                 color: Qt.rgba(1, 1, 1, 0.7)
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
         }
 
@@ -78,7 +78,7 @@ Item {
         text: Lyrics.state === "looking" ? "…" : "No lyrics"
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: Theme.fontFamily
-        font.pixelSize: 16
+        font.pixelSize: Theme.body(16)
     }
 
     ListView {
@@ -118,7 +118,7 @@ Item {
             textFormat: karaoke ? Text.StyledText : Text.PlainText
             color: !Lyrics.timed || now ? "white" : Qt.rgba(1, 1, 1, 0.55)
             font.family: Theme.fontFamily
-            font.pixelSize: now ? 20 : 16
+            font.pixelSize: Theme.body(now ? 20 : 16)
             font.weight: now ? Font.DemiBold : Font.Normal
 
             Behavior on font.pixelSize {

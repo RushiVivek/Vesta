@@ -73,7 +73,7 @@ Item {
         text: Clipboard.items.length === 0 ? "Clipboard is empty" : "Nothing matches"
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.body(15)
     }
 
     ListView {
@@ -116,7 +116,7 @@ Item {
                     elide: Text.ElideRight
                     color: "white"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.body(13)
                 }
                 Image {
                     id: picture
@@ -136,7 +136,7 @@ Item {
                     text: row.modelData.image ? row.modelData.image.type + " · " + row.modelData.image.w + "×" + row.modelData.image.h : ""
                     color: Qt.rgba(1, 1, 1, 0.6)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.body(11)
                 }
             }
 

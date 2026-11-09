@@ -19,7 +19,7 @@ Row {
         text: "Protected"
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 11
+        font.pixelSize: Theme.body(11)
     }
 
     Repeater {

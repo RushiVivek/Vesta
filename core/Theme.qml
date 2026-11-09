@@ -90,6 +90,7 @@ Singleton {
 
     // Vesta's own text, from the mode (ModeDef.style.bodyFont).
     readonly property string fontFamily: Mode.style("bodyFont") ?? "Inter"
+    readonly property real bodyScale: Mode.style("bodyScale") ?? 1
     // Icons are Nerd Font glyphs (see components/bar/lib/icons.js).
     readonly property string iconFont: "FantasqueSansM Nerd Font"
     // From the mode (ModeDef.style); the fallbacks cover startup, before
@@ -109,6 +110,12 @@ Singleton {
     // A corner radius a component picked (a pill's height / 2, a 4 px
     // tile), as the mode wants it. Things round by meaning (a switch's knob,
     // a dot, the power ring) keep their own radius instead.
+    // A text size a component picked, in the mode's body font: bigger for a
+    // font that runs small.
+    function body(px: real): int {
+        return Math.round(px * bodyScale);
+    }
+
     function corner(r: real): real {
         return r * corners;
     }

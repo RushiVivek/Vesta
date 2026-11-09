@@ -91,7 +91,7 @@ Item {
             text: "No notes yet"
             color: Qt.rgba(1, 1, 1, 0.6)
             font.family: Theme.fontFamily
-            font.pixelSize: 15
+            font.pixelSize: Theme.body(15)
         }
 
         ListView {
@@ -124,7 +124,7 @@ Item {
                         elide: Text.ElideRight
                         color: "white"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.body(15)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -135,7 +135,7 @@ Item {
                         elide: Text.ElideRight
                         color: Qt.rgba(1, 1, 1, 0.6)
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.body(12)
                     }
                 }
                 MouseArea {

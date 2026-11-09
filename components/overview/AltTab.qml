@@ -211,7 +211,7 @@ PanelWindow {
                     text: control.scope === "workspace" ? "No windows on this workspace" : "No windows on this screen"
                     color: Theme.subtext
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.body(13)
                 }
             }
         }

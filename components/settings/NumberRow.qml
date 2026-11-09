@@ -35,7 +35,7 @@ Item {
         text: root.label
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
 
     FocusRing {
@@ -63,7 +63,7 @@ Item {
                 text: "−"
                 color: minusBox.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.capitalization: minusBox.capitalization
                 font.weight: minusBox.strong ? Font.ExtraBold : Font.Normal
             }
@@ -83,7 +83,7 @@ Item {
             text: root.value + root.suffix
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
         }
         ModeFrame {
             role: "control"
@@ -99,7 +99,7 @@ Item {
                 text: "+"
                 color: plusBox.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
                 font.capitalization: plusBox.capitalization
                 font.weight: plusBox.strong ? Font.ExtraBold : Font.Normal
             }

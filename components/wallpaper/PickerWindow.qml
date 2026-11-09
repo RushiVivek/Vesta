@@ -653,7 +653,7 @@ PanelWindow {
                 text: "This repo is too big to list fully"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
 
             Toast {

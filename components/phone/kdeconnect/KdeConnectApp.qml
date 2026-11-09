@@ -41,7 +41,7 @@ Item {
                 elide: Text.ElideRight
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 22
+                font.pixelSize: Theme.body(22)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -51,7 +51,7 @@ Item {
                 text: (KdeConnect.battery?.charging ? "⚡ " : "") + (KdeConnect.battery?.charge ?? 0) + " %"
                 color: Qt.rgba(1, 1, 1, 0.75)
                 font.family: Theme.fontFamily
-                font.pixelSize: 15
+                font.pixelSize: Theme.body(15)
             }
         }
 

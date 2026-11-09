@@ -21,7 +21,7 @@ Item {
         text: root.label
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.body(13)
     }
 
     ModeFrame {
@@ -50,7 +50,7 @@ Item {
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             activeFocusOnTab: true
             Keys.onEscapePressed: root.forceActiveFocus()
             // After the click has placed the cursor, or it would undo this.

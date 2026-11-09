@@ -48,7 +48,7 @@ Item {
         text: "No alarms"
         color: Qt.rgba(1, 1, 1, 0.6)
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.body(15)
     }
 
     ListView {
@@ -86,7 +86,7 @@ Item {
                     text: Alarms.timeText(modelData.hour, modelData.minute)
                     color: "white"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 28
+                    font.pixelSize: Theme.body(28)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -98,7 +98,7 @@ Item {
                     elide: Text.ElideRight
                     color: Qt.rgba(1, 1, 1, 0.7)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.body(12)
                 }
             }
             Switch {

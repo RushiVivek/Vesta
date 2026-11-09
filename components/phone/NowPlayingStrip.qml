@@ -51,7 +51,7 @@ Rectangle {
             elide: Text.ElideRight
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.body(14)
             font.weight: Font.DemiBold
         }
         Text {
@@ -61,7 +61,7 @@ Rectangle {
             elide: Text.ElideRight
             color: Qt.rgba(1, 1, 1, 0.7)
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
     }
 

@@ -14,7 +14,7 @@ Text {
     text: "CPU " + cpu + "  ·  " + (SysStats.memory || "–") + "  ·  " + temp
     color: mouse.containsMouse ? Theme.text : Theme.subtext
     font.family: Theme.fontFamily
-    font.pixelSize: 12
+    font.pixelSize: Theme.body(12)
 
     MouseArea {
         id: mouse

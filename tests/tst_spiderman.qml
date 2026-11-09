@@ -102,6 +102,8 @@ TestCase {
         compare(s.titleScale, 1.45);
         // Vesta's own text in comic lettering that still reads small.
         compare(s.bodyFont, "Comic Neue");
+        // Comic Neue runs small and thin: a size up.
+        compare(s.bodyScale, 1.15);
     }
 
     function test_everyFrameBuilds() {
@@ -194,6 +196,9 @@ TestCase {
         compare(b.emphasis, Qt.color("#ffd23f"));
         compare(b.alert, Qt.color("#0b0b0f"));
         compare(b.foreground, Qt.color("#ffffff"));
+        // Quieter text (the song playing) is still full white: 80 % washed
+        // out on the red.
+        compare(b.muted, Qt.color("#ffffff"));
     }
 
     function test_fontAndArtShipped() {

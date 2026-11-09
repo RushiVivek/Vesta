@@ -80,7 +80,7 @@ ModeFrame {
                 text: root.title
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
             }
 
             Repeater {
@@ -108,7 +108,7 @@ ModeFrame {
                         elide: Text.ElideRight
                         color: row.on ? Theme.accent : Theme.text
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.body(13)
                         font.weight: Font.DemiBold
                     }
 

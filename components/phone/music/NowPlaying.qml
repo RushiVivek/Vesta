@@ -43,7 +43,7 @@ Item {
                 elide: Text.ElideRight
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 20
+                font.pixelSize: Theme.body(20)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -53,7 +53,7 @@ Item {
                 elide: Text.ElideRight
                 color: Qt.rgba(1, 1, 1, 0.7)
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.body(14)
             }
         }
 

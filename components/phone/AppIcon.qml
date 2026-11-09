@@ -52,7 +52,7 @@ Item {
                 text: root.badge
                 color: "white"
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.body(11)
                 font.weight: Font.DemiBold
             }
         }
@@ -65,7 +65,7 @@ Item {
         text: root.name
         color: "white"
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     MouseArea {

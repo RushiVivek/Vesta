@@ -143,7 +143,7 @@ Item {
         text: root.workspace
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: Math.max(16, root.height * 0.18)
+        font.pixelSize: Theme.body(Math.max(16, root.height * 0.18))
         font.weight: Font.DemiBold
         style: Text.Outline
         styleColor: Qt.rgba(0, 0, 0, 0.35)

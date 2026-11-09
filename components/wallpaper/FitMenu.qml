@@ -73,7 +73,7 @@ ModeFrame {
                             text: choice.modelData.name
                             color: choice.on ? Theme.accent : Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.body(13)
                             font.weight: Font.DemiBold
                         }
 
@@ -84,7 +84,7 @@ ModeFrame {
                             text: "default"
                             color: Theme.subtext
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.body(10)
                         }
                     }
 
@@ -92,7 +92,7 @@ ModeFrame {
                         text: choice.modelData.about
                         color: Theme.subtext
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.body(11)
                     }
                 }
 
@@ -128,7 +128,7 @@ ModeFrame {
             text: "Your wallpaper command has no {fit}, so this only changes the preview"
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.body(11)
         }
     }
 }

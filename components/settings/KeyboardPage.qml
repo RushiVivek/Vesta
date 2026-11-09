@@ -15,7 +15,7 @@ Page {
         wrapMode: Text.WordWrap
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
     }
 
     Help {

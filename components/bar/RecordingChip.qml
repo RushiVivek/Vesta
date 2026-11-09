@@ -39,7 +39,7 @@ Rectangle {
             text: Ca.elapsed(root.now - Recorder.startedAt)
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }

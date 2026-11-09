@@ -27,7 +27,7 @@ Item {
             text: (Media.player?.identity ?? "") + "  ▾"
             color: "white"
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
         MouseArea {
             anchors.fill: parent
@@ -68,7 +68,7 @@ Item {
                         text: parent.modelData.identity + (parent.modelData === Media.player ? "  ✓" : "")
                         color: Theme.text
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.body(13)
                     }
                     MouseArea {
                         id: hover

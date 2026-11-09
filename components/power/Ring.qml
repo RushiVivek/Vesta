@@ -43,7 +43,7 @@ Item {
                 text: root.selected >= 0 ? P.ACTIONS[root.selected].name : "Power"
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 17
+                font.pixelSize: Theme.body(17)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -51,7 +51,7 @@ Item {
                 text: root.holding ? "Keep holding" : root.selected >= 0 ? "Hold " + P.ACTIONS[root.selected].key.toUpperCase() + " or Enter" : "Hold a letter"
                 color: Theme.subtext
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
         }
     }
@@ -100,7 +100,7 @@ Item {
                         text: option.modelData.name
                         color: ringButton.foreground
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.body(11)
                     }
                     // The letter to hold.
                     Text {
@@ -108,7 +108,7 @@ Item {
                         text: option.modelData.key.toUpperCase()
                         color: option.chosen ? ringButton.emphasis : ringButton.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.body(11)
                         font.weight: Font.DemiBold
                     }
                 }

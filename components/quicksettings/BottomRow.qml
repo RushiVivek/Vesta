@@ -37,7 +37,7 @@ Item {
             text: Battery.percent + " %" + (Battery.timeLeft !== "" ? "  ·  " + Battery.timeLeft + (Battery.charging ? " to full" : " left") : "")
             color: Theme.subtext
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.body(12)
         }
     }
 

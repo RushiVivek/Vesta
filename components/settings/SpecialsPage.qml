@@ -59,7 +59,7 @@ Page {
         text: "Apps kept running in their own special workspace, picked from SUPER+B or the launcher. A window with the class below is moved there however it was started."
         color: Theme.subtext
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.body(12)
         bottomPadding: 8
     }
 
@@ -108,7 +108,7 @@ Page {
                 text: entry.error + (entry.modelData.orig ? " — the saved version stays in use" : " — not saved yet")
                 color: Theme.urgent
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.body(12)
             }
             Link {
                 text: "Remove"

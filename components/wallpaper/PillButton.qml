@@ -60,7 +60,7 @@ ModeFrame {
             text: root.label
             color: root.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.body(13)
             font.weight: root.strong ? Font.ExtraBold : root.accent ? Font.DemiBold : Font.Medium
             font.capitalization: root.capitalization
         }
