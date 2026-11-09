@@ -36,12 +36,22 @@ ModeDef {
     readonly property FontLoader bangers: FontLoader {
         source: Qt.resolvedUrl("fonts/Bangers-Regular.ttf")
     }
+    // Vesta's own text: Comic Neue, a comic hand that still reads small
+    // (SIL OFL, fonts/OFL-ComicNeue.txt). Regular and Bold, so bold text
+    // stays the same family.
+    readonly property FontLoader comicNeue: FontLoader {
+        source: Qt.resolvedUrl("fonts/ComicNeue-Regular.ttf")
+    }
+    readonly property FontLoader comicNeueBold: FontLoader {
+        source: Qt.resolvedUrl("fonts/ComicNeue-Bold.ttf")
+    }
     style: ({
         corners: 0, // square comic panels
         titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
         titleWeight: Font.Normal,
         // Narrow capitals: a size up to read like the body font.
-        titleScale: 1.45
+        titleScale: 1.45,
+        bodyFont: comicNeue.status === FontLoader.Ready ? comicNeue.name : "Comic Neue"
     })
 
     // Every role is drawn, so nothing keeps Normal's look.

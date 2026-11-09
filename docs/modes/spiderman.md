@@ -47,9 +47,11 @@ Every part of Vesta is drawn as a comic panel (`frames` and `style` in
 - **The phone** has a red case.
 - **Corners** are square everywhere except things round by meaning
   (switches, dots, the power ring).
-- **Body text** stays Inter, so lists and settings read as usual.
+- **All other Vesta text** is Comic Neue, a comic hand that still reads
+  small (apps keep their own fonts).
 
-Bangers is SIL Open Font License (`fonts/OFL.txt`). The halftone dot is
+Bangers and Comic Neue are SIL Open Font License (`fonts/OFL.txt`,
+`fonts/OFL-ComicNeue.txt`). The halftone dot is
 `art/halftone.svg`, rendered to `halftone.png` with
 `rsvg-convert -w 7 -h 7`.
 

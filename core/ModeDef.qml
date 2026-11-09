@@ -23,7 +23,7 @@ QtObject {
     // Shape tokens: { corners (how round corners are: 1 as drawn, 0
     // square; see Theme.corner), titleFont,
     // titleWeight, titleScale (title sizes are multiplied by it, for
-    // lettering that runs small) }. Each key left out falls back to Normal's.
+    // lettering that runs small), bodyFont (all other Vesta text) }. Each key left out falls back to Normal's.
     property var style: undefined
 
     // Lua run through `hyprctl eval` while this mode is active, on top of

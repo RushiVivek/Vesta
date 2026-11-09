@@ -88,7 +88,8 @@ Singleton {
         easing.type: Easing.InOutQuad
     }
 
-    readonly property string fontFamily: "Inter"
+    // Vesta's own text, from the mode (ModeDef.style.bodyFont).
+    readonly property string fontFamily: Mode.style("bodyFont") ?? "Inter"
     // Icons are Nerd Font glyphs (see components/bar/lib/icons.js).
     readonly property string iconFont: "FantasqueSansM Nerd Font"
     // From the mode (ModeDef.style); the fallbacks cover startup, before

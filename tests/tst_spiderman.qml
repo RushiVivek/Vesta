@@ -100,6 +100,8 @@ TestCase {
         compare(s.titleFont, "Bangers");
         // Bangers is narrow capitals: bigger to read the same.
         compare(s.titleScale, 1.45);
+        // Vesta's own text in comic lettering that still reads small.
+        compare(s.bodyFont, "Comic Neue");
     }
 
     function test_everyFrameBuilds() {
@@ -195,7 +197,7 @@ TestCase {
     }
 
     function test_fontAndArtShipped() {
-        for (const f of ["fonts/Bangers-Regular.ttf", "fonts/OFL.txt", "art/halftone.png", "art/halftone.svg"])
+        for (const f of ["fonts/Bangers-Regular.ttf", "fonts/OFL.txt", "fonts/ComicNeue-Regular.ttf", "fonts/ComicNeue-Bold.ttf", "fonts/OFL-ComicNeue.txt", "art/halftone.png", "art/halftone.svg"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
 }

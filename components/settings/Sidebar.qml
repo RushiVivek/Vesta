@@ -70,7 +70,11 @@ Column {
                 anchors.leftMargin: 10
                 anchors.right: parent.right
                 anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
+                // The full height, text centred in it: a name shrunk to fit
+                // stays in the middle of the row.
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                verticalAlignment: Text.AlignVCenter
                 // A mode's bolder capitals can run wider than the sidebar.
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 10
