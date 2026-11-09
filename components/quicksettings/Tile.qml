@@ -64,6 +64,9 @@ ModeFrame {
             font.pixelSize: Theme.body(13)
             font.weight: root.strong ? Font.ExtraBold : Font.DemiBold
             font.capitalization: root.capitalization
+            // A mode's bolder capitals can run wider than the tile.
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 10
             elide: Text.ElideRight
         }
         Text {

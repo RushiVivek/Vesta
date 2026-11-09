@@ -11,6 +11,8 @@ Frame {
     foreground: Theme.onAccent
     // Quieter text in full white too: anything less washes out on the red.
     muted: Theme.onAccent
+    // Bolder text: thin letters get lost on the red.
+    strong: true
     // The accent is the bar itself: yellow stands out on it instead, and
     // ink for alerts (low battery).
     emphasis: Theme.highlight

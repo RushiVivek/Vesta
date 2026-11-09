@@ -17,4 +17,6 @@ Singleton {
     readonly property color muted: frame.muted
     readonly property color emphasis: frame.emphasis
     readonly property color alert: frame.alert
+    // Bolder text, where the bar asks for it (Spider-Man's red one).
+    readonly property bool strong: frame.strong
 }

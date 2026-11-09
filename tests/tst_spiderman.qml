@@ -199,6 +199,8 @@ TestCase {
         // Quieter text (the song playing) is still full white: 80 % washed
         // out on the red.
         compare(b.muted, Qt.color("#ffffff"));
+        // ...and bolder, so it holds up on the red.
+        compare(b.strong, true);
     }
 
     function test_fontAndArtShipped() {

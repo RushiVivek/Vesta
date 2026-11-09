@@ -15,7 +15,33 @@ Item {
     property string current
     signal picked(string id)
 
-    readonly property bool segmented: model.length <= 3
+    // Up to three short choices sit side by side; longer ones (two sound
+    // cards whose names differ only at the end) get a list instead, so
+    // nothing is cut short.
+    readonly property bool segmented: model.length <= 3 && segmentsWidth() <= choiceRoom
+
+    // How wide the side-by-side buttons would be, in the mode's lettering.
+    function segmentsWidth(): real {
+        let w = 2 * (model.length - 1);
+        for (const m of model) {
+            const name = segStyle.capitalization === Font.AllUppercase ? m.name.toUpperCase() : m.name;
+            w += segFont.advanceWidth(name) + 24;
+        }
+        return w;
+    }
+    // Never shown: asks the mode how a choice's text is set.
+    ModeFrame {
+        id: segStyle
+        visible: false
+        role: "control"
+        color: Theme.surface
+    }
+    FontMetrics {
+        id: segFont
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.body(12)
+        font.weight: segStyle.strong ? Font.ExtraBold : Font.Normal
+    }
     readonly property string currentName: (model.find(o => o.id === current) ?? { name: current }).name
     property bool expanded: false
 
@@ -99,6 +125,7 @@ Item {
     }
 
     Text {
+        id: labelText
         anchors.left: parent.left
         y: 20 - height / 2
         text: root.label
@@ -112,6 +139,10 @@ Item {
         anchors.fill: root.segmented ? segments : dropButton
         radius: Theme.radius
     }
+
+    // Room the choices may take beside the label: long names (a sound
+    // card's) are cut short instead of running over it.
+    readonly property real choiceRoom: width - labelText.implicitWidth - 24
 
     // Few options: one button each, the chosen one filled.
     Row {
@@ -132,7 +163,7 @@ Item {
                 borderWidth: 0
                 required property var modelData
                 readonly property bool chosen: modelData.id === root.current
-                width: segLabel.implicitWidth + 24
+                width: Math.min(segLabel.implicitWidth + 24, (root.choiceRoom - 2 * (root.model.length - 1)) / Math.max(1, root.model.length))
                 height: 28
                 radius: Theme.radius - 3
                 color: chosen ? Theme.accent : segMouse.containsMouse ? Theme.overlay : Theme.surface
@@ -140,6 +171,8 @@ Item {
                 Text {
                     id: segLabel
                     anchors.centerIn: parent
+                    width: Math.min(implicitWidth, seg.width - 16)
+                    elide: Text.ElideRight
                     text: seg.modelData.name
                     color: seg.foreground
                     font.family: Theme.fontFamily
@@ -166,7 +199,7 @@ Item {
         visible: !root.segmented
         anchors.right: parent.right
         y: 6
-        width: Math.max(140, shown.implicitWidth + 40)
+        width: Math.min(Math.max(140, shown.implicitWidth + 40), root.choiceRoom)
         height: 28
         radius: Theme.radius - 3
         color: dropMouse.containsMouse ? Theme.overlay : Theme.surface
@@ -175,6 +208,8 @@ Item {
             id: shown
             anchors.left: parent.left
             anchors.leftMargin: 12
+            width: Math.min(implicitWidth, dropButton.width - 40)
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             text: root.currentName
             color: dropButton.foreground
