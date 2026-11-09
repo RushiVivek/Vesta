@@ -24,15 +24,17 @@ Item {
         font.pixelSize: 13
     }
 
-    Rectangle {
+    ModeFrame {
+        role: "control"
+        id: fieldBox
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(260, root.width - 140)
         height: 28
         radius: Theme.radius - 3
         color: Theme.surface
-        border.width: 1
-        border.color: field.activeFocus ? Theme.accent : "transparent"
+        borderWidth: 1
+        borderColor: field.activeFocus ? Theme.accent : "transparent"
 
         TextInput {
             id: field
@@ -41,7 +43,7 @@ Item {
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            color: Theme.text
+            color: fieldBox.foreground
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
@@ -67,7 +69,7 @@ Item {
                 visible: field.text === "" && !field.activeFocus
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.placeholder
-                color: Theme.subtext
+                color: fieldBox.muted
                 font: field.font
             }
         }

@@ -62,8 +62,10 @@ Item {
         }
     }
 
-    Rectangle {
+    ModeFrame {
         id: track
+        role: "track"
+        borderWidth: 0
         anchors.left: glyph.right
         anchors.leftMargin: 10
         anchors.right: percent.left
@@ -76,7 +78,7 @@ Item {
         Rectangle {
             width: parent.width * Math.max(0, Math.min(1, root.value))
             height: parent.height
-            radius: parent.radius
+            radius: track.radius
             color: root.muted ? Theme.overlay : Theme.accent
         }
 

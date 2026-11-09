@@ -4,13 +4,16 @@ import qs.core
 // A rounded button in the picker's bars: an icon, a label, or both.
 // `accent` fills it with the accent colour (the main action); `active`
 // marks the chosen one of a group (a source tab, the open menu's button).
-Rectangle {
+ModeFrame {
     id: root
+    role: "control"
+    filled: accent
+    textColor: accent || active ? Theme.onAccent : Theme.text
 
     property string icon
     property string label
     property bool accent: false
-    property bool active: false
+    // `active` (the chosen one of a group) is ModeFrame's own.
     // The icon in the accent colour without filling the button (the heart).
     property bool iconLit: false
     signal clicked
@@ -21,8 +24,8 @@ Rectangle {
     color: accent || active ? Theme.accent : mouse.containsMouse ? Theme.surface : "transparent"
     opacity: enabled ? 1 : 0.35
     // Reachable with Tab where a view asks for it (the settings view).
-    border.width: activeFocus ? 2 : 0
-    border.color: Theme.text
+    borderWidth: activeFocus ? 2 : 0
+    borderColor: Theme.text
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
@@ -46,7 +49,7 @@ Rectangle {
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.icon
-            color: root.accent || root.active ? Theme.onAccent : root.iconLit ? Theme.accent : Theme.text
+            color: root.accent || root.active ? root.foreground : root.iconLit ? root.emphasis : root.foreground
             font.family: Theme.iconFont
             font.pixelSize: 17
         }
@@ -55,10 +58,11 @@ Rectangle {
             visible: root.label !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
-            color: root.accent || root.active ? Theme.onAccent : Theme.text
+            color: root.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 13
-            font.weight: root.accent ? Font.DemiBold : Font.Medium
+            font.weight: root.strong ? Font.ExtraBold : root.accent ? Font.DemiBold : Font.Medium
+            font.capitalization: root.capitalization
         }
     }
 

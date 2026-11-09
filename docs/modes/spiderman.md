@@ -33,11 +33,15 @@ Every part of Vesta is drawn as a comic panel (`frames` and `style` in
   Workspaces are skewed blocks: yellow for the current one, blue with
   windows, navy when empty. The clock is in comic lettering, and accents on
   the bar turn yellow.
-- **Panels and menus** are navy panels with faint halftone dots, a 3 px ink
-  outline and a hard ink shadow. Headings sit on red caption strips in
-  Bangers.
-- **Notifications** are white speech bubbles with dark text; an urgent one is
-  outlined in orange.
+- **Panels and menus** are comic-blue panels with halftone dots, a 3 px ink
+  outline and a hard ink shadow. Headings are Bangers in white with an
+  ink drop, on red caption strips.
+- **Controls inside panels** (tiles, buttons, choices, tabs, rows, fields)
+  are white boxes outlined in ink with bold ink capitals, yellow when on or
+  picked. Rows that are see-through in Normal (list entries) stay plain
+  until hovered or picked. Switches and slider tracks are square and inked.
+- **Notifications** are round white speech bubbles with the title in red
+  Bangers and dark text; an urgent one is outlined in orange.
 - **The OSD, overview cards, Alt+Tab items, the power ring and the system
   monitor's cards** are inked. The selected one is yellow.
 - **The phone** has a red case.

@@ -51,16 +51,17 @@ Item {
 
     // A labelled box of items. `wrap` lays them out across (Unused) instead
     // of down (the three bar sides).
-    component Box: Rectangle {
+    component Box: ModeFrame {
         id: box
+        role: "card"
         property string zone
         property string title
         property var items: []
         property bool wrap: false
         radius: Theme.radius - 2
         color: Theme.surface
-        border.width: 1
-        border.color: hover.containsDrag ? Theme.accent : "transparent"
+        borderWidth: 1
+        borderColor: hover.containsDrag ? Theme.accent : "transparent"
 
         // Where an item dropped at `y` (or `x` when wrapping), in this box's
         // coordinates, lands among the others.
@@ -121,8 +122,10 @@ Item {
 
     // One item. Pressing and moving starts a drag of the ghost copy; the
     // chip itself stays put (it lives in a laid-out list).
-    component Chip: Rectangle {
+    component Chip: ModeFrame {
         id: chip
+        role: "control"
+        borderWidth: 0
         property string name
         height: 30
         radius: Theme.radius - 4
@@ -133,9 +136,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: 10
             text: "⠿  " + (root.names[chip.name] ?? chip.name)
-            color: Theme.text
+            color: chip.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            font.capitalization: chip.capitalization
+            font.weight: chip.strong ? Font.ExtraBold : Font.Normal
         }
 
         MouseArea {
@@ -164,8 +169,12 @@ Item {
         }
     }
 
-    Rectangle {
+    ModeFrame {
         id: ghost
+        role: "control"
+        active: true
+        textColor: Theme.onAccent
+        borderWidth: 0
         property string label
         visible: Drag.active
         height: 30
@@ -197,9 +206,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: 10
             text: "⠿  " + ghost.label
-            color: Theme.onAccent
+            color: ghost.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            font.capitalization: ghost.capitalization
+            font.weight: ghost.strong ? Font.ExtraBold : Font.Normal
         }
     }
 }

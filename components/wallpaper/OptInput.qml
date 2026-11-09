@@ -5,8 +5,9 @@ import qs.core
 // text is committed on Enter or when focus leaves, and then shows `value`
 // again, so a refused or cleaned-up entry doesn't linger. `secret` masks it
 // with a show/hide button.
-Rectangle {
+ModeFrame {
     id: root
+    role: "control"
 
     property string value
     property string placeholder
@@ -26,8 +27,8 @@ Rectangle {
     implicitWidth: 200
     radius: Theme.corner(height / 2)
     color: Qt.rgba(1, 1, 1, 0.05)
-    border.width: 1
-    border.color: input.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
+    borderWidth: 1
+    borderColor: input.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
 
     // Whatever changes the value from outside shows, unless being typed in.
     onValueChanged: {
@@ -48,7 +49,7 @@ Rectangle {
         text: root.value
         activeFocusOnTab: true
         echoMode: root.secret && !root.shown ? TextInput.Password : TextInput.Normal
-        color: Theme.text
+        color: root.foreground
         selectionColor: Theme.accent
         selectedTextColor: Theme.onAccent
         font.family: Theme.fontFamily
@@ -79,7 +80,7 @@ Rectangle {
             visible: input.text === ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.placeholder
-            color: Theme.subtext
+            color: root.muted
             font: input.font
         }
     }

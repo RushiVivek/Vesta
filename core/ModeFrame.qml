@@ -30,6 +30,8 @@ Item {
     readonly property color muted: loader.item ? loader.item.muted : mutedColor
     readonly property color heading: loader.item ? loader.item.heading : textColor
     readonly property color letterShadow: loader.item ? loader.item.letterShadow : "transparent"
+    readonly property int capitalization: loader.item ? loader.item.capitalization : Font.MixedCase
+    readonly property bool strong: loader.item ? loader.item.strong : false
     readonly property color emphasis: loader.item ? loader.item.emphasis : Theme.accent
     readonly property color alert: loader.item ? loader.item.alert : Theme.urgent
     readonly property int extraHeight: loader.item ? loader.item.extraHeight : 0

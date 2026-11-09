@@ -27,7 +27,11 @@ function resolve(defs, current, key, kind) {
 //   button  a standalone action button (the power ring's)
 //   scrim   the dimmed backdrop behind full-screen views
 //   device  the phone's case
-var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device"];
+//   control a box you press or that holds a value inside a panel (a tile,
+//           a button, a choice, a tab, a list row, a text field)
+//   track   a slider's or a switch's track
+//   knob    a switch's knob
+var FRAME_ROLES = ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob"];
 
 // The mode actually used: the saved one if it's installed, else Normal.
 function effectiveMode(installed, wanted) {

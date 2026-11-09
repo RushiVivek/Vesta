@@ -48,7 +48,7 @@ TestCase {
     }
 
     function test_rolesListed() {
-        compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device"]);
+        compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob"]);
     }
 
     function test_framesFallBackPerRole() {
@@ -89,6 +89,9 @@ TestCase {
         // Headings in the content's own colour; no drop under titles.
         compare(m.heading, Qt.color("#010203"));
         compare(m.letterShadow, Qt.color("transparent"));
+        // Text on it as the component writes it.
+        compare(m.capitalization, Font.MixedCase);
+        compare(m.strong, false);
         // Accents and alerts drawn on it: the theme's.
         compare(m.emphasis, Qt.color("#c8102e"));
         compare(m.alert, Qt.color("#ff5a3c"));

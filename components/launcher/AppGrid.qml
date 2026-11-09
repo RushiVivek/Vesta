@@ -162,13 +162,17 @@ Item {
                     width: grid.cellWidth
                     height: grid.cellHeight
 
-                    Rectangle {
+                    ModeFrame {
+                        role: "control"
+                        id: cellBox
+                        textColor: "white"
+                        active: cell.current
                         anchors.fill: parent
                         anchors.margins: 6
                         radius: Theme.radius
                         color: cell.current || mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-                        border.width: cell.current ? 2 : 0
-                        border.color: Theme.accent
+                        borderWidth: cell.current ? 2 : 0
+                        borderColor: Theme.accent
                     }
                     Image {
                         id: icon
@@ -188,9 +192,12 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: cell.modelData.name
                         elide: Text.ElideRight
-                        color: "white"
+                        // What reads on the cell's box (white on Normal's).
+                        color: cellBox.foreground
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
+                        font.capitalization: cellBox.capitalization
+                        font.weight: cellBox.strong ? Font.ExtraBold : Font.Normal
                     }
                     MouseArea {
                         id: mouse

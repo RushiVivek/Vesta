@@ -4,8 +4,11 @@ import qs.core
 
 // One spotlight result: icon, name, subtitle, and what kind of thing it is
 // on the right (App, Action, Vesta, Toggle, Settings, Web, Terminal).
-Rectangle {
+ModeFrame {
     id: root
+    role: "control"
+    active: selected
+    borderWidth: 0
 
     required property var row
     property bool selected: false
@@ -38,7 +41,7 @@ Rectangle {
             visible: root.row.entry === undefined
             anchors.centerIn: parent
             text: String.fromCodePoint(root.glyph)
-            color: root.selected ? Theme.accent : Theme.subtext
+            color: root.selected ? root.emphasis : root.muted
             font.family: Theme.iconFont
             font.pixelSize: 20
         }
@@ -55,18 +58,22 @@ Rectangle {
             width: parent.width
             text: root.row.name
             elide: Text.ElideRight
-            color: Theme.text
+            color: root.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 14
+            font.capitalization: root.capitalization
+            font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
         Text {
             visible: text !== ""
             width: parent.width
             text: root.row.subtitle ?? ""
             elide: Text.ElideRight
-            color: Theme.subtext
+            color: root.muted
             font.family: Theme.fontFamily
             font.pixelSize: 11
+            font.capitalization: root.capitalization
+            font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
     }
 
@@ -76,9 +83,11 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         text: root.row.kind
-        color: Theme.subtext
+        color: root.muted
         font.family: Theme.fontFamily
         font.pixelSize: 11
+        font.capitalization: root.capitalization
+        font.weight: root.strong ? Font.ExtraBold : Font.Normal
     }
 
     MouseArea {

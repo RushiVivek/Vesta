@@ -140,6 +140,9 @@ The active mode's frame for that role is drawn behind the content
 | `button` | a standalone button |
 | `scrim` | the dimming behind full-screen views |
 | `device` | the phone's case |
+| `control` | a tile, button, choice, tab, list row or text field inside a panel |
+| `track` | a slider's or switch's track |
+| `knob` | a switch's knob |
 
 **What goes in and out:**
 - **In**, from the component:
@@ -147,6 +150,9 @@ The active mode's frame for that role is drawn behind the content
   - the **hints**: `radius`, `color`, `borderColor`, `borderWidth`, `textColor`, `mutedColor`. These are what Normal draws. Normal's one frame, `modes/normal/Plain.qml`, draws exactly the hints, so Normal looks the way components drew themselves before. Another mode may use a hint (a round button staying round) or ignore it.
 - **Out**, from the frame:
   - `foreground`, `muted`, `emphasis` and `alert`: colours that read on it. A white speech bubble wants dark text; the red comic bar wants yellow accents, not red.
+  - `heading`: the colour for a heading on it (a notification's title).
+  - `letterShadow`: an ink drop under heading letters (transparent: none).
+  - `capitalization` and `strong`: how text on it is set (a comic button's label in bold capitals). Text inside a control uses them.
   - `extraHeight`: room it needs below the content (a bubble's tail).
   - `inset`: how much a hard shadow takes from the right and bottom edges. Fixed-size layouts add it, or keep their content clear of it.
 - The bar's items read the bar frame's colours through `BarColors` (`components/bar`).

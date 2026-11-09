@@ -22,14 +22,17 @@ Row {
         elide: Text.ElideRight
     }
 
-    Rectangle {
+    ModeFrame {
+        role: "track"
+        id: switchTrack
+        active: root.checked
         anchors.verticalCenter: parent.verticalCenter
         width: 44
         height: 24
         radius: 12
         color: root.checked ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
-        border.width: activeFocus ? 2 : 0
-        border.color: Theme.text
+        borderWidth: activeFocus ? 2 : 0
+        borderColor: Theme.text
         activeFocusOnTab: true
 
         Keys.onPressed: event => {
@@ -39,7 +42,10 @@ Row {
             }
         }
 
-        Rectangle {
+        ModeFrame {
+            role: "knob"
+            id: dot
+            borderWidth: 0
             x: root.checked ? parent.width - width - 3 : 3
             anchors.verticalCenter: parent.verticalCenter
             width: 18

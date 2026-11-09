@@ -103,7 +103,7 @@ TestCase {
     }
 
     function test_everyFrameBuilds() {
-        for (const name of ["ComicDevice", "ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
+        for (const name of ["ComicControl", "ComicTrack", "ComicKnob", "ComicDevice", "ComicBar", "ComicPanel", "Bubble", "Pill", "TitleStrip", "ComicCard", "ComicButton", "Scrim"])
             verify(frame(name) !== null, name);
     }
 
@@ -161,6 +161,29 @@ TestCase {
         const fill = findChild(frame("ComicPanel"), "inkBody").color;
         verify(fill.b > Qt.color("#0f1a33").b && fill.b < Qt.color("#1c3f94").b, fill);
         compare(frame("TitleStrip").letterShadow, Qt.color("#0b0b0f"));
+    }
+
+    // The first mockup's rows: white inked boxes with ink bold capitals,
+    // yellow when on; a row Normal leaves see-through stays empty until
+    // hovered or picked, so lists don't turn into walls of boxes.
+    function test_controlsLikeMockup() {
+        const c = frame("ComicControl", { color: "#1c3f94" });
+        compare(findChild(c, "inkBody").color, Qt.color("#f2f2f2"));
+        compare(c.foreground, Qt.color("#0b0b0f"));
+        compare(c.capitalization, Font.AllUppercase);
+        compare(c.strong, true);
+        compare(findChild(frame("ComicControl", { color: "#1c3f94", active: true }), "inkBody").color, Qt.color("#ffd23f"));
+        // A main action (filled) is yellow too.
+        compare(findChild(frame("ComicControl", { color: "#1c3f94", filled: true }), "inkBody").color, Qt.color("#ffd23f"));
+        // Not drawn: its text stays the panel's own, as written.
+        const bare = frame("ComicControl", { color: "transparent", textColor: "#f2f2f2" });
+        compare(bare.drawn, false);
+        compare(bare.foreground, Qt.color("#f2f2f2"));
+        compare(bare.capitalization, Font.MixedCase);
+        compare(frame("ComicControl", { color: "transparent", active: true }).drawn, true);
+        // A switch's track turns red when on; a slider's is white.
+        compare(findChild(frame("ComicTrack", { active: true }), "inkBody").color, Qt.color("#c8102e"));
+        compare(findChild(frame("ComicTrack", {}), "inkBody").color, Qt.color("#f2f2f2"));
     }
 
     // Red on the red bar would vanish: accents turn yellow, alerts ink.

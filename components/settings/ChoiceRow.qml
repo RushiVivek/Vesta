@@ -124,7 +124,12 @@ Item {
         Repeater {
             model: root.segmented ? root.model : []
 
-            Rectangle {
+            ModeFrame {
+                role: "control"
+                id: seg
+                active: chosen
+                textColor: chosen ? Theme.onAccent : Theme.text
+                borderWidth: 0
                 required property var modelData
                 readonly property bool chosen: modelData.id === root.current
                 width: segLabel.implicitWidth + 24
@@ -135,25 +140,29 @@ Item {
                 Text {
                     id: segLabel
                     anchors.centerIn: parent
-                    text: parent.modelData.name
-                    color: parent.chosen ? Theme.onAccent : Theme.text
+                    text: seg.modelData.name
+                    color: seg.foreground
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
+                    font.capitalization: seg.capitalization
+                    font.weight: seg.strong ? Font.ExtraBold : Font.Normal
                 }
                 MouseArea {
                     id: segMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.picked(parent.modelData.id)
+                    onClicked: root.picked(seg.modelData.id)
                 }
             }
         }
     }
 
     // Many options: a button showing the choice; clicking it opens the list.
-    Rectangle {
+    ModeFrame {
         id: dropButton
+        role: "control"
+        borderWidth: 0
         visible: !root.segmented
         anchors.right: parent.right
         y: 6
@@ -168,18 +177,22 @@ Item {
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.currentName
-            color: Theme.text
+            color: dropButton.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            font.capitalization: dropButton.capitalization
+            font.weight: dropButton.strong ? Font.ExtraBold : Font.Normal
         }
         Text {
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.expanded ? "▴" : "▾"
-            color: Theme.subtext
+            color: dropButton.muted
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            font.capitalization: dropButton.capitalization
+            font.weight: dropButton.strong ? Font.ExtraBold : Font.Normal
         }
         MouseArea {
             id: dropMouse
@@ -195,8 +208,9 @@ Item {
         }
     }
 
-    Rectangle {
+    ModeFrame {
         id: filterBox
+        role: "control"
         visible: root.expanded && root.searchable
         anchors.right: parent.right
         y: 40
@@ -204,8 +218,8 @@ Item {
         height: visible ? 28 : 0
         radius: Theme.radius - 3
         color: Theme.surface
-        border.width: 1
-        border.color: filterField.activeFocus ? Theme.accent : "transparent"
+        borderWidth: 1
+        borderColor: filterField.activeFocus ? Theme.accent : "transparent"
 
         TextInput {
             id: filterField
@@ -214,7 +228,7 @@ Item {
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            color: Theme.text
+            color: filterBox.foreground
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily
@@ -227,7 +241,7 @@ Item {
                 visible: filterField.text === ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Filter…"
-                color: Theme.subtext
+                color: filterBox.muted
                 font: filterField.font
             }
         }
@@ -252,7 +266,11 @@ Item {
             Repeater {
                 model: root.expanded && !root.segmented ? root.shownModel : []
 
-                Rectangle {
+                ModeFrame {
+                    role: "control"
+                    id: item
+                    active: chosen
+                    textColor: chosen ? Theme.onAccent : Theme.text
                     required property var modelData
                     required property int index
                     readonly property bool chosen: modelData.id === root.current
@@ -260,17 +278,19 @@ Item {
                     height: 26
                     radius: Theme.radius - 4
                     color: chosen ? Theme.accent : itemMouse.containsMouse || index === root.highlight ? Theme.overlay : Theme.surface
-                    border.width: index === root.highlight ? 1 : 0
-                    border.color: Theme.accent
+                    borderWidth: index === root.highlight ? 1 : 0
+                    borderColor: Theme.accent
 
                     Text {
                         anchors.left: parent.left
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: parent.modelData.name
-                        color: parent.chosen ? Theme.onAccent : Theme.text
+                        text: item.modelData.name
+                        color: item.foreground
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
+                        font.capitalization: item.capitalization
+                        font.weight: item.strong ? Font.ExtraBold : Font.Normal
                     }
                     MouseArea {
                         id: itemMouse
@@ -280,7 +300,7 @@ Item {
                         // Pick before closing: closing empties the list and
                         // destroys this item mid-handler.
                         onClicked: {
-                            root.picked(parent.modelData.id);
+                            root.picked(item.modelData.id);
                             root.expanded = false;
                         }
                     }

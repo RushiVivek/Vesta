@@ -24,8 +24,9 @@ Item {
         font.pixelSize: 13
     }
 
-    Rectangle {
+    ModeFrame {
         id: box
+        role: "control"
         property bool bad: false
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
@@ -33,8 +34,8 @@ Item {
         height: 28
         radius: Theme.radius - 3
         color: Theme.surface
-        border.width: 1
-        border.color: bad ? Theme.urgent : field.activeFocus ? Theme.accent : "transparent"
+        borderWidth: 1
+        borderColor: bad ? Theme.urgent : field.activeFocus ? Theme.accent : "transparent"
 
         TextInput {
             id: field
@@ -45,7 +46,7 @@ Item {
             horizontalAlignment: TextInput.AlignHCenter
             maximumLength: 5
             inputMethodHints: Qt.ImhPreferNumbers
-            color: Theme.text
+            color: box.foreground
             selectionColor: Theme.accent
             selectedTextColor: Theme.onAccent
             font.family: Theme.fontFamily

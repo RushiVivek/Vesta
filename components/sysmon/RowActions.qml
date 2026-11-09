@@ -25,7 +25,10 @@ Row {
     Repeater {
         model: [{ glyph: "󰅖", force: false }, { glyph: "󰚌", force: true }]
 
-        Rectangle {
+        ModeFrame {
+            role: "control"
+            id: action
+            borderWidth: 0
             required property var modelData
             readonly property bool enabled: modelData.force ? root.canForce : root.canClose
 
@@ -38,8 +41,8 @@ Row {
 
             Text {
                 anchors.centerIn: parent
-                text: parent.modelData.glyph
-                color: mouse.containsMouse && parent.enabled && parent.modelData.force ? Theme.base : Theme.text
+                text: action.modelData.glyph
+                color: mouse.containsMouse && action.enabled && action.modelData.force ? Theme.base : action.foreground
                 font.family: Theme.iconFont
                 font.pixelSize: 15
             }
@@ -47,9 +50,9 @@ Row {
                 id: mouse
                 anchors.fill: parent
                 hoverEnabled: true
-                cursorShape: parent.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: if (parent.enabled)
-                    root.kill(parent.modelData.force)
+                cursorShape: action.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: if (action.enabled)
+                    root.kill(action.modelData.force)
             }
         }
     }

@@ -18,7 +18,11 @@ Column {
 
     readonly property bool busy: root.net.ref.stateChanging
 
-    Rectangle {
+    ModeFrame {
+        role: "control"
+        id: row
+        active: root.net.connected
+        borderWidth: 0
         width: parent.width
         height: 38
         radius: Theme.radius - 3
@@ -38,7 +42,7 @@ Column {
             anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: Icons.network("wifi", root.net.strength)
-            color: root.net.connected ? Theme.accent : Theme.text
+            color: root.net.connected ? row.emphasis : row.foreground
             font.family: Theme.iconFont
             font.pixelSize: 16
         }
@@ -52,10 +56,12 @@ Column {
             text: root.net.name
             // Anyone can broadcast a network name: never read it as markup.
             textFormat: Text.PlainText
-            color: Theme.text
+            color: row.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 13
             elide: Text.ElideRight
+            font.capitalization: row.capitalization
+            font.weight: row.strong ? Font.ExtraBold : Font.Normal
         }
 
         Row {
@@ -69,16 +75,18 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.busy ? "Connecting…" : root.net.connected ? "Connected" : root.net.known ? "Saved" : ""
                 visible: text !== ""
-                color: Theme.subtext
+                color: row.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
+                font.capitalization: row.capitalization
+                font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
             // Its own click area, above the row's.
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.net.known && !root.busy
                 text: "Forget"
-                color: forget.containsMouse ? Theme.urgent : Theme.subtext
+                color: forget.containsMouse ? Theme.urgent : row.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
 
@@ -90,12 +98,14 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.forgotten()
                 }
+                font.capitalization: row.capitalization
+                font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.net.secure && !root.net.known
                 text: String.fromCodePoint(0xF033E) // lock
-                color: Theme.subtext
+                color: row.muted
                 font.family: Theme.iconFont
                 font.pixelSize: 13
             }
@@ -108,16 +118,17 @@ Column {
         width: parent.width
         height: visible ? 34 + (root.failed ? 18 : 0) + 6 : 0
 
-        Rectangle {
+        ModeFrame {
             id: box
+            role: "control"
             x: 34
             y: 4
             width: parent.width - 34 - join.width - 8
             height: 30
             radius: Theme.radius - 4
             color: "transparent"
-            border.width: 1.5
-            border.color: root.failed ? Theme.urgent : Theme.accent
+            borderWidth: 1.5
+            borderColor: root.failed ? Theme.urgent : Theme.accent
 
             TextInput {
                 id: field
@@ -126,7 +137,7 @@ Column {
                 anchors.rightMargin: 9
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
-                color: Theme.text
+                color: box.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 clip: true
@@ -148,14 +159,18 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
                     text: "Password"
-                    color: Theme.subtext
+                    color: box.muted
                     font: field.font
                 }
             }
         }
 
-        Rectangle {
+        ModeFrame {
             id: join
+            role: "control"
+            active: true
+            textColor: Theme.onAccent
+            borderWidth: 0
             anchors.right: parent.right
             y: 4
             width: 52
@@ -166,10 +181,12 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "Join"
-                color: Theme.onAccent
+                // Normal: onAccent on the accent fill.
+                color: join.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
-                font.weight: Font.DemiBold
+                font.weight: join.strong ? Font.ExtraBold : Font.DemiBold
+                font.capitalization: join.capitalization
             }
             MouseArea {
                 anchors.fill: parent

@@ -41,7 +41,12 @@ Column {
     Repeater {
         model: root.shown
 
-        Rectangle {
+        ModeFrame {
+            role: "control"
+            id: entry
+            active: chosen
+            textColor: chosen ? Theme.onAccent : Theme.text
+            borderWidth: 0
             required property var modelData
             required property int index
             readonly property bool chosen: modelData.id === root.current
@@ -55,31 +60,38 @@ Column {
                 anchors.left: parent.left
                 anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                text: parent.modelData.icon
-                color: parent.chosen ? Theme.onAccent : Theme.subtext
+                text: entry.modelData.icon
+                color: entry.chosen ? entry.foreground : entry.muted
                 font.family: Theme.iconFont
                 font.pixelSize: 15
             }
             Text {
                 anchors.left: glyph.right
                 anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                text: parent.modelData.name
-                color: parent.chosen ? Theme.onAccent : Theme.text
+                // A mode's bolder capitals can run wider than the sidebar.
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 10
+                text: entry.modelData.name
+                color: entry.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
+                font.capitalization: entry.capitalization
+                font.weight: entry.strong ? Font.ExtraBold : Font.Normal
             }
             MouseArea {
                 id: mouse
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.picked(parent.modelData.id)
+                onClicked: root.picked(entry.modelData.id)
             }
             FocusRing {
-                on: root.activeFocus && parent.index === root.cursor
+                on: root.activeFocus && entry.index === root.cursor
                 anchors.margins: -2
-                radius: parent.radius + 2
+                radius: entry.radius + 2
             }
         }
     }

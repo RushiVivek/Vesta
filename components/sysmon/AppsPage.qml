@@ -201,8 +201,10 @@ Item {
 
     // ── search ──
 
-    Rectangle {
+    ModeFrame {
         id: search
+        role: "control"
+        borderWidth: 0
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -216,7 +218,7 @@ Item {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
             text: "󰍉"
-            color: Theme.subtext
+            color: search.muted
             font.family: Theme.iconFont
             font.pixelSize: 16
         }
@@ -230,7 +232,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.query
             onTextEdited: root.query = text
-            color: Theme.text
+            color: search.foreground
             selectionColor: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 14
@@ -240,7 +242,7 @@ Item {
             Text {
                 visible: input.text === ""
                 text: "Search apps or PID…"
-                color: Theme.subtext
+                color: search.muted
                 font: input.font
             }
 

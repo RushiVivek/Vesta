@@ -203,8 +203,10 @@ PanelWindow {
                     Repeater {
                         model: root.apps
 
-                        Rectangle {
+                        ModeFrame {
                             id: rowItem
+                            role: "control"
+                            active: selected
                             required property var modelData
                             required property int index
                             readonly property bool selected: index === root.index
@@ -212,8 +214,8 @@ PanelWindow {
                             height: 40
                             radius: Theme.radius - 3
                             color: selected ? Theme.overlay : "transparent"
-                            border.width: selected ? 2 : 0
-                            border.color: Theme.accent
+                            borderWidth: selected ? 2 : 0
+                            borderColor: Theme.accent
 
                             Row {
                                 anchors.fill: parent
@@ -225,9 +227,11 @@ PanelWindow {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 14
                                     text: rowItem.index < 9 ? String(rowItem.index + 1) : ""
-                                    color: Theme.subtext
+                                    color: rowItem.muted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
+                                    font.capitalization: rowItem.capitalization
+                                    font.weight: rowItem.strong ? Font.ExtraBold : Font.Normal
                                 }
 
                                 Image {
@@ -248,9 +252,11 @@ PanelWindow {
                                     width: parent.width - 14 - 22 - 8 - parent.spacing * 3
                                     text: rowItem.modelData.name
                                     elide: Text.ElideRight
-                                    color: rowItem.selected ? Theme.text : Theme.subtext
+                                    color: rowItem.selected ? rowItem.foreground : rowItem.muted
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 13
+                                    font.capitalization: rowItem.capitalization
+                                    font.weight: rowItem.strong ? Font.ExtraBold : Font.Normal
                                 }
 
                                 // Running.

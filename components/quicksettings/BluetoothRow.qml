@@ -37,7 +37,11 @@ Column {
         return String.fromCodePoint(0xF00AF);
     }
 
-    Rectangle {
+    ModeFrame {
+        role: "control"
+        id: row
+        active: root.d.connected
+        borderWidth: 0
         width: parent.width
         height: 38
         radius: Theme.radius - 3
@@ -59,7 +63,7 @@ Column {
             width: 18
             horizontalAlignment: Text.AlignHCenter
             text: root.glyph
-            color: root.d.connected ? Theme.accent : Theme.text
+            color: root.d.connected ? row.emphasis : row.foreground
             font.family: Theme.iconFont
             font.pixelSize: 16
         }
@@ -73,10 +77,12 @@ Column {
             text: D.deviceLabel(root.dev.name, root.dev.address)
             // Nearby devices pick their own names: never read them as markup.
             textFormat: Text.PlainText
-            color: root.d.paired ? Theme.text : Theme.subtext
+            color: root.d.paired ? row.foreground : row.muted
             font.family: Theme.fontFamily
             font.pixelSize: 13
             elide: Text.ElideRight
+            font.capitalization: row.capitalization
+            font.weight: row.strong ? Font.ExtraBold : Font.Normal
         }
 
         Row {
@@ -90,16 +96,18 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: text !== ""
                 text: root.status
-                color: Theme.subtext
+                color: row.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
+                font.capitalization: row.capitalization
+                font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
             // Its own click area, above the row's.
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.d.paired && !root.d.pairing
                 text: "Forget"
-                color: forget.containsMouse ? Theme.urgent : Theme.subtext
+                color: forget.containsMouse ? Theme.urgent : row.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
 
@@ -111,12 +119,19 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.forgotten()
                 }
+                font.capitalization: row.capitalization
+                font.weight: row.strong ? Font.ExtraBold : Font.Normal
             }
         }
     }
 
     // Quickshell can't answer a PIN prompt; bluetuith can.
-    Rectangle {
+    ModeFrame {
+        role: "control"
+        id: codeHint
+        active: elsewhere.containsMouse
+        textColor: elsewhere.containsMouse ? Theme.onAccent : Theme.text
+        borderWidth: 0
         visible: root.needsCode
         x: 34
         width: parent.width - 34
@@ -127,9 +142,11 @@ Column {
         Text {
             anchors.centerIn: parent
             text: "Needs a code — pair in bluetuith"
-            color: elsewhere.containsMouse ? Theme.onAccent : Theme.text
+            color: codeHint.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 12
+            font.capitalization: codeHint.capitalization
+            font.weight: codeHint.strong ? Font.ExtraBold : Font.Normal
         }
         MouseArea {
             id: elsewhere

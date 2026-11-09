@@ -3,8 +3,11 @@ import qs.core
 
 // One toggle: icon, title, and its state underneath. "On" tiles take the
 // accent colour. `hasMore` adds a › that opens the tile's list.
-Rectangle {
+ModeFrame {
     id: root
+
+    role: "control"
+    active: on
 
     property string icon
     property string title
@@ -14,11 +17,15 @@ Rectangle {
     signal clicked
     signal moreClicked
 
-    readonly property color fg: on ? Theme.onAccent : Theme.text
+    // The text colour: what the mode's control frame says reads on it
+    // (Normal: onAccent when on, else the text colour).
+    readonly property color fg: foreground
 
     implicitHeight: 48
     radius: Theme.radius
     color: on ? Theme.accent : (mouse.containsMouse ? Theme.overlay : Theme.surface)
+    borderWidth: 0
+    textColor: on ? Theme.onAccent : Theme.text
 
     MouseArea {
         id: mouse
@@ -55,7 +62,8 @@ Rectangle {
             color: root.fg
             font.family: Theme.fontFamily
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: root.strong ? Font.ExtraBold : Font.DemiBold
+            font.capitalization: root.capitalization
             elide: Text.ElideRight
         }
         Text {

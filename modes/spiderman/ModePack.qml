@@ -54,9 +54,12 @@ ModeDef {
     readonly property Component comicButton: Component { ComicButton {} }
     readonly property Component scrim: Component { Scrim {} }
     readonly property Component comicDevice: Component { ComicDevice {} }
+    readonly property Component comicControl: Component { ComicControl {} }
+    readonly property Component comicTrack: Component { ComicTrack {} }
+    readonly property Component comicKnob: Component { ComicKnob {} }
     frames: ({
         bar: comicBar, panel: comicPanel, bubble: bubble, osd: comicPanel, pill: pill,
         title: titleStrip, card: comicCard, button: comicButton, scrim: scrim,
-        device: comicDevice
+        device: comicDevice, control: comicControl, track: comicTrack, knob: comicKnob
     })
 }

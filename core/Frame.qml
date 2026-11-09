@@ -36,6 +36,10 @@ Item {
     // heading letters (transparent: none).
     property color heading: foreground
     property color letterShadow: "transparent"
+    // How text on it is set: in capitals and/or bolder (a comic button's
+    // label), or as the component writes it.
+    property int capitalization: Font.MixedCase
+    property bool strong: false
     property color emphasis: Theme.accent
     property color alert: Theme.urgent
     property int extraHeight: 0

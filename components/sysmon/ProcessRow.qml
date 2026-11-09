@@ -9,8 +9,10 @@ import "../../services/lib/units.js" as U
 // process count) or, indented under an open group, one of its processes
 // (name and PID). Both show CPU and RAM, and the close / force kill buttons
 // while hovered or selected.
-Rectangle {
+ModeFrame {
     id: root
+    role: "control"
+    active: selected
 
     // A row from M.flatten: { type: "group", group } or { type: "proc", proc }.
     property var row: null
@@ -41,8 +43,8 @@ Rectangle {
     height: (isGroup ? 44 : 34) + (note !== "" ? 14 : 0)
     radius: Theme.radius
     color: isGroup ? Theme.surface : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5)
-    border.width: selected ? 2 : 0
-    border.color: Theme.accent
+    borderWidth: selected ? 2 : 0
+    borderColor: Theme.accent
 
     // A handler, not the MouseArea's containsMouse: that turns false while
     // the pointer is over the row's own buttons, which hid them, which
@@ -71,7 +73,7 @@ Rectangle {
         width: 14
         visible: root.isGroup
         text: root.open ? "▾" : "▸"
-        color: Theme.subtext
+        color: root.muted
         font.pixelSize: 13
 
         MouseArea {
@@ -83,6 +85,8 @@ Rectangle {
                 root.toggled();
             }
         }
+        font.capitalization: root.capitalization
+        font.weight: root.strong ? Font.ExtraBold : Font.Normal
     }
 
     IconImage {
@@ -110,9 +114,11 @@ Rectangle {
                 width: Math.min(implicitWidth, parent.width - sub.implicitWidth - 8)
                 text: root.item?.name ?? ""
                 elide: Text.ElideRight
-                color: Theme.text
+                color: root.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: root.isGroup ? 14 : 13
+                font.capitalization: root.capitalization
+                font.weight: root.strong ? Font.ExtraBold : Font.Normal
             }
             Text {
                 id: sub
@@ -120,9 +126,11 @@ Rectangle {
                 text: root.isGroup
                     ? (root.item && root.item.procs.length > 1 ? "· " + root.item.procs.length + " processes" : "")
                     : "PID " + (root.item?.pid ?? "")
-                color: Theme.subtext
+                color: root.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
+                font.capitalization: root.capitalization
+                font.weight: root.strong ? Font.ExtraBold : Font.Normal
             }
         }
         Text {
@@ -131,6 +139,8 @@ Rectangle {
             color: Theme.urgent
             font.family: Theme.fontFamily
             font.pixelSize: 11
+            font.capitalization: root.capitalization
+            font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
     }
 
@@ -148,7 +158,7 @@ Rectangle {
                 width: root.valueWidth
                 horizontalAlignment: Text.AlignRight
                 text: modelData
-                color: Theme.subtext
+                color: root.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
             }

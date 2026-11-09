@@ -49,7 +49,10 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
 
-        Rectangle {
+        ModeFrame {
+            role: "control"
+            id: minusBox
+            borderWidth: 0
             width: 28
             height: 28
             radius: Theme.radius - 3
@@ -58,9 +61,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "−"
-                color: Theme.text
+                color: minusBox.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
+                font.capitalization: minusBox.capitalization
+                font.weight: minusBox.strong ? Font.ExtraBold : Font.Normal
             }
             MouseArea {
                 id: minus
@@ -80,7 +85,10 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: 13
         }
-        Rectangle {
+        ModeFrame {
+            role: "control"
+            id: plusBox
+            borderWidth: 0
             width: 28
             height: 28
             radius: Theme.radius - 3
@@ -89,9 +97,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "+"
-                color: Theme.text
+                color: plusBox.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
+                font.capitalization: plusBox.capitalization
+                font.weight: plusBox.strong ? Font.ExtraBold : Font.Normal
             }
             MouseArea {
                 id: plus

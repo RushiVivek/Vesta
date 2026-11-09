@@ -11,9 +11,14 @@ Row {
     Repeater {
         model: [{ id: "apps", label: "Apps" }, { id: "hardware", label: "Hardware" }]
 
-        Rectangle {
+        ModeFrame {
+            role: "control"
+            id: tab
+            textColor: SysmonPanel.page === modelData.id ? Theme.onAccent : Theme.text
+            borderWidth: 0
             required property var modelData
-            readonly property bool active: SysmonPanel.page === modelData.id
+            // ModeFrame's own `active`: the page showing.
+            active: SysmonPanel.page === modelData.id
 
             width: label.implicitWidth + 36
             height: 34
@@ -23,11 +28,12 @@ Row {
             Text {
                 id: label
                 anchors.centerIn: parent
-                text: parent.modelData.label
-                color: parent.active ? Theme.onAccent : Theme.text
+                text: tab.modelData.label
+                color: tab.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: 14
-                font.weight: Font.DemiBold
+                font.weight: tab.strong ? Font.ExtraBold : Font.DemiBold
+                font.capitalization: tab.capitalization
             }
 
             HoverHandler {
@@ -35,7 +41,7 @@ Row {
                 cursorShape: Qt.PointingHandCursor
             }
             TapHandler {
-                onTapped: SysmonPanel.page = parent.modelData.id
+                onTapped: SysmonPanel.page = tab.modelData.id
             }
         }
     }

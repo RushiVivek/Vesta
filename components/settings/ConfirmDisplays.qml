@@ -13,8 +13,12 @@ import qs.services
 Variants {
     model: Quickshell.screens
 
-    component Button: Rectangle {
+    component Button: ModeFrame {
         id: button
+        role: "control"
+        active: primary
+        textColor: primary ? Theme.onAccent : Theme.text
+        borderWidth: 0
         property string label
         property bool primary
         signal clicked
@@ -28,10 +32,11 @@ Variants {
             id: buttonText
             anchors.centerIn: parent
             text: button.label
-            color: button.primary ? Theme.onAccent : Theme.text
+            color: button.foreground
             font.family: Theme.fontFamily
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: button.strong ? Font.ExtraBold : Font.DemiBold
+            font.capitalization: button.capitalization
         }
         MouseArea {
             id: buttonMouse
@@ -61,20 +66,24 @@ Variants {
         color: "transparent"
 
         // Dims the screen behind the question.
-        Rectangle {
+        ModeFrame {
+            role: "scrim"
+            radius: 0
+            borderWidth: 0
             anchors.fill: parent
             color: Qt.rgba(0, 0, 0, 0.45)
         }
 
-        Rectangle {
+        ModeFrame {
             id: card
+            role: "panel"
             anchors.centerIn: parent
             width: 360
             height: 150
             radius: Theme.radius
             color: Theme.base
-            border.width: 1
-            border.color: Theme.overlay
+            borderWidth: 1
+            borderColor: Theme.overlay
             focus: true
             Keys.onEscapePressed: Displays.revert()
             Keys.onReturnPressed: Displays.keep()
