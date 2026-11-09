@@ -27,6 +27,14 @@ QtObject {
     // bodyScale (its sizes are multiplied by it; see Theme.body) }. Each key left out falls back to Normal's.
     property var style: undefined
 
+    // Leading workspace switches: { overlay, curve, ms }. While set, the
+    // user's workspace binds go through the shell (core/lead.lua), which
+    // plays `overlay` (a Component whose root is a SwitchOverlay) before it
+    // dispatches, and Hyprland slides workspaces on `curve`
+    // ([x1, y1, x2, y2]) over `ms`, the same as the overlay. null = the
+    // user's binds and animation untouched.
+    property var workspaceSwitch: undefined
+
     // Lua run through `hyprctl eval` while this mode is active, on top of
     // the user's own Hyprland config. "" = the user's config untouched.
     property string hyprLua: ""

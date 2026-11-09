@@ -19,6 +19,8 @@ How the shell is put together. Read this before any component guide.
 - **`Theme`**: the colours (`Theme.accent`, …), font and sizes every component uses. Colours come from the active mode, or for Normal from the wallpaper palette (`~/.cache/vesta/palette-<scheme>.json`, written by the matugen templates in `extras/matugen/`, installed with the shell; see `docs/components/wallpaper.md`) or a family in `palettes/` (`<family>-dark.json` / `<family>-light.json`). Anything unreadable falls back to Catppuccin; a bad read of the palette already showing (a file caught mid-rewrite) keeps the current colours. Colour changes fade over 300 ms. Two roles are optional: `ink` (black lines; falls back to `base`) and `highlight` (a second accent; falls back to `accent`). Shapes and lettering come from the mode's `style` (see "Frames"): `Theme.radius`, `Theme.corner(r)`, `Theme.titleFont`, `Theme.titleWeight`, `Theme.titleScale`, and `Theme.fontFamily` (all other Vesta text; `style.bodyFont`). Text in that font sizes itself with `Theme.body(px)`, scaled by `style.bodyScale`.
 - **`Mode`**: the active mode and its pack. `Mode.set(name)`, `Mode.choreography(kind)`, `Mode.frame(role)`, `Mode.style(key)`, signal `switched(prev, next)`. `Mode.ready` turns true once the packs and settings have loaded; before that `current` is a placeholder, and `switched` is never emitted for the startup value.
 - **`Registry`**: installed components and modes.
+- **`WorkspaceLead`**: leads workspace switches for a mode with `workspaceSwitch` (see "Leading workspace switches" under Hyprland). `go(kind, target)` (the IPC `workspace go`), `fire()`, `spec`, `animated` (false under Reduce motion), signals `leadStarted(monitor, dir)` and `followed(monitor, dir)`. Rules in `core/lib/lead.js`.
+- **`SwitchStage`** (placed in `shell.qml`): one click-through overlay layer per monitor (`vesta-switch`) holding the mode's `SwitchOverlay`, mapped only while it draws.
 
 ## Services
 
@@ -74,6 +76,7 @@ Also:
 | `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
 | `wallpapers` | `{ name, folder, first }`: the mode's read-only profile in the wallpaper picker; `first` is opened the first time | Normal's (`null`) |
 | `cursor` | `{ theme, size }` (no size: yours), set for Hyprland and GTK while the mode is on | Normal's (`null`, your own) |
+| `workspaceSwitch` | `{ overlay, curve, ms }`: the mode plays `overlay` (a `Component` whose root is a `core/SwitchOverlay`) before each keyboard workspace switch, and Hyprland slides on `curve` (`[x1, y1, x2, y2]`) over `ms` | Normal's (`null`: your binds and animation) |
 
 **Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
 
@@ -220,3 +223,14 @@ qs -c vesta ipc call mode set debug     # prints the active mode (unchanged if r
 ```
 
 (Running from the repo: `qs -p <repo>` instead of `qs -c vesta`.)
+
+### Leading workspace switches
+
+A mode with `workspaceSwitch` gets two more things in its Lua (`leadLua` in `core/lib/lead.js`): Hyprland's workspace slide on the mode's curve and length (divided by Motion speed, re-applied when that setting settles), and `core/lead.lua`.
+
+- **Why it reads your config:** Hyprland's dispatchers are opaque. `hyprctl binds` shows `HL.Dispatcher(focus)`, never "workspace 3", and the Lua API can't list binds. So `lead.lua` runs your `hyprland.lua` again inside Hyprland, in a sandbox with a fake `hl` that only writes binds down (it understands `require`, including `"./dir/*"`). Nothing in that run reaches Hyprland, and the files are only read.
+- **What it reroutes:** each keyboard bind to `focus({ workspace })`, or to `window.move({ workspace })` that follows the window. The key is unbound and bound again to `qs -p <shell> ipc call workspace go <focus|move> <target> || hyprctl dispatch <the same dispatch>`, with the bind's own options. If Vesta isn't running, the key still switches. Other binds on the same key are bound again as they were.
+- **What it leaves alone:** mouse binds (SUPER+wheel), Lua-function binds, binds in submaps, special workspaces, moves with `follow = false`, and any key sharing a bind it can't copy exactly. Those switches, and anything else Vesta didn't start (swipe, the overview, other tools), show the mode's follow animation instead.
+- **Safety:** reading stops after 100,000 calls into the fake `hl` (a loop waiting on a value the fake never gives). Whatever was read before an error still counts. A press during a windup sends the pending switch first, then the new one at once. If the overlay never fires, the switch goes after 1 s.
+- **Leaving the mode** reloads Hyprland, which brings your own binds and animation back.
+- Tests: `tests/tst_lead.qml` and `tests/lead_lua_test.sh` (fake configs in `tests/lead_fixture*`, run with `lua5.5`).

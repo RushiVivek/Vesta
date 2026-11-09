@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import "lib/modes.js" as M
 import "lib/overrides.js" as O
+import "lib/lead.js" as L
 
 // Talks to Hyprland, and keeps it in step with the active mode.
 //
@@ -36,8 +37,38 @@ Singleton {
     readonly property string ownLayersLua: 'hl.layer_rule({ match = { namespace = "^(vesta-.*)$" }, no_anim = true })'
 
     function luaOf(mode: string): string {
-        const lua = Mode.defs[mode]?.hyprLua ?? "";
-        return lua !== "" ? ownLayersLua + "\n" + lua : ownLayersLua;
+        const def = Mode.defs[mode];
+        const parts = [ownLayersLua];
+        if ((def?.hyprLua ?? "") !== "")
+            parts.push(def.hyprLua);
+        // A mode that leads workspace switches: Hyprland's slide on its
+        // curve, and the user's workspace binds rerouted through the shell
+        // (core/lead.lua). The reload that leaves the mode undoes both.
+        const ws = def?.workspaceSwitch;
+        if (ws)
+            parts.push(L.leadLua({
+                curve: ws.curve,
+                ms: ws.ms,
+                speed: Settings.motionSpeed,
+                script: Paths.shellDir + "/core/lead.lua",
+                call: "qs -p '" + Paths.shellDir.replace(/'/g, "'\\''") + "' ipc call workspace go"
+            }));
+        return parts.join("\n");
+    }
+
+    // Hyprland's slide follows the Motion speed setting. A slider sends many
+    // changes, so the Lua is re-applied once it settles.
+    Connections {
+        target: Settings
+        function onMotionSpeedChanged() {
+            if (Mode.ready && Mode.def?.workspaceSwitch)
+                speedSettle.restart();
+        }
+    }
+    Timer {
+        id: speedSettle
+        interval: 600
+        onTriggered: root.apply(M.hyprActions(lastApplied.text(), root.luaOf(Mode.current), "switch"))
     }
 
     function apply(actions) {

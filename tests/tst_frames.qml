@@ -51,6 +51,12 @@ TestCase {
         compare(f.strip, null);
     }
 
+    // Normal never leads workspace switches: Hyprland and the user's binds
+    // stay as they are.
+    function test_normalHasNoWorkspaceSwitch() {
+        compare(normalPack().workspaceSwitch, null);
+    }
+
     function test_rolesListed() {
         compare(M.FRAME_ROLES, ["bar", "panel", "bubble", "osd", "pill", "title", "card", "button", "scrim", "device", "control", "track", "knob", "caption", "tile", "badge", "tag", "strip", "key"]);
     }

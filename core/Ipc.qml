@@ -20,4 +20,14 @@ Scope {
             return Mode.names.join(",");
         }
     }
+
+    // What the user's workspace binds run while a mode leads switches
+    // (core/lead.lua): kind "focus" or "move", target a Hyprland workspace.
+    IpcHandler {
+        target: "workspace"
+
+        function go(kind: string, target: string): void {
+            WorkspaceLead.go(kind, target);
+        }
+    }
 }

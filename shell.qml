@@ -18,6 +18,8 @@ ShellRoot {
     readonly property var modeLook: ModeLook
 
     Ipc {}
+    // A mode's workspace-switch animation (ModeDef.workspaceSwitch).
+    SwitchStage {}
 
     Variants {
         model: Registry.components

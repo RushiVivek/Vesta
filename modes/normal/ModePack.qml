@@ -14,6 +14,8 @@ ModeDef {
     matugen: null
     wallpapers: null
     cursor: null
+    // Workspace switches are the user's own binds and animation.
+    workspaceSwitch: null
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
     // Notifications drop in from the top edge, the OSD rises from below:
