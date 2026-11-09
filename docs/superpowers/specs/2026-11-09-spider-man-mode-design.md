@@ -32,9 +32,9 @@ Main focus: **visuals and motion**. Sound is second.
 - **The lock screen (Darwan).** The user chose to leave it for later.
   `lockTheme` stays `""` for this mode.
 - **The SDDM login screen.** It's out of scope, as the main spec says.
-- **Final hand art for the swing.** The approved spike hand is a placeholder:
-  "we will change the hand later". The builder keeps the spike's hand and makes
-  it easy to swap.
+- **Shipping the swing's sprite art.** The figures come from game sprite
+  sheets the user downloaded; they stay on the user's machine (see "Workspace
+  switch").
 - **The other modes.** But the seams built here must not be Spider-Man-shaped
   (see Constraints).
 
@@ -85,45 +85,52 @@ shoots from an anchor and pulls the thing into place with a springy overshoot.
 On leaving, the web snaps or reels it back out. The exceptions above stay
 instant.
 
-### Workspace switch (proven by the swing spike, approved)
+### Workspace switch (side-scroller figure; user picked it from mockups 2026-11-09)
 
-- **The arm:**
-  - Your own right arm rises from the bottom centre of the screen, palm and
-    inner wrist facing you.
-  - It holds the thwip pose and the hand tips *into* the screen as it fires.
-  - The web leaves the shooter in the middle of the wrist.
-- **The web:**
-  - It's braided and textured.
-  - It ends in a cone of strands that grips the seam: the edge of the current
-    workspace on the side you're going.
-  - The web reels in along its line. At halfway the hand lets go, and the web
-    and cone vanish.
-- **Timing:**
-  - Hyprland's workspace slide uses the curve `[0.5, 0, 0.3, 1.12]` over
-    500 ms.
-  - The overlay animates with a BezierSpline using the same points, which
-    stays in sync (dispatch to `workspacev2` event: 3–5 ms).
-  - About 300 ms from key to movement.
-- **Binds:**
-  - Keyboard switches (SUPER+1–9, SUPER+ALT+←/→, and whatever else the user
-    binds to workspace switching) must go **through the shell**. Vesta shoots
-    first, then dispatches.
-  - While the mode is on, Vesta unbinds the user's binds and rebinds them live
-    with `hyprctl eval`. Unbinding first matters, because otherwise both fire.
-  - Leaving the mode reloads Hyprland, which brings the user's binds back.
-  - The shell never edits the user's files.
-- **Move-and-follow binds count as switches** *(Claude's call)*. Binds that
-  move the window to a workspace and go there with it (for example
-  `hl.dsp.window.move({ workspace = "e+1" })`) fire the arm too, since the view
-  travels. Binds that only send a window away without following don't fire it.
-  The shell must dispatch exactly what the user's bind did, so nothing behaves
-  differently.
-- **Switches Vesta didn't start** (scroll, touchpad swipe, the overview, other
-  tools) show an "already stuck" web following the slide.
-- **Multiple monitors:** only the monitor that's switching shows the arm and
-  web (main spec).
-- Code reference: `spikes/swing/` (branch `spikes`; throwaway, not to be
-  copied wholesale).
+The first-person arm from the spike was built (round 3) and then replaced: the
+user compared it with a small side-scrolling Spider-Man in browser mockups and
+chose the side-scroller ("forget option A").
+
+- **What you see** (keyboard switch Vesta leads):
+  - A small pixel-art Spider-Man runs in along the bottom of the switching
+    monitor toward the side you're going (~300 ms), jumps and fires a web at
+    the top of the incoming workspace's edge (the seam), with a **THWIP!**
+    (~70 ms). That's the windup; the switch is dispatched at its end.
+  - Hyprland slides on the existing curve (`[0.5, 0, 0.3, 1.12]`, 500 ms).
+    He swings under the moving seam like a pendulum, reeling in so the arc
+    rises; his feet never go below the bottom of the screen.
+  - At halfway he lets go: the web snaps back and its splat on the seam
+    dissolves. He flies, flips and **lands as the switch ends**, holds the
+    landing a moment (~300 ms) and **disappears** (~200 ms fade). He doesn't
+    run off.
+- **Webs are the sprite set's own web art** (a tile repeated along the line,
+  plus the set's splat and its dissolve where it has them), not a drawn line.
+- **Quick presses** (a press while he's still out):
+  - the opposite direction: he fires a new web from wherever he is and
+    swings straight back, continuously;
+  - the same direction: he fires the next web and keeps going.
+  - No windup and no THWIP for these; the switch goes at once. The
+    workspaces keep sliding from wherever they were.
+- **Switches Vesta didn't start** (SUPER+wheel, swipe, the overview, other
+  tools) show him already swinging, from mid-air, with the same let-go and
+  landing.
+- **Figure sets** (a setting, live): **Marvel Cosmic Invasion** (default; its
+  palette skins: Default, Red, Orange, Yellow, Rivals, Black Suit, Negative,
+  Electroproof, Iron Spidey) and **Luka** (a chibi pixel sheet; its alternate
+  palettes as skins). Size is a setting: 1×, 1.5×, 2× (1× ≈ 130 px tall
+  standing).
+- **The art stays local.** The sheets are the user's downloads; the repo holds
+  only each set's description (which frames run, shoot, swing, flip, land,
+  stand; the web tile, splat and dissolve) and the script that turns the
+  downloads into ready frames in a local folder. **Without that folder** the
+  swing still plays with the web alone (no figure), so a fresh install from
+  GitHub works.
+- **Binds, timing, multi-monitor, Reduce motion, Motion speed:** unchanged
+  from round 3 (Vesta leads keyboard switches through rerouted binds; only the
+  switching monitor shows it; Reduce motion turns it off; durations divide by
+  Motion speed).
+- Mockups: `scratchpad` HTML mock 3 (not kept); sprite sheets in
+  `~/Pictures` (Cosmic Invasion folder, Luka "Custom _ Edited" sheet).
 
 ### Each part of Vesta
 
