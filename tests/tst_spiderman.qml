@@ -154,8 +154,8 @@ TestCase {
         compare(findChild(strip, "strip").color, Qt.color("#0b0b0f"));
         compare(strip.foreground, Qt.color("#ffffff"));
         compare(strip.strong, true);
-        // A yellow rule along its edges.
-        compare(findChild(strip, "edge").color, Qt.color("#ffd23f"));
+        // Plain ink, no yellow rule along its edges (the user's call).
+        compare(findChild(strip, "edge"), null);
 
         const key = frame("ComicKey");
         compare(findChild(key, "inkBody").color, Qt.color("#f2f2f2"));

@@ -54,7 +54,7 @@ Every part of Vesta is drawn as a comic panel (`frames` and `style` in
   - what's playing in a white speech bubble;
   - app tiles red, blue and yellow in turn, each with a yellow starburst
     for its number key and its name on a white tag;
-  - black status and navigation strips ruled in yellow, the status time on a
+  - black status and navigation strips, the status time on a
     yellow block, white keys edged in yellow, and a spider for Home;
   - app names on white tags all the same length;
   - inside the apps, the same white inked controls as the panels, and
