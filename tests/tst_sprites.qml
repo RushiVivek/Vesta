@@ -20,4 +20,127 @@ TestCase {
         compare(Sp.pickFigure({ packs: [] }, "cosmic", "red"), null);
         compare(Sp.pickFigure({ packs: [{ id: "x", skins: [] }] }, "x", ""), null);
     }
+
+    function test_seamX() {
+        // Going right, the incoming workspace's left edge; left, its right edge.
+        compare(Sp.seamX(1, 1, 0, 1000), 1000);
+        compare(Sp.seamX(1, 1, 0.25, 1000), 750);
+        compare(Sp.seamX(-1, -1, 0, 1000), 0);
+        compare(Sp.seamX(-1, -1, -0.5, 1000), 500);
+    }
+
+    function test_frameAt() {
+        compare(Sp.frameAt(["a", "b", "c", "d"], 0), "a");
+        compare(Sp.frameAt(["a", "b", "c", "d"], 0.5), "c");
+        compare(Sp.frameAt(["a", "b", "c", "d"], 1), "d");
+        compare(Sp.frameAt(["a"], 7), "a");
+        compare(Sp.frameAt([], 0.5), "");
+    }
+
+    // Standing 130 px tall at 1x on a 1080 px screen, in quarter steps.
+    function test_scaleFor() {
+        compare(Sp.scaleFor(65, 1, 1080), 2);
+        compare(Sp.scaleFor(65, 1.5, 1080), 3);
+        compare(Sp.scaleFor(70, 1, 1080), 1.75);
+        compare(Sp.scaleFor(65, 1, 540), 1);
+        compare(Sp.scaleFor(400, 1, 540), 0.5);
+    }
+
+    function test_bezier() {
+        const c = [0.5, 0, 0.3, 1.12];
+        compare(Sp.bezier(c, 0), 0);
+        fuzzyCompare(Sp.bezier(c, 1), 1, 0.001);
+        let peak = 0;
+        for (let x = 0; x <= 1; x += 0.01)
+            peak = Math.max(peak, Sp.bezier(c, x));
+        verify(peak > 1.005, "overshoots: " + peak);
+        verify(Sp.bezier(c, 0.2) < 0.1, "slow start");
+    }
+
+    // ── the engine (SpriteSwitch) with test moves, no figure data ──
+
+    function engine() {
+        return Qt.createQmlObject(`
+            import QtQuick
+            import qs.core
+            SpriteSwitch {
+                width: 1000; height: 540; ms: 500; speed: 1
+                leadSequence: [
+                    Component { SpriteMove { fires: true; duration: 100 } },
+                    Component { SpriteMove {
+                        duration: 200
+                        function pose(c, t) { return { role: "", by: "hand", x: t, y: 1, angle: 0, alpha: 1 }; }
+                    } }
+                ]
+                chainSequence: [
+                    Component { SpriteMove {
+                        property var seenStart: null
+                        duration: 200
+                        function pose(c, t) { if (seenStart === null) seenStart = c.start; return c.start; }
+                    } }
+                ]
+            }`, this, "engine");
+    }
+
+    function spy(target) {
+        const s = Qt.createQmlObject("import QtTest; SignalSpy { signalName: 'fired' }", this);
+        s.target = target;
+        return s;
+    }
+
+    function test_leadFiresOnceAtFiresMove() {
+        const e = engine(), sp = spy(e);
+        e.lead(1);
+        verify(e.busy);
+        wait(60);
+        compare(sp.count, 0);
+        tryCompare(sp, "count", 1, 200);
+        wait(300);
+        compare(sp.count, 1);
+        e.destroy();
+    }
+
+    function test_followNeverFires() {
+        const e = engine(), sp = spy(e);
+        e.follow(1);
+        verify(e.busy);
+        tryCompare(e, "busy", false, 1000);
+        compare(sp.count, 0);
+        e.destroy();
+    }
+
+    function test_busyEndsAfterLastMove() {
+        const e = engine();
+        e.lead(1);
+        tryCompare(e, "busy", false, 600);
+        compare(e.pose, null);
+        e.destroy();
+    }
+
+    // A quick press mid-move: the chain starts from where he is.
+    function test_chainRestartsFromPose() {
+        const e = engine();
+        e.lead(1);
+        wait(160);
+        const here = e.pose;
+        verify(here !== null && here.x > 0, JSON.stringify(here));
+        e.follow(-1);
+        wait(40);
+        verify(e.busy);
+        const seen = e.chainMoves[0].seenStart;
+        verify(seen !== null && Math.abs(seen.x - here.x) < 40, JSON.stringify(seen) + " vs " + JSON.stringify(here));
+        tryCompare(e, "busy", false, 600);
+        e.destroy();
+    }
+
+    // A new lead while one still winds up sends the first switch at once.
+    function test_newLeadFlushesWindup() {
+        const e = engine(), sp = spy(e);
+        e.lead(1);
+        wait(40);
+        e.lead(1);
+        compare(sp.count, 1);
+        tryCompare(sp, "count", 2, 200);
+        e.destroy();
+    }
 }

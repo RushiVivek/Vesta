@@ -4,7 +4,6 @@ import Quickshell.Io
 import qs.core
 import qs.services
 import "../../services/lib/lists.js" as Lists
-import "../../core/lib/sprites.js" as Sp
 
 // Look: the mode, Normal's palette, scheme and lock theme (shown only in
 // Normal: other modes bring their own), and the cursor size.
@@ -97,23 +96,12 @@ Page {
 
     // The mode's switch animation figures (ModeDef.workspaceSwitch.figures),
     // as built into the data folder. Shown only when there's something to pick.
-    readonly property string figures: WorkspaceLead.spec?.figures ?? ""
-    property var figureIndex: null
-    FileView {
-        path: root.figures !== "" ? Paths.dataDir + "/" + root.figures + "/index.json" : ""
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                root.figureIndex = JSON.parse(text());
-            } catch (e) {
-                root.figureIndex = null;
-            }
-        }
-        onLoadFailed: root.figureIndex = null
+    SpriteSource {
+        id: figureSource
+        figures: WorkspaceLead.spec?.figures ?? ""
     }
-    readonly property var figurePick: Sp.pickFigure(figureIndex, Settings.switchFigure, Settings.switchSkin)
+    readonly property var figureIndex: figureSource.index
+    readonly property var figurePick: figureSource.pick
     readonly property var pickedPack: figurePick ? figureIndex.packs.find(p => p.id === figurePick.pack) : null
 
     Section {

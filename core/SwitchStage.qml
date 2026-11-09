@@ -26,6 +26,12 @@ Scope {
                 mask: Region {}
                 visible: overlay.item?.busy ?? false
 
+                // The mode's built figures, for sprite overlays (SpriteSwitch).
+                SpriteSource {
+                    id: figureSource
+                    figures: WorkspaceLead.spec?.figures ?? ""
+                }
+
                 Loader {
                     id: overlay
                     anchors.fill: parent
@@ -44,6 +50,18 @@ Scope {
                     target: overlay.item
                     property: "ms"
                     value: WorkspaceLead.spec?.ms ?? 500
+                }
+                Binding {
+                    when: overlay.item !== null && "packMeta" in overlay.item
+                    target: overlay.item
+                    property: "packMeta"
+                    value: figureSource.meta
+                }
+                Binding {
+                    when: overlay.item !== null && "packDir" in overlay.item
+                    target: overlay.item
+                    property: "packDir"
+                    value: figureSource.dir
                 }
                 Binding {
                     when: overlay.item !== null
