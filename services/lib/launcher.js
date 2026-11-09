@@ -202,3 +202,18 @@ function shellInTerminal(text) {
 function hookArgv(hook, argv) {
     return ["sh", "-c", hook + " \"$@\"", "vesta-launch"].concat(argv);
 }
+
+// The program a desktop entry runs, as its windows are usually called: the
+// file name without a "-bin" ending, skipping `env` and its VAR=value words.
+function programName(command) {
+    if (!Array.isArray(command))
+        return "";
+    let i = 0;
+    if (command[0] && command[0].split("/").pop() === "env") {
+        i = 1;
+        while (i < command.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(command[i]))
+            i++;
+    }
+    const prog = command[i];
+    return prog ? prog.split("/").pop().replace(/-bin$/, "") : "";
+}

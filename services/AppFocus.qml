@@ -21,10 +21,25 @@ Singleton {
     // What the last click asked for, while waiting to see a window turn urgent.
     property string desktopEntry: ""
     property string appName: ""
+    // Step 3 (starting the app) is skipped for something Vesta has just
+    // asked another program to open (a web search through xdg-open): it
+    // starts the app itself if it isn't running.
+    property bool startIfNone: true
 
     function bringForward(entry: string, app: string) {
         desktopEntry = entry ?? "";
         appName = app ?? "";
+        startIfNone = true;
+        waiting.restart();
+    }
+
+    // The same, for an app just asked to open something (it may only add a
+    // tab to a window it already has, without being allowed to show it):
+    // never starts it.
+    function showOpened(entry: string, app: string) {
+        desktopEntry = entry ?? "";
+        appName = app ?? "";
+        startIfNone = false;
         waiting.restart();
     }
 
@@ -75,6 +90,8 @@ Singleton {
                     root.focus(address);
                     return;
                 }
+                if (!root.startIfNone)
+                    return;
                 const entry = root.desktopEntry !== "" ? DesktopEntries.byId(root.desktopEntry) : null;
                 if (entry)
                     entry.execute();

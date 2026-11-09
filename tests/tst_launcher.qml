@@ -167,4 +167,15 @@ TestCase {
         compare(L.hookArgv("echo >> /tmp/l", ["kitty", "-e", "sh", "-c", "x; touch /tmp/pwned"]),
             ["sh", "-c", "echo >> /tmp/l \"$@\"", "vesta-launch", "kitty", "-e", "sh", "-c", "x; touch /tmp/pwned"]);
     }
+
+    // The browser a web search opens in, as its windows' class: the
+    // program's name without a "-bin" ("zen-private.desktop" runs zen-bin,
+    // whose windows are "zen").
+    function test_programName() {
+        compare(L.programName(["/opt/zen-browser-bin/zen-bin", "--private-window", "%u"]), "zen");
+        compare(L.programName(["firefox", "%u"]), "firefox");
+        compare(L.programName(["env", "FOO=1", "/usr/bin/brave", "%U"]), "brave");
+        compare(L.programName([]), "");
+        compare(L.programName(null), "");
+    }
 }

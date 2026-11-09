@@ -54,7 +54,23 @@ Singleton {
         run(L.terminalArgv(terminal, L.shellInTerminal(text)));
     }
 
+    // The browser often only adds a tab to a window it already has, and
+    // can't show that window itself (Hyprland marks it urgent instead), so
+    // it's brought forward (AppFocus.showOpened).
     function webSearch(text: string) {
         run(["xdg-open", L.searchUrl(text)]);
+        browserQuery.running = true;
+    }
+
+    Process {
+        id: browserQuery
+        command: ["xdg-mime", "query", "default", "x-scheme-handler/https"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const id = text.trim().replace(/\.desktop$/, "");
+                const entry = id !== "" ? DesktopEntries.byId(id) : null;
+                AppFocus.showOpened(id, L.programName(entry?.command ?? []));
+            }
+        }
     }
 }
