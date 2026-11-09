@@ -42,9 +42,9 @@ Item {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: "white"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.body(20)
-                font.weight: Font.DemiBold
+                font.family: Theme.titleFont
+                font.pixelSize: Theme.title(20)
+                font.weight: Theme.titleWeight
             }
             Text {
                 width: parent.width

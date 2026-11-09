@@ -231,6 +231,8 @@ TestCase {
         // A switch's track turns red when on; a slider's is white.
         compare(findChild(frame("ComicTrack", { active: true }), "inkBody").color, Qt.color("#c8102e"));
         compare(findChild(frame("ComicTrack", {}), "inkBody").color, Qt.color("#f2f2f2"));
+        // What fills a white track (the song's progress): red.
+        compare(frame("ComicTrack", {}).foreground, Qt.color("#c8102e"));
     }
 
     // Red on the red bar would vanish: accents turn yellow, alerts ink.

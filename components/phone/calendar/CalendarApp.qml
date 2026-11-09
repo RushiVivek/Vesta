@@ -107,9 +107,9 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: Qt.formatDate(root.sel, "MMMM yyyy")
                 color: "white"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.body(18)
-                font.weight: Font.DemiBold
+                font.family: Theme.titleFont
+                font.pixelSize: Theme.title(18)
+                font.weight: Theme.titleWeight
 
                 MouseArea {
                     anchors.fill: parent

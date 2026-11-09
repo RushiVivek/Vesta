@@ -6,6 +6,9 @@ import qs.core
 Frame {
     id: root
 
+    // A fill drawn on the white track (a song's progress) in red.
+    foreground: Theme.accent
+
     InkBox {
         anchors.fill: parent
         fill: root.active ? Theme.accent : Theme.text

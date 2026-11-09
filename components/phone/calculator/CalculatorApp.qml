@@ -153,13 +153,17 @@ Item {
     }
 
     // One keypad key: digits plain, operators tinted, = in the accent colour.
-    component Key: Rectangle {
+    component Key: ModeFrame {
         id: key
         property string label
         property string tone: "digit"
+        role: "control"
+        filled: tone === "equals"
         width: pad.keyW
         height: 52
         radius: 16
+        borderWidth: 0
+        textColor: tone === "equals" ? Theme.onAccent : "white"
         color: tone === "equals" ? Theme.accent
             : tone === "op" ? Qt.rgba(1, 1, 1, mouse.containsMouse ? 0.28 : 0.2)
             : tone === "edit" ? Qt.rgba(1, 1, 1, mouse.containsMouse ? 0.2 : 0.14)
@@ -169,10 +173,10 @@ Item {
         Text {
             anchors.centerIn: parent
             text: key.label
-            color: key.tone === "equals" ? Theme.onAccent : key.tone === "op" ? Theme.accent : "white"
+            color: key.tone === "op" ? key.emphasis : key.foreground
             font.family: Theme.fontFamily
             font.pixelSize: Theme.body(22)
-            font.weight: Font.DemiBold
+            font.weight: key.strong ? Font.ExtraBold : Font.DemiBold
         }
         MouseArea {
             id: mouse

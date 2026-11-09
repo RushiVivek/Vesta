@@ -3,7 +3,7 @@ import qs.core
 
 // A rounded button on the phone: text, an icon, or both. `primary` fills it
 // with the accent colour, `danger` with the urgent one.
-Rectangle {
+ModeFrame {
     id: root
 
     property string text
@@ -12,12 +12,17 @@ Rectangle {
     property bool danger: false
     signal clicked
 
-    readonly property color ink: primary ? Theme.onAccent : "white"
+    readonly property color ink: foreground
 
     width: row.implicitWidth + (text === "" ? 20 : 32)
     height: 40
     radius: height / 2
     opacity: enabled ? 1 : 0.4
+    role: "control"
+    filled: primary
+    urgent: danger
+    borderWidth: 0
+    textColor: primary ? Theme.onAccent : "white"
     color: primary ? Theme.accent : danger ? Theme.urgent : mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
     scale: mouse.pressed ? 0.95 : 1
 
@@ -41,7 +46,8 @@ Rectangle {
             color: root.ink
             font.family: Theme.fontFamily
             font.pixelSize: Theme.body(14)
-            font.weight: Font.DemiBold
+            font.capitalization: root.capitalization
+            font.weight: root.strong ? Font.ExtraBold : Font.DemiBold
         }
     }
 

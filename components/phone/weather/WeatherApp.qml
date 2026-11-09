@@ -64,9 +64,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: "Set your city"
             color: "white"
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.body(18)
-            font.weight: Font.DemiBold
+            font.family: Theme.titleFont
+            font.pixelSize: Theme.title(18)
+            font.weight: Theme.titleWeight
         }
         PillButton {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -108,9 +108,9 @@ Item {
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: "white"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.body(20)
-                    font.weight: Font.DemiBold
+                    font.family: Theme.titleFont
+                    font.pixelSize: Theme.title(20)
+                    font.weight: Theme.titleWeight
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -127,9 +127,9 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.temp(root.d?.now.temp)
                         color: "white"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.body(64)
-                        font.weight: Font.DemiBold
+                        font.family: Theme.titleFont
+                        font.pixelSize: Theme.title(64)
+                        font.weight: Theme.titleWeight
                     }
                 }
                 Text {

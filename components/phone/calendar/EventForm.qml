@@ -154,8 +154,9 @@ Item {
                     Field {
                         id: timeField
                         width: parent.width
-                        border.width: !root.valid && modelData === "end" ? 1 : (input.activeFocus ? 1 : 0)
-                        border.color: !root.valid && modelData === "end" ? Theme.urgent : Theme.accent
+                        urgent: !root.valid && modelData === "end"
+                        borderWidth: urgent ? 1 : (input.activeFocus ? 1 : 0)
+                        borderColor: urgent ? Theme.urgent : Theme.accent
                         text: root.timeOf(modelData === "start" ? root.d.start : root.d.end)
                         // A time that doesn't read goes back to the saved one.
                         input.onEditingFinished: {

@@ -174,9 +174,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: Ca.elapsed(clock.now - Recorder.startedAt)
             color: "white"
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.body(56)
-            font.weight: Font.DemiBold
+            font.family: Theme.titleFont
+            font.pixelSize: Theme.title(56)
+            font.weight: Theme.titleWeight
 
             QtObject {
                 id: clock

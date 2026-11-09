@@ -39,9 +39,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: Alarms.timeText(root.hour, root.minute)
             color: "white"
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.body(44)
-            font.weight: Font.DemiBold
+            font.family: Theme.titleFont
+            font.pixelSize: Theme.title(44)
+            font.weight: Theme.titleWeight
             font.features: { "tnum": 1 }
         }
 

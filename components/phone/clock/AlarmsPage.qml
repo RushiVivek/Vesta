@@ -85,9 +85,9 @@ Item {
                 Text {
                     text: Alarms.timeText(modelData.hour, modelData.minute)
                     color: "white"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.body(28)
-                    font.weight: Font.DemiBold
+                    font.family: Theme.titleFont
+                    font.pixelSize: Theme.title(28)
+                    font.weight: Theme.titleWeight
                     font.features: { "tnum": 1 }
                 }
                 Text {

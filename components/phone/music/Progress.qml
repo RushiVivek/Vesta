@@ -18,22 +18,29 @@ Column {
         width: parent.width
         height: 16
 
-        Rectangle {
+        ModeFrame {
+            id: bar
+            role: "track"
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 4
             radius: 2
+            borderWidth: 0
             color: Qt.rgba(1, 1, 1, 0.25)
+            textColor: "white"
 
+            // The part played, in what reads on the track.
             Rectangle {
                 width: parent.width * root.shown
                 height: parent.height
-                radius: 2
-                color: "white"
+                radius: bar.radius
+                color: bar.foreground
             }
         }
 
-        Rectangle {
+        ModeFrame {
+            role: "knob"
+            borderWidth: 0
             visible: Media.canSeek
             x: parent.width * root.shown - width / 2
             anchors.verticalCenter: parent.verticalCenter

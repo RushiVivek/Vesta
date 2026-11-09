@@ -53,9 +53,9 @@ Item {
             anchors.centerIn: parent
             text: Alarms.timerState === "idle" ? "0:00" : M.clock(Math.ceil(root.remaining / 1000))
             color: "white"
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.body(48)
-            font.weight: Font.DemiBold
+            font.family: Theme.titleFont
+            font.pixelSize: Theme.title(48)
+            font.weight: Theme.titleWeight
             font.features: { "tnum": 1 }
         }
     }

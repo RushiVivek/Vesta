@@ -16,26 +16,33 @@ Flow {
     Repeater {
         model: root.model
 
-        Rectangle {
+        ModeFrame {
+            id: chip
             required property var modelData
             readonly property bool on: root.current === modelData.id
+            role: "control"
+            active: on
             width: label.implicitWidth + 22
             height: 30
             radius: 15
+            borderWidth: 0
             color: on ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
+            textColor: on ? Theme.onAccent : "white"
 
             Text {
                 id: label
                 anchors.centerIn: parent
-                text: parent.modelData.name
-                color: parent.on ? Theme.onAccent : "white"
+                text: chip.modelData.name
+                color: chip.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.body(12)
+                font.capitalization: chip.capitalization
+                font.weight: chip.strong ? Font.ExtraBold : Font.Normal
             }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.picked(parent.modelData.id)
+                onClicked: root.picked(chip.modelData.id)
             }
         }
     }

@@ -17,9 +17,9 @@ Item {
         y: 40
         text: C.stopwatch(root.elapsed)
         color: "white"
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.body(52)
-        font.weight: Font.DemiBold
+        font.family: Theme.titleFont
+        font.pixelSize: Theme.title(52)
+        font.weight: Theme.titleWeight
         font.features: { "tnum": 1 }
     }
 

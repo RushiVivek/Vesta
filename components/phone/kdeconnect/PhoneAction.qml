@@ -2,7 +2,7 @@ import QtQuick
 import qs.core
 
 // A wide button in the Phone app: an icon and a label.
-Rectangle {
+ModeFrame {
     id: root
 
     property int glyph
@@ -13,6 +13,9 @@ Rectangle {
     height: 48
     radius: 14
     opacity: enabled ? 1 : 0.4
+    role: "control"
+    borderWidth: 0
+    textColor: "white"
     color: mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
 
     Row {
@@ -24,16 +27,18 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: String.fromCodePoint(root.glyph)
-            color: "white"
+            color: root.foreground
             font.family: Theme.iconFont
             font.pixelSize: 20
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
-            color: "white"
+            color: root.foreground
             font.family: Theme.fontFamily
             font.pixelSize: Theme.body(14)
+            font.capitalization: root.capitalization
+            font.weight: root.strong ? Font.ExtraBold : Font.Normal
         }
     }
 

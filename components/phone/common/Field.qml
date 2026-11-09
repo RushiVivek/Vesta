@@ -3,7 +3,7 @@ import qs.core
 
 // A one-line text box on the phone, with a grey placeholder while empty.
 // Enter sends `accepted`; the phone's Esc still reaches the phone.
-Rectangle {
+ModeFrame {
     id: root
 
     property alias text: input.text
@@ -18,9 +18,12 @@ Rectangle {
     width: parent?.width ?? 0
     height: 40
     radius: 12
+    role: "control"
     color: Qt.rgba(1, 1, 1, 0.12)
-    border.width: input.activeFocus ? 1 : 0
-    border.color: Theme.accent
+    borderWidth: input.activeFocus ? 1 : 0
+    borderColor: Theme.accent
+    textColor: "white"
+    mutedColor: Qt.rgba(1, 1, 1, 0.45)
 
     TextInput {
         id: input
@@ -29,7 +32,7 @@ Rectangle {
         anchors.rightMargin: 14
         verticalAlignment: TextInput.AlignVCenter
         clip: true
-        color: "white"
+        color: root.foreground
         selectionColor: Theme.accent
         selectedTextColor: Theme.onAccent
         font.family: Theme.fontFamily
@@ -41,8 +44,9 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         visible: input.text === ""
         text: root.placeholder
-        color: Qt.rgba(1, 1, 1, 0.45)
-        font: input.font
+        color: root.muted
+        font.family: input.font.family
+        font.pixelSize: input.font.pixelSize
         elide: Text.ElideRight
     }
 }

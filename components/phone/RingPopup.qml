@@ -22,17 +22,23 @@ Column {
     Repeater {
         model: Alarms.ringing
 
-        Rectangle {
+        // On the mode's caption box (Normal: a dark card with a pulsing
+        // accent edge). Level, not tilted: it holds buttons.
+        ModeFrame {
+            id: ring
             required property var modelData
+            role: "caption"
+            urgent: true
             width: root.width
             height: 76
             radius: 20
             color: Qt.rgba(0.06, 0.06, 0.08, 0.92)
-            border.width: 2
-            border.color: Theme.accent
+            borderWidth: 2
+            borderColor: Theme.accent
+            textColor: "white"
 
             // The edge pulses so it reads as ringing.
-            SequentialAnimation on border.width {
+            SequentialAnimation on borderWidth {
                 loops: Animation.Infinite
                 running: root.visible
                 NumberAnimation { to: 4; duration: 600; easing.type: Easing.InOutQuad }
@@ -45,7 +51,7 @@ Column {
                 anchors.leftMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 text: String.fromCodePoint(modelData.kind === "timer" ? 0xF051F : 0xF0020) // timer-sand : alarm
-                color: Theme.accent
+                color: ring.emphasis
                 font.family: Theme.iconFont
                 font.pixelSize: 26
             }
@@ -58,10 +64,10 @@ Column {
                 text: modelData.label
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: "white"
+                color: ring.foreground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.body(16)
-                font.weight: Font.DemiBold
+                font.weight: ring.strong ? Font.ExtraBold : Font.DemiBold
             }
             Row {
                 id: buttons
