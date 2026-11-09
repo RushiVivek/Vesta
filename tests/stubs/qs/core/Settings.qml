@@ -5,5 +5,8 @@ QtObject {
     property string normalLockTheme: ""
     property bool reduceMotion: false
     property real motionSpeed: 1
+    property string switchFigure: ""
+    property string switchSkin: ""
+    property real switchSize: 1
     property string barPosition: "top"
 }
