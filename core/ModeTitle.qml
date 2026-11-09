@@ -22,6 +22,18 @@ ModeFrame {
     implicitHeight: label.implicitHeight + padding + bottomPadding
 
     // (A frame fills the whole heading, bottom padding included.)
+    // The frame's ink drop under the letters, if it wants one.
+    Text {
+        x: label.x + 2
+        y: label.y + 2
+        width: label.width
+        visible: root.letterShadow.a > 0
+        text: label.text
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        color: root.letterShadow
+        font: label.font
+    }
     Text {
         id: label
         objectName: "label"

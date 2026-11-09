@@ -38,7 +38,9 @@ Singleton {
     readonly property color text: blend("text")
     readonly property color subtext: blend("subtext")
     readonly property color accent: blend("accent")
-    readonly property color onAccent: blend("onAccent")
+    // Not a binding: in this Qt a binding on a property named on<Capital>
+    // reads back black, so it's set by hand whenever the blend moves.
+    property color onAccent
     readonly property color urgent: blend("urgent")
     // Optional roles (palette.js): black ink lines and a second accent.
     readonly property color ink: blend("ink")
@@ -47,6 +49,11 @@ Singleton {
     property var fadeFrom: palette
     property var fadeTo: palette
     property real progress: 1
+
+    onProgressChanged: onAccent = blend("onAccent")
+    onFadeToChanged: onAccent = blend("onAccent")
+    onFadeFromChanged: onAccent = blend("onAccent")
+    Component.onCompleted: onAccent = blend("onAccent")
 
     function blend(role: string): color {
         const a = Qt.color(fadeFrom[role]);

@@ -80,10 +80,12 @@ ModeFrame {
                 Text {
                     width: parent.width - (age.visible ? age.width + 6 : 0)
                     text: root.entry?.summary || root.entry?.appName || ""
-                    color: root.foreground
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
+                    // A heading: the mode's lettering, in the frame's heading
+                    // colour (Normal: Inter DemiBold, the text colour).
+                    color: root.heading
+                    font.family: Theme.titleFont
+                    font.pixelSize: Math.round(13 * Theme.titleScale)
+                    font.weight: Theme.titleWeight
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }

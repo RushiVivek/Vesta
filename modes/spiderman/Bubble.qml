@@ -9,11 +9,14 @@ Frame {
     id: root
 
     readonly property real tail: 12
-    readonly property real corner: 14
+    // Round, like a drawn speech balloon.
+    readonly property real corner: Math.min(22, (height - tail) / 2)
     readonly property real line: urgent ? 4 : 3
 
     extraHeight: tail
     foreground: Theme.ink
+    // Its heading in red comic lettering (the Daily Bugle look).
+    heading: Theme.accent
     muted: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.72)
 
     Shape {

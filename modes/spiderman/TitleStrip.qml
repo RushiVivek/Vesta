@@ -6,6 +6,7 @@ Frame {
     inset: 3 // the shadow
 
     foreground: Theme.onAccent
+    letterShadow: Theme.ink
 
     InkBox {
         anchors.fill: parent

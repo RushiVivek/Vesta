@@ -86,6 +86,9 @@ TestCase {
         compare(m.muted, Qt.color("#040506"));
         compare(m.extraHeight, 0);
         compare(m.inset, 0);
+        // Headings in the content's own colour; no drop under titles.
+        compare(m.heading, Qt.color("#010203"));
+        compare(m.letterShadow, Qt.color("transparent"));
         // Accents and alerts drawn on it: the theme's.
         compare(m.emphasis, Qt.color("#c8102e"));
         compare(m.alert, Qt.color("#ff5a3c"));
@@ -118,5 +121,16 @@ TestCase {
         const label = findChild(t, "label");
         compare(label.color, Qt.color("#112233"));
         compare(label.font.capitalization, Font.AllUppercase);
+    }
+
+    // A binding on a property named on<Capital>... (onAccent) reads back
+    // black in this Qt, so Theme must set onAccent by hand, never bind it
+    // (white heading letters on Spider-Man's red came out black).
+    function test_themeDoesNotBindOnAccent() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", Qt.resolvedUrl("../core/Theme.qml"), false);
+        xhr.send();
+        verify(!/property color onAccent\s*:/.test(xhr.responseText), "onAccent is bound");
+        verify(/onAccent = blend\("onAccent"\)/.test(xhr.responseText), "onAccent never set");
     }
 }

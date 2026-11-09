@@ -32,6 +32,10 @@ Item {
     // content it needs to be (a speech bubble's tail).
     property color foreground: textColor
     property color muted: mutedColor
+    // A heading on it (a notification's title), and an ink drop under
+    // heading letters (transparent: none).
+    property color heading: foreground
+    property color letterShadow: "transparent"
     property color emphasis: Theme.accent
     property color alert: Theme.urgent
     property int extraHeight: 0

@@ -99,7 +99,7 @@ TestCase {
         compare(s.corners, 0);
         compare(s.titleFont, "Bangers");
         // Bangers is narrow capitals: bigger to read the same.
-        compare(s.titleScale, 1.25);
+        compare(s.titleScale, 1.45);
     }
 
     function test_everyFrameBuilds() {
@@ -111,6 +111,8 @@ TestCase {
         const b = frame("Bubble");
         compare(b.foreground, Qt.color("#0b0b0f"));
         verify(b.extraHeight > 0);
+        // The mockup's bubble: its heading in red comic lettering.
+        compare(b.heading, Qt.color("#c8102e"));
     }
 
     function test_activePillIsYellowWithInk() {
@@ -149,6 +151,16 @@ TestCase {
             verify(k.x >= box.width || k.y >= box.height, name + " covers the box");
         }
         compare(frame("ComicCard", { color: "#123456" }).children[0].opaque, true);
+    }
+
+    // The mockup's panel: comic blue under the dots; headings with an ink
+    // drop under the letters.
+    function test_panelAndTitleLikeMockup() {
+        // Bluer than the navy base, but not the surface blue that rows and
+        // buttons inside already use (they'd vanish into it).
+        const fill = findChild(frame("ComicPanel"), "inkBody").color;
+        verify(fill.b > Qt.color("#0f1a33").b && fill.b < Qt.color("#1c3f94").b, fill);
+        compare(frame("TitleStrip").letterShadow, Qt.color("#0b0b0f"));
     }
 
     // Red on the red bar would vanish: accents turn yellow, alerts ink.
