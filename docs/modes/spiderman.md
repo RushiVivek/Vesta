@@ -91,6 +91,29 @@ drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
 `${XDG_DATA_HOME:-~/.local/share}/icons/`.
 
+## The swing's figures
+
+The little Spider-Man in the workspace swing comes from game sprite sheets you
+download yourself; the art is never in this repo.
+
+1. Put the sheets in `~/Pictures` (any folder under it):
+   - **Marvel Cosmic Invasion** (PC), Spider-Man's playable-character rip:
+     the folder with `Web.png` and one `NN [Skin]` folder per palette.
+   - **Luka's** custom Spider-Man sheet (`... Spider-Man Characters -
+     Spider-Man.png`).
+2. Run `uv run modes/spiderman/sprites/build.py` (needs `uv`; Pillow is
+   fetched for it). It writes ready frames to
+   `${XDG_DATA_HOME:-~/.local/share}/vesta/sprites/<pack>/<skin>/` with
+   `frames.json` (sizes, raised-hand points, which frame does what) and an
+   `index.json` listing what was built. A pack it can't find is skipped.
+   Rebuilding while Vesta runs is fine: each pack is swapped in whole.
+
+What each pack is made of is `modes/spiderman/sprites/packs.json`. Cosmic
+Invasion's skins are the same frames recoloured, so the Default skin is
+measured once and every skin is cut the same way. Luka's sheet has
+alternate-palette figures too, but drawn in another pose, so it ships with
+its default colours only.
+
 ## The web swing
 
 Switching workspace from the keyboard fires a web (`Swing.qml`, through

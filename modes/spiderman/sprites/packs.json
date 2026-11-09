@@ -1,0 +1,45 @@
+{
+    "cosmic": {
+        "name": "Marvel Cosmic Invasion",
+        "kind": "folder",
+        "find": "Marvel Cosmic Invasion",
+        "rotate": true,
+        "roles": {
+            "run": ["Sprint_00", "Sprint_01", "Sprint_02", "Sprint_03", "Sprint_04", "Sprint_05", "Sprint_06", "Sprint_07"],
+            "shoot": "Jump",
+            "swing": ["Webswing"],
+            "flip": ["Jumpapex_00", "Jumpapex_01", "Jumpapex_02", "Jumpapex_03", "Jumpapex_04"],
+            "land": ["Land_00", "Land_01", "Land_02", "Land_03"],
+            "stand": "Idle_00"
+        },
+        "web": "Web",
+        "webTurn": 90,
+        "tip": "Webtip",
+        "tipEnd": ["Webtipend_00", "Webtipend_01", "Webtipend_02", "Webtipend_03", "Webtipend_04", "Webtipend_05", "Webtipend_06"]
+    },
+    "luka": {
+        "name": "Luka (chibi)",
+        "kind": "sheet",
+        "find": "Spider-Man Characters - Spider-Man.png",
+        "background": [83, 82, 82],
+        "rows": {
+            "row1": [0, 80, 533, 125],
+            "row2": [0, 135, 533, 185],
+            "row3": [0, 195, 533, 245],
+            "row6": [0, 386, 533, 450]
+        },
+        "rotate": true,
+        "roles": {
+            "run": ["row6_0", "row6_1", "row6_2", "row6_3", "row6_4", "row6_5"],
+            "shoot": "row2_6",
+            "swing": ["row2_7"],
+            "flip": ["row2_1", "row2_2", "row2_3", "row2_4"],
+            "land": ["row1_2", "row1_1"],
+            "stand": "row1_0"
+        },
+        "web": "row3_9",
+        "webTurn": 0,
+        "tip": null,
+        "tipEnd": []
+    }
+}
