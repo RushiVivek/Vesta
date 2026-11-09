@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200"><defs>
+<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8303f"/><stop offset="1" stop-color="#b3162a"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fb8"/><stop offset="1" stop-color="#132a6e"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b525a"/><stop offset=".25" stop-color="#c9d0d6"/><stop offset=".45" stop-color="#f6f8fa"/><stop offset=".75" stop-color="#8b949c"/><stop offset="1" stop-color="#3e444b"/></linearGradient>
+<!-- Round things (fingers, forearm) are lit across their width. -->
+<linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<!-- Folded fingers: light on the knuckle, dark where they press the palm. -->
+<linearGradient id="foldShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<!-- The palm: the thumb's base bulges, the middle dips. -->
+<radialGradient id="palmShade" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+<radialGradient id="thenar" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<pattern id="hex" width="2.4" height="2.08" patternUnits="userSpaceOnUse">
+  <path d="M0 1.04L.6 0H1.8L2.4 1.04L1.8 2.08H.6Z" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".2"/>
+</pattern>
+<filter id="grain" x="0" y="0" width="1" height="1">
+  <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="7" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 0" result="a"/>
+  <feComposite in="a" in2="SourceAlpha" operator="in" result="g"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge>
+</filter>
+</defs><g filter="url(#grain)"><path fill="url(#blue)" stroke="#1a0205" stroke-width=".9" stroke-linejoin="round" d="M35 165C34 180 33 192 32 202L88 202C87 192 86 180 85 165Z"/><path fill="url(#hex)" d="M35 165C34 180 33 192 32 202L88 202C87 192 86 180 85 165Z"/><path fill="url(#cyl)" d="M35 165C34 180 33 192 32 202L88 202C87 192 86 180 85 165Z"/><path fill="url(#red)" stroke="#1a0205" stroke-width=".9" stroke-linejoin="round" d="M36.5 122C36.2 140 35.6 152 35 165L85 165C84.4 152 83.8 140 83.5 122Z"/><path fill="url(#hex)" d="M36.5 122C36.2 140 35.6 152 35 165L85 165C84.4 152 83.8 140 83.5 122Z"/><path fill="url(#cyl)" d="M36.5 122C36.2 140 35.6 152 35 165L85 165C84.4 152 83.8 140 83.5 122Z"/><path fill="none" stroke="#0d0103" stroke-width="0.6" stroke-linecap="round" d="M60 122L60 165M36 150L84 150M38 136Q60 132 82 136M36 160Q60 156 84 160"/><path fill="none" stroke="#ff9aa4" stroke-opacity=".5" stroke-width="0.27" stroke-linecap="round" transform="translate(-.2 -.3)" d="M60 122L60 165M36 150L84 150M38 136Q60 132 82 136M36 160Q60 156 84 160"/><path d="M50 150Q51 158 50 165M70 150Q69 158 70 165" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.4"/></g><g stroke="#15191d" stroke-width=".7"><rect x="36" y="131" width="48" height="4.5" rx="1.5" fill="#2b3036"/><rect x="36" y="141" width="48" height="4.5" rx="1.5" fill="#2b3036"/><rect x="45" y="127" width="30" height="21" rx="5" fill="url(#steel)"/><rect x="54.5" y="120.5" width="11" height="9" rx="2.5" fill="url(#steel)"/></g><path d="M50 129V146M70 129V146" stroke="#000" stroke-opacity=".25" stroke-width=".6"/><path d="M53 128.5V146.5" stroke="#fff" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/><circle cx="60" cy="137.5" r="3.2" fill="#22272c" stroke="#8d969e" stroke-width=".6"/><circle cx="60" cy="137.5" r="1.2" fill="#c4202f"/><ellipse cx="60" cy="121.6" rx="3.2" ry="1.6" fill="#0b0b0b" stroke="#6b737b" stroke-width=".5"/></svg>

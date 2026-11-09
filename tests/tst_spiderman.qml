@@ -269,4 +269,73 @@ TestCase {
         for (const f of ["fonts/Bangers-Regular.ttf", "fonts/OFL.txt", "fonts/ComicNeue-Regular.ttf", "fonts/ComicNeue-Bold.ttf", "fonts/OFL-ComicNeue.txt", "art/halftone.png", "art/halftone.svg"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
     }
+
+    // ── round 3: the swing ──
+
+    function test_workspaceSwitch() {
+        const p = pack();
+        compare(p.workspaceSwitch.curve, [0.5, 0, 0.3, 1.12]);
+        compare(p.workspaceSwitch.ms, 500);
+        verify(p.workspaceSwitch.overlay instanceof Component);
+        p.destroy();
+    }
+
+    function swing(props) {
+        const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/Swing.qml"));
+        if (c.status !== Component.Ready)
+            fail(c.errorString());
+        return c.createObject(this, Object.assign({ width: 1920, height: 1080, curve: [0.5, 0, 0.3, 1.12], ms: 500, speed: 1 }, props ?? {}));
+    }
+
+    function spyOn(s) {
+        const spy = Qt.createQmlObject("import QtTest; SignalSpy { signalName: 'fired' }", this);
+        spy.target = s;
+        return spy;
+    }
+
+    function test_leadFiresOnce() {
+        const s = swing();
+        const spy = spyOn(s);
+        s.lead(1);
+        verify(s.busy);
+        tryCompare(spy, "count", 1, 600);
+        wait(1200);
+        compare(spy.count, 1);
+        tryCompare(s, "busy", false, 2000);
+        s.destroy();
+    }
+
+    function test_fastSpeedFiresSooner() {
+        const s = swing({ speed: 2 });
+        const spy = spyOn(s);
+        s.lead(-1);
+        tryCompare(spy, "count", 1, 250);
+        s.destroy();
+    }
+
+    function test_followNeverFires() {
+        const s = swing();
+        const spy = spyOn(s);
+        s.follow(1);
+        verify(s.busy);
+        tryCompare(s, "busy", false, 2000);
+        compare(spy.count, 0);
+        s.destroy();
+    }
+
+    // A second lead mid-windup: the first still fires, never dropped.
+    function test_relead() {
+        const s = swing();
+        const spy = spyOn(s);
+        s.lead(1);
+        wait(50);
+        s.lead(-1);
+        tryCompare(spy, "count", 2, 1000);
+        s.destroy();
+    }
+
+    function test_swingArtShipped() {
+        for (const f of ["art/swing/hand.png", "art/swing/arm.png", "art/swing/frames.py"])
+            verify(fileSize("../modes/spiderman/" + f) > 0, f);
+    }
 }

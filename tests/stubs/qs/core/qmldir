@@ -7,6 +7,7 @@ Choreography 1.0 ../../../../core/Choreography.qml
 Frame 1.0 ../../../../core/Frame.qml
 ModeFrame 1.0 ../../../../core/ModeFrame.qml
 ModeTitle 1.0 ../../../../core/ModeTitle.qml
+SwitchOverlay 1.0 ../../../../core/SwitchOverlay.qml
 singleton Settings 1.0 Settings.qml
 singleton Theme 1.0 Theme.qml
 singleton Mode 1.0 Mode.qml

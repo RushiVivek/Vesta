@@ -30,12 +30,26 @@ Scope {
                     id: overlay
                     anchors.fill: parent
                     sourceComponent: WorkspaceLead.spec?.overlay ?? null
-                    onLoaded: {
-                        item.curve = Qt.binding(() => WorkspaceLead.spec?.curve ?? item.curve);
-                        item.ms = Qt.binding(() => WorkspaceLead.spec?.ms ?? item.ms);
-                        item.speed = Qt.binding(() => Math.max(0.5, Math.min(2, Settings.motionSpeed)));
-                        item.fired.connect(WorkspaceLead.fire);
-                    }
+                    onLoaded: item.fired.connect(WorkspaceLead.fire)
+                }
+                // Only while both exist: the overlay goes when the mode does.
+                Binding {
+                    when: overlay.item !== null && !!WorkspaceLead.spec
+                    target: overlay.item
+                    property: "curve"
+                    value: WorkspaceLead.spec?.curve
+                }
+                Binding {
+                    when: overlay.item !== null && !!WorkspaceLead.spec
+                    target: overlay.item
+                    property: "ms"
+                    value: WorkspaceLead.spec?.ms ?? 500
+                }
+                Binding {
+                    when: overlay.item !== null
+                    target: overlay.item
+                    property: "speed"
+                    value: Math.max(0.5, Math.min(2, Settings.motionSpeed))
                 }
 
                 Connections {

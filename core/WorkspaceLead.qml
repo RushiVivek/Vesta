@@ -89,6 +89,8 @@ Singleton {
                 const id = parseInt(parts[1]);
                 if (id > 0 && !(parts[0] in root.lastActive))
                     root.lastActive[parts[0]] = id;
+            } else if (event.name === "monitoraddedv2") {
+                root.seed();
             } else if (event.name === "workspacev2") {
                 const id = parseInt(event.data.split(",")[0]);
                 const mon = root.focused;
@@ -106,9 +108,21 @@ Singleton {
         }
     }
 
-    Component.onCompleted: {
-        for (const m of Hyprland.monitors.values)
-            if ((m.activeWorkspace?.id ?? 0) > 0)
-                lastActive[m.name] = m.activeWorkspace.id;
+    // Each monitor's workspace as a starting point, asked of Hyprland itself:
+    // Quickshell's own monitor objects may not be read yet at startup, and
+    // inside an event they already show the new workspace.
+    function seed() {
+        Hypr.run(["hyprctl", "-j", "monitors"], text => {
+            let list = [];
+            try {
+                list = JSON.parse(text ?? "[]");
+            } catch (e) {
+                return;
+            }
+            for (const m of list)
+                if (!(m.name in root.lastActive) && (m.activeWorkspace?.id ?? 0) > 0)
+                    root.lastActive[m.name] = m.activeWorkspace.id;
+        });
     }
+    Component.onCompleted: seed()
 }

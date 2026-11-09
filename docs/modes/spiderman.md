@@ -91,9 +91,39 @@ drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
 `${XDG_DATA_HOME:-~/.local/share}/icons/`.
 
+## The web swing
+
+Switching workspace from the keyboard fires a web (`Swing.qml`, through
+`workspaceSwitch` in the pack; the core side is "Leading workspace
+switches" in `docs/core.md`):
+
+- **Your binds:** every keyboard bind that goes to a workspace, or moves
+  the window and follows it, is rerouted through Vesta while the mode is on
+  (SUPER+1–9, SUPER+U/I, SUPER+Page_Up/Down and their move versions, on this
+  machine). Leaving the mode gives them back. If Vesta isn't running, they
+  still switch, without the web.
+- **A lead:** your arm rises from the bottom of the screen, the web fires
+  (**THWIP!**) and its cone sticks to the seam on the side you're going,
+  the line goes taut, and about 300 ms after the key the workspace slides.
+  Hyprland slides on the mode's curve (`[0.5, 0, 0.3, 1.12]`, 500 ms), and
+  the hooked point reels down the line with the seam. At halfway the hand
+  lets go and the web and cone vanish.
+- **Already stuck:** switches Vesta didn't start (SUPER+wheel, a touchpad
+  swipe, the overview, other tools), and a second press while the arm is
+  winding up, show the web already stuck and pulling.
+- **Reduce motion** turns the swing off: keys switch at once. Motion speed
+  speeds the swing and Hyprland's slide up together.
+- Only the monitor that's switching shows it.
+
+**Replacing the hand.** The arm and hand are placeholder art in
+`art/swing/` (`hand.svg`, `arm.svg`, drawn by `frames.py`; run
+`uv run modes/spiderman/art/swing/frames.py`, which needs `rsvg-convert`,
+to remake the PNGs). Only `SwingArm.qml` knows the drawing: set its
+`nozzle` (where the web leaves the shooter) and `wristY` (where the hand
+tips) to the new drawing's, in its 120 × 200 units.
+
 ## Not yet
 
-The web swing between workspaces and web entrances for every part
-(Normal's fades until then), tethers, cobwebs and flicking notifications
+Web entrances for every part (Normal's fades until then), tethers, cobwebs and flicking notifications
 away, the skyline overview, image borders, the thwip sound and the lock
 screen come in later rounds.

@@ -4,7 +4,7 @@ import qs.core
 // Spider-Man, comic first: flat red and blue, black ink, a yellow pop.
 // Round 1: colours, the app palette, wallpapers, the cursor and borders.
 // Round 2: every surface drawn as a comic panel (frames, style).
-// Choreographies are left to Normal until round 3.
+// Round 3: the web swing between workspaces (Swing).
 ModeDef {
     name: "spiderman"
     displayName: "Spider-Man"
@@ -80,6 +80,11 @@ ModeDef {
     readonly property Component tag: Component { Tag {} }
     readonly property Component inkStrip: Component { InkStrip {} }
     readonly property Component comicKey: Component { ComicKey {} }
+    // Keyboard workspace switches fire a web first (Swing); Hyprland's slide
+    // and the swing share this curve and length.
+    readonly property Component swing: Component { Swing {} }
+    workspaceSwitch: ({ overlay: swing, curve: [0.5, 0, 0.3, 1.12], ms: 500 })
+
     frames: ({
         bar: comicBar, panel: comicPanel, bubble: bubble, osd: comicPanel, pill: pill,
         title: titleStrip, card: comicCard, button: comicButton, scrim: scrim,
