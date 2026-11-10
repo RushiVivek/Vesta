@@ -12,8 +12,9 @@ QtObject {
     id: root
 
     property bool when: false
-    // Longer than the slowest exit animation of any mode.
-    property int duration: 300
+    // Longer than the slowest exit animation of the active mode
+    // (ModeDef.lingerMs). Read with a default: unit tests have no Mode.
+    property int duration: Mode.resolved?.("lingerMs") ?? 300
     // Set only by hand (a binding to `when` would drop with it).
     property bool active: false
     Component.onCompleted: active = when

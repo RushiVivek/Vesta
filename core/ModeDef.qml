@@ -11,8 +11,11 @@ QtObject {
     // Normal's palette (wallpaper or preset).
     property var colors: undefined
 
-    // kind ("bar", "panel", "popup", ...) -> Component whose root is a
-    // Choreography. Kinds left out fall back to Normal's.
+    // kind -> Component whose root is a Choreography. Kinds left out fall
+    // back to Normal's. Kinds: bar, panel (small panels and menus), window
+    // (Settings: big, centred), switcher (Alt+Tab), picker (the wallpaper
+    // picker), popup (a notification), osd, overview, power, spotlight,
+    // appgrid, sysmon, phone.
     property var choreographies: undefined
 
     // How surfaces are drawn: role (core/lib/modes.js FRAME_ROLES) ->
@@ -24,8 +27,16 @@ QtObject {
     // square; see Theme.corner), titleFont,
     // titleWeight, titleScale (title sizes are multiplied by it, for
     // lettering that runs small), bodyFont (all other Vesta text),
-    // bodyScale (its sizes are multiplied by it; see Theme.body) }. Each key left out falls back to Normal's.
+    // bodyScale (its sizes are multiplied by it; see Theme.body),
+    // fillScreen (full-screen views such as the system monitor fill the
+    // screen under the bar instead of an inset panel), hangGap (px between
+    // the bar and the panels that open from it) }. Each key left out falls
+    // back to Normal's.
     property var style: undefined
+
+    // How long (ms) windows stay mapped after closing, so the longest exit
+    // of the mode's choreographies can play (see Linger).
+    property var lingerMs: undefined
 
     // Leading workspace switches: { overlay, curve, ms }. While set, the
     // user's workspace binds go through the shell (core/lead.lua), which

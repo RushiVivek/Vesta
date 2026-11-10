@@ -9,6 +9,10 @@ Item {
     property string kind
     property bool shown: true
     property Item anchorItem: null
+    // Handed to the choreography (see Choreography).
+    property string reason: ""
+    property bool urgent: false
+    property Item body: null
     default property alias content: holder.data
 
     // Not anchored: choreographies move it by changing its position.
@@ -42,6 +46,9 @@ Item {
         sourceComponent: Mode.choreography(root.kind)
         onLoaded: {
             item.anchorItem = Qt.binding(() => root.anchorItem);
+            item.reason = Qt.binding(() => root.reason);
+            item.urgent = Qt.binding(() => root.urgent);
+            item.body = Qt.binding(() => root.body);
             if (root._entered) {
                 item.shown = Qt.binding(() => root.shown);
                 item.target = holder;

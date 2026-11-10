@@ -61,7 +61,7 @@ PanelWindow {
 
     ModeSurface {
         anchors.fill: parent
-        kind: "panel"
+        kind: "window"
         shown: SettingsPanel.open
 
         ModeFrame {

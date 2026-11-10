@@ -69,9 +69,11 @@ Also:
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel` (small panels and menus), `window` (Settings), `switcher` (Alt+Tab), `picker` (wallpaper picker), `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
 | `frames` | `{ role: Component }`: how each kind of surface is drawn (see "Frames") | Normal's, per role |
-| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale }` | Normal's, per key |
+| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale, fillScreen, hangGap }`; `fillScreen`: full-screen views (the system monitor) fill the screen under the bar instead of an inset panel; `hangGap`: px between the bar and panels that open from it | Normal's, per key |
+| `lingerMs` | how long windows stay mapped after closing, so the mode's longest exit plays (`Linger`) | Normal's (300) |
+| `figures` | folder under `Paths.dataDir` with the mode's built sprite figures (see "Sprite animations") | none |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 | `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
@@ -100,10 +102,12 @@ ModeSurface {
 
 `ModeSurface` asks the active mode for its choreography for that kind, and hands it the content to move. A `Choreography` must follow these rules, because **input never waits for animation**:
 
-- it animates only how things look (opacity, scale, a position offset);
+- it animates only how things look (opacity, scale, rotation, a position offset);
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
 - it divides its durations by `speed` (the Motion speed setting, 0.5-2, on the `Choreography` base);
 - it never touches focus or `enabled`, so you can type and click mid-animation.
+
+`ModeSurface` also hands on `reason` (why it's leaving: `clicked`, `cleared`, `timeout`, `closed`, or empty; set before `shown` turns false), `urgent` (an urgent notification) and `body` (the part that hangs inside a full-screen view; null = all of it).
 
 The `overview` kind gets the whole full-screen view as its target and, as `anchorItem`, the workspace card it opens from or goes to; Normal's (`Zoom`) scales the view up until that card covers the screen and back, so the desktop seems to shrink into its card.
 
