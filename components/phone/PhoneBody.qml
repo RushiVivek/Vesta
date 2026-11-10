@@ -124,8 +124,10 @@ Item {
             sourceSize.height: 1200
             visible: status === Image.Ready
 
+            // Darkened so the icons read (a setting, per mode).
             Rectangle {
                 anchors.fill: parent
+                visible: PhonePanel.dim
                 color: Qt.rgba(0, 0, 0, 0.25)
             }
         }

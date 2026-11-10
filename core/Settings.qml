@@ -71,7 +71,11 @@ Singleton {
     property alias specialApps: adapter.specialApps
     // Phone (components/phone): its own wallpaper ("" = the desktop's), and
     // whether the Music app may look lyrics up on lrclib.net.
+    // Normal's phone wallpaper from before modes had their own.
     property alias phoneWallpaper: adapter.phoneWallpaper
+    // Per mode (mode -> path / bool): see PhonePanel.
+    property alias phoneWallpapers: adapter.phoneWallpapers
+    property alias phoneDims: adapter.phoneDims
     property alias lyricsOnline: adapter.lyricsOnline
     // How many times an alarm may snooze (by hand or unanswered) before it
     // gives up and leaves a "Missed alarm" notice; 0 = forever.
@@ -208,6 +212,8 @@ Singleton {
             // Background apps: [{ name, command, class }].
             property var specialApps: []
             property string phoneWallpaper: ""
+            property var phoneWallpapers: ({})
+            property var phoneDims: ({})
             property bool lyricsOnline: true
             property int alarmSnoozeLimit: 3
             property string weatherPlace: ""

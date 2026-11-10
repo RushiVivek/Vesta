@@ -195,7 +195,7 @@ PanelWindow {
         if (!item || !hasPhone)
             return;
         const done = path => {
-            Settings.phoneWallpaper = path;
+            PhonePanel.setWallpaper(path);
             toast.show("Phone wallpaper set", false);
         };
         if (item.remote)
