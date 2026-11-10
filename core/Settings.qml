@@ -55,6 +55,9 @@ Singleton {
     // Cursor size in px for every mode's cursor (services/ModeLook);
     // 0 = Hyprland's own (HYPRCURSOR_SIZE / XCURSOR_SIZE from its config).
     property alias cursorSize: adapter.cursorSize
+    // The cursor theme chosen for a mode: { mode: theme }. A mode not in
+    // it (or "") has its own: the mode's, or in Normal yours.
+    property alias modeCursors: adapter.modeCursors
     // Overview grid (components/overview): "auto" or "fixed", and the fixed
     // grid's columns and rows. Read through normalize() in overview.js.
     property alias overviewGridMode: adapter.overviewGridMode
@@ -176,6 +179,7 @@ Singleton {
             property real switchSize: 1
             property real figureChance: 1
             property int cursorSize: 0
+            property var modeCursors: ({})
             property string barPosition: "top"
             property bool clock24h: true
             property bool clockSeconds: false

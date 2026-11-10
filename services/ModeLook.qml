@@ -32,7 +32,8 @@ Singleton {
         stateFile.setText(JSON.stringify(next, null, 4) + "\n");
     }
 
-    // Each installed mode's outside-look keys, Normal's where it sets none.
+    // Each installed mode's outside-look keys, Normal's where it sets none;
+    // the cursor is the one chosen for the mode in Settings, if any.
     function defs() {
         const out = {};
         for (const name of Mode.names)
@@ -41,7 +42,36 @@ Singleton {
                 wallpapers: M.resolve(Mode.defs, name, "wallpapers") ?? null,
                 cursor: M.resolve(Mode.defs, name, "cursor") ?? null
             };
-        return out;
+        return L.withChosen(out, Settings.modeCursors);
+    }
+
+    // The cursor theme chosen for the current mode ("" = its own).
+    readonly property string chosenCursor: {
+        const t = Settings.modeCursors?.[Mode.current];
+        return typeof t === "string" ? t : "";
+    }
+
+    function chooseCursor(theme: string) {
+        const next = Object.assign({}, Settings.modeCursors || {});
+        if (theme === "")
+            delete next[Mode.current];
+        else
+            next[Mode.current] = theme;
+        Settings.modeCursors = next;
+    }
+
+    // A new choice (from Settings or a hand edit) goes on at once.
+    Connections {
+        target: Settings
+        function onModeCursorsChanged() {
+            if (!root.started)
+                return;
+            root.withGtkCursor(gtk => {
+                const r = L.choose(root.state, Mode.current, root.defs(), root.now(gtk));
+                root.save(r.state);
+                root.run(r.actions);
+            });
+        }
     }
 
     // The cursor size Hyprland's config gives (its env), and the one in use:

@@ -74,6 +74,9 @@ ModeDef {
         bodyScale: 1.15,
         // The phone's Home key: a spider (Material Design Icons "spider").
         homeGlyph: 0xF11EA,
+        // The bar's Vesta button: Spider-Man's mask (original drawing, an
+        // SVG path in a 24 x 24 box).
+        vestaIcon: "M12 1.8C7.6 1.8 4.6 5.2 4.6 10.2C4.6 15.6 8 20.6 12 22.2C16 20.6 19.4 15.6 19.4 10.2C19.4 5.2 16.4 1.8 12 1.8ZM6 8.6C8.4 8.9 10.4 10.6 11 13.4C9.3 14.9 7.2 14.5 6.2 12.6C5.7 11.3 5.6 9.9 6 8.6ZM18 8.6C15.6 8.9 13.6 10.6 13 13.4C14.7 14.9 16.8 14.5 17.8 12.6C18.3 11.3 18.4 9.9 18 8.6Z",
         // The phone's home screen: a short date beside the weather, and a
         // small AM/PM by a 12-hour time.
         phone: { dateFormat: "ddd, d MMM", dateInline: true, meridiem: true }

@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import qs.core
 import qs.services
 
-// Vesta's icon (a V holding a flame). Clicking it opens the app grid, like a
+// Vesta's icon (a V holding a flame), or the mode's own. Clicking it opens the app grid, like a
 // start button.
 //
 // Colour: with colours taken from the wallpaper (or a mode's own colours) it
@@ -19,6 +19,8 @@ Loader {
         id: button
 
         readonly property int size: 18
+        // The same path as docs/vesta.svg; change both together.
+        readonly property string vesta: "M12 22.5L3.5 3C6 4.5 8 7 8.8 9.6L9.04 10.14Q8.97 10.4 8.94 10.64Q8.5 13.98 11.23 15.07L12 16.8L12.78 15.03Q13.85 14.49 14.37 13.2Q15.06 11.79 15.16 9.7L15.2 9.6C16 7 18 4.5 20.5 3ZM12 14.4C10.23 13.88 9.61 12.32 9.82 10.76C9.97 9.51 10.75 8.58 11.17 7.64C11.38 8.37 11.69 8.78 12.1 8.99C11.79 7.33 12.31 5.56 13.46 4C13.56 5.87 14.29 7.12 14.29 8.99C14.29 10.24 14.08 11.8 13.56 12.84C13.2 13.78 12.68 14.19 12 14.4ZM12 13.57C12.83 13.41 13.35 12.63 13.46 11.59C13.56 10.66 13.35 9.82 13.04 8.89C12.62 9.41 12.42 10.14 12.47 10.81C12.16 10.71 11.9 10.4 11.79 9.82C11.48 10.4 11.01 10.92 10.91 11.59C10.75 12.42 11.12 13.26 12 13.57Z"
         readonly property bool fixedPalette: Mode.colors === null && Settings.normalPalette !== "wallpaper"
 
         implicitWidth: size
@@ -40,8 +42,8 @@ Loader {
             }
         }
 
-        // Drawn in a 24 x 24 box, scaled to `size`. The same path as
-        // docs/vesta.svg; change both together.
+        // Drawn in a 24 x 24 box, scaled to `size`. A mode may bring its own
+        // icon (style.vestaIcon, an SVG path in the same box).
         Shape {
             width: 24
             height: 24
@@ -54,7 +56,7 @@ Loader {
                 fillColor: button.fixedPalette ? "#ff8c42" : BarColors.emphasis
 
                 PathSvg {
-                    path: "M12 22.5L3.5 3C6 4.5 8 7 8.8 9.6L9.04 10.14Q8.97 10.4 8.94 10.64Q8.5 13.98 11.23 15.07L12 16.8L12.78 15.03Q13.85 14.49 14.37 13.2Q15.06 11.79 15.16 9.7L15.2 9.6C16 7 18 4.5 20.5 3ZM12 14.4C10.23 13.88 9.61 12.32 9.82 10.76C9.97 9.51 10.75 8.58 11.17 7.64C11.38 8.37 11.69 8.78 12.1 8.99C11.79 7.33 12.31 5.56 13.46 4C13.56 5.87 14.29 7.12 14.29 8.99C14.29 10.24 14.08 11.8 13.56 12.84C13.2 13.78 12.68 14.19 12 14.4ZM12 13.57C12.83 13.41 13.35 12.63 13.46 11.59C13.56 10.66 13.35 9.82 13.04 8.89C12.62 9.41 12.42 10.14 12.47 10.81C12.16 10.71 11.9 10.4 11.79 9.82C11.48 10.4 11.01 10.92 10.91 11.59C10.75 12.42 11.12 13.26 12 13.57Z"
+                    path: Mode.style("vestaIcon") ?? button.vesta
                 }
             }
         }

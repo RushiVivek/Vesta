@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs.core
 import qs.services
 import "../../services/lib/lists.js" as Lists
+import "../../services/lib/modelook.js" as ML
 
 // Look: the mode, Normal's palette, scheme and lock theme (shown only in
 // Normal: other modes bring their own), and the cursor size.
@@ -82,6 +83,25 @@ Page {
         onPicked: id => Settings.normalLockTheme = id
     }
 
+    // The cursor theme for the current mode, from the themes installed
+    // (looked up again each time the page is shown).
+    property var cursorThemes: []
+    Process {
+        id: cursorScan
+        running: true
+        command: ["sh", "-c", 'find -L "${XDG_DATA_HOME:-$HOME/.local/share}/icons" "$HOME/.icons" /usr/local/share/icons /usr/share/icons -mindepth 2 -maxdepth 2 \\( -name cursors -o -name manifest.hl \\) 2>/dev/null; true']
+        stdout: StdioCollector {
+            onStreamFinished: root.cursorThemes = ML.cursorThemes(text)
+        }
+    }
+    ChoiceRow {
+        label: "Cursor in " + (Mode.def?.displayName ?? "this mode")
+        searchable: true
+        model: [{ id: "", name: root.normal ? "Your own" : (Mode.def?.displayName ?? "The mode") + "'s own" }].concat(root.cursorThemes.map(t => ({ id: t, name: t })))
+        current: ModeLook.chosenCursor
+        onPicked: id => ModeLook.chooseCursor(id)
+    }
+
     // Starts at the size Hyprland's config gives; back at that size, the
     // setting is cleared so a later config change is followed again.
     NumberRow {
@@ -97,8 +117,10 @@ Page {
     // The mode's sprite figures (ModeDef.figures), as built into the data
     // folder. Shown only when there's something to pick.
     // Figures built since the page was last shown.
-    onVisibleChanged: if (visible)
-        Figures.refresh()
+    onVisibleChanged: if (visible) {
+        Figures.refresh();
+        cursorScan.running = true;
+    }
     readonly property var figureIndex: Figures.index
     readonly property var figurePick: Figures.pick
     readonly property var pickedPack: figurePick ? (figureIndex?.packs ?? []).find(p => p.id === figurePick.pack) ?? null : null
