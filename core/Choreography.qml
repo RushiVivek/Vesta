@@ -24,5 +24,6 @@ Item {
     // null = all of it.
     property Item body: null
     // Motion speed setting (0.5-2): divide every duration by this.
-    readonly property real speed: Math.max(0.5, Math.min(2, Settings.motionSpeed))
+    // (A setting that reads as nothing, as in unit tests, is normal speed.)
+    readonly property real speed: Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1))
 }

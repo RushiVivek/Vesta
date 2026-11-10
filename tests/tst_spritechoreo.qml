@@ -1,0 +1,157 @@
+import QtQuick
+import QtTest
+
+// SpriteChoreography: a mode's moves for one panel or popup.
+TestCase {
+    name: "SpriteChoreography"
+    when: windowShown
+
+    // A panel at rest at (100, 200) on a 1000×600 screen, the choreography
+    // with stub moves: enter is 100 ms then 50 ms, each pose saying when it
+    // was asked and where it started; the second move drops the panel 40 px
+    // above rest. Exit is one 80 ms move.
+    function make(extra) {
+        return Qt.createQmlObject(`
+            import QtQuick
+            import QtQuick.Window
+            import qs.core
+            Window {
+                visible: true
+                width: 1000; height: 600
+                property alias ch: ch
+                property alias panel: panel
+                property alias host: host
+                Item {
+                    id: host
+                    x: 100; y: 200; width: 300; height: 150
+                    Item { id: panel; width: 300; height: 150; visible: false }
+                }
+                SpriteChoreography {
+                    id: ch
+                    screenSize: Qt.size(1000, 600)
+                    ${extra ?? ""}
+                    enterSequence: [
+                        Component { SpriteMove {
+                            duration: 100
+                            function pose(c, t) { return { role: "", x: t, y: 0, from: c.start, rest: c.rest, figure: c.figure, lines: [], splats: [], target: { dx: 0, dy: 0, angle: 0, px: 0, py: 0 } }; }
+                        } },
+                        Component { SpriteMove {
+                            duration: 50
+                            function pose(c, t) { return { role: "", x: t, y: 0, from: c.start, rest: c.rest, lines: [], splats: [], target: { dx: 0, dy: -40, angle: 0, px: 0, py: 0 } }; }
+                        } }
+                    ]
+                    exitSequence: [
+                        Component { SpriteMove {
+                            duration: 80
+                            function pose(c, t) { return { role: "", x: -t, y: 0, from: c.start, exit: "plain", lines: [], splats: [] }; }
+                        } }
+                    ]
+                }
+            }`, this, "choreo");
+    }
+
+    function start(o) {
+        o.ch.target = o.panel;
+        o.ch.shown = true;
+    }
+
+    function test_holdsAfterEnter() {
+        const o = make();
+        start(o);
+        verify(o.panel.visible, "visible from the first step");
+        tryVerify(() => !o.ch.running, 1000);
+        verify(o.ch.pose !== null, "the last pose is held");
+        compare(o.panel.y, -40);
+        verify(o.panel.visible);
+        o.destroy();
+    }
+
+    function test_exitHidesAtEnd() {
+        const o = make();
+        start(o);
+        tryVerify(() => !o.ch.running, 1000);
+        o.ch.shown = false;
+        verify(o.panel.visible, "still visible while leaving");
+        compare(o.ch.pose.exit, "plain");
+        tryVerify(() => !o.ch.busy, 1000);
+        verify(!o.panel.visible);
+        compare(o.ch.pose, null);
+        o.destroy();
+    }
+
+    // RF1: closed halfway in, it turns around from where it is.
+    function test_reverseMidEnter() {
+        const o = make();
+        start(o);
+        wait(50);
+        const here = o.ch.pose;
+        verify(here !== null && here.from === null, "still in the first move");
+        o.ch.shown = false;
+        compare(o.ch.pose.exit, "plain");
+        verify(o.ch.pose.from !== null && Math.abs(o.ch.pose.from.x - here.x) < 40, JSON.stringify(o.ch.pose.from) + " vs " + JSON.stringify(here));
+        verify(o.panel.visible);
+        o.destroy();
+    }
+
+    function test_exitForReason() {
+        const o = make(`
+            readonly property var flickMoves: [Qt.createQmlObject('import qs.core; SpriteMove { duration: 60; function pose(c, t) { return { role: "", x: 0, y: 0, exit: "flick", lines: [], splats: [] }; } }', ch)]
+            function exitFor(reason) { return reason === "clicked" ? flickMoves : exitMoves; }`);
+        start(o);
+        tryVerify(() => !o.ch.running, 1000);
+        o.ch.reason = "clicked";
+        o.ch.shown = false;
+        compare(o.ch.pose.exit, "flick");
+        o.destroy();
+    }
+
+    // The pose moves the panel: there's no other animation to drift from.
+    function test_targetApplied() {
+        const o = make();
+        start(o);
+        tryVerify(() => o.panel.y === -40, 1000);
+        o.destroy();
+    }
+
+    // Its place on screen, read fresh: a popup that moves keeps its web.
+    function test_restFollowsHost() {
+        const o = make();
+        start(o);
+        tryVerify(() => !o.ch.running, 1000);
+        compare(o.ch.pose.rest, { x: 100, y: 200, w: 300, h: 150 });
+        o.host.y = 260;
+        compare(o.ch.pose.rest.y, 260);
+        o.destroy();
+    }
+
+    function test_noFigureWithoutMeta() {
+        const o = make();
+        start(o);
+        compare(o.ch.pose.figure, false);
+        o.destroy();
+    }
+
+    function test_chance() {
+        const meta = { frames: { st: { w: 20, h: 40, hx: 10, hy: 0 } }, roles: { stand: "st" } };
+        const never = make("chance: 0");
+        never.ch.packMeta = meta;
+        start(never);
+        compare(never.ch.pose.figure, false);
+        never.destroy();
+        const urgent = make("chance: 0; urgent: true");
+        urgent.ch.packMeta = meta;
+        start(urgent);
+        compare(urgent.ch.pose.figure, true);
+        urgent.destroy();
+        const always = make("chance: 1");
+        always.ch.packMeta = meta;
+        start(always);
+        compare(always.ch.pose.figure, true);
+        always.destroy();
+        const off = make("chance: 1; allowFigure: false");
+        off.ch.packMeta = meta;
+        start(off);
+        compare(off.ch.pose.figure, false);
+        off.destroy();
+    }
+}
