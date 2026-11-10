@@ -55,7 +55,9 @@ ModeDef {
     // Settings on two webs; the system monitor stuck up with cobwebs.
     readonly property Component pinned: Component { Pinned {} }
     readonly property Component cobwebbed: Component { Cobwebbed {} }
-    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed })
+    // Notification bubbles shot down on webs, flicked off when clicked.
+    readonly property Component bubbleWeb: Component { BubbleWeb {} }
+    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb })
     lingerMs: 1200
 
     style: ({

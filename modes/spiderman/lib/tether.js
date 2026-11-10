@@ -63,3 +63,22 @@ function swingOff(p, w, h, pivot, fall) {
     const q = Math.min(1, (p - 0.68) / 0.32);
     return { angle: hang, dy: fall * q * q };
 }
+
+// A clicked bubble (p: 0..1 through it; side: -1 or 1 toward the screen
+// centre). Until 0.35 its web stretches as it's pulled toward the centre
+// (`stretch` 0..1); then the web snaps and it flies off its own edge of the
+// screen, `dist` px, rising and turning (`stretch` -1).
+function flick(p, side, dist) {
+    if (p < 0.35) {
+        const e = Math.max(0, p) / 0.35;
+        const k = Math.sin(e * Math.PI / 2);
+        return { dx: side * 24 * k, dy: 18 * k, angle: side * 0.06 * k, stretch: e };
+    }
+    const q = p >= 1 ? 1 : (p - 0.35) / 0.65;
+    return {
+        dx: side * 24 - side * (dist + 24) * Math.pow(q, 1.6),
+        dy: 18 - 260 * q,
+        angle: side * 0.06 - side * 0.7 * q,
+        stretch: -1
+    };
+}

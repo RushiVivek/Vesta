@@ -232,4 +232,68 @@ TestCase {
         tl.destroy();
         tr.destroy();
     }
+
+    // ── notification bubbles ──
+
+    // A click: the web stretches (the bubble pulled toward the screen
+    // centre), snaps, and the bubble flies off its own side of the screen.
+    function test_flickStretchesThenFlies() {
+        const side = -1; // a bubble at the right: the centre is to its left
+        const early = Tt.flick(0.2, side, 1920);
+        verify(early.dx * side > 0, "pulled toward the centre: " + early.dx);
+        verify(early.stretch > 0 && early.stretch < 1);
+        const done = Tt.flick(1, side, 1920);
+        verify(done.dx >= 1920, "off the right edge: " + done.dx);
+        verify(done.dy < 0, "and up");
+        verify(Math.abs(done.angle) > 0.3);
+    }
+
+    readonly property var bubble: ({ x: 1532, y: 8, w: 380, h: 90 })
+
+    function test_bubbleExitByReason() {
+        const o = Qt.createQmlObject(`
+            import QtQuick
+            import qs.core
+            import "../modes/spiderman/hang"
+            BubbleWeb {}`, this, "bubble");
+        compare(o.exitFor("clicked"), o.flickMoves);
+        compare(o.exitFor("cleared"), o.flickMoves);
+        compare(o.exitFor("timeout"), o.exitMoves);
+        compare(o.exitFor("closed"), o.exitMoves);
+        o.destroy();
+    }
+
+    // RF3: a bubble that moves (one above it left) keeps its web on its top.
+    function test_strandFollowsReflow() {
+        const m = move("ShotDown");
+        const at = ctx({ rest: bubble });
+        const moved = ctx({ rest: Object.assign({}, bubble, { y: bubble.y + 50 }) });
+        const a = m.pose(at, m.end(at)), b = m.pose(moved, m.end(moved));
+        compare(b.lines[0].to.y - a.lines[0].to.y, 50);
+        compare(a.lines[0].from, { x: bubble.x + bubble.w / 2, y: 0 });
+        m.destroy();
+    }
+
+    // He clings to urgent bubbles only, on the side toward the screen centre.
+    function test_clingOnlyUrgent() {
+        const m = move("Cling");
+        const urgent = ctx({ rest: bubble, urgent: true, figure: true, roles: meta });
+        const p = m.pose(urgent, m.end(urgent));
+        compare(p.role, "c");
+        verify(p.x <= bubble.x + 1, "on the left (centre) side: " + p.x);
+        const calm = ctx({ rest: bubble });
+        compare(m.end(calm), 0);
+        compare(m.pose(calm, 0).role, "");
+        m.destroy();
+    }
+
+    // An urgent bubble reeled up (closed by its app): he goes up with it.
+    function test_reelUpCarriesClinger() {
+        const m = move("ReelUp");
+        const c = ctx({ rest: bubble, start: { role: "c", by: "hand", x: 1532, y: 18, face: 1, target: { dx: 0, dy: 0 } } });
+        const p = m.pose(c, 200);
+        compare(p.role, "c");
+        compare(p.y - 18, p.target.dy);
+        m.destroy();
+    }
 }
