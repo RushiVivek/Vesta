@@ -67,7 +67,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 - **Lock theme**: Darwan's themes from `darwan list` plus "Darwan's own" (`""`). Hidden when `darwan` isn't installed.
 - Palette, Scheme and Lock theme only change Normal, so they're shown only while Normal is on.
 - **Cursor size**: 16-96 px, step 4 (`cursorSize`). Starts at Hyprland's own size (`HYPRCURSOR_SIZE`/`XCURSOR_SIZE` from its config); choosing that size again clears the setting. Applies to every mode's cursor (`ModeLook`).
-- **Switch animation** (only when the active mode's `workspaceSwitch.figures` folder has built figures, e.g. Spider-Man's swing): **Figure** (`switchFigure`), **Skin** (`switchSkin`, shown when the figure has more than one) and **Size** 1×/1.5×/2× (`switchSize`). A figure or skin that isn't built falls back to the first (`pickFigure` in `core/lib/sprites.js`). Changes apply on the next switch.
+- **Figure** (only when the active mode's `figures` folder has built figures, e.g. Spider-Man's): **Set** (`switchFigure`), **Skin** (`switchSkin`, shown when the set has more than one), **Size** 1×/1.5×/2× (`switchSize`) and **Shows up on panels** 0–100 % (`figureChance`, 0..1: how often he plays when a panel opens; urgent notifications always). A set or skin that isn't built falls back to the first (`pickFigure` in `core/lib/sprites.js`). Changes apply to the next animation.
 - **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
 
 ## Bar

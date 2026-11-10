@@ -156,8 +156,47 @@ quick press plays `WebShot { quick: true }`, `WebSwing`, `LetGo`, `Land`. The
 swing's maths is `lib/swing.js`. To add an animation (a wall-run, a flip
 before landing), write a move and put it in the list; nothing else changes.
 
+## Panels and popups on webs (round 4)
+
+Everything that opens hangs off a web from the **top of the screen** (even
+with the bar at the bottom):
+
+- **Small panels** (quick settings, notification history, the specials
+  menus, the spotlight): Spider-Man drops in from the top, webs the panel and
+  pulls it down as he falls away; it bounces into place and hangs from a
+  strand while it's open (a little lower than in Normal, so the strand
+  shows). Closing, his hand pops down and yanks it back up.
+- **The OSD and Alt+Tab** show up again and again, so they get the strand
+  alone, never him.
+- **Settings** drops into the middle on two webs running to the left and
+  right edges of the screen, under the bar. Closing, the left web snaps, it
+  swings down on the right one, then falls off the screen.
+- **The system monitor** fills the screen under the bar. He falls in with it
+  and shoots a web at each top corner; they burst into cobwebs sticking it to
+  the bar (a set without projectile frames, like Luka, just splats them in).
+  It closes like Settings, on its cobwebs.
+- **Notifications** are shot down on a web. Clicking one (either button) or
+  "Clear all" stretches the web until it snaps and the bubble flies off its
+  edge of the screen; timing out or being closed by its app, the web reels it
+  up. On an **urgent** one he clings to its side and leaves with it.
+- **How often he shows up** on panels: Settings → Look → Figure → *Shows up
+  on panels* (0–100 %; urgent notifications always). Without him the webs do
+  it all; without built figures the webs use `art/web.png`.
+- The wallpaper picker, power screen, app grid, phone and overview keep their
+  old motion for now.
+
+**How it's built:** each kind is a `SpriteChoreography` (core, see
+`docs/core.md`) in `hang/`: `Hang` (`DropIn`, `PullIn`; out: `Yank`, or
+`ReelUp` without him), `Pinned` (`PinDrop`; out: `SwingOff`), `Cobwebbed`
+(`FallWith`, `CornerShots`, drawing `Cobweb`; out: `SwingOff`) and
+`BubbleWeb` (`ShotDown`, `Cling`; out: `Flick` when clicked, else
+`ReelUp`). The moves move the panel themselves (`pose.target`), so web and
+panel never drift apart. The maths (bounce, hang angle, swing-off, flick) is
+`lib/tether.js`. Exits are long, so the pack keeps windows up 1.2 s
+(`lingerMs`); `hangGap` and `fillScreen` (pack `style`) move the panels.
+
 ## Not yet
 
-Web entrances for every part (Normal's fades until then), tethers, cobwebs and flicking notifications
-away, the skyline overview, image borders, the thwip sound and the lock
-screen come in later rounds.
+Web entrances for the power screen, app grid, phone and wallpaper picker,
+the skyline overview, image borders, the thwip sound and the lock screen come
+in later rounds.
