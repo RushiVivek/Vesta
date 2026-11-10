@@ -72,12 +72,12 @@ the wallpaper picker, plus `osd`; my guess is the spotlight joins them; see
   down, pulls the panel in with the same bounce, and reels it back up on
   close *(Claude's call)*.
 - **OSD:** it sits near the bottom and updates many times in a row (holding
-  a volume key). It hangs from a strand to the **bottom** edge and Spidey
+  a volume key). It hangs from a strand to the top like the rest, and Spidey
   never comes for it; updates just change the value *(Claude's call: a
   1000 px drop on every volume press would wear thin)*.
-- **Bar at the bottom** (`barPosition`): everything that hangs from the bar
-  hangs from the bottom edge instead, and Spidey comes up from below
-  (frames turned, or a jump) *(Claude's call)*.
+- **Webs always hang from the top of the screen**, even when the bar is at
+  the bottom (`barPosition`), and Spidey always drops in from the top (user
+  decided). Strands then run from the top edge, not the bar.
 
 ### Big panels
 
@@ -90,11 +90,17 @@ the wallpaper picker, plus `osd`; my guess is the spotlight joins them; see
   **cobwebs** in their two top corners stick them to the bar (mockup "S2").
   No dim is needed, as it covers everything; when it swings off, the desktop
   shows behind *(Claude's call)*.
+- **Spidey with full-screen panels** (user decided): he falls in with the
+  panel and shoots projectile webs at its two top corners; they burst on
+  impact and form the cobwebs. (The Cosmic Invasion set has projectile
+  frames, e.g. `PowerProjectileActive`.) He shows with the same chance as
+  for small panels (see the setting) *(Claude's call)*; without him, the
+  cobwebs just splat into place.
 - **Closing either kind:** one web snaps, so the panel swings **down** on the
   other one (with gravity: the free side drops and swings past straight
   down, then settles), and then that web lets go and it falls off screen.
-- Spidey doesn't appear for big panels *(Claude's call: the user didn't
-  mention him for these, and their webs already do the work)*.
+- Spidey doesn't appear for centred panels like Settings *(Claude's call:
+  their two webs already do the work)*.
 
 ### Notifications (speech bubbles)
 
@@ -116,10 +122,10 @@ the wallpaper picker, plus `osd`; my guess is the spotlight joins them; see
 
 ## The setting
 
-- Settings → Look, next to the switch-animation rows: how often Spidey
-  appears for small panels. At least "Every time" and "Now and then"; the
-  builder may add "Never" *(Claude's call)*. Default "Every time" so the
-  user sees it while testing.
+- Settings → Look, next to the switch-animation rows: the **chance** Spidey
+  appears when a panel opens, a number from 0 to 1 (0 never, 1 every time;
+  user decided). Default 1, so the user sees him while testing
+  *(Claude's call)*. It covers small panels and full-screen panels.
 - Urgent notifications always show him (when a figure is built).
 - No figure built (fresh install): everything still happens with webs alone,
   like the swing.
@@ -162,7 +168,6 @@ the wallpaper picker, plus `osd`; my guess is the spotlight joins them; see
   (Jumpfall?), the web pull, clinging to an urgent bubble (Webswing,
   Spidersense, or a turned Idle). Frames come from the existing sets; the
   sets' descriptions (`packs.json`) gain whatever roles are needed.
-- What "now and then" means (a chance per open, or a cool-down).
 - The spotlight and the notification history panel count as small panels,
   and Alt+Tab gets a strand only, no Spidey, since it's held and repeated
   *(Claude's calls)*.
