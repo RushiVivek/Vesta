@@ -91,9 +91,10 @@ drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
 `${XDG_DATA_HOME:-~/.local/share}/icons/`.
 
-## The swing's figures
+## The figures
 
-The little Spider-Man in the workspace swing comes from game sprite sheets you
+The little Spider-Man (in the workspace swing, on panels and on urgent
+notifications) comes from game sprite sheets you
 download yourself; the art is never in this repo.
 
 1. Put the sheets in `~/Pictures` (any folder under it):
@@ -108,7 +109,11 @@ download yourself; the art is never in this repo.
    `index.json` listing what was built. A pack it can't find is skipped.
    Rebuilding while Vesta runs is fine: each pack is swapped in whole.
 
-What each pack is made of is `modes/spiderman/sprites/packs.json`. Cosmic
+What each pack is made of is `modes/spiderman/sprites/packs.json`: which
+frames run, shoot, swing, flip, land, stand, fall, fire and cling, the web
+tile and its splats, and (Cosmic Invasion only) the projectile web and its
+burst, used to shoot cobwebs. A set without projectile art still builds; its
+cobwebs just splat into place. Cosmic
 Invasion's skins are the same frames recoloured, so the Default skin is
 measured once and every skin is cut the same way. Luka's sheet has
 alternate-palette figures too, but drawn in another pose, so it ships with
@@ -138,7 +143,7 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 - **Settings → Look → Switch animation:** the figure (Marvel Cosmic Invasion
   or Luka), its skin and its size (1×, 1.5×, 2×). Changes show on the next
   switch.
-- **Without built figures** (see "The swing's figures") only the web plays,
+- **Without built figures** (see "The figures") only the web plays,
   drawn with `art/web.png`. Deleting the sprites while Vesta runs isn't
   noticed until the next restart (the files are watched, not the folder).
 - **Reduce motion** turns it off: keys switch at once. Motion speed speeds it

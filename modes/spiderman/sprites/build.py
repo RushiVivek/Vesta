@@ -102,16 +102,21 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
-def write_skin(out, pack, frames_src, web_img, tip_imgs, measured=None):
+def write_skin(out, pack, frames_src, web_img, tip_imgs, measured=None, extras=None):
     """frames_src: name -> Image. Writes the frames, web.png, the splat
-    images and frames.json into `out`. `measured` (name -> (box, hand)) cuts
+    images, the set's projectile and burst (`extras`: name -> Image, copied
+    as they are; none when the set has no such art) and frames.json into
+    `out`. `measured` (name -> (box, hand)) cuts
     every frame the same way, so recoloured skins match Default exactly;
     without it each frame is cropped to its figure."""
     out.mkdir(parents=True, exist_ok=True)
     roles = pack["roles"]
     names = [n for v in roles.values() for n in (v if isinstance(v, list) else [v])]
+    extras = extras or {}
     meta = {"frames": {}, "roles": roles, "rotate": pack["rotate"], "web": "web",
-            "tip": pack["tip"], "tipEnd": pack["tipEnd"]}
+            "tip": pack["tip"], "tipEnd": pack["tipEnd"],
+            "shot": [n for n in pack.get("shot", []) if n in extras],
+            "burst": [n for n in pack.get("burst", []) if n in extras]}
     for n in dict.fromkeys(names):
         if measured:
             box, (hx, hy) = measured[n]
@@ -122,7 +127,7 @@ def write_skin(out, pack, frames_src, web_img, tip_imgs, measured=None):
         meta["frames"][n] = {"w": f.width, "h": f.height, "hx": hx, "hy": hy}
     web = web_img.convert("RGBA").rotate(pack["webTurn"], expand=True)
     web.crop(web.getbbox()).save(out / "web.png")
-    for n, im in tip_imgs.items():
+    for n, im in list(tip_imgs.items()) + list(extras.items()):
         im.save(out / f"{n}.png")
     (out / "frames.json").write_text(json.dumps(meta))
 
@@ -136,6 +141,12 @@ def build_folder(pack, pictures, out):
     root = roots[0].parent
     tips = {n: Image.open(root / f"{n}.png") for n in ([pack["tip"]] if pack["tip"] else []) + pack["tipEnd"]}
     web = Image.open(root / f"{pack['web']}.png")
+    # The projectile and its burst: optional, all or nothing.
+    try:
+        extras = {n: Image.open(root / f"{n}.png") for n in pack.get("shot", []) + pack.get("burst", [])}
+    except FileNotFoundError as e:
+        print(f"  no projectile art ({e.filename} missing): webs splat without shots")
+        extras = {}
     names = [n for v in pack["roles"].values() for n in (v if isinstance(v, list) else [v])]
     skins = []
     measured = None
@@ -156,7 +167,7 @@ def build_folder(pack, pictures, out):
         if measured is None:
             measured = {n: measure(frames[n]) for n in names}
         sid = slug(name)
-        write_skin(out / sid, pack, frames, web, tips, measured)
+        write_skin(out / sid, pack, frames, web, tips, measured, extras)
         skins.append({"id": sid, "name": name})
     return skins
 
