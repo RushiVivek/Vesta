@@ -299,6 +299,18 @@ TestCase {
         p.destroy();
     }
 
+    // Every kind that hangs off a web has its choreography; the wallpaper
+    // picker keeps Normal's for now.
+    function test_choreographiesForEveryKind() {
+        const p = pack();
+        for (const k of ["panel", "spotlight", "osd", "switcher"])
+            verify(p.choreographies[k] instanceof Component, k);
+        compare(p.choreographies.picker, undefined);
+        compare(p.style.hangGap, 24);
+        compare(p.lingerMs, 1200);
+        p.destroy();
+    }
+
     // He shows up on panels by chance; every time until the user picks.
     function test_figureChanceDefault() {
         const xhr = new XMLHttpRequest();

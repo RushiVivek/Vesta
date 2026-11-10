@@ -1,10 +1,12 @@
 import QtQuick
 import qs.core
+import "hang"
 
 // Spider-Man, comic first: flat red and blue, black ink, a yellow pop.
 // Round 1: colours, the app palette, wallpapers, the cursor and borders.
 // Round 2: every surface drawn as a comic panel (frames, style).
 // Round 3: the web swing between workspaces (Swing).
+// Round 4: panels and popups hang off webs (hang/).
 ModeDef {
     name: "spiderman"
     displayName: "Spider-Man"
@@ -45,8 +47,18 @@ ModeDef {
     readonly property FontLoader comicNeueBold: FontLoader {
         source: Qt.resolvedUrl("fonts/ComicNeue-Bold.ttf")
     }
+    // Panels hang off webs (hang/). Their exits are long (a panel swinging
+    // off), so windows stay up a while after closing.
+    readonly property Component hang: Component { Hang {} }
+    // Things that come back again and again: the strand alone, no Spidey.
+    readonly property Component strand: Component { Hang { allowFigure: false } }
+    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand })
+    lingerMs: 1200
+
     style: ({
         corners: 0, // square comic panels
+        // Room under the bar for the web holding a panel up.
+        hangGap: 24,
         titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
         titleWeight: Font.Normal,
         // Narrow capitals: a size up to read like the body font.
