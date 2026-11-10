@@ -40,6 +40,37 @@ TestCase {
         compare(Tt.strandTop({ x: 800, y: 900, w: 300, h: 64 }), { x: 950, y: 0 });
     }
 
+    // Hung by one top corner, a panel rests with its middle straight below
+    // that corner: the free side has dropped (gravity), never risen.
+    function test_hangAngleWithGravity() {
+        const w = 760, h = 520;
+        const a = Tt.hangAngle(w, h, "right");
+        fuzzyCompare(a, Math.atan(h / w) - Math.PI / 2, 1e-9);
+        fuzzyCompare(a, -0.971, 0.002);
+        // Turned about its top-right corner (x right, y down).
+        const turn = (x, y) => ({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) });
+        const mid = turn(-w / 2, h / 2);
+        fuzzyCompare(mid.x, 0, 1e-6);
+        verify(mid.y > 0, "middle below the pivot");
+        verify(turn(-w, h).y > 0, "free corner below the pivot");
+        fuzzyCompare(Tt.hangAngle(w, h, "left"), -a, 1e-9);
+    }
+
+    // It swings past hanging straight, settles back, then falls away.
+    function test_swingOffOvershoots() {
+        const a = Tt.hangAngle(760, 520, "right");
+        let least = 0;
+        for (let p = 0.4; p <= 0.7; p += 0.01)
+            least = Math.min(least, Tt.swingOff(p, 760, 520, "right", 1600).angle);
+        verify(least < a - 0.05, "past " + a + ": " + least);
+        compare(Tt.swingOff(0, 760, 520, "right", 1600).angle, 0);
+        compare(Tt.swingOff(0.3, 760, 520, "right", 1600).dy, 0);
+    }
+
+    function test_swingOffFallsOffScreen() {
+        verify(Tt.swingOff(1, 760, 520, "right", 1600).dy >= 1600);
+    }
+
     // ── moves, asked with a made-up context ──
 
     readonly property var rest: ({ x: 1500, y: 60, w: 360, h: 400 })
@@ -139,5 +170,66 @@ TestCase {
         verify(!o.ch.running);
         compare(o.ch.pose, held);
         o.destroy();
+    }
+
+    // ── big panels ──
+
+    // Settings drops in on two webs, one to each edge of the screen, just
+    // under the bar.
+    function test_pinDropWebsReachEdges() {
+        const m = move("PinDrop");
+        const c = ctx({ rest: { x: 580, y: 280, w: 760, h: 520 }, topInset: 36 });
+        const p = m.pose(c, 300);
+        compare(p.lines.length, 2);
+        compare(p.lines[0].from, { x: 0, y: 36 });
+        compare(p.lines[1].from, { x: 1920, y: 36 });
+        compare(p.lines[0].to.y, 280 + p.target.dy);
+        compare(p.lines[1].to.x, 580 + 760 + p.target.dx);
+        compare(m.pose(c, 600).target.dy, 0);
+        m.destroy();
+    }
+
+    // RF5: no projectile frames (Luka): the cobwebs still form, no shots.
+    function test_cornerShotsWithoutShotFrames() {
+        const m = move("CornerShots");
+        const body = { x: 0, y: 36, w: 1920, h: 1044 };
+        const c = ctx({ rest: { x: 0, y: 0, w: 1920, h: 1080 }, body: body, figure: true, roles: meta, shot: [], burst: [],
+            start: { by: "feet", x: 960, y: 600 } });
+        for (const t of [0, 100, 200, 300, 449]) {
+            const p = m.pose(c, t);
+            for (const sp of p.splats)
+                verify(sp.name !== undefined && sp.name !== "", "no nameless splats");
+        }
+        const done = m.pose(c, m.end(c));
+        compare(done.cobwebs.length, 2);
+        compare(done.cobwebs[0].t, 1);
+        compare(done.cobwebs[0].x, 0);
+        compare(done.cobwebs[1].x, 1920);
+        compare(done.cobwebs[0].y, 36);
+        m.destroy();
+    }
+
+    // With projectile frames he fires them at the corners.
+    function test_cornerShotsFireProjectiles() {
+        const m = move("CornerShots");
+        const body = { x: 0, y: 36, w: 1920, h: 1044 };
+        const c = ctx({ rest: { x: 0, y: 0, w: 1920, h: 1080 }, body: body, figure: true, roles: meta,
+            shot: ["p0", "p1"], burst: ["b0", "b1"], start: { by: "feet", x: 960, y: 600 } });
+        const names = m.pose(c, 80).splats.map(s => s.name);
+        verify(names.indexOf("p0") !== -1 || names.indexOf("p1") !== -1, JSON.stringify(names));
+        m.destroy();
+    }
+
+    // The cobweb is drawn in code and turns to face its corner.
+    function test_cobwebDraws() {
+        const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/hang/Cobweb.qml"));
+        if (c.status !== Component.Ready)
+            fail(c.errorString());
+        const tl = c.createObject(this, { corner: "tl", size: 70 });
+        const tr = c.createObject(this, { corner: "tr", size: 70 });
+        verify(tl.path.length > 100);
+        verify(tl.path !== tr.path, "mirrored for the other corner");
+        tl.destroy();
+        tr.destroy();
     }
 }

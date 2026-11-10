@@ -52,13 +52,17 @@ ModeDef {
     readonly property Component hang: Component { Hang {} }
     // Things that come back again and again: the strand alone, no Spidey.
     readonly property Component strand: Component { Hang { allowFigure: false } }
-    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand })
+    // Settings on two webs; the system monitor stuck up with cobwebs.
+    readonly property Component pinned: Component { Pinned {} }
+    readonly property Component cobwebbed: Component { Cobwebbed {} }
+    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed })
     lingerMs: 1200
 
     style: ({
         corners: 0, // square comic panels
-        // Room under the bar for the web holding a panel up.
-        hangGap: 24,
+        // Room under the bar for the web holding a panel up; the system
+        // monitor fills the screen, stuck to the bar.
+        hangGap: 24, fillScreen: true,
         titleFont: bangers.status === FontLoader.Ready ? bangers.name : "Bangers",
         titleWeight: Font.Normal,
         // Narrow capitals: a size up to read like the body font.

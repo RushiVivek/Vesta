@@ -38,3 +38,28 @@ function startDy(start, fallback) {
 function ease(p) {
     return Math.max(0, Math.min(1, p));
 }
+
+// The angle (radians, Qt's: positive turns clockwise) at which a w×h panel
+// hung by one top corner rests, its middle straight below that corner. Hung
+// by the right corner it turns anticlockwise: the free left side drops.
+function hangAngle(w, h, pivot) {
+    const a = Math.atan(h / w) - Math.PI / 2;
+    return pivot === "left" ? -a : a;
+}
+
+// A panel whose other web snapped (p: 0..1 through it): it swings down on
+// one corner past hanging straight (by about 7°), settles back, then lets go
+// and falls `fall` px. Returns { angle, dy }.
+function swingOff(p, w, h, pivot, fall) {
+    const hang = hangAngle(w, h, pivot);
+    const over = hang + Math.sign(hang) * 0.12;
+    const wave = q => (1 - Math.cos(Math.PI * q)) / 2;
+    if (p >= 1)
+        return { angle: hang, dy: fall };
+    if (p < 0.55)
+        return { angle: over * wave(Math.max(0, p) / 0.55), dy: 0 };
+    if (p < 0.68)
+        return { angle: over + (hang - over) * wave((p - 0.55) / 0.13), dy: 0 };
+    const q = Math.min(1, (p - 0.68) / 0.32);
+    return { angle: hang, dy: fall * q * q };
+}

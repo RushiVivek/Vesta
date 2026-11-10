@@ -19,6 +19,7 @@ import "lib/sprites.js" as Sp
 // A move's context `c`, besides SpriteMove's figure fields (scale, roles,
 // rotate, tip, tipEnd, metric(n), t0, start):
 //   w, h      the screen
+//   topInset  where the free screen starts: under a top bar, else 0
 //   rest      { x, y, w, h }: the panel's place on screen when at rest
 //   body      the same for the part that hangs (Choreography.body), = rest
 //             without one
@@ -55,6 +56,15 @@ Choreography {
         return isNaN(c) ? 1 : Math.max(0, Math.min(1, c));
     }
     readonly property real size: Math.max(1, Math.min(2, Number(Settings.switchSize) || 1))
+    // Where the free screen starts: under the bar when it's at the top.
+    // (Read with care: unit tests have no Registry.)
+    property real topInset: {
+        try {
+            return Registry.components.includes("bar") && Settings.barPosition !== "bottom" ? Theme.barHeight : 0;
+        } catch (e) {
+            return 0;
+        }
+    }
     // The screen: the window this is drawn in covers it.
     property size screenSize: Qt.size(Window.width, Window.height)
     readonly property real pixel: Sp.scaleFor(packMeta?.frames?.[packMeta?.roles?.stand]?.h ?? 48, size, screenSize.height || 1080)
@@ -89,7 +99,7 @@ Choreography {
         const w = screenSize.width, h = screenSize.height;
         const meta = packMeta;
         return {
-            w: w, h: h, rest: rest, body: body,
+            w: w, h: h, topInset: topInset, rest: rest, body: body,
             side: rest.x + rest.w / 2 > w / 2 ? -1 : 1,
             figure: figure, reason: reason, urgent: urgent,
             t0: mt0, start: start, scale: pixel,

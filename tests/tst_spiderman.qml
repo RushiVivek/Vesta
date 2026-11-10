@@ -303,10 +303,11 @@ TestCase {
     // picker keeps Normal's for now.
     function test_choreographiesForEveryKind() {
         const p = pack();
-        for (const k of ["panel", "spotlight", "osd", "switcher"])
+        for (const k of ["panel", "spotlight", "osd", "switcher", "window", "sysmon"])
             verify(p.choreographies[k] instanceof Component, k);
         compare(p.choreographies.picker, undefined);
         compare(p.style.hangGap, 24);
+        compare(p.style.fillScreen, true);
         compare(p.lingerMs, 1200);
         p.destroy();
     }
