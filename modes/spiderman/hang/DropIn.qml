@@ -4,10 +4,11 @@ import "../lib/tether.js" as Tt
 
 // He drops in from the top, above where the panel will hang, and webs it
 // (it's still out of sight above the screen). The panel waits for him: this
-// is the windup. Without him it takes no time.
+// is the windup. Without him, or reopened while leaving (it carries on from
+// where it is), it takes no time.
 SpriteMove {
     function end(c) {
-        return c.t0 + (c.figure ? 300 : 0);
+        return c.t0 + (c.figure && !c.start ? 300 : 0);
     }
 
     function pose(c, t) {
@@ -23,7 +24,7 @@ SpriteMove {
             // At the end of his fall he webs the panel above him.
             lines: c.figure && v > 0.8 ? [{ from: hand, to: { x: x, y: 0 }, alpha: 1 }] : [],
             splats: [], word: null,
-            target: { dx: 0, dy: Tt.hiddenDy(c.rest), angle: 0, px: 0, py: 0 }
+            target: Tt.startTarget(c.start, Tt.hiddenDy(c.rest))
         };
     }
 }

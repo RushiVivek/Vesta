@@ -207,6 +207,7 @@ Choreography {
         if (!target)
             return;
         target.transform = [turn];
+        watch();
         run = null;
         tick.stop();
         pose = null;
@@ -239,20 +240,36 @@ Choreography {
         duration: 3600000 / root.speed
     }
 
-    // Where its place can change: the surface, and what holds it (a list
-    // that moves its rows).
-    Connections {
-        target: root.target?.parent ?? null
-        function onXChanged() { root.refresh(); }
-        function onYChanged() { root.refresh(); }
-        function onWidthChanged() { root.refresh(); }
-        function onHeightChanged() { root.refresh(); }
+    // Where its place can change: the surface and everything it sits in (a
+    // list moving its rows, or moving as a whole when anchored to the
+    // bottom). Watched while the pose is held.
+    property var watched: []
+
+    function watch() {
+        unwatch();
+        const items = [];
+        for (let it = target?.parent ?? null; it; it = it.parent)
+            items.push(it);
+        for (const it of items) {
+            it.xChanged.connect(refresh);
+            it.yChanged.connect(refresh);
+            it.widthChanged.connect(refresh);
+            it.heightChanged.connect(refresh);
+        }
+        watched = items;
     }
-    Connections {
-        target: root.target?.parent?.parent ?? null
-        function onXChanged() { root.refresh(); }
-        function onYChanged() { root.refresh(); }
+
+    function unwatch() {
+        for (const it of watched) {
+            it.xChanged.disconnect(refresh);
+            it.yChanged.disconnect(refresh);
+            it.widthChanged.disconnect(refresh);
+            it.heightChanged.disconnect(refresh);
+        }
+        watched = [];
     }
+
+    Component.onDestruction: unwatch()
 
     // Drawn over everything in the window, in screen coordinates.
     SpriteLayer {

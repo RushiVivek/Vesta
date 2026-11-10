@@ -176,4 +176,17 @@ TestCase {
         const m = { a: "clicked", b: "timeout", c: "cleared" };
         compare(N.keepReasons(m, ["b"], ["a"]), { a: "clicked", b: "timeout" });
     }
+
+    // A clicked popup is closed for good only once its exit has played
+    // (closing it removes it, and its animation with it).
+    function test_closeLater() {
+        let p = N.closeLater({}, "a", 1000, 300);
+        p = N.closeLater(p, "b", 1100, 300);
+        let r = N.dueCloses(p, 1350);
+        compare(r.due, ["a"]);
+        compare(Object.keys(r.pending), ["b"]);
+        r = N.dueCloses(r.pending, 1400);
+        compare(r.due, ["b"]);
+        compare(r.pending, {});
+    }
 }

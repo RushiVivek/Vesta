@@ -119,9 +119,12 @@ Singleton {
         const app = n.appName;
         AppFocus.bringForward(entry, app);
         N.defaultAction(n.actions)?.invoke();
-        // Some actions leave the notification open (resident ones).
-        if (find(key))
-            n.dismiss();
+        // Some actions leave the notification open (resident ones): close it
+        // once its popup has played its exit.
+        if (find(key)) {
+            unpop(key);
+            closeAfterExit(key);
+        }
     }
 
     // The keybind / IPC: like clicking the newest notification still live.
@@ -140,8 +143,34 @@ Singleton {
     // its history entry stays as a record but no longer runs anything.
     function dismiss(key: string) {
         leaveAs(key, "clicked");
+        const showing = isPopping(key);
         unpop(key);
-        find(key)?.dismiss();
+        if (showing)
+            closeAfterExit(key);
+        else
+            find(key)?.dismiss();
+    }
+
+    // Closing a notification removes its popup at once, exit and all; one
+    // that's leaving on screen is closed once its exit has played (the
+    // mode's longest, at Motion speed).
+    property var closing: ({})
+
+    function closeAfterExit(key: string) {
+        const speed = Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1));
+        closing = N.closeLater(closing, key, Date.now(), (Mode.resolved("lingerMs") ?? 300) / speed);
+    }
+
+    Timer {
+        interval: 50
+        repeat: true
+        running: Object.keys(root.closing).length > 0
+        onTriggered: {
+            const r = N.dueCloses(root.closing, Date.now());
+            root.closing = r.pending;
+            for (const k of r.due)
+                root.find(k)?.dismiss();
+        }
     }
 
     // The keybind: hides the newest popup, like a timeout would.
@@ -162,8 +191,14 @@ Singleton {
 
     function clearHistory() {
         for (const n of live.slice()) {
-            leaveAs(keyOf(n), "cleared");
-            n.dismiss();
+            const key = keyOf(n);
+            leaveAs(key, "cleared");
+            if (isPopping(key)) {
+                unpop(key);
+                closeAfterExit(key);
+            } else {
+                n.dismiss();
+            }
         }
         history = [];
         save();

@@ -296,4 +296,79 @@ TestCase {
         compare(p.y - 18, p.target.dy);
         m.destroy();
     }
+
+    // ── turning around (Review Focus 1) ──
+
+    // Reopened while it's being reeled up: it comes back down from where it
+    // is, never jumping above the screen first.
+    function test_hangReopenMidExitIsContinuous() {
+        const o = Qt.createQmlObject(`
+            import QtQuick
+            import QtQuick.Window
+            import qs.core
+            import "../modes/spiderman/hang"
+            Window {
+                visible: true
+                width: 1000; height: 600
+                property alias ch: ch
+                property alias panel: panel
+                Item {
+                    x: 600; y: 60; width: 360; height: 300
+                    Item { id: panel; width: 360; height: 300 }
+                }
+                Hang { id: ch; allowFigure: false; screenSize: Qt.size(1000, 600) }
+            }`, this, "reopen");
+        o.ch.target = o.panel;
+        o.ch.shown = true;
+        tryVerify(() => !o.ch.running, 2000);
+        o.ch.shown = false;
+        wait(150);
+        const y = o.panel.y;
+        verify(y < -5, "on its way up: " + y);
+        o.ch.shown = true;
+        verify(Math.abs(o.panel.y - y) < 40, "no jump: " + y + " -> " + o.panel.y);
+        tryVerify(() => !o.ch.running, 2000);
+        compare(o.panel.y, 0);
+        o.destroy();
+    }
+
+    function test_dropInCarriesStart() {
+        const m = move("DropIn");
+        const c = ctx({ start: { target: { dx: 0, dy: -120, angle: 0, px: 0, py: 0 } } });
+        compare(m.end(c), 0);
+        compare(m.pose(c, 0).target.dy, -120);
+        m.destroy();
+    }
+
+    // Closed while still dropping in: it swings off from where it was.
+    function test_swingOffStartsWhereItIs() {
+        const m = move("SwingOff");
+        const r = { x: 580, y: 280, w: 760, h: 520 };
+        const c = ctx({ rest: r, body: r, topInset: 36, start: { target: { dx: 0, dy: -300, angle: 0, px: 0, py: 0 } } });
+        fuzzyCompare(m.pose(c, 0).target.dy, -300, 1);
+        verify(m.pose(c, 990).target.dy > 1000);
+        m.destroy();
+    }
+
+    function test_flickStartsWhereItIs() {
+        const m = move("Flick");
+        const c = ctx({ rest: bubble, start: { role: "", target: { dx: 0, dy: -60, angle: 0, px: 0, py: 0 } } });
+        fuzzyCompare(m.pose(c, 0).target.dy, -60, 1);
+        m.destroy();
+    }
+
+    // Reopened mid-swing: it turns back upright as it settles, not at once.
+    function test_pinDropUnturns() {
+        const m = move("PinDrop");
+        const r = { x: 580, y: 280, w: 760, h: 520 };
+        const c = ctx({ rest: r, topInset: 36, start: { target: { dx: 0, dy: 0, angle: -0.9, px: 760, py: 0 } } });
+        const p0 = m.pose(c, 0);
+        fuzzyCompare(p0.target.angle, -0.9, 0.01);
+        compare(p0.target.px, 760);
+        // Its right web still meets the turned corner (the pivot).
+        fuzzyCompare(p0.lines[1].to.x, r.x + r.w, 0.5);
+        fuzzyCompare(p0.lines[1].to.y, r.y, 0.5);
+        compare(m.pose(c, 600).target.angle, 0);
+        m.destroy();
+    }
 }

@@ -44,10 +44,20 @@ PanelWindow {
     anchors.right: true
     exclusionMode: ExclusionMode.Ignore
     mask: Region { item: SettingsPanel.open ? surface : null }
-    // Centred in the screen under the bar, where the layer shell centred it
-    // when it was its own size.
+    // Centred in the space other panels leave (the bar, a docked phone),
+    // where the layer shell centred it when it was its own size. Hyprland's
+    // reserved edges, asked again on every open; the bar alone until known.
     readonly property bool hasBar: Registry.components.includes("bar")
-    readonly property var usable: Place.underBar(width, height, Settings.barPosition, hasBar ? Theme.barHeight : 0)
+    readonly property var reserved: Hyprland.monitors.values.find(m => m.name === screen?.name)?.lastIpcObject?.reserved
+        ?? [0, hasBar && Settings.barPosition !== "bottom" ? Theme.barHeight : 0, 0, hasBar && Settings.barPosition === "bottom" ? Theme.barHeight : 0]
+    readonly property var usable: Place.usable(width, height, reserved)
+    Connections {
+        target: SettingsPanel
+        function onOpenChanged() {
+            if (SettingsPanel.open)
+                Hyprland.refreshMonitors();
+        }
+    }
     readonly property var place: {
         const r = Place.rect(usable.w, usable.h, { w: 760, h: 520 });
         return { x: usable.x + r.x, y: usable.y + r.y, w: r.w, h: r.h };

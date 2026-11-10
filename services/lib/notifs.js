@@ -148,3 +148,24 @@ function keepReasons(map, liveKeys, poppingKeys) {
     }
     return keep;
 }
+
+// Closing a popup's notification removes it (and its exit animation) at
+// once, so a clicked popup is closed for good only once its exit has played:
+// `pending` maps key -> when to close it.
+function closeLater(pending, key, now, ms) {
+    const next = Object.assign({}, pending);
+    next[key] = now + ms;
+    return next;
+}
+
+// The keys whose time has come, and what's still waiting.
+function dueCloses(pending, now) {
+    const due = [], rest = {};
+    for (const k of Object.keys(pending)) {
+        if (pending[k] <= now)
+            due.push(k);
+        else
+            rest[k] = pending[k];
+    }
+    return { due: due, pending: rest };
+}

@@ -39,4 +39,11 @@ TestCase {
         compare(Place.underBar(1920, 1080, "bottom", 36), { x: 0, y: 0, w: 1920, h: 1044 });
         compare(Place.underBar(1920, 1080, "top", 0), { x: 0, y: 0, w: 1920, h: 1080 });
     }
+
+    // The screen minus what panels reserve ([left, top, right, bottom], as
+    // Hyprland reports it): the bar, a docked phone.
+    function test_usable() {
+        compare(Place.usable(1920, 1080, [0, 36, 424, 0]), { x: 0, y: 36, w: 1496, h: 1044 });
+        compare(Place.usable(1920, 1080, null), { x: 0, y: 0, w: 1920, h: 1080 });
+    }
 }

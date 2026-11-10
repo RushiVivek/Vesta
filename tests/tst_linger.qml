@@ -37,4 +37,26 @@ TestCase {
         linger.when = false;
         tryCompare(linger, "active", false, 1000);
     }
+
+    // A shorter time asked for by hand never cuts the mode's exits short.
+    function test_modeExitIsTheFloor() {
+        const l = Qt.createQmlObject('import "../core" as Core; Core.Linger { duration: 50; modeMs: 300; speed: 1 }', this);
+        l.when = true;
+        l.when = false;
+        wait(200);
+        verify(l.active, "the mode's 300 ms holds");
+        tryCompare(l, "active", false, 1000);
+        l.destroy();
+    }
+
+    // Slower motion, longer exits: the wait stretches with them.
+    function test_slowMotionLingersLonger() {
+        const l = Qt.createQmlObject('import "../core" as Core; Core.Linger { duration: 0; modeMs: 300; speed: 0.5 }', this);
+        l.when = true;
+        l.when = false;
+        wait(450);
+        verify(l.active, "600 ms at half speed");
+        tryCompare(l, "active", false, 1000);
+        l.destroy();
+    }
 }

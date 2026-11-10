@@ -11,7 +11,10 @@ SpriteMove {
     function pose(c, t) {
         const v = Tt.ease((t - c.t0) / duration);
         const f = Tt.flick(v, c.side, c.w);
-        const target = { dx: f.dx, dy: f.dy, angle: f.angle, px: c.rest.w / 2, py: c.rest.h / 2 };
+        // Clicked while still arriving: it eases in from where it was.
+        const from = Tt.startTarget(c.start, 0);
+        const k = 1 - Tt.ease(v / 0.35);
+        const target = { dx: f.dx + from.dx * k, dy: f.dy + from.dy * k, angle: f.angle, px: c.rest.w / 2, py: c.rest.h / 2 };
         const top = Tt.strandTop(c.rest), end = Tt.strandEnd(c.rest, target);
         let line;
         if (f.stretch >= 0) {

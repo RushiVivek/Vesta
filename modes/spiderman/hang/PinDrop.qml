@@ -10,14 +10,15 @@ SpriteMove {
 
     function pose(c, t) {
         const v = Tt.ease((t - c.t0) / duration);
-        const from = Tt.startDy(c.start, Tt.hiddenDy(c.rest));
-        const target = { dx: 0, dy: from * (1 - Tt.bounce(v)), angle: 0, px: 0, py: 0 };
-        const y = c.rest.y + target.dy;
+        const st = Tt.startTarget(c.start, Tt.hiddenDy(c.rest));
+        // Reopened while swinging off: it turns back upright as it settles.
+        const k = 1 - Tt.ease(v / 0.5);
+        const target = { dx: st.dx * k, dy: st.dy * (1 - Tt.bounce(v)), angle: st.angle * k, px: st.px, py: st.py };
         return {
             role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, face: 1,
             lines: [
-                { from: { x: 0, y: c.topInset }, to: { x: c.rest.x, y: y }, alpha: 1 },
-                { from: { x: c.w, y: c.topInset }, to: { x: c.rest.x + c.rest.w, y: y }, alpha: 1 }
+                { from: { x: 0, y: c.topInset }, to: Tt.turnPoint(c.rest, target, 0, 0), alpha: 1 },
+                { from: { x: c.w, y: c.topInset }, to: Tt.turnPoint(c.rest, target, c.rest.w, 0), alpha: 1 }
             ],
             splats: [], cobwebs: [], word: null, target: target
         };

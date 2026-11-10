@@ -33,3 +33,12 @@ function underBar(screenW, screenH, barSide, barH) {
     const h = barH || 0;
     return { x: 0, y: barSide === "bottom" ? 0 : h, w: screenW, h: screenH - h };
 }
+
+// The screen minus what other surfaces reserve (Hyprland's monitor
+// `reserved`: [left, top, right, bottom]; the bar, a docked phone), where
+// a window that didn't ignore them would have been laid out.
+function usable(screenW, screenH, reserved) {
+    const r = reserved || [0, 0, 0, 0];
+    const l = r[0] || 0, t = r[1] || 0, rr = r[2] || 0, b = r[3] || 0;
+    return { x: l, y: t, w: screenW - l - rr, h: screenH - t - b };
+}

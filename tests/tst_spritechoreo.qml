@@ -154,4 +154,57 @@ TestCase {
         compare(off.ch.pose.figure, false);
         off.destroy();
     }
+
+    // Its place read again when anything it sits in moves (a list anchored
+    // to the bottom moves as a whole when a row arrives).
+    function test_restFollowsAncestors() {
+        const o = Qt.createQmlObject(`
+            import QtQuick
+            import QtQuick.Window
+            import qs.core
+            Window {
+                visible: true
+                width: 1000; height: 600
+                property alias ch: ch
+                property alias panel: panel
+                property alias outer: outer
+                Item {
+                    id: outer
+                    y: 100
+                    Item {
+                        Item {
+                            x: 100; y: 200; width: 300; height: 150
+                            Item { id: panel; width: 300; height: 150 }
+                        }
+                    }
+                }
+                SpriteChoreography {
+                    id: ch
+                    screenSize: Qt.size(1000, 600)
+                    enterSequence: [Component { SpriteMove { duration: 10; function pose(c, t) { return { role: "", rest: c.rest, lines: [], splats: [] }; } } }]
+                }
+            }`, this, "deep");
+        o.ch.target = o.panel;
+        o.ch.shown = true;
+        tryVerify(() => !o.ch.running, 1000);
+        compare(o.ch.pose.rest.y, 300);
+        o.outer.y = 160;
+        compare(o.ch.pose.rest.y, 360);
+        o.destroy();
+    }
+
+    // Webs keep their items from frame to frame (no rebuilding).
+    function test_layerKeepsDelegates() {
+        const l = Qt.createQmlObject(`
+            import QtQuick
+            import qs.core
+            SpriteLayer {}`, this, "layer");
+        l.pose = { role: "", lines: [{ from: { x: 0, y: 0 }, to: { x: 10, y: 10 }, alpha: 1 }], splats: [] };
+        const first = l.lineAt(0);
+        verify(first !== null);
+        l.pose = { role: "", lines: [{ from: { x: 0, y: 0 }, to: { x: 20, y: 30 }, alpha: 1 }], splats: [] };
+        verify(l.lineAt(0) === first, "the same item, moved");
+        compare(first.to, Qt.point(20, 30));
+        l.destroy();
+    }
 }

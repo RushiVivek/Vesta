@@ -21,14 +21,17 @@ SpriteChoreography {
     Item {
         parent: root.Window.window ? root.Window.window.contentItem : root
         z: 1001
+        // A count, not the array: the cobwebs stay built and just move.
         Repeater {
-            model: root.pose?.cobwebs ?? []
+            model: root.pose?.cobwebs?.length ?? 0
             Cobweb {
-                required property var modelData
-                x: modelData.x
-                y: modelData.y
-                corner: modelData.corner
-                t: modelData.t
+                required property int index
+                readonly property var web: root.pose?.cobwebs?.[index] ?? null
+                visible: web !== null && t > 0
+                x: web?.x ?? 0
+                y: web?.y ?? 0
+                corner: web?.corner ?? "tl"
+                t: web?.t ?? 0
                 size: 70 * (root.screenSize.height || 1080) / 1080
             }
         }

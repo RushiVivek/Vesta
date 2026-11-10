@@ -82,3 +82,22 @@ function flick(p, side, dist) {
         stretch: -1
     };
 }
+
+// The panel's offset a move starts from (see SpriteChoreography): where the
+// last move left it, or out of sight `hidden` px up for a fresh entrance.
+function startTarget(start, hidden) {
+    const t = start?.target;
+    return t ? { dx: t.dx ?? 0, dy: t.dy ?? 0, angle: t.angle ?? 0, px: t.px ?? 0, py: t.py ?? 0 }
+        : { dx: 0, dy: hidden, angle: 0, px: 0, py: 0 };
+}
+
+// Where a point of the panel (lx, ly in its own px) is on screen, moved and
+// turned as `target` says.
+function turnPoint(rest, target, lx, ly) {
+    const a = target?.angle ?? 0, px = target?.px ?? 0, py = target?.py ?? 0;
+    const x = lx - px, y = ly - py;
+    return {
+        x: rest.x + (target?.dx ?? 0) + px + x * Math.cos(a) - y * Math.sin(a),
+        y: rest.y + (target?.dy ?? 0) + py + x * Math.sin(a) + y * Math.cos(a)
+    };
+}

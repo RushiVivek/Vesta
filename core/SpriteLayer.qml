@@ -23,30 +23,40 @@ Item {
         return packMeta?.frames?.[name] ?? { w: 24, h: 48, hx: 12, hy: 0 };
     }
 
+    // The models are counts, not the pose's arrays: a new array every frame
+    // would rebuild every web; this way the items stay and just move.
+    function lineAt(i: int): Item {
+        return lines.itemAt(i);
+    }
+
     Repeater {
-        model: root.pose?.lines ?? []
+        id: lines
+        model: root.pose?.lines?.length ?? 0
         SpriteStrip {
-            required property var modelData
-            visible: (modelData?.alpha ?? 0) > 0
-            opacity: modelData?.alpha ?? 0
-            from: Qt.point(modelData.from.x, modelData.from.y)
-            to: Qt.point(modelData.to.x, modelData.to.y)
+            required property int index
+            readonly property var line: root.pose?.lines?.[index] ?? null
+            visible: (line?.alpha ?? 0) > 0
+            opacity: line?.alpha ?? 0
+            from: line ? Qt.point(line.from.x, line.from.y) : Qt.point(0, 0)
+            to: line ? Qt.point(line.to.x, line.to.y) : Qt.point(0, 0)
             source: root.packMeta ? root.url(root.packMeta.web) : root.fallbackStrip
             pixel: root.pixel
         }
     }
 
     Repeater {
-        model: root.packMeta ? (root.pose?.splats ?? []) : []
+        model: root.packMeta ? (root.pose?.splats?.length ?? 0) : 0
         Image {
-            required property var modelData
-            source: root.url(modelData.name)
+            required property int index
+            readonly property var splat: root.pose?.splats?.[index] ?? null
+            visible: splat !== null
+            source: root.url(splat?.name ?? "")
             width: sourceSize.width * root.pixel
             height: sourceSize.height * root.pixel
-            x: modelData.x - width / 2
-            y: modelData.y - height / 2
-            rotation: (modelData.angle ?? 0) * 180 / Math.PI
-            opacity: modelData.alpha ?? 1
+            x: (splat?.x ?? 0) - width / 2
+            y: (splat?.y ?? 0) - height / 2
+            rotation: (splat?.angle ?? 0) * 180 / Math.PI
+            opacity: splat?.alpha ?? 1
             smooth: false
         }
     }

@@ -17,8 +17,11 @@ SpriteMove {
         const px = b.x - c.rest.x + b.w, py = b.y - c.rest.y;
         const fall = c.h + Math.max(b.w, b.h);
         const s = Tt.swingOff(v, b.w, b.h, "right", fall);
-        const target = { dx: 0, dy: s.dy, angle: s.angle, px: px, py: py };
-        const pivot = { x: b.x + b.w, y: b.y + s.dy };
+        // Closed while still arriving: it eases in from where it was.
+        const st = Tt.startTarget(c.start, 0);
+        const k = 1 - Tt.ease(v / 0.3);
+        const target = { dx: st.dx * k, dy: s.dy + st.dy * k, angle: s.angle + st.angle * k, px: px, py: py };
+        const pivot = { x: b.x + b.w + target.dx, y: b.y + target.dy };
         // The right one holds until it lets go; the left one snaps at once.
         const hold = v < 0.68 ? 1 : Math.max(0, 1 - (v - 0.68) / 0.06);
         const snap = Math.max(0, 1 - v / 0.08);

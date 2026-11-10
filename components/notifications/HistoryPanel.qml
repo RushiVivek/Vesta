@@ -24,16 +24,31 @@ PanelWindow {
     anchors.right: true
     exclusionMode: ExclusionMode.Ignore
     mask: Region { item: Notifs.historyOpen ? surface : null }
+    // The space other panels leave (the bar, a docked phone): Hyprland's
+    // reserved edges, asked again on every open; the bar alone until known.
     readonly property int barGap: Registry.components.includes("bar") ? Theme.barHeight : 0
-    // At the right by the bar's edge (plus the mode's gap). Cards are 380
-    // wide; a mode's shadow (the frame's inset) adds to that.
-    readonly property int gap: barGap + 4 + (Mode.style("hangGap") ?? 0)
-    readonly property var place: Place.rect(width, height, {
-        top: !atBottom, bottom: atBottom, right: true,
-        mt: gap, mb: gap, mr: Theme.spacing,
-        w: 400 + frame.inset,
-        h: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
-    })
+    readonly property var reserved: Hyprland.monitors.values.find(m => m.name === screen?.name)?.lastIpcObject?.reserved
+        ?? [0, atBottom ? 0 : barGap, 0, atBottom ? barGap : 0]
+    Connections {
+        target: Notifs
+        function onHistoryOpenChanged() {
+            if (Notifs.historyOpen)
+                Hyprland.refreshMonitors();
+        }
+    }
+    // At the right of that space by the bar's edge (plus the mode's gap).
+    // Cards are 380 wide; a mode's shadow (the frame's inset) adds to that.
+    readonly property int gap: 4 + (Mode.style("hangGap") ?? 0)
+    readonly property var usable: Place.usable(width, height, reserved)
+    readonly property var place: {
+        const r = Place.rect(usable.w, usable.h, {
+            top: !atBottom, bottom: atBottom, right: true,
+            mt: gap, mb: gap, mr: Theme.spacing,
+            w: 400 + frame.inset,
+            h: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
+        });
+        return { x: usable.x + r.x, y: usable.y + r.y, w: r.w, h: r.h };
+    }
     WlrLayershell.namespace: "vesta-history"
     WlrLayershell.keyboardFocus: Notifs.historyOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
