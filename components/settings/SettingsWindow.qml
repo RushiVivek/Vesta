@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 import "../../services/lib/settingspages.js" as SP
+import "../../core/lib/place.js" as Place
 
 // The Settings window: a sidebar of pages on the left, the chosen page on the
 // right. Closes on Esc or a click anywhere else. Named SettingsWindow because
@@ -35,9 +36,22 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     // Stays mapped a moment after closing so the mode's exit animation plays.
     visible: linger.active
-    // Anchored to no edge, the layer shell centres the window on the output.
-    implicitWidth: 760
-    implicitHeight: 520
+    // The whole screen, taking clicks only on the panel: a mode may draw
+    // around it (webs holding it up).
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region { item: SettingsPanel.open ? surface : null }
+    // Centred in the screen under the bar, where the layer shell centred it
+    // when it was its own size.
+    readonly property bool hasBar: Registry.components.includes("bar")
+    readonly property var usable: Place.underBar(width, height, Settings.barPosition, hasBar ? Theme.barHeight : 0)
+    readonly property var place: {
+        const r = Place.rect(usable.w, usable.h, { w: 760, h: 520 });
+        return { x: usable.x + r.x, y: usable.y + r.y, w: r.w, h: r.h };
+    }
     WlrLayershell.namespace: "vesta-settings"
     WlrLayershell.keyboardFocus: SettingsPanel.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -60,7 +74,11 @@ PanelWindow {
     }
 
     ModeSurface {
-        anchors.fill: parent
+        id: surface
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
         kind: "window"
         shown: SettingsPanel.open
 

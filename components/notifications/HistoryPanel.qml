@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import "../../core/lib/place.js" as Place
 
 // The notification history, at the right next to the bar's edge (top or bottom).
 // Closes on Esc or a click anywhere else.
@@ -15,15 +16,24 @@ PanelWindow {
     visible: linger.active
     // Opens from the bar's edge; at the top when there is no bar.
     readonly property bool atBottom: Registry.components.includes("bar") && Settings.barPosition === "bottom"
-    anchors.top: !atBottom
-    anchors.bottom: atBottom
+    // The whole screen, taking clicks only on the panel: a mode may draw
+    // around it (a web holding it up).
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
     anchors.right: true
-    margins.top: 4
-    margins.bottom: 4
-    margins.right: Theme.spacing
-    // Cards are 380 wide; a mode's shadow (the frame's inset) adds to that.
-    implicitWidth: 400 + frame.inset
-    implicitHeight: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region { item: Notifs.historyOpen ? surface : null }
+    readonly property int barGap: Registry.components.includes("bar") ? Theme.barHeight : 0
+    // At the right by the bar's edge (plus the mode's gap). Cards are 380
+    // wide; a mode's shadow (the frame's inset) adds to that.
+    readonly property int gap: barGap + 4 + (Mode.style("hangGap") ?? 0)
+    readonly property var place: Place.rect(width, height, {
+        top: !atBottom, bottom: atBottom, right: true,
+        mt: gap, mb: gap, mr: Theme.spacing,
+        w: 400 + frame.inset,
+        h: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
+    })
     WlrLayershell.namespace: "vesta-history"
     WlrLayershell.keyboardFocus: Notifs.historyOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -42,7 +52,11 @@ PanelWindow {
     }
 
     ModeSurface {
-        anchors.fill: parent
+        id: surface
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
         kind: "panel"
         shown: Notifs.historyOpen
 

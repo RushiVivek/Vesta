@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.core
 import qs.services
 import "../../services/lib/icons.js" as Icons
+import "../../core/lib/place.js" as Place
 
 // The popup for volume, mic, brightness, lock keys and media keys, bottom
 // center on the monitor you're using. One popup: a held key keeps updating
@@ -25,11 +26,14 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     visible: linger.active
+    // The whole screen (a mode may draw around the popup: a web holding it);
+    // the popup sits bottom centre.
+    anchors.top: true
     anchors.bottom: true
-    margins.bottom: 80
-    implicitWidth: 380
-    implicitHeight: 64
+    anchors.left: true
+    anchors.right: true
     exclusionMode: ExclusionMode.Ignore
+    readonly property var place: Place.rect(width, height, { bottom: true, mb: 80, w: 380, h: 64 })
     WlrLayershell.namespace: "vesta-osd"
     WlrLayershell.layer: WlrLayer.Overlay
     color: "transparent"
@@ -76,7 +80,10 @@ PanelWindow {
         : kind === "brightness" ? Brightness.level : -1
 
     ModeSurface {
-        anchors.fill: parent
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
         kind: "osd"
         shown: root.shown
 
