@@ -186,4 +186,29 @@ TestCase {
         // Switched to an empty workspace and stayed: nothing to give it to.
         compare(P.afterRelease(3, 5, 5, ""), { act: "none" });
     }
+
+    // Each mode keeps its own phone wallpaper; Normal's is the one set before
+    // modes had their own.
+    function test_wallpaperPerMode() {
+        const map = { spiderman: "/s.png" };
+        compare(P.wallpaperFor(map, "/n.png", "spiderman"), "/s.png");
+        compare(P.wallpaperFor(map, "/n.png", "normal"), "/n.png");
+        compare(P.wallpaperFor({}, "/n.png", "spiderman"), "");
+        compare(P.wallpaperFor({ normal: "" }, "/n.png", "normal"), "");
+    }
+
+    // Setting one mode's leaves the others alone (and the map unchanged).
+    function test_withMode() {
+        const map = { normal: "/n.png" };
+        const next = P.withMode(map, "spiderman", "/s.png");
+        compare(next, { normal: "/n.png", spiderman: "/s.png" });
+        compare(map, { normal: "/n.png" });
+    }
+
+    // Darkening is on unless a mode turned it off.
+    function test_dimPerMode() {
+        compare(P.dimFor({}, "spiderman"), true);
+        compare(P.dimFor({ spiderman: false }, "spiderman"), false);
+        compare(P.dimFor({ spiderman: false }, "normal"), true);
+    }
 }

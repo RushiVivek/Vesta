@@ -52,11 +52,24 @@ Singleton {
     // that's connected, else the focused one.
     readonly property string dockScreen: P.dockScreen(monitor, Quickshell.screens.map(s => s.name), Hyprland.focusedMonitor?.name ?? "")
 
-    // The picture behind the home screen: the phone's own wallpaper if one
-    // is set, else the desktop's (a video's still frame). "" = none yet.
+    // The picture behind the home screen: the phone's own wallpaper for the
+    // current mode if one is set, else the desktop's (a video's still
+    // frame). Each mode keeps its own, so one set in Spider-Man stays there.
+    // "" = none yet.
+    readonly property string ownWallpaper: P.wallpaperFor(Settings.phoneWallpapers, Settings.phoneWallpaper, Mode.current)
     readonly property string wallpaper: {
-        const own = Settings.phoneWallpaper.replace(/^~(?=\/)/, Quickshell.env("HOME"));
+        const own = ownWallpaper.replace(/^~(?=\/)/, Quickshell.env("HOME"));
         return Wallpaper.stillOf(own !== "" ? own : Wallpaper.current);
+    }
+    // Whether the wallpaper is darkened behind the icons, per mode.
+    readonly property bool dim: P.dimFor(Settings.phoneDims, Mode.current)
+
+    function setWallpaper(path: string) {
+        Settings.phoneWallpapers = P.withMode(Settings.phoneWallpapers, Mode.current, path);
+    }
+
+    function setDim(on: bool) {
+        Settings.phoneDims = P.withMode(Settings.phoneDims, Mode.current, on);
     }
 
     // The window that had the keyboard before the docked phone took it.

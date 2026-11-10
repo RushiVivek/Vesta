@@ -67,10 +67,14 @@ Spider-Man's red case with a yellow edge.)
 
 ## Home screen
 
-The time and date, the weather (once a city is set), what's playing (only while something plays; a click
-opens Music), and the apps. The background is the desktop's wallpaper, or
-the phone's own: set it in Settings → Phone, or press **Shift+Enter** on a
-wallpaper in the wallpaper picker.
+At the top, the time and date, the weather (once a city is set) and what's
+playing (only while something plays; a click opens Music); the apps sit at
+the bottom. The background is the desktop's wallpaper, or the phone's own:
+set it in Settings → Phone, or press **Shift+Enter** on a wallpaper in the
+wallpaper picker. Each mode keeps its own phone wallpaper (one set in
+Spider-Man mode stays there), and whether it's darkened behind the icons is a
+per-mode switch in Settings → Phone too (`phoneWallpapers`, `phoneDims`;
+`phoneWallpaper` is Normal's from before).
 
 With the phone holding the keyboard, **1**–**9** open the apps in order and
 **0** the tenth; each icon shows its number.

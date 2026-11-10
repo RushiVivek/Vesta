@@ -184,3 +184,24 @@ function afterRelease(start, release, now, target) {
         return { act: "workspace", workspace: release };
     return target !== "" ? { act: "focus", window: target } : { act: "none" };
 }
+
+// The phone's wallpaper in a mode: its own (map: mode -> path), else, for
+// Normal, the one set before modes had their own (`legacy`). "" = the
+// desktop's.
+function wallpaperFor(map, legacy, mode) {
+    if (map && mode in map)
+        return map[mode];
+    return mode === "normal" ? (legacy || "") : "";
+}
+
+// A copy of a per-mode map with one mode's value set.
+function withMode(map, mode, value) {
+    const next = Object.assign({}, map || {});
+    next[mode] = value;
+    return next;
+}
+
+// Whether the phone's wallpaper is darkened in a mode (on unless turned off).
+function dimFor(map, mode) {
+    return !(map && map[mode] === false);
+}

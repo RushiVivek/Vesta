@@ -2,8 +2,9 @@ import QtQuick
 import qs.core
 import qs.services
 
-// The phone: its own wallpaper (empty = the desktop's; the wallpaper picker
-// sets it with Shift+Enter too), whether Music may look lyrics up online, and
+// The phone: its own wallpaper and whether it's darkened, for the current
+// mode (empty = the desktop's; the wallpaper picker sets it with Shift+Enter
+// too), whether Music may look lyrics up online, and
 // how often an alarm may snooze, the city for the weather, and where notes,
 // screenshots and recordings are kept.
 Page {
@@ -13,10 +14,15 @@ Page {
         title: "Phone"
     }
     TextRow {
-        label: "Phone wallpaper"
-        text: Settings.phoneWallpaper
+        label: "Wallpaper in " + (Mode.def?.displayName ?? "this mode")
+        text: PhonePanel.ownWallpaper
         placeholder: "Same as the desktop"
-        onCommitted: t => Settings.phoneWallpaper = t.trim()
+        onCommitted: t => PhonePanel.setWallpaper(t.trim())
+    }
+    SwitchRow {
+        label: "Darken wallpaper in " + (Mode.def?.displayName ?? "this mode")
+        checked: PhonePanel.dim
+        onToggled: on => PhonePanel.setDim(on)
     }
     SwitchRow {
         label: "Fetch lyrics online"
