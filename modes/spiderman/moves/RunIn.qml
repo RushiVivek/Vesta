@@ -15,7 +15,7 @@ SpriteMove {
             role: run[i] ?? "", by: "feet",
             x: Sw.runX(c.dir, c.w, u), y: c.ground,
             angle: 0, alpha: Math.min(1, (t - c.t0) / 60),
-            strip: null, splat: null, word: null
+            lines: [], splats: [], word: null
         };
     }
 }

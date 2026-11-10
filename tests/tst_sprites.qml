@@ -57,6 +57,54 @@ TestCase {
         verify(Sp.bezier(c, 0.2) < 0.1, "slow start");
     }
 
+    // ── stepping a list of moves (Sp.advance) ──
+
+    // A move as the engine sees it: ends `d` after it starts, pose = time.
+    function move(d) {
+        return { end: c => c.t0 + d, pose: (c, t) => ({ x: t, from: c.start ? c.start.x : -1 }) };
+    }
+
+    function stepper(moves) {
+        const state = { i: 0, mt0: 0, start: null, end: 0 };
+        state.end = moves[0].end({ t0: 0, start: null });
+        return state;
+    }
+
+    function ctxAt(mt0, start) {
+        return { t0: mt0, start: start };
+    }
+
+    function test_advanceWalksMoves() {
+        const moves = [move(100), move(50)];
+        const st = stepper(moves);
+        let r = Sp.advance(moves, st, 120, ctxAt);
+        compare(st.i, 1);
+        compare(r.ended.length, 1);
+        compare(r.done, false);
+        compare(r.pose.x, 120);
+        r = Sp.advance(moves, st, 200, ctxAt);
+        compare(r.done, true);
+        compare(r.pose, null);
+        compare(r.ended.length, 1);
+    }
+
+    // The next move starts from where the last one ended.
+    function test_advanceStartsFromEndPose() {
+        const moves = [move(100), move(50)];
+        const st = stepper(moves);
+        const r = Sp.advance(moves, st, 110, ctxAt);
+        compare(r.pose.from, 100);
+    }
+
+    function test_advanceSkipsZeroLength() {
+        const moves = [move(0), move(50)];
+        const st = stepper(moves);
+        const r = Sp.advance(moves, st, 0, ctxAt);
+        compare(st.i, 1);
+        compare(r.ended.length, 1);
+        compare(r.pose.from, 0);
+    }
+
     // ── the engine (SpriteSwitch) with test moves, no figure data ──
 
     function engine() {

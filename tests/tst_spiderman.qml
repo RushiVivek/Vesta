@@ -347,7 +347,7 @@ TestCase {
         s.lead(1);
         tryCompare(spy, "count", 1, 450);
         wait(80);
-        verify(s.pose !== null && s.pose.strip !== null, JSON.stringify(s.pose));
+        verify(s.pose !== null && s.pose.lines.length > 0, JSON.stringify(s.pose));
         compare(s.pose.role, "");
         tryCompare(s, "busy", false, 2000);
         s.destroy();
@@ -362,7 +362,7 @@ TestCase {
         const before = s.pose;
         s.follow(-1);
         wait(30);
-        verify(s.pose !== null && s.pose.strip !== null);
+        verify(s.pose !== null && s.pose.lines.length > 0);
         wait(650);
         verify(s.busy, "still swinging back");
         tryCompare(s, "busy", false, 2000);
@@ -431,12 +431,12 @@ TestCase {
         const s = swing({ carryRect: () => ({ x: 200, y: 300, w: 600, h: 400, old: false }) });
         s.lead(1);
         wait(560);
-        verify(s.pose && s.pose.tether, "a tether while swinging: " + JSON.stringify(s.pose));
+        verify(s.pose && s.pose.lines.length === 2, "a second web while swinging: " + JSON.stringify(s.pose));
         s.destroy();
         const t = swing();
         t.lead(1);
         wait(560);
-        compare(t.pose.tether ?? null, null);
+        compare(t.pose.lines.length, 1);
         t.destroy();
     }
 

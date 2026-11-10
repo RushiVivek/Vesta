@@ -28,10 +28,10 @@ SpriteMove {
         const word = st?.thwipAt >= 0 ? { text: "THWIP!", x: st.word?.x ?? p.x, y: st.word?.y ?? p.y, t: (t - st.thwipAt) / 280 } : null;
         return {
             role: role, by: "hand", x: p.x, y: p.y, angle: p.angle, alpha: 1,
-            strip: { from: { x: p.x, y: p.y }, to: a, alpha: 1 },
-            splat: c.tip ? { name: c.tip, x: a.x, y: a.y } : null,
-            // A window moving with him: his other hand pulls it on a web.
-            tether: pull(c, t, p),
+            // The web to the seam, and a window moving with him: his other
+            // hand pulls it on a second web.
+            lines: [{ from: { x: p.x, y: p.y }, to: a, alpha: 1 }, pull(c, t, p)].filter(l => l !== null),
+            splats: c.tip ? [{ name: c.tip, x: a.x, y: a.y }] : [],
             word: word, thwipAt: st?.thwipAt ?? -1
         };
     }
