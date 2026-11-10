@@ -101,3 +101,28 @@ function turnPoint(rest, target, lx, ly) {
         y: rest.y + (target?.dy ?? 0) + py + x * Math.sin(a) + y * Math.cos(a)
     };
 }
+
+// A panel's corner hanging on a web from `anchor` (p: 0..1 through the
+// swing-off): it swings from where it was (phi0, radians from straight
+// down, + toward +x) past straight below the anchor and back, in step with
+// swingOff's turn. Returns the corner's position.
+function pendulum(p, anchor, len, phi0) {
+    const wave = q => (1 - Math.cos(Math.PI * q)) / 2;
+    const over = -phi0 * 0.15;
+    let phi = 0;
+    if (p < 0.55)
+        phi = phi0 + (over - phi0) * wave(Math.max(0, p) / 0.55);
+    else if (p < 0.68)
+        phi = over * (1 - wave((p - 0.55) / 0.13));
+    return { x: anchor.x + len * Math.sin(phi), y: anchor.y + len * Math.cos(phi) };
+}
+
+// A cut web left hanging from its anchor: it falls slack to about half its
+// length, swings down to hang straight and fades away. Its loose end.
+function dangle(p, anchor, end) {
+    const len0 = Math.hypot(end.x - anchor.x, end.y - anchor.y);
+    const theta0 = Math.atan2(end.x - anchor.x, end.y - anchor.y);
+    const len = len0 * (1 - 0.55 * ease(p / 0.3));
+    const theta = theta0 * Math.cos(2 * Math.PI * 1.2 * p) * Math.exp(-3 * p);
+    return { x: anchor.x + len * Math.sin(theta), y: anchor.y + len * Math.cos(theta) };
+}

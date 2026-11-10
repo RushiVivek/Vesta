@@ -169,15 +169,17 @@ with the bar at the bottom):
 - **The OSD and Alt+Tab** show up again and again, so they get the strand
   alone, never him.
 - **Settings** drops into the middle on two webs running to the left and
-  right edges of the screen, under the bar. Closing, the left web snaps, it
-  swings down on the right one, then falls off the screen.
-- **The system monitor** fills the screen under the bar. He falls in with it
-  and shoots a web at each top corner; they burst into cobwebs sticking it to
-  the bar (a set without projectile frames, like Luka, just splats them in).
+  right edges of the screen, under the bar. Closing, the left web is cut
+  (it hangs loose and fades), the panel swings on the right one like a
+  pendulum, the web swinging with it, then falls off the screen.
+- **The system monitor** fills the screen under the bar. He falls just
+  ahead of it and, the moment its top comes onto the screen, shoots a web at
+  each top corner; they burst into cobwebs sticking it to the bar (a set without projectile frames, like Luka, just splats them in).
   It closes like Settings, on its cobwebs.
 - **Notifications** are shot down on a web. Clicking one (either button) or
-  "Clear all" stretches the web until it snaps and the bubble flies off its
-  edge of the screen; timing out or being closed by its app, the web reels it
+  "Clear all": Spider-Man pops in at that edge of the screen, webs it and
+  yanks it to him and away (without him, the web stretches and snaps and it
+  flies off); webs run under the bubbles above; timing out or being closed by its app, the web reels it
   up. On an **urgent** one he clings to its side and leaves with it.
 - **How often he shows up** on panels: Settings → Look → Figure → *Shows up
   on panels* (0–100 %; urgent notifications always). Without him the webs do
@@ -188,7 +190,7 @@ with the bar at the bottom):
 **How it's built:** each kind is a `SpriteChoreography` (core, see
 `docs/core.md`) in `hang/`: `Hang` (`DropIn`, `PullIn`; out: `Yank`, or
 `ReelUp` without him), `Pinned` (`PinDrop`; out: `SwingOff`), `Cobwebbed`
-(`FallWith`, `CornerShots`, drawing `Cobweb`; out: `SwingOff`) and
+(`FallAndShoot`, drawing `Cobweb`; out: `SwingOff`) and
 `BubbleWeb` (`ShotDown`, `Cling`; out: `Flick` when clicked, else
 `ReelUp`). The moves move the panel themselves (`pose.target`), so web and
 panel never drift apart. The maths (bounce, hang angle, swing-off, flick) is

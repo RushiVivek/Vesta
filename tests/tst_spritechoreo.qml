@@ -207,4 +207,13 @@ TestCase {
         compare(first.to, Qt.point(20, 30));
         l.destroy();
     }
+
+    // Bubbles draw their webs under the bubbles (a lower bubble's web
+    // passes behind the ones above it).
+    function test_layerUnderWhenAsked() {
+        const o = make("layerZ: -1");
+        start(o);
+        compare(o.ch.drawing.z, -1);
+        o.destroy();
+    }
 }

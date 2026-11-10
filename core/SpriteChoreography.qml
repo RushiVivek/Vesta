@@ -36,6 +36,10 @@ Choreography {
     property list<Component> exitSequence
     // The figure may play (a mode turns it off for things that repeat).
     property bool allowFigure: true
+    // Where what's drawn sits in the window's stack: over everything, or
+    // (negative) under the panels (a popup's webs behind the popups).
+    property real layerZ: 1000
+    readonly property Item drawing: spriteLayer
 
     // The moves, made once: they keep no state between runs.
     readonly property var enterMoves: enterSequence.map(c => c.createObject(root))
@@ -273,8 +277,9 @@ Choreography {
 
     // Drawn over everything in the window, in screen coordinates.
     SpriteLayer {
+        id: spriteLayer
         parent: root.Window.window ? root.Window.window.contentItem : root
-        z: 1000
+        z: root.layerZ
         pose: root.pose
         packDir: root.packDir
         // The figure's web and splats even when he isn't playing (the

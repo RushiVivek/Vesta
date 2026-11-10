@@ -1,17 +1,16 @@
 import QtQuick
 import qs.core
 
-// A full-screen panel (the system monitor): it falls into place and
-// Spider-Man, falling with it, shoots webs at its two top corners; they
-// burst into cobwebs sticking it to the bar. Closing, one cobweb gives and
+// A full-screen panel (the system monitor): it falls into place behind
+// Spider-Man, who shoots webs at its two top corners as they come onto the
+// screen; they burst into cobwebs sticking it to the bar. Closing, one cobweb gives and
 // it swings off. Without him the cobwebs just splat in.
 SpriteChoreography {
     id: root
 
     fallbackStrip: Qt.resolvedUrl("../art/web.png")
     enterSequence: [
-        Component { FallWith {} },
-        Component { CornerShots {} }
+        Component { FallAndShoot {} }
     ]
     exitSequence: [
         Component { SwingOff { cobwebs: true } }

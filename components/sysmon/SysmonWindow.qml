@@ -34,7 +34,9 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [root]
-        active: root.open
+        // Only once the keyboard is back: started on a window still mapped
+        // from its exit, Hyprland clears it at once (and it closed again).
+        active: root.open && keys.Window.active
         onCleared: SysmonPanel.close()
     }
 

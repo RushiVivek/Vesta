@@ -37,7 +37,9 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [root]
-        active: root.open
+        // Only once the keyboard is back: started on a window still mapped
+        // from its exit, Hyprland clears it at once (and it closed again).
+        active: root.open && spotlight.Window.active
         onCleared: LauncherPanel.close()
     }
 

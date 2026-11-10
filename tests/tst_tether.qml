@@ -189,37 +189,6 @@ TestCase {
         m.destroy();
     }
 
-    // RF5: no projectile frames (Luka): the cobwebs still form, no shots.
-    function test_cornerShotsWithoutShotFrames() {
-        const m = move("CornerShots");
-        const body = { x: 0, y: 36, w: 1920, h: 1044 };
-        const c = ctx({ rest: { x: 0, y: 0, w: 1920, h: 1080 }, body: body, figure: true, roles: meta, shot: [], burst: [],
-            start: { by: "feet", x: 960, y: 600 } });
-        for (const t of [0, 100, 200, 300, 449]) {
-            const p = m.pose(c, t);
-            for (const sp of p.splats)
-                verify(sp.name !== undefined && sp.name !== "", "no nameless splats");
-        }
-        const done = m.pose(c, m.end(c));
-        compare(done.cobwebs.length, 2);
-        compare(done.cobwebs[0].t, 1);
-        compare(done.cobwebs[0].x, 0);
-        compare(done.cobwebs[1].x, 1920);
-        compare(done.cobwebs[0].y, 36);
-        m.destroy();
-    }
-
-    // With projectile frames he fires them at the corners.
-    function test_cornerShotsFireProjectiles() {
-        const m = move("CornerShots");
-        const body = { x: 0, y: 36, w: 1920, h: 1044 };
-        const c = ctx({ rest: { x: 0, y: 0, w: 1920, h: 1080 }, body: body, figure: true, roles: meta,
-            shot: ["p0", "p1"], burst: ["b0", "b1"], start: { by: "feet", x: 960, y: 600 } });
-        const names = m.pose(c, 80).splats.map(s => s.name);
-        verify(names.indexOf("p0") !== -1 || names.indexOf("p1") !== -1, JSON.stringify(names));
-        m.destroy();
-    }
-
     // The cobweb is drawn in code and turns to face its corner.
     function test_cobwebDraws() {
         const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/hang/Cobweb.qml"));
@@ -369,6 +338,122 @@ TestCase {
         fuzzyCompare(p0.lines[1].to.x, r.x + r.w, 0.5);
         fuzzyCompare(p0.lines[1].to.y, r.y, 0.5);
         compare(m.pose(c, 600).target.angle, 0);
+        m.destroy();
+    }
+
+    // ── the system monitor's entrance ──
+
+    readonly property var full: ({ x: 0, y: 0, w: 1920, h: 1080 })
+    readonly property var under: ({ x: 0, y: 36, w: 1920, h: 1044 })
+
+    function topIn(p) {
+        return under.y + p.target.dy >= 0;
+    }
+
+    // He falls ahead of it; it never stops for him; he fires the moment its
+    // top comes onto the screen.
+    function test_fallAndShootFiresAsTopEnters() {
+        const m = move("FallAndShoot");
+        const c = ctx({ rest: full, body: under, figure: true, roles: meta, shot: ["p0", "p1"], burst: ["b0"] });
+        let lastDy = -1e9, firedAt = -1, enteredAt = -1, heIn = -1, itIn = -1;
+        for (let t = 0; t <= m.end(c); t += 5) {
+            const p = m.pose(c, t);
+            if (heIn < 0 && p.role !== "" && p.y > 0)
+                heIn = t;
+            if (itIn < 0 && under.y + p.target.dy + under.h > 0)
+                itIn = t;
+            if (enteredAt < 0 && topIn(p))
+                enteredAt = t;
+            if (enteredAt < 0) {
+                verify(p.target.dy >= lastDy, "keeps falling at " + t);
+                verify(p.splats.length === 0, "no shot before the top is in, t " + t);
+            }
+            if (firedAt < 0 && p.splats.some(sp => sp.name === "p0" || sp.name === "p1"))
+                firedAt = t;
+            lastDy = p.target.dy;
+        }
+        verify(enteredAt > 0, "the top came in");
+        verify(heIn >= 0 && heIn < itIn, "he's on screen first: " + heIn + " vs " + itIn);
+        verify(firedAt >= enteredAt && firedAt <= enteredAt + 10, "fired at " + firedAt + ", top in at " + enteredAt);
+        const done = m.pose(c, m.end(c));
+        compare(done.target.dy, 0);
+        compare(done.cobwebs.length, 2);
+        compare(done.cobwebs[0].t, 1);
+        compare(done.role, "");
+        m.destroy();
+    }
+
+    // RF5: no projectile frames (Luka) or no figure: the cobwebs still form.
+    function test_fallAndShootWithoutShots() {
+        const m = move("FallAndShoot");
+        for (const extra of [{ figure: true, roles: meta, shot: [], burst: [] }, { figure: false }]) {
+            const c = ctx(Object.assign({ rest: full, body: under }, extra));
+            for (let t = 0; t <= m.end(c); t += 20)
+                for (const sp of m.pose(c, t).splats)
+                    verify(sp.name, "no nameless splats");
+            const done = m.pose(c, m.end(c));
+            compare(done.cobwebs.length, 2);
+            compare(done.cobwebs[1].x, 1920);
+            compare(done.cobwebs[0].y, 36);
+        }
+        m.destroy();
+    }
+
+    // ── Settings closing ──
+
+    readonly property var settings: ({ x: 580, y: 280, w: 760, h: 520 })
+
+    // It swings on its remaining web, which swings with it (the web's length
+    // stays, its far end stays on the screen edge).
+    function test_settingsSwingsOnItsWeb() {
+        const m = move("SwingOff");
+        const c = ctx({ rest: settings, body: settings, topInset: 36 });
+        const anchor = { x: 1920, y: 36 };
+        const len = Math.hypot(1340 - 1920, 280 - 36);
+        let moved = false;
+        for (const t of [0, 150, 300, 450, 600]) {
+            const p = m.pose(c, t);
+            const web = p.lines.find(l => l.from.x === anchor.x && l.from.y === anchor.y && l.alpha > 0.9);
+            verify(web !== undefined, "the holding web at " + t);
+            fuzzyCompare(Math.hypot(web.to.x - anchor.x, web.to.y - anchor.y), len, 1);
+            const corner = Tt.turnPoint(settings, p.target, settings.w, 0);
+            fuzzyCompare(corner.x, web.to.x, 1);
+            fuzzyCompare(corner.y, web.to.y, 1);
+            if (Math.abs(web.to.x - 1340) > 50)
+                moved = true;
+        }
+        verify(moved, "the corner swings under the anchor");
+        m.destroy();
+    }
+
+    // The cut web dangles from its anchor, shorter, and fades away.
+    function test_cutWebDangles() {
+        const m = move("SwingOff");
+        const c = ctx({ rest: settings, body: settings, topInset: 36 });
+        const p = m.pose(c, 300);
+        const cut = p.lines.find(l => l.from.x === 0 && l.from.y === 36);
+        verify(cut !== undefined, "still there at 300 ms");
+        verify(cut.alpha > 0 && cut.alpha < 1);
+        verify(cut.to.y > 36, "hanging down");
+        verify(Math.hypot(cut.to.x, cut.to.y - 36) < Math.hypot(580, 280 - 36), "shorter than it was");
+        verify(!m.pose(c, 999).lines.some(l => l.from.x === 0 && l.alpha > 0.05), "gone by the end");
+        m.destroy();
+    }
+
+    // ── the flick with him ──
+
+    // He pops in at the bubble's near edge of the screen, webs it, and yanks
+    // it toward him and off the screen.
+    function test_flickWithSpideyFromEdge() {
+        const m = move("Flick");
+        const c = ctx({ rest: bubble, side: -1, figure: true, roles: meta, start: { role: "", target: { dx: 0, dy: 0 } } });
+        const early = m.pose(c, 40);
+        verify(early.role !== "", "he's there");
+        verify(early.x > 1920 - 200, "at the right edge: " + early.x);
+        const mid = m.pose(c, Math.round(m.end(c) * 0.45));
+        verify(mid.lines.some(l => Math.abs(l.to.x - (bubble.x + bubble.w / 2 + mid.target.dx)) < 40), "a web to the bubble");
+        const done = m.pose(c, m.end(c));
+        verify(bubble.x + done.target.dx > 1920, "pulled off the right edge");
         m.destroy();
     }
 }
