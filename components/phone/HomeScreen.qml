@@ -6,7 +6,7 @@ import "weather"
 import "../../services/lib/phone.js" as P
 
 // The home screen: a big clock, the date and the weather, what's playing (only while
-// something is), then the apps.
+// something is) at the top; the apps at the bottom.
 Item {
     id: root
 
@@ -154,26 +154,30 @@ Item {
             width: parent.width
             visible: Media.title !== ""
         }
+    }
 
-        Grid {
-            width: parent.width
-            columns: 4
-            columnSpacing: (width - 4 * 64) / 3
-            rowSpacing: 20
+    // The apps sit at the bottom, within reach of the nav bar.
+    Grid {
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24
+        x: 24
+        width: parent.width - 48
+        columns: 4
+        columnSpacing: (width - 4 * 64) / 3
+        rowSpacing: 20
 
-            Repeater {
-                model: root.apps
+        Repeater {
+            model: root.apps
 
-                AppIcon {
-                    required property var modelData
-                    required property int index
-                    place: index
-                    badge: root.keyed && index < 10 ? String((index + 1) % 10) : ""
-                    name: modelData.name
-                    glyph: modelData.glyph
-                    tint: modelData.tint
-                    onClicked: PhonePanel.goTo(modelData.id)
-                }
+            AppIcon {
+                required property var modelData
+                required property int index
+                place: index
+                badge: root.keyed && index < 10 ? String((index + 1) % 10) : ""
+                name: modelData.name
+                glyph: modelData.glyph
+                tint: modelData.tint
+                onClicked: PhonePanel.goTo(modelData.id)
             }
         }
     }
