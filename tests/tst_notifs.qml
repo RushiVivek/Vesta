@@ -152,4 +152,28 @@ TestCase {
         compare(N.windowAddress(""), "");
         compare(N.windowAddress("zz;rm"), "");
     }
+
+    // Why a popup left: the first reason given wins (a click that then
+    // closes the notification is still a click).
+    function test_leaveFirstReasonWins() {
+        let m = N.leave({}, "a", "clicked");
+        m = N.leave(m, "a", "closed");
+        compare(m.a, "clicked");
+        compare(N.leave(m, "b", "timeout").b, "timeout");
+    }
+
+    function test_leaveCopies() {
+        const m = { a: "timeout" };
+        const next = N.leave(m, "b", "clicked");
+        compare(m.b, undefined);
+        compare(next.a, "timeout");
+    }
+
+    // Reasons kept while pruning: live notifications and ones still
+    // popping (a clicked one is already gone from the live list when its
+    // close arrives).
+    function test_keepReasons() {
+        const m = { a: "clicked", b: "timeout", c: "cleared" };
+        compare(N.keepReasons(m, ["b"], ["a"]), { a: "clicked", b: "timeout" });
+    }
 }

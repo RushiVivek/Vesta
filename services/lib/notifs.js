@@ -127,3 +127,24 @@ function windowAddress(raw) {
     const hex = String(raw || "").replace(/^0x/, "");
     return /^[0-9a-fA-F]+$/.test(hex) ? "0x" + hex : "";
 }
+
+// Why each popup left (key -> "clicked" | "cleared" | "timeout" | "closed"),
+// for the mode's exit animation. A copy; the first reason for a key wins
+// (a click that then closes the notification is still a click).
+function leave(map, key, reason) {
+    const next = Object.assign({}, map);
+    if (!(key in next))
+        next[key] = reason;
+    return next;
+}
+
+// The reasons still worth keeping: for live notifications and ones still
+// popping (a clicked one has left the live list by the time it closes).
+function keepReasons(map, liveKeys, poppingKeys) {
+    const keep = {};
+    for (const k of liveKeys.concat(poppingKeys)) {
+        if (k in map)
+            keep[k] = map[k];
+    }
+    return keep;
+}

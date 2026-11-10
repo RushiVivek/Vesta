@@ -76,6 +76,9 @@ PanelWindow {
             readonly property string key: modelData ? Notifs.keyOf(modelData) : ""
             kind: "popup"
             shown: Notifs.isPopping(key)
+            // Why it left and whether it's urgent, for the mode's motion.
+            reason: Notifs.leftBy[key] ?? ""
+            urgent: modelData ? Notifs.isCritical(modelData) : false
             width: card.width
             // Starts at 0 even for a popup born showing, so it grows in and
             // the others slide to make room instead of jumping (a starting
