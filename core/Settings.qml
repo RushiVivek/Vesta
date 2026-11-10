@@ -44,11 +44,14 @@ Singleton {
     // reduce motion = appear and disappear instantly.
     property alias motionSpeed: adapter.motionSpeed
     property alias reduceMotion: adapter.reduceMotion
-    // A mode's switch animation figure (ModeDef.workspaceSwitch.figures):
-    // pack and skin ids ("" = the first built), and its size (1, 1.5, 2).
+    // A mode's sprite figure (ModeDef.figures): pack and skin ids ("" = the
+    // first built), and its size (1, 1.5, 2). Named for the switch, where it
+    // first appeared; every sprite animation uses them.
     property alias switchFigure: adapter.switchFigure
     property alias switchSkin: adapter.switchSkin
     property alias switchSize: adapter.switchSize
+    // The chance (0..1) the figure shows up when a panel opens.
+    property alias figureChance: adapter.figureChance
     // Cursor size in px for every mode's cursor (services/ModeLook);
     // 0 = Hyprland's own (HYPRCURSOR_SIZE / XCURSOR_SIZE from its config).
     property alias cursorSize: adapter.cursorSize
@@ -167,6 +170,7 @@ Singleton {
             property string switchFigure: ""
             property string switchSkin: ""
             property real switchSize: 1
+            property real figureChance: 1
             property int cursorSize: 0
             property string barPosition: "top"
             property bool clock24h: true

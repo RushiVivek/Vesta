@@ -287,9 +287,24 @@ TestCase {
         const p = pack();
         compare(p.workspaceSwitch.curve, [0.5, 0, 0.3, 1.12]);
         compare(p.workspaceSwitch.ms, 500);
-        compare(p.workspaceSwitch.figures, "sprites");
+        compare(p.workspaceSwitch.figures, undefined);
         verify(p.workspaceSwitch.overlay instanceof Component);
         p.destroy();
+    }
+
+    // The figures are the mode's, for every surface, not just the swing.
+    function test_figuresForEverySurface() {
+        const p = pack();
+        compare(p.figures, "sprites");
+        p.destroy();
+    }
+
+    // He shows up on panels by chance; every time until the user picks.
+    function test_figureChanceDefault() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", Qt.resolvedUrl("../core/Settings.qml"), false);
+        xhr.send();
+        verify(xhr.responseText.indexOf("property real figureChance: 1") !== -1);
     }
 
     // No figure data: the moves still run (the web alone), so a fresh

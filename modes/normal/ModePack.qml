@@ -16,6 +16,7 @@ ModeDef {
     cursor: null
     // Workspace switches are the user's own binds and animation.
     workspaceSwitch: null
+    figures: ""
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
     // Notifications drop in from the top edge, the OSD rises from below:

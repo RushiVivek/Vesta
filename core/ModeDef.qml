@@ -32,10 +32,15 @@ QtObject {
     // plays `overlay` (a Component whose root is a SwitchOverlay) before it
     // dispatches, and Hyprland slides workspaces on `curve`
     // ([x1, y1, x2, y2]) over `ms`, the same as the overlay. null = the
-    // user's binds and animation untouched. Optional `figures`: a folder
-    // under Paths.dataDir with an index.json of sprite figures; Settings ->
-    // Look then offers a figure, skin and size (Settings.switch*).
+    // user's binds and animation untouched.
     property var workspaceSwitch: undefined
+
+    // Sprite figures the mode's animations draw (the switch, panels,
+    // popups): a folder under Paths.dataDir with an index.json, built from
+    // the user's own files. Settings -> Look then offers a figure, skin, size
+    // and how often he shows up on panels (Settings.switch*, figureChance).
+    // "" = none.
+    property var figures: undefined
 
     // Lua run through `hyprctl eval` while this mode is active, on top of
     // the user's own Hyprland config. "" = the user's config untouched.

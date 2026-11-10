@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Io
 import "lib/sprites.js" as Sp
 
-// A mode's built sprite figures (ModeDef.workspaceSwitch.figures): reads
+// A mode's built sprite figures (ModeDef.figures; see Figures): reads
 // <Paths.dataDir>/<figures>/index.json and the picked skin's frames.json,
 // following the Switch animation settings. A settings change shows at once.
 // The build step replaces the folders (a watched file that's deleted stops

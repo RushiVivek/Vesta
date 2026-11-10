@@ -84,7 +84,8 @@ ModeDef {
     // (Swing). Hyprland's slide and the swing share this curve and length;
     // the figures are built into Paths.dataDir/sprites (sprites/build.py).
     readonly property Component swing: Component { Swing {} }
-    workspaceSwitch: ({ overlay: swing, curve: [0.5, 0, 0.3, 1.12], ms: 500, figures: "sprites" })
+    workspaceSwitch: ({ overlay: swing, curve: [0.5, 0, 0.3, 1.12], ms: 500 })
+    figures: "sprites"
 
     frames: ({
         bar: comicBar, panel: comicPanel, bubble: bubble, osd: comicPanel, pill: pill,
