@@ -12,8 +12,13 @@ QtObject {
     id: root
 
     property bool when: false
-    // Longer than the slowest exit animation of any mode.
-    property int duration: 300
+    // At least this long (ms)...
+    property int duration: 0
+    // ...and never shorter than the active mode's slowest exit
+    // (ModeDef.lingerMs), which runs slower at a lower Motion speed. Read
+    // with defaults: unit tests have no Mode.
+    property int modeMs: Mode.resolved?.("lingerMs") ?? 300
+    property real speed: Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1))
     // Set only by hand (a binding to `when` would drop with it).
     property bool active: false
     Component.onCompleted: active = when
@@ -28,7 +33,7 @@ QtObject {
     }
 
     property Timer timer: Timer {
-        interval: root.duration
+        interval: Math.max(root.duration, root.modeMs / root.speed)
         onTriggered: root.active = false
     }
 }

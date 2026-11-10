@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import "../../core/lib/place.js" as Place
 
 // The system monitor: a rounded panel in the middle of the focused monitor,
 // over a dimmed desktop, with the Apps and Hardware pages. Tab / Shift+Tab
@@ -33,7 +34,9 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [root]
-        active: root.open
+        // Only once the keyboard is back: started on a window still mapped
+        // from its exit, Hyprland clears it at once (and it closed again).
+        active: root.open && keys.Window.active
         onCleared: SysmonPanel.close()
     }
 
@@ -54,10 +57,18 @@ PanelWindow {
         }
     }
 
+    // A mode may make it fill the screen under the bar (style fillScreen)
+    // instead of a panel inset over a dim.
+    readonly property bool fill: Mode.style("fillScreen") === true
+    readonly property var filled: Place.underBar(width, height, Settings.barPosition,
+        Registry.components.includes("bar") ? Theme.barHeight : 0)
+
     ModeSurface {
         anchors.fill: parent
         kind: "sysmon"
         shown: root.open
+        // What hangs is the panel, not the dim around it.
+        body: panel
 
         ModeFrame {
             id: keys
@@ -66,7 +77,8 @@ PanelWindow {
             borderWidth: 0
             width: root.width
             height: root.height
-            color: Qt.rgba(0, 0, 0, 0.5)
+            // Filling the screen there's nothing to dim.
+            color: root.fill ? "transparent" : Qt.rgba(0, 0, 0, 0.5)
             focus: true
 
             // Keys a page leaves alone end up here.
@@ -89,10 +101,11 @@ PanelWindow {
                 id: panel
                 role: "panel"
                 borderWidth: 0
-                anchors.centerIn: parent
-                width: Math.min(1100, parent.width - 96)
-                height: parent.height - 96
-                radius: Theme.radius * 2
+                x: root.fill ? root.filled.x : (parent.width - width) / 2
+                y: root.fill ? root.filled.y : (parent.height - height) / 2
+                width: root.fill ? root.filled.w : Math.min(1100, parent.width - 96)
+                height: root.fill ? root.filled.h : parent.height - 96
+                radius: root.fill ? 0 : Theme.radius * 2
                 color: Theme.base
 
                 // Clicks inside the panel don't reach the dim.

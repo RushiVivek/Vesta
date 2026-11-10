@@ -59,4 +59,32 @@ TestCase {
         const sp = { normal: defs.normal, spiderman: { matugen: "/m.json" } };
         compare(M.resolve(sp, "spiderman", "matugen"), "/m.json");
     }
+
+    // Normal's pack, built from its source (`qs.core` only resolves inside
+    // Quickshell).
+    function normal() {
+        const url = Qt.resolvedUrl("../modes/normal/ModePack.qml");
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, false);
+        xhr.send();
+        const src = xhr.responseText.replace("import qs.core", 'import "' + Qt.resolvedUrl("../core") + '"');
+        return Qt.createQmlObject(src, this, url);
+    }
+
+    // Settings, Alt+Tab and the wallpaper picker got kinds of their own, so a
+    // mode can treat them apart from small panels; Normal keeps their look.
+    function test_normalDefinesNewKinds() {
+        const p = normal();
+        for (const k of ["window", "switcher", "picker"])
+            verify(p.choreographies[k] instanceof Component, k);
+        p.destroy();
+    }
+
+    function test_normalTokens() {
+        const p = normal();
+        compare(p.style.fillScreen, false);
+        compare(p.style.hangGap, 0);
+        compare(p.lingerMs, 300);
+        p.destroy();
+    }
 }

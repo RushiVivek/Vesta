@@ -16,6 +16,7 @@ ModeDef {
     cursor: null
     // Workspace switches are the user's own binds and animation.
     workspaceSwitch: null
+    figures: ""
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
     // Notifications drop in from the top edge, the OSD rises from below:
@@ -30,9 +31,14 @@ ModeDef {
     // are plain text.
     readonly property Component plain: Component { Plain {} }
     frames: ({ bar: plain, panel: plain, bubble: plain, osd: plain, pill: plain, title: null, card: plain, button: plain, scrim: plain, device: plain, control: plain, track: plain, knob: plain, caption: null, tile: plain, badge: plain, tag: null, strip: null, key: plain })
+    // Exits here are short; Linger keeps windows mapped this long.
+    lingerMs: 300
+
     style: ({ corners: 1, titleFont: "Inter", titleWeight: Font.DemiBold, titleScale: 1, bodyFont: "Inter", bodyScale: 1, homeGlyph: 0xF0766,
+        // Full-screen views keep their inset panel; panels sit right at the bar.
+        fillScreen: false, hangGap: 0,
         // The phone's home screen: the long date under the time, no AM/PM.
         phone: { dateFormat: "dddd, d MMMM", dateInline: false, meridiem: false } })
 
-    choreographies: ({ bar: fadeSlide, panel: fadeSlide, popup: drop, osd: rise, overview: zoom, power: fadeSlide, spotlight: fadeSlide, appgrid: fadeSlide, sysmon: fadeSlide, phone: lift })
+    choreographies: ({ bar: fadeSlide, panel: fadeSlide, window: fadeSlide, switcher: fadeSlide, picker: fadeSlide, popup: drop, osd: rise, overview: zoom, power: fadeSlide, spotlight: fadeSlide, appgrid: fadeSlide, sysmon: fadeSlide, phone: lift })
 }

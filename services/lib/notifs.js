@@ -127,3 +127,45 @@ function windowAddress(raw) {
     const hex = String(raw || "").replace(/^0x/, "");
     return /^[0-9a-fA-F]+$/.test(hex) ? "0x" + hex : "";
 }
+
+// Why each popup left (key -> "clicked" | "cleared" | "timeout" | "closed"),
+// for the mode's exit animation. A copy; the first reason for a key wins
+// (a click that then closes the notification is still a click).
+function leave(map, key, reason) {
+    const next = Object.assign({}, map);
+    if (!(key in next))
+        next[key] = reason;
+    return next;
+}
+
+// The reasons still worth keeping: for live notifications and ones still
+// popping (a clicked one has left the live list by the time it closes).
+function keepReasons(map, liveKeys, poppingKeys) {
+    const keep = {};
+    for (const k of liveKeys.concat(poppingKeys)) {
+        if (k in map)
+            keep[k] = map[k];
+    }
+    return keep;
+}
+
+// Closing a popup's notification removes it (and its exit animation) at
+// once, so a clicked popup is closed for good only once its exit has played:
+// `pending` maps key -> when to close it.
+function closeLater(pending, key, now, ms) {
+    const next = Object.assign({}, pending);
+    next[key] = now + ms;
+    return next;
+}
+
+// The keys whose time has come, and what's still waiting.
+function dueCloses(pending, now) {
+    const due = [], rest = {};
+    for (const k of Object.keys(pending)) {
+        if (pending[k] <= now)
+            due.push(k);
+        else
+            rest[k] = pending[k];
+    }
+    return { due: due, pending: rest };
+}

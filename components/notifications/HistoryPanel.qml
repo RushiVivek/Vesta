@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import "../../core/lib/place.js" as Place
 
 // The notification history, at the right next to the bar's edge (top or bottom).
 // Closes on Esc or a click anywhere else.
@@ -15,15 +16,39 @@ PanelWindow {
     visible: linger.active
     // Opens from the bar's edge; at the top when there is no bar.
     readonly property bool atBottom: Registry.components.includes("bar") && Settings.barPosition === "bottom"
-    anchors.top: !atBottom
-    anchors.bottom: atBottom
+    // The whole screen, taking clicks only on the panel: a mode may draw
+    // around it (a web holding it up).
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
     anchors.right: true
-    margins.top: 4
-    margins.bottom: 4
-    margins.right: Theme.spacing
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region { item: Notifs.historyOpen ? surface : null }
+    // The space other panels leave (the bar, a docked phone): Hyprland's
+    // reserved edges, asked again on every open; the bar alone until known.
+    readonly property int barGap: Registry.components.includes("bar") ? Theme.barHeight : 0
+    readonly property var reserved: Hyprland.monitors.values.find(m => m.name === screen?.name)?.lastIpcObject?.reserved
+        ?? [0, atBottom ? 0 : barGap, 0, atBottom ? barGap : 0]
+    Connections {
+        target: Notifs
+        function onHistoryOpenChanged() {
+            if (Notifs.historyOpen)
+                Hyprland.refreshMonitors();
+        }
+    }
+    // At the right of that space by the bar's edge (plus the mode's gap).
     // Cards are 380 wide; a mode's shadow (the frame's inset) adds to that.
-    implicitWidth: 400 + frame.inset
-    implicitHeight: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
+    readonly property int gap: 4 + (Mode.style("hangGap") ?? 0)
+    readonly property var usable: Place.usable(width, height, reserved)
+    readonly property var place: {
+        const r = Place.rect(usable.w, usable.h, {
+            top: !atBottom, bottom: atBottom, right: true,
+            mt: gap, mb: gap, mr: Theme.spacing,
+            w: 400 + frame.inset,
+            h: Math.min(header.height + Theme.spacing + Math.max(list.contentHeight, 60) + 24 + frame.inset, screen.height * 0.6)
+        });
+        return { x: usable.x + r.x, y: usable.y + r.y, w: r.w, h: r.h };
+    }
     WlrLayershell.namespace: "vesta-history"
     WlrLayershell.keyboardFocus: Notifs.historyOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -42,7 +67,11 @@ PanelWindow {
     }
 
     ModeSurface {
-        anchors.fill: parent
+        id: surface
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
         kind: "panel"
         shown: Notifs.historyOpen
 

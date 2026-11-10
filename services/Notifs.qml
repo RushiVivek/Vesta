@@ -50,9 +50,23 @@ Singleton {
     }
 
     function pop(key: string) {
+        if (key in leftBy) {
+            const reasons = Object.assign({}, leftBy);
+            delete reasons[key];
+            leftBy = reasons;
+        }
         const next = Object.assign({}, popping);
         next[key] = true;
         popping = next;
+    }
+
+    // Why each popup left (see N.leave), read by its exit animation. Set
+    // before the popup stops popping; only live or popping ones are kept.
+    property var leftBy: ({})
+
+    function leaveAs(key: string, reason: string) {
+        const keep = N.keepReasons(leftBy, live.map(n => keyOf(n)), Object.keys(popping));
+        leftBy = N.leave(keep, key, reason);
     }
 
     // Hide the popup; the notification stays clickable in history.
@@ -99,14 +113,18 @@ Singleton {
             return;
         }
         const n = find(key);
+        leaveAs(key, "clicked");
         // Read before the action runs: it may close the notification.
         const entry = n.desktopEntry;
         const app = n.appName;
         AppFocus.bringForward(entry, app);
         N.defaultAction(n.actions)?.invoke();
-        // Some actions leave the notification open (resident ones).
-        if (find(key))
-            n.dismiss();
+        // Some actions leave the notification open (resident ones): close it
+        // once its popup has played its exit.
+        if (find(key)) {
+            unpop(key);
+            closeAfterExit(key);
+        }
     }
 
     // The keybind / IPC: like clicking the newest notification still live.
@@ -117,21 +135,52 @@ Singleton {
 
     // Timeout: the popup goes; the notification stays clickable in history.
     function hide(key: string) {
+        leaveAs(key, "timeout");
         unpop(key);
     }
 
     // Right click: closes the notification for good (the app is told), so
     // its history entry stays as a record but no longer runs anything.
     function dismiss(key: string) {
+        leaveAs(key, "clicked");
+        const showing = isPopping(key);
         unpop(key);
-        find(key)?.dismiss();
+        if (showing)
+            closeAfterExit(key);
+        else
+            find(key)?.dismiss();
+    }
+
+    // Closing a notification removes its popup at once, exit and all; one
+    // that's leaving on screen is closed once its exit has played (the
+    // mode's longest, at Motion speed).
+    property var closing: ({})
+
+    function closeAfterExit(key: string) {
+        const speed = Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1));
+        closing = N.closeLater(closing, key, Date.now(), (Mode.resolved("lingerMs") ?? 300) / speed);
+    }
+
+    Timer {
+        interval: 50
+        repeat: true
+        running: Object.keys(root.closing).length > 0
+        onTriggered: {
+            const r = N.dueCloses(root.closing, Date.now());
+            root.closing = r.pending;
+            for (const k of r.due)
+                root.find(k)?.dismiss();
+        }
     }
 
     // The keybind: hides the newest popup, like a timeout would.
     function dismissLatest() {
         const showing = live.filter(n => isPopping(keyOf(n)));
-        if (showing.length > 0)
-            unpop(keyOf(showing[showing.length - 1]));
+        if (showing.length > 0) {
+            const key = keyOf(showing[showing.length - 1]);
+            leaveAs(key, "timeout");
+            unpop(key);
+        }
     }
 
     function removeFromHistory(key: string) {
@@ -141,8 +190,16 @@ Singleton {
     }
 
     function clearHistory() {
-        for (const n of live.slice())
-            n.dismiss();
+        for (const n of live.slice()) {
+            const key = keyOf(n);
+            leaveAs(key, "cleared");
+            if (isPopping(key)) {
+                unpop(key);
+                closeAfterExit(key);
+            } else {
+                n.dismiss();
+            }
+        }
         history = [];
         save();
     }
@@ -190,7 +247,11 @@ Singleton {
                 root.unread++;
             if (N.showPopup(root.isQuiet(n), root.isCritical(n)))
                 root.pop(key);
-            n.closed.connect(() => root.unpop(key));
+            n.closed.connect(() => {
+                // Closed by its app, unless something above said why first.
+                root.leaveAs(key, "closed");
+                root.unpop(key);
+            });
             // History keeps 100; notifications that fell off it are let go.
             const kept = root.history.map(e => e.key);
             for (const old of root.live.slice()) {

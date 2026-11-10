@@ -521,7 +521,7 @@ PanelWindow {
 
     ModeSurface {
         anchors.fill: parent
-        kind: "panel"
+        kind: "picker"
         shown: WallpaperPanel.open
 
         Item {

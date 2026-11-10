@@ -8,5 +8,6 @@ QtObject {
     property string switchFigure: ""
     property string switchSkin: ""
     property real switchSize: 1
+    property real figureChance: 1
     property string barPosition: "top"
 }

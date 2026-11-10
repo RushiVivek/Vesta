@@ -17,7 +17,7 @@ SpriteMove {
             role: Sp.frameAt(c.roles?.land ?? [], u / 300),
             by: "feet", x: x, y: c.ground, angle: 0,
             alpha: Math.max(0, Math.min(1, 1 - (u - 300) / 200)),
-            strip: null, splat: null, word: null
+            lines: [], splats: [], word: null
         };
     }
 }

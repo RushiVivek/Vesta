@@ -57,3 +57,25 @@ function frameAt(names, progress) {
 function scaleFor(standH, size, h) {
     return Math.max(0.5, Math.round(130 * size * (h / 1080) / standH * 4) / 4);
 }
+
+// Steps a list of moves (SpriteMove) to time t. `state` ({ i, mt0, end,
+// start }: the current move, when it started and ends, the pose it started
+// from) is updated as moves finish; each one hands its end pose to the next.
+// `ctxAt(mt0, start)` builds the context a move is asked with. Returns the
+// pose at t (null once the last move ended), whether it's done, and the
+// moves that ended in this step, in order.
+function advance(moves, state, t, ctxAt) {
+    const ended = [];
+    while (t >= state.end) {
+        const m = moves[state.i];
+        const endPose = m.pose(ctxAt(state.mt0, state.start), state.end) ?? state.start;
+        ended.push(m);
+        state.i++;
+        if (state.i >= moves.length)
+            return { pose: null, done: true, ended: ended };
+        state.start = endPose;
+        state.mt0 = state.end;
+        state.end = moves[state.i].end(ctxAt(state.mt0, state.start));
+    }
+    return { pose: moves[state.i].pose(ctxAt(state.mt0, state.start), t), done: false, ended: ended };
+}

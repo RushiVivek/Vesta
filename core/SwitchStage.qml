@@ -64,12 +64,6 @@ Scope {
                 mask: Region {}
                 visible: overlay.item?.busy ?? false
 
-                // The mode's built figures, for sprite overlays (SpriteSwitch).
-                SpriteSource {
-                    id: figureSource
-                    figures: WorkspaceLead.spec?.figures ?? ""
-                }
-
                 Loader {
                     id: overlay
                     anchors.fill: parent
@@ -93,13 +87,13 @@ Scope {
                     when: overlay.item !== null && "packMeta" in overlay.item
                     target: overlay.item
                     property: "packMeta"
-                    value: figureSource.meta
+                    value: Figures.meta
                 }
                 Binding {
                     when: overlay.item !== null && "packDir" in overlay.item
                     target: overlay.item
                     property: "packDir"
-                    value: figureSource.dir
+                    value: Figures.dir
                 }
                 Binding {
                     when: overlay.item !== null
@@ -114,14 +108,14 @@ Scope {
                         if (monitor !== loader.modelData.name || !overlay.item)
                             return;
                         // Picks up figures built while the shell runs.
-                        figureSource.refresh();
+                        Figures.refresh();
                         win.carryFrom();
                         overlay.item.lead(dir);
                     }
                     function onFollowed(monitor, dir) {
                         if (monitor !== loader.modelData.name || !overlay.item)
                             return;
-                        figureSource.refresh();
+                        Figures.refresh();
                         win.carryFrom();
                         overlay.item.follow(dir);
                     }

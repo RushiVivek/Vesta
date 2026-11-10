@@ -41,10 +41,6 @@ SwitchOverlay {
     property real clock: 0
     property var seg: null
 
-    function url(name: string): string {
-        return name !== "" && packDir !== "" ? "file://" + packDir + "/" + name + ".png" : "";
-    }
-
     function metric(name: string): var {
         return packMeta?.frames?.[name] ?? { w: 24, h: 48, hx: 12, hy: 0 };
     }
@@ -86,6 +82,7 @@ SwitchOverlay {
             cam0: chained && seg ? camAt(seg, clock - seg.t0) : 0,
             target: chained && seg ? seg.target + d : d,
             moves: quick ? chainMoves : leadMoves,
+            // Stepping state (Sp.advance).
             i: 0, mt0: 0, start: chained ? pose : null, tSlide: 0
         };
         if (!quick) {
@@ -123,29 +120,24 @@ SwitchOverlay {
         const s = seg;
         if (!s)
             return;
-        const t = clock - s.t0;
-        while (t >= s.end) {
-            const m = s.moves[s.i];
-            const endPose = m.pose(ctx(s, s.mt0, s.start), s.end) ?? s.start;
+        const r = Sp.advance(s.moves, s, clock - s.t0, (mt0, start) => ctx(s, mt0, start));
+        for (const m of r.ended) {
             if (m.fires && !s.firedDone) {
                 s.firedDone = true;
                 fired();
             }
-            if (seg !== s)
-                return;
-            s.i++;
-            if (s.i >= s.moves.length) {
-                seg = null;
-                pose = null;
-                busy = false;
-                tick.stop();
-                return;
-            }
-            s.start = endPose;
-            s.mt0 = s.end;
-            s.end = s.moves[s.i].end(ctx(s, s.mt0, s.start));
         }
-        pose = s.moves[s.i].pose(ctx(s, s.mt0, s.start), t);
+        // Sending the switch may have started a new segment.
+        if (seg !== s)
+            return;
+        if (r.done) {
+            seg = null;
+            pose = null;
+            busy = false;
+            tick.stop();
+            return;
+        }
+        pose = r.pose;
     }
 
     onClockChanged: step()
@@ -160,71 +152,12 @@ SwitchOverlay {
         duration: 3600000 / root.speed
     }
 
-    SpriteStrip {
-        visible: root.pose?.strip != null && (root.pose?.strip?.alpha ?? 0) > 0
-        opacity: root.pose?.strip?.alpha ?? 0
-        from: root.pose?.strip ? Qt.point(root.pose.strip.from.x, root.pose.strip.from.y) : Qt.point(0, 0)
-        to: root.pose?.strip ? Qt.point(root.pose.strip.to.x, root.pose.strip.to.y) : Qt.point(0, 0)
-        source: root.packMeta ? root.url(root.packMeta.web) : root.fallbackStrip
-        pixel: root.pixel
-    }
-
-    SpriteStrip {
-        visible: root.pose?.tether != null && (root.pose?.tether?.alpha ?? 0) > 0
-        opacity: root.pose?.tether?.alpha ?? 0
-        from: root.pose?.tether ? Qt.point(root.pose.tether.from.x, root.pose.tether.from.y) : Qt.point(0, 0)
-        to: root.pose?.tether ? Qt.point(root.pose.tether.to.x, root.pose.tether.to.y) : Qt.point(0, 0)
-        source: root.packMeta ? root.url(root.packMeta.web) : root.fallbackStrip
-        pixel: root.pixel
-    }
-
-    Image {
-        readonly property var splat: root.pose?.splat ?? null
-        visible: splat !== null && root.packMeta !== null
-        source: splat ? root.url(splat.name) : ""
-        width: sourceSize.width * root.pixel
-        height: sourceSize.height * root.pixel
-        x: (splat?.x ?? 0) - width / 2
-        y: (splat?.y ?? 0) - height / 2
-        smooth: false
-    }
-
-    SpriteFigure {
+    SpriteLayer {
         pose: root.pose
-        source: root.url(root.pose?.role ?? "")
-        metric: root.pose ? root.metric(root.pose.role) : null
+        packDir: root.packDir
+        packMeta: root.packMeta
         pixel: root.pixel
         face: root.dir < 0 ? -1 : 1
-    }
-
-    // A comic sound-effect word (THWIP!), popping in and fading.
-    Item {
-        readonly property var word: root.pose?.word ?? null
-        readonly property real t: word?.t ?? 1
-        visible: word !== null && t > 0 && t < 1
-        x: word?.x ?? 0
-        y: word?.y ?? 0
-        opacity: 1 - Math.max(0, t - 0.6) / 0.4
-        scale: t < 0.3 ? 0.6 + t / 0.3 * 0.55 : 1.15 - Math.min(1, (t - 0.3) / 0.2) * 0.15
-        rotation: -8 * root.dir
-
-        Text {
-            x: -implicitWidth / 2 + 3
-            y: -implicitHeight / 2 + 3
-            text: parent.word?.text ?? ""
-            font.family: Theme.titleFont
-            font.pixelSize: Math.round(40 * (Theme.titleScale || 1))
-            color: Theme.ink
-        }
-        Text {
-            x: -implicitWidth / 2
-            y: -implicitHeight / 2
-            text: parent.word?.text ?? ""
-            font.family: Theme.titleFont
-            font.pixelSize: Math.round(40 * (Theme.titleScale || 1))
-            color: "#f2f2f2"
-            style: Text.Outline
-            styleColor: Theme.ink
-        }
+        fallbackStrip: root.fallbackStrip
     }
 }

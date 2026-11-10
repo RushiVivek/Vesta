@@ -5,4 +5,5 @@ import QtQuick
 QtObject {
     function frame(role) { return null; }
     function style(key) { return undefined; }
+    function resolved(key) { return undefined; }
 }

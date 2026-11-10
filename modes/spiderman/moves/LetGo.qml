@@ -39,10 +39,11 @@ SpriteMove {
         return {
             role: frameAt(Math.min(t, tEnd)),
             by: "hand", x: p.x, y: p.y, angle: 0, alpha: 1,
-            strip: back < 1 ? { from: { x: rel.x + (a.x - rel.x) * back, y: rel.y + (a.y - rel.y) * back }, to: a, alpha: 1 - back } : null,
-            splat: i < ends.length ? { name: ends[i], x: a.x, y: a.y } : null,
-            // The pull web lets go too, snapping onto the window.
-            tether: pullBack(c, t, rel, back),
+            // The web snaps back to the seam; the pull web lets go too,
+            // snapping onto the window.
+            lines: [back < 1 ? { from: { x: rel.x + (a.x - rel.x) * back, y: rel.y + (a.y - rel.y) * back }, to: a, alpha: 1 - back } : null,
+                pullBack(c, t, rel, back)].filter(l => l !== null),
+            splats: i < ends.length ? [{ name: ends[i], x: a.x, y: a.y }] : [],
             word: null
         };
     }

@@ -94,26 +94,22 @@ Page {
         onEdited: v => Settings.cursorSize = v === ModeLook.defaultCursorSize ? 0 : v
     }
 
-    // The mode's switch animation figures (ModeDef.workspaceSwitch.figures),
-    // as built into the data folder. Shown only when there's something to pick.
-    SpriteSource {
-        id: figureSource
-        figures: WorkspaceLead.spec?.figures ?? ""
-    }
+    // The mode's sprite figures (ModeDef.figures), as built into the data
+    // folder. Shown only when there's something to pick.
     // Figures built since the page was last shown.
     onVisibleChanged: if (visible)
-        figureSource.refresh()
-    readonly property var figureIndex: figureSource.index
-    readonly property var figurePick: figureSource.pick
+        Figures.refresh()
+    readonly property var figureIndex: Figures.index
+    readonly property var figurePick: Figures.pick
     readonly property var pickedPack: figurePick ? (figureIndex?.packs ?? []).find(p => p.id === figurePick.pack) ?? null : null
 
     Section {
         visible: root.figurePick !== null
-        title: "Switch animation"
+        title: "Figure"
     }
     ChoiceRow {
         visible: root.figurePick !== null
-        label: "Figure"
+        label: "Set"
         model: (root.figureIndex?.packs ?? []).map(p => ({ id: p.id, name: p.name }))
         current: root.figurePick?.pack ?? ""
         onPicked: id => Settings.switchFigure = id
@@ -131,6 +127,17 @@ Page {
         model: [{ id: "1", name: "1×" }, { id: "1.5", name: "1.5×" }, { id: "2", name: "2×" }]
         current: String(Settings.switchSize)
         onPicked: id => Settings.switchSize = parseFloat(id)
+    }
+    // How often he shows up when a panel opens (0 never, 100 every time).
+    NumberRow {
+        visible: root.figurePick !== null
+        label: "Shows up on panels"
+        value: Math.round(100 * (isNaN(Number(Settings.figureChance)) ? 1 : Math.max(0, Math.min(1, Number(Settings.figureChance)))))
+        from: 0
+        to: 100
+        step: 10
+        suffix: " %"
+        onEdited: v => Settings.figureChance = v / 100
     }
 
     Section {

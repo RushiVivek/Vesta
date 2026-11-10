@@ -160,7 +160,7 @@ PanelWindow {
             anchors.centerIn: parent
             width: body.width
             height: body.height
-            kind: "panel"
+            kind: "switcher"
             shown: root.showing
 
             ModeFrame {

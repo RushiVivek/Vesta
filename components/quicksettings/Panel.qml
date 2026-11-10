@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import "../../core/lib/place.js" as Place
 
 // Quick settings, at the right next to the bar's edge (top or bottom). Closes
 // on Esc or a click anywhere else. Its body is one page at a time: the main
@@ -17,18 +18,24 @@ PanelWindow {
     // Opens from the bar's edge; at the top when there is no bar.
     readonly property bool atBottom: Registry.components.includes("bar") && Settings.barPosition === "bottom"
     readonly property int barGap: Registry.components.includes("bar") ? Theme.barHeight : 0
-    anchors.top: !atBottom
-    anchors.bottom: atBottom
+    // The whole screen, taking clicks only on the panel: a mode may draw
+    // around it (a web holding it up). It draws over space other panels keep
+    // for themselves (the pinned phone), just clear of the bar.
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
     anchors.right: true
-    // Draws over space other panels keep for themselves (the pinned phone),
-    // just clear of the bar.
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    margins.top: barGap + 4
-    margins.bottom: barGap + 4
-    margins.right: Theme.spacing
-    implicitWidth: 360
-    implicitHeight: Math.min(content.implicitHeight + 28 + body.inset, screen.height * 0.85)
+    mask: Region { item: QuickSettings.open ? surface : null }
+    // Where the panel sits: at the right, by the bar's edge (plus the mode's
+    // gap, room for a web).
+    readonly property int gap: barGap + 4 + (Mode.style("hangGap") ?? 0)
+    readonly property var place: Place.rect(width, height, {
+        top: !atBottom, bottom: atBottom, right: true,
+        mt: gap, mb: gap, mr: Theme.spacing,
+        w: 360, h: Math.min(content.implicitHeight + 28 + body.inset, screen.height * 0.85)
+    })
     WlrLayershell.namespace: "vesta-quicksettings"
     WlrLayershell.keyboardFocus: QuickSettings.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -47,7 +54,11 @@ PanelWindow {
     }
 
     ModeSurface {
-        anchors.fill: parent
+        id: surface
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
         kind: "panel"
         shown: QuickSettings.open
 

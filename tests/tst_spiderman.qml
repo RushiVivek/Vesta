@@ -287,9 +287,37 @@ TestCase {
         const p = pack();
         compare(p.workspaceSwitch.curve, [0.5, 0, 0.3, 1.12]);
         compare(p.workspaceSwitch.ms, 500);
-        compare(p.workspaceSwitch.figures, "sprites");
+        compare(p.workspaceSwitch.figures, undefined);
         verify(p.workspaceSwitch.overlay instanceof Component);
         p.destroy();
+    }
+
+    // The figures are the mode's, for every surface, not just the swing.
+    function test_figuresForEverySurface() {
+        const p = pack();
+        compare(p.figures, "sprites");
+        p.destroy();
+    }
+
+    // Every kind that hangs off a web has its choreography; the wallpaper
+    // picker keeps Normal's for now.
+    function test_choreographiesForEveryKind() {
+        const p = pack();
+        for (const k of ["panel", "spotlight", "osd", "switcher", "window", "sysmon", "popup"])
+            verify(p.choreographies[k] instanceof Component, k);
+        compare(p.choreographies.picker, undefined);
+        compare(p.style.hangGap, 24);
+        compare(p.style.fillScreen, true);
+        compare(p.lingerMs, 1200);
+        p.destroy();
+    }
+
+    // He shows up on panels by chance; every time until the user picks.
+    function test_figureChanceDefault() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", Qt.resolvedUrl("../core/Settings.qml"), false);
+        xhr.send();
+        verify(xhr.responseText.indexOf("property real figureChance: 1") !== -1);
     }
 
     // No figure data: the moves still run (the web alone), so a fresh
@@ -347,7 +375,7 @@ TestCase {
         s.lead(1);
         tryCompare(spy, "count", 1, 450);
         wait(80);
-        verify(s.pose !== null && s.pose.strip !== null, JSON.stringify(s.pose));
+        verify(s.pose !== null && s.pose.lines.length > 0, JSON.stringify(s.pose));
         compare(s.pose.role, "");
         tryCompare(s, "busy", false, 2000);
         s.destroy();
@@ -362,7 +390,7 @@ TestCase {
         const before = s.pose;
         s.follow(-1);
         wait(30);
-        verify(s.pose !== null && s.pose.strip !== null);
+        verify(s.pose !== null && s.pose.lines.length > 0);
         wait(650);
         verify(s.busy, "still swinging back");
         tryCompare(s, "busy", false, 2000);
@@ -431,12 +459,12 @@ TestCase {
         const s = swing({ carryRect: () => ({ x: 200, y: 300, w: 600, h: 400, old: false }) });
         s.lead(1);
         wait(560);
-        verify(s.pose && s.pose.tether, "a tether while swinging: " + JSON.stringify(s.pose));
+        verify(s.pose && s.pose.lines.length === 2, "a second web while swinging: " + JSON.stringify(s.pose));
         s.destroy();
         const t = swing();
         t.lead(1);
         wait(560);
-        compare(t.pose.tether ?? null, null);
+        compare(t.pose.lines.length, 1);
         t.destroy();
     }
 

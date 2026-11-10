@@ -91,9 +91,10 @@ drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
 `${XDG_DATA_HOME:-~/.local/share}/icons/`.
 
-## The swing's figures
+## The figures
 
-The little Spider-Man in the workspace swing comes from game sprite sheets you
+The little Spider-Man (in the workspace swing, on panels and on urgent
+notifications) comes from game sprite sheets you
 download yourself; the art is never in this repo.
 
 1. Put the sheets in `~/Pictures` (any folder under it):
@@ -108,7 +109,11 @@ download yourself; the art is never in this repo.
    `index.json` listing what was built. A pack it can't find is skipped.
    Rebuilding while Vesta runs is fine: each pack is swapped in whole.
 
-What each pack is made of is `modes/spiderman/sprites/packs.json`. Cosmic
+What each pack is made of is `modes/spiderman/sprites/packs.json`: which
+frames run, shoot, swing, flip, land, stand, fall, fire and cling, the web
+tile and its splats, and (Cosmic Invasion only) the projectile web and its
+burst, used to shoot cobwebs. A set without projectile art still builds; its
+cobwebs just splat into place. Cosmic
 Invasion's skins are the same frames recoloured, so the Default skin is
 measured once and every skin is cut the same way. Luka's sheet has
 alternate-palette figures too, but drawn in another pose, so it ships with
@@ -138,7 +143,7 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 - **Settings → Look → Switch animation:** the figure (Marvel Cosmic Invasion
   or Luka), its skin and its size (1×, 1.5×, 2×). Changes show on the next
   switch.
-- **Without built figures** (see "The swing's figures") only the web plays,
+- **Without built figures** (see "The figures") only the web plays,
   drawn with `art/web.png`. Deleting the sprites while Vesta runs isn't
   noticed until the next restart (the files are watched, not the folder).
 - **Reduce motion** turns it off: keys switch at once. Motion speed speeds it
@@ -151,8 +156,49 @@ quick press plays `WebShot { quick: true }`, `WebSwing`, `LetGo`, `Land`. The
 swing's maths is `lib/swing.js`. To add an animation (a wall-run, a flip
 before landing), write a move and put it in the list; nothing else changes.
 
+## Panels and popups on webs (round 4)
+
+Everything that opens hangs off a web from the **top of the screen** (even
+with the bar at the bottom):
+
+- **Small panels** (quick settings, notification history, the specials
+  menus, the spotlight): Spider-Man drops in from the top, webs the panel and
+  pulls it down as he falls away; it bounces into place and hangs from a
+  strand while it's open (a little lower than in Normal, so the strand
+  shows). Closing, his hand pops down and yanks it back up.
+- **The OSD and Alt+Tab** show up again and again, so they get the strand
+  alone, never him.
+- **Settings** drops into the middle on two webs running to the left and
+  right edges of the screen, under the bar. Closing, the left web is cut
+  (it hangs loose and fades), the panel swings on the right one like a
+  pendulum, the web swinging with it, then falls off the screen.
+- **The system monitor** fills the screen under the bar. He falls just
+  ahead of it and, the moment its top comes onto the screen, shoots a web at
+  each top corner; they burst into cobwebs sticking it to the bar (a set without projectile frames, like Luka, just splats them in).
+  It closes like Settings, on its cobwebs.
+- **Notifications** are shot down on a web. Clicking one (either button) or
+  "Clear all": Spider-Man pops in at that edge of the screen, webs it and
+  yanks it to him and away (without him, the web stretches and snaps and it
+  flies off); webs run under the bubbles above; timing out or being closed by its app, the web reels it
+  up. On an **urgent** one he clings to its side and leaves with it.
+- **How often he shows up** on panels: Settings → Look → Figure → *Shows up
+  on panels* (0–100 %; urgent notifications always). Without him the webs do
+  it all; without built figures the webs use `art/web.png`.
+- The wallpaper picker, power screen, app grid, phone and overview keep their
+  old motion for now.
+
+**How it's built:** each kind is a `SpriteChoreography` (core, see
+`docs/core.md`) in `hang/`: `Hang` (`DropIn`, `PullIn`; out: `Yank`, or
+`ReelUp` without him), `Pinned` (`PinDrop`; out: `SwingOff`), `Cobwebbed`
+(`FallAndShoot`, drawing `Cobweb`; out: `SwingOff`) and
+`BubbleWeb` (`ShotDown`, `Cling`; out: `Flick` when clicked, else
+`ReelUp`). The moves move the panel themselves (`pose.target`), so web and
+panel never drift apart. The maths (bounce, hang angle, swing-off, flick) is
+`lib/tether.js`. Exits are long, so the pack keeps windows up 1.2 s
+(`lingerMs`); `hangGap` and `fillScreen` (pack `style`) move the panels.
+
 ## Not yet
 
-Web entrances for every part (Normal's fades until then), tethers, cobwebs and flicking notifications
-away, the skyline overview, image borders, the thwip sound and the lock
-screen come in later rounds.
+Web entrances for the power screen, app grid, phone and wallpaper picker,
+the skyline overview, image borders, the thwip sound and the lock screen come
+in later rounds.

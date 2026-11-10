@@ -69,9 +69,11 @@ Also:
 | Property | Meaning | Unset |
 |---|---|---|
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
-| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel`, `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
+| `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel` (small panels and menus), `window` (Settings), `switcher` (Alt+Tab), `picker` (wallpaper picker), `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
 | `frames` | `{ role: Component }`: how each kind of surface is drawn (see "Frames") | Normal's, per role |
-| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale }` | Normal's, per key |
+| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale, fillScreen, hangGap }`; `fillScreen`: full-screen views (the system monitor) fill the screen under the bar instead of an inset panel; `hangGap`: px between the bar and panels that open from it | Normal's, per key |
+| `lingerMs` | how long windows stay mapped after closing, so the mode's longest exit plays (`Linger`) | Normal's (300) |
+| `figures` | folder under `Paths.dataDir` with the mode's built sprite figures (see "Sprite animations") | none |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |
 | `lockTheme` | Darwan theme id to switch the lockscreen to | Darwan left alone |
 | `matugen` | absolute path to a `matugen json` colour file for the apps, or `null` for colours from the wallpaper | Normal's (`null`) |
@@ -100,10 +102,12 @@ ModeSurface {
 
 `ModeSurface` asks the active mode for its choreography for that kind, and hands it the content to move. A `Choreography` must follow these rules, because **input never waits for animation**:
 
-- it animates only how things look (opacity, scale, a position offset);
+- it animates only how things look (opacity, scale, rotation, a position offset);
 - it shows the content the moment it starts appearing, and hides it only after the leaving animation ends;
 - it divides its durations by `speed` (the Motion speed setting, 0.5-2, on the `Choreography` base);
 - it never touches focus or `enabled`, so you can type and click mid-animation.
+
+`ModeSurface` also hands on `reason` (why it's leaving: `clicked`, `cleared`, `timeout`, `closed`, or empty; set before `shown` turns false), `urgent` (an urgent notification) and `body` (the part that hangs inside a full-screen view; null = all of it).
 
 The `overview` kind gets the whole full-screen view as its target and, as `anchorItem`, the workspace card it opens from or goes to; Normal's (`Zoom`) scales the view up until that card covers the screen and back, so the desktop seems to shrink into its card.
 
@@ -236,15 +240,18 @@ A mode with `workspaceSwitch` gets two more things in its Lua (`leadLua` in `cor
 - **Leaving the mode** reloads Hyprland, which brings your own binds and animation back.
 - Tests: `tests/tst_lead.qml` and `tests/lead_lua_test.sh` (fake configs in `tests/lead_fixture*`, run with `lua5.5`).
 
-### The sprite engine (switch animations made of moves)
+### The sprite engine (animations made of moves)
 
-A mode can draw its switch animation with sprite figures instead of writing a whole overlay. Spider-Man's swing is built this way; another mode (Iron Man flying across, say) reuses it with its own moves and figures.
+A mode can draw its switch animation, and how its panels and popups come and go, with sprite figures and moves instead of hand-written animations. Spider-Man's swing, hanging panels and notification bubbles are built this way; another mode (Iron Man flying across, say) reuses it with its own moves and figures.
 
-- **`SpriteSwitch`** (a `SwitchOverlay`): set as the mode's `workspaceSwitch.overlay` root. It takes two lists of `SpriteMove` components: `leadSequence` for a switch the mode leads (the move marked `fires` ends the windup; the switch is dispatched then) and `chainSequence` for a quick press while the figure is out, or a switch Vesta didn't start (no windup; a chain starts from the current pose). It keeps the seam and the workspaces' position in step with Hyprland's slide (`seamX`, `bezier` in `core/lib/sprites.js`), draws the pose with one `SpriteFigure`, one `SpriteStrip` (the pack's `web` tile, or `fallbackStrip` without a figure), the splat image and a sound-effect word. Times run at Motion speed.
-- **Carried windows**: for a move-and-follow press, `WorkspaceLead.carry` names the window going along; `SwitchStage` hands overlays a `carryRect()` giving its rect on that monitor (from Hyprland's own layout position, refreshed every 100 ms while it's drawn), and moves may tie `pose.tether` to it.
+- **`SpriteSwitch`** (a `SwitchOverlay`): set as the mode's `workspaceSwitch.overlay` root. It takes two lists of `SpriteMove` components: `leadSequence` for a switch the mode leads (the move marked `fires` ends the windup; the switch is dispatched then) and `chainSequence` for a quick press while the figure is out, or a switch Vesta didn't start (no windup; a chain starts from the current pose). It keeps the seam and the workspaces' position in step with Hyprland's slide (`seamX`, `bezier` in `core/lib/sprites.js`), draws the pose with a `SpriteLayer`. Times run at Motion speed.
+- **`SpriteChoreography`** (a `Choreography`): the same for one panel or popup. `enterSequence` brings it in, `exitSequence` (or `exitFor(reason)`, by why it's leaving) takes it out; the moves' poses also say where the panel is (`pose.target`: offset, turn, opacity), so the panel and the webs around it share one clock and one window (the window covers the screen: `core/lib/place.js`). After the entrance the last pose is held, and asked again when the panel's place changes. Closing mid-entrance carries on from where things are. `allowFigure` and `Settings.figureChance` (urgent: always) decide whether the figure plays this time (`c.figure`). A mode uses one by writing a file whose root is a `SpriteChoreography` listing its own moves, and naming it in `choreographies` for a kind (Spider-Man's are in `modes/spiderman/hang/`); Iron Man would write his thruster moves the same way. Tests: `tests/tst_spritechoreo.qml`.
+- **`SpriteLayer`**: draws a pose: every web in `pose.lines` (the pack's `web` tile, or `fallbackStrip` without figures), every frame in `pose.splats`, the figure and a sound-effect word.
+- **`Sp.advance`** (`core/lib/sprites.js`): steps a list of moves; both players use it.
+- **Carried windows**: for a move-and-follow press, `WorkspaceLead.carry` names the window going along; `SwitchStage` hands overlays a `carryRect()` giving its rect on that monitor (from Hyprland's own layout position, refreshed every 100 ms while it's drawn), and moves may tie a second web (`pose.lines`) to it.
 - **`SpriteMove`**: one animation, one file. `end(c)` says when it ends; `pose(c, t)` says what's drawn at time `t`. The context `c` (documented in `core/SpriteMove.qml`) gives the screen, direction, ground, the seam's position at any time, when the slide starts, the pose the move started from and the figure's frames. Adding an animation = writing a move and listing it.
-- **`SpriteSource`**: reads a mode's built figures — `Paths.dataDir/<figures>/index.json` and the picked skin's `frames.json` — following Settings `switchFigure`/`switchSkin` (`pickFigure`). `SwitchStage` feeds it into the overlay (`packDir`, `packMeta`); Settings → Look uses it for its rows. Both files are watched.
-- **Figures** are built by the mode from the user's own files (never in git): `<pack>/<skin>/<frame>.png` plus `frames.json` = `{ frames: { name: { w, h, hx, hy } }, roles: { run, shoot, swing, flip, land, stand, … }, rotate, web, tip, tipEnd }` (`hx`, `hy`: the raised hand). Role names are the mode's own; the engine only reads `stand` (for the size) and `web`.
+- **`Figures`** (singleton) and **`SpriteSource`**: the mode's built figures (`ModeDef.figures`) for every surface. `SpriteSource` reads them — `Paths.dataDir/<figures>/index.json` and the picked skin's `frames.json` — following Settings `switchFigure`/`switchSkin` (`pickFigure`). `SwitchStage`, `SpriteChoreography` and Settings → Look read them through `Figures`. Both files are watched.
+- **Figures** are built by the mode from the user's own files (never in git): `<pack>/<skin>/<frame>.png` plus `frames.json` = `{ frames: { name: { w, h, hx, hy } }, roles: { run, shoot, swing, flip, land, stand, fall, fire, cling, … }, rotate, web, tip, tipEnd, shot, burst }` (`hx`, `hy`: the raised hand). Role names are the mode's own; the engine only reads `stand` (for the size) and `web`.
 - Size: `Settings.switchSize` × about 130 px standing on a 1080 px screen (`scaleFor`), in quarter steps.
 - Tests: `tests/tst_sprites.qml`.
 

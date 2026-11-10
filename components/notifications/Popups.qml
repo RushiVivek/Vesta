@@ -4,12 +4,15 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.services
+import "../../core/lib/place.js" as Place
 
 // Notification popups, where Settings puts them, on the monitor you're
 // using. The window only takes clicks where cards are, so it never blocks
 // what's under it.
-// Its size is fixed: a layer surface that resizes as cards come and go
-// gets drawn at the old size for a frame, so a new card flashed mid-screen.
+// It covers the whole screen (a size that never changes: a layer surface
+// that resizes as cards come and go gets drawn at the old size for a frame,
+// so a new card flashed mid-screen), and a mode may draw around the cards
+// (a web holding each one up).
 PanelWindow {
     id: root
 
@@ -18,16 +21,16 @@ PanelWindow {
     visible: linger.active
     // "top-center", "bottom-right", ...: the edge, then the side.
     readonly property bool atBottom: Settings.notifPosition.startsWith("bottom")
-    anchors.top: !atBottom
-    anchors.bottom: atBottom
-    anchors.left: Settings.notifPosition.endsWith("left")
-    anchors.right: Settings.notifPosition.endsWith("right")
-    margins.top: 8
-    margins.bottom: 8
-    margins.left: 8
-    margins.right: 8
-    implicitWidth: 380
-    implicitHeight: screen ? Math.round(screen.height * 0.8) : 800
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+    // The column the cards stack in: 380 wide, 80% of the screen tall.
+    readonly property var place: Place.rect(width, height, {
+        top: !atBottom, bottom: atBottom,
+        left: Settings.notifPosition.endsWith("left"), right: Settings.notifPosition.endsWith("right"),
+        mt: 8, mb: 8, ml: 8, mr: 8, w: 380, h: Math.round(height * 0.8)
+    })
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "vesta-notifications"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -46,13 +49,22 @@ PanelWindow {
     // top lay it out bottom to top, at the bottom top-down.
     // Every live notification has a delegate; only popping ones take space
     // (spacing lives inside each delegate so hidden ones leave no gap).
+    Item {
+        id: column
+        x: root.place.x
+        y: root.place.y
+        width: root.place.w
+        height: root.place.h
+    }
+
     ListView {
         id: list
-        width: parent.width
+        x: column.x
+        width: column.width
         height: contentHeight
-        // Stuck to the edge the popups come from (the window is taller).
-        anchors.top: root.atBottom ? undefined : parent.top
-        anchors.bottom: root.atBottom ? parent.bottom : undefined
+        // Stuck to the edge the popups come from (the column is taller).
+        anchors.top: root.atBottom ? undefined : column.top
+        anchors.bottom: root.atBottom ? column.bottom : undefined
         interactive: false
         verticalLayoutDirection: root.atBottom ? ListView.TopToBottom : ListView.BottomToTop
         model: Notifs.popups
@@ -64,6 +76,9 @@ PanelWindow {
             readonly property string key: modelData ? Notifs.keyOf(modelData) : ""
             kind: "popup"
             shown: Notifs.isPopping(key)
+            // Why it left and whether it's urgent, for the mode's motion.
+            reason: Notifs.leftBy[key] ?? ""
+            urgent: modelData ? Notifs.isCritical(modelData) : false
             width: card.width
             // Starts at 0 even for a popup born showing, so it grows in and
             // the others slide to make room instead of jumping (a starting

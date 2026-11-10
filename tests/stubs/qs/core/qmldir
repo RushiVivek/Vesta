@@ -12,6 +12,9 @@ SpriteMove 1.0 ../../../../core/SpriteMove.qml
 SpriteFigure 1.0 ../../../../core/SpriteFigure.qml
 SpriteStrip 1.0 ../../../../core/SpriteStrip.qml
 SpriteSwitch 1.0 ../../../../core/SpriteSwitch.qml
+SpriteLayer 1.0 ../../../../core/SpriteLayer.qml
+SpriteChoreography 1.0 ../../../../core/SpriteChoreography.qml
 singleton Settings 1.0 Settings.qml
 singleton Theme 1.0 Theme.qml
 singleton Mode 1.0 Mode.qml
+singleton Figures 1.0 Figures.qml

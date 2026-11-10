@@ -27,9 +27,10 @@ import QtQuick
 //
 // A pose: { role (frame name, "" = none), by ("hand": x, y is the raised
 // hand; "feet": the bottom centre), x, y, angle (radians), alpha,
-// strip ({ from, to, alpha }: the web or trail, or null), tether (a second
-// one, e.g. pulling a carried window, or null), splat ({ name, x,
-// y } or null), word ({ text, x, y, t: 0..1 } or null) }.
+// lines ([{ from, to, alpha }]: webs or trails, drawn with the figure's web
+// tile), splats ([{ name, x, y, angle?, alpha? }]: frames drawn at a point,
+// e.g. a web's splat), word ({ text, x, y, t: 0..1 } or null) }. Drawn by
+// SpriteLayer.
 QtObject {
     // The windup ends with this move: the switch is dispatched then.
     property bool fires: false

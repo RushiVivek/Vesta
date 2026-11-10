@@ -28,8 +28,8 @@ SpriteMove {
         const role = quick ? (c.roles?.swing?.[0] ?? "") : (c.roles?.shoot ?? "");
         return {
             role: role, by: "hand", x: hand.x, y: hand.y, angle: 0, alpha: 1,
-            strip: { from: hand, to: tip, alpha: 1 },
-            splat: v >= 1 && c.tip ? { name: c.tip, x: a.x, y: a.y } : null,
+            lines: [{ from: hand, to: tip, alpha: 1 }],
+            splats: v >= 1 && c.tip ? [{ name: c.tip, x: a.x, y: a.y }] : [],
             word: quick ? null : { text: "THWIP!", x: hand.x + c.dir * 70 * c.h / 540, y: hand.y - 50 * c.h / 540, t: (t - c.t0) / 280, at: c.t0 },
             thwipAt: quick ? -1 : c.t0
         };

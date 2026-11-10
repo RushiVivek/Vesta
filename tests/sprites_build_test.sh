@@ -24,6 +24,9 @@ done
 magick -size 64x32 xc:none -fill white -draw 'rectangle 0,14 63,17' "$src/Web.png"
 magick -size 64x32 xc:none -fill white -draw 'circle 32,16 32,26' "$src/Webtip.png"
 for i in 0 1 2 3 4 5 6; do cp "$src/Webtip.png" "$src/Webtipend_0$i.png"; done
+# The set's projectile and its burst, beside the web art like the splats.
+for i in 0 1 2 3 4 5; do cp "$src/Webtip.png" "$src/PowerProjectileActive_0$i.png"; done
+for i in 0 1 2 3 4 5 6 7 8; do cp "$src/Webtip.png" "$src/PowerProjectileDeath_0$i.png"; done
 
 out="$tmp/out"
 log="$(uv run modes/spiderman/sprites/build.py --pictures "$tmp/pics" --out "$out" 2>&1)" || fail "builder failed: $log"
@@ -46,7 +49,19 @@ assert f["tip"] and len(f["tipEnd"]) == 7
 r = json.load(open(f"{out}/cosmic/red/frames.json"))
 assert r["frames"] == f["frames"], (r["frames"]["Webswing"], f["frames"]["Webswing"])
 assert f["frames"]["Webswing"] == {"w": 17, "h": 51, "hx": 4, "hy": 0}, f["frames"]["Webswing"]
+# Falling, firing and clinging frames; the projectile and its burst.
+assert f["roles"]["fall"] == "Jumpfall" and f["roles"]["cling"] == "Webswing", f["roles"]
+assert len(f["roles"]["fire"]) == 4 and "Jumpfall" in f["frames"], f["roles"]
+assert len(f["shot"]) == 6 and len(f["burst"]) == 9, (f.get("shot"), f.get("burst"))
+assert os.path.exists(f"{out}/cosmic/red/PowerProjectileDeath_08.png")
+p = json.load(open("modes/spiderman/sprites/packs.json"))["luka"]
+assert p["shot"] == [] and p["burst"] == [] and p["roles"]["fall"], p
 PY
+
+# Without the projectile art the set still builds, with no shots.
+rm "$src"/PowerProjectile*.png
+log="$(uv run modes/spiderman/sprites/build.py --pictures "$tmp/pics" --out "$tmp/out3" 2>&1)" || fail "no projectile art aborted: $log"
+python3 -c 'import json,sys; f = json.load(open(sys.argv[1])); assert f["shot"] == [] and f["burst"] == [], f' "$tmp/out3/cosmic/default/frames.json" || fail "missing projectile art not skipped"
 
 uv run modes/spiderman/sprites/build.py --pictures "$tmp/empty" --out "$tmp/out2" >/dev/null 2>&1 && fail "no sources should fail"
 echo "sprites_build: ok"
