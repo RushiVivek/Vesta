@@ -1,0 +1,232 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap">
+<style>
+  .ps svg { width: 100%; height: auto; display: block; border: 3px solid #0b0b0f; cursor: pointer; user-select: none; }
+  .ps text { font-family: "Comic Neue", "Comic Sans MS", sans-serif; font-weight: 700; pointer-events: none; }
+  .ps .bang { font-family: Bangers, Impact, sans-serif; font-weight: 400; letter-spacing: 1.5px; }
+  .ps .row { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0; align-items: center; }
+  .ps .grp { display: flex; gap: 4px; align-items: center; }
+  .ps .grp span { margin-right: 4px; opacity: 0.8; }
+  .ps button { font: inherit; padding: 4px 10px; border: 2px solid #0b0b0f; background: #f2f2f2; color: #0b0b0f; cursor: pointer; }
+  .ps button.on { background: #ffd23f; }
+</style>
+
+<div class="ps">
+<h2>D. Broken screen: try it</h2>
+<p class="subtitle">Click the picture (or Open) to play it. Hover a shard to select it, hold the mouse button to run it; or hold a letter (L U H S R E). Esc or Close puts the glass back. The switches change the look choices that are still open. Spidey is a stand-in drawing; the real one is your sprite figure.</p>
+
+<div class="row">
+  <div class="grp"><button data-do="open">Open</button><button data-do="close">Close</button></div>
+  <div class="grp"><span>Speed</span><button data-opt="slow" data-val="0">Real</button><button data-opt="slow" data-val="1">Slow</button></div>
+  <div class="grp"><span>Cracks</span><button data-opt="cracks" data-val="jagged">Jagged</button><button data-opt="cracks" data-val="straight">Straight</button></div>
+  <div class="grp"><span>Glass</span><button data-opt="glass" data-val="tinted">Dark</button><button data-opt="glass" data-val="clear">See-through</button></div>
+  <div class="grp"><span>Selected</span><button data-opt="sel" data-val="red">Turns red</button><button data-opt="sel" data-val="edge">Yellow edge</button></div>
+  <div class="grp"><span>Hit</span><button data-opt="hit" data-val="centre">Centre</button><button data-opt="hit" data-val="side">Off centre</button></div>
+</div>
+
+<svg id="ps-svg" viewBox="0 0 960 540"></svg>
+</div>
+
+<script>
+(function () {
+  const W = 960, H = 540, T = 22;
+  const INK = "#0b0b0f", RED = "#c8102e", YEL = "#ffd23f", WHITE = "#f2f2f2";
+  const ACTS = [["Lock", "L"], ["Suspend", "U"], ["Hibernate", "H"], ["Shut down", "S"], ["Reboot", "R"], ["Log out", "E"]];
+  const svg = document.getElementById("ps-svg");
+  const rad = d => d * Math.PI / 180;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => 1 - Math.pow(1 - v, 3);
+  const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  const opt = { slow: "0", cracks: "jagged", glass: "tinted", sel: "red", hit: "centre" };
+  // phase: closed | open | closing. `t` is ms into the phase.
+  const st = { phase: "closed", t: 0, sel: 1, hold: 0, holding: false, ran: -1, fall: 0, lift: [0, 0, 0, 0, 0, 0] };
+  const EDGES = [-124, -57, 4, 58, 121, 183, 236].map(rad);
+  const SWING = 520, CRACK = 220, SPREAD = 200, L = 560;
+  let O = [500, 276];
+
+  function hit(a) {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    let t = 1e9;
+    if (dx > 0) t = Math.min(t, (W - O[0]) / dx); if (dx < 0) t = Math.min(t, -O[0] / dx);
+    if (dy > 0) t = Math.min(t, (H - O[1]) / dy); if (dy < 0) t = Math.min(t, (T - O[1]) / dy);
+    return [O[0] + dx * t, O[1] + dy * t];
+  }
+  // The crack between shard i-1 and shard i, from the impact to the edge.
+  function crack(i) {
+    i %= 6;
+    const e = hit(EDGES[i]), dx = e[0] - O[0], dy = e[1] - O[1], len = Math.hypot(dx, dy);
+    const n = opt.cracks === "jagged" ? 7 : 1, pts = [O];
+    for (let k = 1; k < n; k++) {
+      const f = k / n, off = (rnd(i * 17 + k) - 0.5) * len * 0.1;
+      pts.push([O[0] + dx * f - dy / len * off, O[1] + dy * f + dx / len * off]);
+    }
+    pts.push(e);
+    return pts;
+  }
+  function shard(i) {
+    const pts = crack(i).slice();
+    for (let a = EDGES[i] + rad(0.5); a < EDGES[i + 1]; a += rad(0.5)) pts.push(hit(a));
+    return pts.concat(crack(i + 1).slice(1).reverse());
+  }
+  const P = pts => pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+
+  function desk() {
+    let s = `<rect width="${W}" height="${H}" fill="#26365c"/>`;
+    for (let i = 0; i < 9; i++) s += `<rect x="40" y="${60 + i * 48}" width="${240 + (i * 194) % 520}" height="12" fill="#5b6c96" opacity="0.5"/>`;
+    s += `<rect x="560" y="90" width="330" height="210" fill="#31466f" stroke="${INK}" stroke-width="3"/><rect x="560" y="90" width="330" height="22" fill="#5b6c96"/>`;
+    return s;
+  }
+  function bar() { return `<rect width="${W}" height="${T - 2}" fill="${RED}"/><rect y="${T - 2}" width="${W}" height="3" fill="${INK}"/>`; }
+
+  function spidey(theta) {
+    const ax = O[0], ay = O[1] - L, x = ax + L * Math.sin(theta), y = ay + L * Math.cos(theta), deg = -theta * 180 / Math.PI;
+    return `<line x1="${ax}" y1="${ay}" x2="${x}" y2="${y - 20}" stroke="${WHITE}" stroke-width="2.5"/>` +
+      `<g transform="translate(${x} ${y}) rotate(${deg})">` +
+      `<path d="M4 18L40 30M2 24L34 44" stroke="#1c3f94" stroke-width="9" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="8" rx="13" ry="24" fill="${RED}" stroke="${INK}" stroke-width="3"/>` +
+      `<circle cx="0" cy="-22" r="14" fill="#e01b24" stroke="${INK}" stroke-width="3"/>` +
+      `<path d="M-10 -25q5 0 8 7q-6 2 -8 -7zM10 -25q-5 0 -8 7q6 2 8 -7z" fill="#fff" stroke="${INK}" stroke-width="1.5"/></g>`;
+  }
+  function star(r1, r2, n) {
+    let d = "";
+    for (let i = 0; i < n * 2; i++) {
+      const a = rad(10 + i * 180 / n), r = i % 2 ? r2 : r1;
+      d += (i ? "L" : "M") + (O[0] + r * Math.cos(a)).toFixed(1) + " " + (O[1] + r * Math.sin(a)).toFixed(1);
+    }
+    return d + "Z";
+  }
+
+  function draw() {
+    O = opt.hit === "side" ? [640, 250] : [500, 276];
+    let s = desk();
+    if (st.phase === "closed") {
+      s += bar() + `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="26" fill="${WHITE}" class="bang" opacity="0.7">CLICK TO OPEN</text>`;
+      svg.innerHTML = s; return;
+    }
+    // How far the cracks have run (g) and how far the shards have parted (sep).
+    let g, sep, theta = null, since = 1e9;
+    if (st.phase === "open") {
+      since = st.t - SWING;
+      g = clamp(since / CRACK);
+      sep = ease(clamp((since - CRACK) / SPREAD));
+      const u = clamp(st.t / (SWING * 2));
+      if (u < 1) theta = -rad(75) * Math.cos(Math.PI * u);
+    } else {
+      sep = 1 - ease(clamp(st.t / SPREAD));
+      g = 1 - clamp((st.t - SPREAD) / CRACK);
+    }
+    const dim = opt.glass === "clear" ? 0.45 : 0.25;
+    s += `<rect width="${W}" height="${H}" fill="${INK}" opacity="${dim * clamp(g * 2)}"/>`;
+
+    if (sep > 0) {
+      if (st.ran >= 0) s += `<polygon points="${P(shard(st.ran))}" fill="${INK}"/>`;
+      for (let i = 0; i < 6; i++) {
+        const on = i === st.sel && st.phase === "open" && st.ran < 0, mid = (EDGES[i] + EDGES[i + 1]) / 2;
+        const push = sep * (5 + 15 * st.lift[i]), pts = P(shard(i));
+        let tf = `translate(${push * Math.cos(mid)} ${push * Math.sin(mid)}) rotate(${1.5 * st.lift[i]} ${O[0]} ${O[1]})`;
+        let op = 1;
+        if (i === st.ran) { tf = `translate(0 ${760 * st.fall * st.fall}) rotate(${28 * st.fall} ${O[0]} ${O[1]}) ` + tf; op = 1 - clamp(st.fall * 1.6 - 0.6); }
+        const red = opt.sel === "red" && (on || i === st.ran);
+        const fill = red ? RED : opt.glass === "clear" ? WHITE : (i % 2 ? "#16264d" : "#1d3266");
+        const fop = red ? 0.92 : opt.glass === "clear" ? 0.1 : 0.84;
+        const edge = opt.sel === "edge" && (on || i === st.ran);
+        s += `<g transform="${tf}" opacity="${op}">` +
+          `<polygon points="${pts}" fill="${fill}" fill-opacity="${fop}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+          `<polygon points="${pts}" fill="none" stroke="${edge ? YEL : WHITE}" stroke-width="${edge ? 4 : 1.8}" stroke-linejoin="round"/>`;
+        if (i === st.sel && st.hold > 0) { // hold: small cracks spreading through the shard
+          const h0 = hit(mid), span = EDGES[i + 1] - EDGES[i];
+          for (let k = 0; k < 9; k++) {
+            const a = EDGES[i] + span * (0.18 + 0.64 * (k + 0.5 + (rnd(k * 3 + i) - 0.5) * 0.6) / 9), e = hit(a);
+            const far = Math.hypot(e[0] - O[0], e[1] - O[1]), r0 = 30 + rnd(k + 40) * 50, r1 = far * (0.5 + 0.35 * rnd(k + 9)), rm = (r0 + r1) / 2;
+            const am = a + (rnd(k + 70) - 0.5) * 0.14, q = (r, b) => (O[0] + r * Math.cos(b)).toFixed(1) + " " + (O[1] + r * Math.sin(b)).toFixed(1);
+            const v = clamp(st.hold * 1.25 - k * 0.03);
+            s += `<path d="M${q(r0, a)}L${q(rm, am)}L${q(r1, a)}" fill="none" stroke="${WHITE}" stroke-width="1.8" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - v}"/>`;
+            if (k % 2 && v > 0.6) {
+              const a2 = EDGES[i] + span * (0.18 + 0.64 * (k - 0.5) / 9);
+              s += `<path d="M${q(rm, am)}L${q(rm * 0.9, a2)}" fill="none" stroke="${WHITE}" stroke-width="1.4" opacity="${(v - 0.6) * 2.5}"/>`;
+            }
+          }
+          void h0;
+        }
+        const e = hit(mid), lx = O[0] + (e[0] - O[0]) * 0.56, ly = O[1] + (e[1] - O[1]) * 0.56;
+        const hot = on || i === st.ran;
+        s += `<g opacity="${sep}"><text x="${lx}" y="${ly}" text-anchor="middle" font-size="${hot ? 44 : 34}" class="bang" fill="${hot ? YEL : WHITE}" stroke="${INK}" stroke-width="1.5" paint-order="stroke">${ACTS[i][0].toUpperCase()}</text>` +
+          `<text x="${lx}" y="${ly + 24}" text-anchor="middle" font-size="17" fill="${WHITE}" opacity="0.85">${ACTS[i][1]}</text></g></g>`;
+      }
+    } else if (g > 0) {
+      for (let i = 0; i < 6; i++) {
+        const d = "M" + crack(i).map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+        s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - g}"/>` +
+          `<path d="${d}" fill="none" stroke="${WHITE}" stroke-width="2" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - g}"/>`;
+      }
+    }
+    // The impact: a burst that settles, splinters, and a comic word.
+    if (g > 0) {
+      const k = st.phase === "open" ? 0.55 + 0.75 * (1 - clamp((since - 60) / 300)) * clamp(since / 60) + 0.0 : 0.55 * g;
+      s += `<path d="${star(46 * k, 20 * k, 9)}" fill="${WHITE}" stroke="${INK}" stroke-width="3.5"/>`;
+      for (let j = 0; j < 14; j++) {
+        const a = rad(j * 26 + 7), r = (50 + (j * 37) % 60) * clamp(g * 1.4);
+        s += `<polygon points="${O[0] + r * Math.cos(a)},${O[1] + r * Math.sin(a)} ${O[0] + (r + 14) * Math.cos(a + 0.1)},${O[1] + (r + 14) * Math.sin(a + 0.1)} ${O[0] + (r + 6) * Math.cos(a - 0.12)},${O[1] + (r + 6) * Math.sin(a - 0.12)}" fill="${WHITE}" stroke="${INK}" stroke-width="1.2"/>`;
+      }
+    }
+    if (st.phase === "open" && since > 0 && since < 700)
+      s += `<text x="${O[0] - 150}" y="${O[1] - 70}" font-size="${60 + since * 0.03}" class="bang" fill="${YEL}" stroke="${INK}" stroke-width="3" paint-order="stroke" transform="rotate(-12 ${O[0] - 150} ${O[1] - 70})" opacity="${1 - clamp((since - 400) / 300)}">KRAK!</text>`;
+    if (st.phase === "open" && since > 0 && since < 110) s += `<rect width="${W}" height="${H}" fill="#fff" opacity="${0.8 * (1 - since / 110)}"/>`;
+    if (theta !== null) s += spidey(theta);
+    s += bar();
+    if (st.ran >= 0 && st.fall >= 1)
+      s += `<rect x="${W / 2 - 190}" y="${H - 74}" width="380" height="44" fill="${YEL}" stroke="${INK}" stroke-width="4"/><text x="${W / 2}" y="${H - 44}" text-anchor="middle" font-size="24" fill="${INK}">${ACTS[st.ran][0]} runs here</text>`;
+    svg.innerHTML = s;
+  }
+
+  function open() { Object.assign(st, { phase: "open", t: 0, hold: 0, holding: false, ran: -1, fall: 0 }); }
+  function close() { if (st.phase === "open") { st.phase = "closing"; st.t = 0; st.hold = 0; st.holding = false; } }
+  const ready = () => st.phase === "open" && st.t > SWING + CRACK + SPREAD && st.ran < 0;
+
+  let last = performance.now(), done = 0;
+  function tick(now) {
+    const dt = Math.min(50, now - last) * (opt.slow === "1" ? 0.25 : 1); last = now;
+    if (st.phase !== "closed") st.t += dt;
+    if (st.phase === "closing" && st.t > SPREAD + CRACK) st.phase = "closed";
+    for (let i = 0; i < 6; i++) st.lift[i] += ((i === st.sel && ready() ? 1 : 0) - st.lift[i]) * 0.25;
+    if (ready()) {
+      st.hold = clamp(st.hold + (st.holding ? dt / 1000 : -dt / 250));
+      if (st.hold >= 1) { st.ran = st.sel; st.fall = 0; done = 0; }
+    } else if (st.ran >= 0) {
+      st.fall = clamp(st.fall + dt / 650);
+      if (st.fall >= 1 && (done += dt) > 1600) { st.phase = "closed"; st.ran = -1; st.hold = 0; }
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function shardAt(ev) {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+    let a = Math.atan2(y - O[1], x - O[0]);
+    while (a < EDGES[0]) a += 2 * Math.PI;
+    for (let i = 0; i < 6; i++) if (a < EDGES[i + 1]) return i;
+    return 0;
+  }
+  svg.addEventListener("mousemove", ev => { if (ready()) { const i = shardAt(ev); if (i !== st.sel) { st.sel = i; st.hold = 0; st.holding = false; } } });
+  svg.addEventListener("mousedown", ev => { if (st.phase === "closed") open(); else if (ready()) { st.sel = shardAt(ev); st.holding = true; } });
+  window.addEventListener("mouseup", () => { st.holding = false; });
+  svg.addEventListener("mouseleave", () => { st.holding = false; });
+  window.addEventListener("keydown", ev => {
+    if (ev.key === "Escape") return close();
+    const i = ACTS.findIndex(a => a[1].toLowerCase() === ev.key.toLowerCase());
+    if (i >= 0 && ready() && !ev.repeat) { if (i !== st.sel) st.hold = 0; st.sel = i; st.holding = true; }
+  });
+  window.addEventListener("keyup", () => { st.holding = false; });
+
+  function marks() {
+    document.querySelectorAll(".ps button[data-opt]").forEach(b => b.classList.toggle("on", opt[b.dataset.opt] === b.dataset.val));
+  }
+  document.querySelectorAll(".ps button").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.do === "open") open();
+    else if (b.dataset.do === "close") close();
+    else { opt[b.dataset.opt] = b.dataset.val; marks(); }
+  }));
+  marks();
+  requestAnimationFrame(tick);
+})();
+</script>

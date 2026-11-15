@@ -1,0 +1,194 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap">
+<style>
+  .pm svg { width: 100%; height: auto; display: block; border: 3px solid #0b0b0f; }
+  .pm .cards { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+  .pm text { font-family: "Comic Neue", "Comic Sans MS", sans-serif; font-weight: 700; }
+  .pm .bang { font-family: Bangers, Impact, sans-serif; font-weight: 400; letter-spacing: 1px; }
+</style>
+
+<div class="pm">
+<h2>Spider-Man power menu: which direction?</h2>
+<p class="subtitle">Still pictures of the open menu, with Suspend selected and half held. All four keep the six actions, their letters and hold-to-run. Spidey is a stand-in drawing here; the real one would be your sprite figure. Click one, or tell me in the terminal what to mix.</p>
+
+<div class="cards">
+  <div class="card" data-choice="web" onclick="toggleSelect(this)">
+    <div class="card-image"><svg id="m-web" viewBox="0 0 480 270"></svg></div>
+    <div class="card-body"><h3>A. Spider web</h3>
+      <p>Spidey shoots a web into the middle of the screen. The actions sit on its outer ring, the mask in the centre. Holding winds a strand round the option until it runs. Closing snaps the web and it falls.</p></div>
+  </div>
+  <div class="card" data-choice="page" onclick="toggleSelect(this)">
+    <div class="card-image"><svg id="m-page" viewBox="0 0 480 270"></svg></div>
+    <div class="card-body"><h3>B. Comic page</h3>
+      <p>Six tilted comic panels, like the phone's home screen. Holding floods the panel with yellow ink from the bottom; a starburst pops when it runs. The calmest one, no Spidey needed.</p></div>
+  </div>
+  <div class="card" data-choice="sense" onclick="toggleSelect(this)">
+    <div class="card-image"><svg id="m-sense" viewBox="0 0 480 270"></svg></div>
+    <div class="card-body"><h3>C. Spider-sense</h3>
+      <p>The mask in the centre with six starbursts round it. The selected one gets tingling sense lines; holding grows its burst until it pops.</p></div>
+  </div>
+  <div class="card" data-choice="shatter" onclick="toggleSelect(this)">
+    <div class="card-image"><svg id="m-shatter" viewBox="0 0 480 270"></svg></div>
+    <div class="card-body"><h3>D. Broken screen (your idea)</h3>
+      <p>Spidey swings across and kicks through the screen. Six cracks run from the impact to the edges, so the whole screen becomes six shards, one per action. The selected shard lifts and turns red; holding spreads small cracks through it until it breaks out. Closing: the glass pulls back together.</p></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const INK = "#0b0b0f", RED = "#c8102e", BLUE = "#1c3f94", NAVY = "#0f1a33", YEL = "#ffd23f", WHITE = "#f2f2f2";
+  const ACTS = [["Lock", "L"], ["Suspend", "U"], ["Hibernate", "H"], ["Shut down", "S"], ["Reboot", "R"], ["Log out", "E"]];
+  const SEL = 1;
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  const rad = d => d * Math.PI / 180;
+  // The dimmed desktop with the red bar, shared by every picture.
+  function desk(svg, dim) {
+    el(svg, "rect", { width: 480, height: 270, fill: "#26365c" });
+    for (let i = 0; i < 9; i++)
+      el(svg, "rect", { x: 20, y: 30 + i * 24, width: 120 + (i * 97) % 260, height: 6, fill: "#5b6c96", opacity: 0.5 });
+    el(svg, "rect", { width: 480, height: 270, fill: INK, opacity: dim });
+    el(svg, "rect", { width: 480, height: 11, fill: RED });
+    el(svg, "rect", { y: 11, width: 480, height: 1.5, fill: INK });
+  }
+  function mask(svg, x, y, r) {
+    el(svg, "circle", { cx: x, cy: y, r: r, fill: "#e01b24", stroke: INK, "stroke-width": r * 0.14 });
+    for (const s of [-1, 1])
+      el(svg, "path", { fill: "#fff", stroke: INK, "stroke-width": r * 0.1,
+        d: `M${x + s * r * 0.8} ${y - r * 0.25}C${x + s * r * 0.5} ${y - r * 0.2} ${x + s * r * 0.2} ${y} ${x + s * r * 0.12} ${y + r * 0.3}C${x + s * r * 0.45} ${y + r * 0.45} ${x + s * r * 0.75} ${y + r * 0.3} ${x + s * r * 0.8} ${y - r * 0.25}Z` });
+  }
+  function label(svg, x, y, i, fill, size) {
+    el(svg, "text", { x: x, y: y, "text-anchor": "middle", fill: fill, "font-size": size || 11, class: "bang" }, ACTS[i][0].toUpperCase());
+    el(svg, "text", { x: x, y: y + 11, "text-anchor": "middle", fill: fill, "font-size": 8, opacity: 0.8 }, ACTS[i][1]);
+  }
+  function star(cx, cy, r1, r2, n, rot) {
+    let d = "";
+    for (let i = 0; i < n * 2; i++) {
+      const a = rad(rot + i * 180 / n), r = i % 2 ? r2 : r1;
+      d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d + "Z";
+  }
+  const CX = 240, CY = 142;
+
+  // ── A. Spider web ──
+  (function () {
+    const svg = document.getElementById("m-web");
+    desk(svg, 0.55);
+    const R = 96;
+    for (let i = 0; i < 12; i++) {
+      const a = rad(-90 + i * 30), far = i % 2 ? 1.25 : 1.6;
+      el(svg, "line", { x1: CX, y1: CY, x2: CX + R * far * 1.3 * Math.cos(a), y2: CY + R * far * Math.sin(a), stroke: WHITE, "stroke-width": 1.1, opacity: 0.9 });
+    }
+    for (const k of [0.3, 0.52, 0.76, 1]) {
+      let d = "";
+      for (let i = 0; i <= 12; i++) {
+        const a = rad(-90 + i * 30), x = CX + R * k * 1.3 * Math.cos(a), y = CY + R * k * Math.sin(a);
+        const m = rad(-90 + i * 30 - 15), qx = CX + R * k * 1.12 * Math.cos(m), qy = CY + R * k * 0.86 * Math.sin(m);
+        d += i ? `Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      el(svg, "path", { d: d, fill: "none", stroke: WHITE, "stroke-width": 1, opacity: 0.85 });
+    }
+    el(svg, "line", { x1: CX, y1: CY - 20, x2: CX + 60, y2: 11, stroke: WHITE, "stroke-width": 1.4 });
+    ACTS.forEach((a, i) => {
+      const t = rad(-90 + i * 60), x = CX + R * 1.3 * Math.cos(t), y = CY + R * Math.sin(t), on = i === SEL;
+      el(svg, "circle", { cx: x + 2, cy: y + 2, r: 23, fill: INK });
+      el(svg, "circle", { cx: x, cy: y, r: 23, fill: on ? YEL : BLUE, stroke: INK, "stroke-width": 2.5 });
+      if (on) {
+        el(svg, "circle", { cx: x, cy: y, r: 27, fill: "none", stroke: WHITE, "stroke-width": 3, "stroke-dasharray": "85 200", transform: `rotate(-90 ${x} ${y})` });
+        el(svg, "circle", { cx: x, cy: y, r: 31, fill: "none", stroke: WHITE, "stroke-width": 1.2, "stroke-dasharray": "60 300", transform: `rotate(-70 ${x} ${y})` });
+      }
+      label(svg, x, y, i, on ? INK : WHITE);
+    });
+    mask(svg, CX, CY, 22);
+  })();
+
+  // ── B. Comic page ──
+  (function () {
+    const svg = document.getElementById("m-page");
+    desk(svg, 0.6);
+    const defs = el(svg, "defs", {});
+    const pat = el(defs, "pattern", { id: "dots", width: 6, height: 6, patternUnits: "userSpaceOnUse" });
+    el(pat, "circle", { cx: 3, cy: 3, r: 1.2, fill: INK, opacity: 0.25 });
+    const order = [0, 1, 2, 5, 4, 3]; // top row L U H, bottom row E R S
+    order.forEach((i, n) => {
+      const col = n % 3, row = Math.floor(n / 3), x = 78 + col * 112, y = 52 + row * 98, w = 100, h = 84, on = i === SEL;
+      const g = el(svg, "g", { transform: `rotate(${[-2, 1.5, -1, 1.5, -2, 2][n]} ${x + w / 2} ${y + h / 2})` });
+      el(g, "rect", { x: x + 4, y: y + 4, width: w, height: h, fill: INK });
+      el(g, "rect", { x: x, y: y, width: w, height: h, fill: BLUE, stroke: on ? YEL : WHITE, "stroke-width": 3 });
+      if (on) el(g, "rect", { x: x + 1.5, y: y + h * 0.5, width: w - 3, height: h * 0.5 - 1.5, fill: YEL });
+      el(g, "rect", { x: x, y: y, width: w, height: h, fill: "url(#dots)" });
+      el(g, "rect", { x: x - 4, y: y - 5, width: 58, height: 16, fill: on ? RED : YEL, stroke: INK, "stroke-width": 2 });
+      el(g, "text", { x: x + 25, y: y + 7.5, "text-anchor": "middle", "font-size": 11, class: "bang", fill: on ? WHITE : INK }, ACTS[i][0].toUpperCase());
+      el(g, "text", { x: x + w / 2, y: y + h / 2 + 16, "text-anchor": "middle", "font-size": 44, class: "bang", fill: WHITE, stroke: INK, "stroke-width": 1.5 }, ACTS[i][1]);
+    });
+  })();
+
+  // ── C. Spider-sense ──
+  (function () {
+    const svg = document.getElementById("m-sense");
+    desk(svg, 0.6);
+    ACTS.forEach((a, i) => {
+      const t = rad(-90 + i * 60), x = CX + 140 * Math.cos(t), y = CY + 92 * Math.sin(t), on = i === SEL, r = on ? 40 : 30;
+      if (on)
+        for (let k = 0; k < 9; k++) {
+          const s = rad(-150 + k * 30), x1 = x + 46 * Math.cos(s), y1 = y + 46 * Math.sin(s), x2 = x + 58 * Math.cos(s), y2 = y + 58 * Math.sin(s);
+          el(svg, "path", { d: `M${x1} ${y1}q${3 * Math.sin(s)} ${-3 * Math.cos(s)} ${(x2 - x1) / 2} ${(y2 - y1) / 2}t${(x2 - x1) / 2} ${(y2 - y1) / 2}`, fill: "none", stroke: YEL, "stroke-width": 2.2, "stroke-linecap": "round" });
+        }
+      el(svg, "path", { d: star(x + 3, y + 3, r, r * 0.72, 11, i * 13), fill: INK });
+      el(svg, "path", { d: star(x, y, r, r * 0.72, 11, i * 13), fill: on ? YEL : WHITE, stroke: INK, "stroke-width": 2.2 });
+      label(svg, x, y, i, on ? RED : INK, on ? 14 : 11);
+    });
+    mask(svg, CX, CY, 30);
+  })();
+
+  // ── D. Broken screen ──
+  (function () {
+    const svg = document.getElementById("m-shatter");
+    const ox = 252, oy = 138, W = 480, H = 270, T = 12;
+    desk(svg, 0.25);
+    function hit(a) {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      let t = 1e9;
+      if (dx > 0) t = Math.min(t, (W - ox) / dx); if (dx < 0) t = Math.min(t, -ox / dx);
+      if (dy > 0) t = Math.min(t, (H - oy) / dy); if (dy < 0) t = Math.min(t, (T - oy) / dy);
+      return [ox + dx * t, oy + dy * t];
+    }
+    const edges = [-124, -57, 4, 58, 121, 183, 236].map(rad);
+    ACTS.forEach((a, i) => {
+      const on = i === SEL, mid = (edges[i] + edges[i + 1]) / 2, push = on ? 9 : 2.5;
+      let pts = [[ox, oy]];
+      for (let t = edges[i]; t < edges[i + 1]; t += rad(1.5)) pts.push(hit(t));
+      pts.push(hit(edges[i + 1]));
+      const g = el(svg, "g", { transform: `translate(${push * Math.cos(mid)} ${push * Math.sin(mid)}) rotate(${on ? 1.5 : 0} ${ox} ${oy})` });
+      el(g, "polygon", { points: pts.map(p => p.join(",")).join(" "), fill: on ? RED : (i % 2 ? "#16264d" : "#1d3266"), opacity: on ? 0.92 : 0.82, stroke: INK, "stroke-width": 3, "stroke-linejoin": "round" });
+      el(g, "polygon", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: WHITE, "stroke-width": 1, opacity: 0.9 });
+      const lx = ox + 150 * Math.cos(mid), ly = oy + 84 * Math.sin(mid);
+      if (on) // hold: small cracks spreading through the shard
+        for (let k = 0; k < 5; k++) {
+          const s = mid + rad(-22 + k * 11), r0 = 30 + k * 7, r1 = 95 + (k % 2) * 40;
+          el(g, "path", { d: `M${ox + r0 * Math.cos(s)} ${oy + r0 * Math.sin(s)}l${(r1 - r0) / 2 * Math.cos(s + 0.25)} ${(r1 - r0) / 2 * Math.sin(s + 0.25)}l${(r1 - r0) / 2 * Math.cos(s - 0.3)} ${(r1 - r0) / 2 * Math.sin(s - 0.3)}`, fill: "none", stroke: WHITE, "stroke-width": 0.9, opacity: 0.85 });
+        }
+      el(g, "text", { x: lx, y: ly, "text-anchor": "middle", "font-size": on ? 22 : 17, class: "bang", fill: on ? YEL : WHITE, stroke: INK, "stroke-width": 0.8 }, a[0].toUpperCase());
+      el(g, "text", { x: lx, y: ly + 13, "text-anchor": "middle", "font-size": 9, fill: WHITE, opacity: 0.85 }, a[1]);
+    });
+    // The impact: a burst and splinters.
+    el(svg, "path", { d: star(ox, oy, 20, 9, 9, 10), fill: WHITE, stroke: INK, "stroke-width": 2 });
+    for (let k = 0; k < 14; k++) {
+      const s = rad(k * 26 + 7), r = 26 + (k * 37) % 30;
+      el(svg, "polygon", { points: `${ox + r * Math.cos(s)},${oy + r * Math.sin(s)} ${ox + (r + 7) * Math.cos(s + 0.1)},${oy + (r + 7) * Math.sin(s + 0.1)} ${ox + (r + 3) * Math.cos(s - 0.12)},${oy + (r + 3) * Math.sin(s - 0.12)}`, fill: WHITE, stroke: INK, "stroke-width": 0.6 });
+    }
+    // Spidey, already swinging off (stand-in), on his web.
+    el(svg, "path", { d: "M70 12Q250 150 432 226", fill: "none", stroke: WHITE, "stroke-width": 1.4, "stroke-dasharray": "3 4", opacity: 0.7 });
+    el(svg, "line", { x1: 330, y1: 12, x2: 428, y2: 214, stroke: WHITE, "stroke-width": 1.6 });
+    el(svg, "ellipse", { cx: 440, cy: 236, rx: 9, ry: 15, fill: RED, stroke: INK, "stroke-width": 2, transform: "rotate(-35 440 236)" });
+    mask(svg, 432, 220, 10);
+  })();
+})();
+</script>
