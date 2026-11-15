@@ -130,19 +130,33 @@ for c in $components; do cp -r "$repo/components/$c" "$dest/components/"; done
 for m in $modes; do cp -r "$repo/modes/$m" "$dest/modes/"; done
 
 # A mode's own cursor theme (modes/<m>/cursor/<theme>/, built and committed)
-# goes where Hyprland and GTK look for themes. An older copy is replaced.
+# goes where Hyprland and GTK look for themes. Each copy is marked with this
+# install's folder, so only our own older copy is ever replaced, and it is
+# removed again when its mode is no longer installed.
 icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+mark=".vesta-install"
+ours() { [[ -f "$1/$mark" && "$(cat "$1/$mark")" == "$dest" ]]; }
 cursors=""
 for m in $modes; do
     for theme in "$repo/modes/$m"/cursor/*/index.theme; do
         [[ -f "$theme" ]] || continue
         dir="$(dirname "$theme")"
         name="$(basename "$dir")"
+        # Unmarked but the same index.theme: a copy from before the mark.
+        if [[ -e "$icons/$name" ]] && ! ours "$icons/$name" && ! cmp -s "$theme" "$icons/$name/index.theme"; then
+            echo "cursor theme $name: $icons/$name isn't Vesta's, left as it is (rename or remove it to get the mode's cursor)" >&2
+            continue
+        fi
         mkdir -p "$icons"
         rm -rf -- "${icons:?}/$name"
         cp -r "$dir" "$icons/$name"
+        printf '%s\n' "$dest" > "$icons/$name/$mark"
         cursors+="$name "
     done
+done
+for old in "$icons"/*/; do
+    old="${old%/}"
+    if ours "$old" && [[ " $cursors" != *" $(basename "$old") "* ]]; then rm -rf -- "$old"; fi
 done
 
 to_json() { local out="" n; for n in $1; do out+="\"$n\","; done; echo "[${out%,}]"; }
