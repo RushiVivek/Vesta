@@ -13,7 +13,8 @@
 //   applied          the mode whose look is on the desktop now
 //   normalWallpaper  the user's wallpaper to put back ("" = none known)
 //   lastWallpaper    each mode's last wallpaper, opened next time
-//   gtkCursorBefore  the user's gsettings cursor-theme ("" = none saved)
+//   gtkCursorBefore  the user's gsettings cursor-theme ("" = none saved);
+//                    kept in Normal too while Normal has a chosen cursor
 //
 // Actions, run in order:
 //   ["matugenJson", path]      app colours from a fixed file
@@ -57,9 +58,21 @@ function copyState(s) {
     return Object.assign({}, s, { lastWallpaper: Object.assign({}, s.lastWallpaper) });
 }
 
-// The cursor actions for `mode`. Normal's is the user's own: Hyprland from
-// the environment (what it started with); gsettings only when a value was
-// saved, since a mode never touched it otherwise.
+// `defs` with each mode's cursor replaced by the theme chosen for it in
+// Settings (`chosen` is { mode: theme }; "" or missing = the mode's own).
+function withChosen(defs, chosen) {
+    const out = {};
+    for (const m in defs) {
+        const theme = chosen ? str(chosen[m]) : "";
+        out[m] = theme === "" ? defs[m] : Object.assign({}, defs[m], { cursor: { theme: theme } });
+    }
+    return out;
+}
+
+// The cursor actions for a mode. Without a cursor (Normal, unless one is
+// chosen for it) it's the user's own: Hyprland from the environment (what
+// it started with); gsettings only when a value was saved, since a mode
+// never touched it otherwise.
 function cursorActions(def, now, gtkBefore) {
     if (def && def.cursor)
         // No size of its own: the user's, so the cursor keeps its size.
@@ -103,7 +116,8 @@ function transition(state, prev, next, defs, now) {
     if (prev === "normal") {
         if (userWallpaper(now.wallpaper, defs, now.home))
             st.normalWallpaper = now.wallpaper;
-        st.gtkCursorBefore = modeCursor(now.gtkCursor, defs) ? "" : now.gtkCursor;
+        if (!modeCursor(now.gtkCursor, defs))
+            st.gtkCursorBefore = now.gtkCursor;
     }
     const def = defs[next] || null;
     const actions = [];
@@ -124,8 +138,10 @@ function transition(state, prev, next, defs, now) {
             actions.push(["wallpaper", st.lastWallpaper[next] || folder + "/" + def.wallpapers.first, folder]);
         }
     }
-    const cursors = cursorActions(next === "normal" ? null : def, now, st.gtkCursorBefore);
-    if (next === "normal")
+    const cursors = cursorActions(def, now, st.gtkCursorBefore);
+    // Normal with a chosen cursor keeps the user's GTK theme saved, for
+    // when the choice is cleared.
+    if (next === "normal" && !(def && def.cursor))
         st.gtkCursorBefore = "";
     return { state: st, actions: actions.concat(cursors) };
 }
@@ -145,7 +161,35 @@ function recordWallpaper(state, mode, path) {
 // Hyprland reload: Hyprland doesn't keep a `setcursor` across either.
 // gsettings keeps its value, so Normal only needs Hyprland's.
 function reapply(defs, mode, now) {
-    return cursorActions(mode === "normal" ? null : defs[mode], now, "");
+    return cursorActions(defs[mode], now, "");
+}
+
+// The cursor chosen for `mode` changed while it's on (`defs` already has
+// the new choice): it goes on at once. In Normal the user's GTK theme is
+// saved at the first choice and put back when the choice is cleared.
+function choose(state, mode, defs, now) {
+    const st = copyState(state);
+    const def = defs[mode] || null;
+    if (mode !== "normal" || (def && def.cursor)) {
+        if (mode === "normal" && st.gtkCursorBefore === "" && !modeCursor(now.gtkCursor, defs))
+            st.gtkCursorBefore = now.gtkCursor;
+        return { state: st, actions: cursorActions(def, now, "") };
+    }
+    const actions = cursorActions(null, now, st.gtkCursorBefore);
+    st.gtkCursorBefore = "";
+    return { state: st, actions: actions };
+}
+
+// The installed cursor themes, from `find` printing each theme folder's
+// cursors/ (XCursor) or manifest.hl (hyprcursor): the folder names, sorted.
+function cursorThemes(text) {
+    const seen = {};
+    for (const line of str(text).split("\n")) {
+        const parts = line.split("/");
+        if (parts.length >= 2 && parts[parts.length - 2] !== "")
+            seen[parts[parts.length - 2]] = true;
+    }
+    return Object.keys(seen).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 }
 
 // A wallpaper from `found` (a folder's files), chosen by `rand` in [0, 1);

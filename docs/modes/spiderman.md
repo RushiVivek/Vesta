@@ -91,6 +91,9 @@ drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
 `${XDG_DATA_HOME:-~/.local/share}/icons/`.
 
+Another theme can be chosen for the mode in Settings → Look → Cursor in
+Spider-Man; "Spider-Man's own" is `vesta-spider` again.
+
 ## The figures
 
 The little Spider-Man (in the workspace swing, on panels and on urgent

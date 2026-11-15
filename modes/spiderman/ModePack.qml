@@ -74,6 +74,15 @@ ModeDef {
         bodyScale: 1.15,
         // The phone's Home key: a spider (Material Design Icons "spider").
         homeGlyph: 0xF11EA,
+        // The bar's Vesta button: Spider-Man's face on a red disc, in the
+        // classic colours (original drawing; layers in a 24 x 24 box).
+        vestaIcon: [
+            { fill: "#0b0b0f", path: "M12 0.5A11.5 11.5 0 1 0 12 23.5A11.5 11.5 0 1 0 12 0.5Z" },
+            { fill: "#e01b24", path: "M12 1.9A10.1 10.1 0 1 0 12 22.1A10.1 10.1 0 1 0 12 1.9Z" },
+            { stroke: "#0b0b0f", width: 0.55, path: "M12 2V22M12 12L4.6 5.2M12 12L19.4 5.2M12 12L5.4 19.6M12 12L18.6 19.6M2 12.6H22M8.6 8.9Q12 7.2 15.4 8.9M5.6 6.2Q12 2.6 18.4 6.2M8.9 15.5Q12 17.2 15.1 15.5M6.4 18.4Q12 21.8 17.6 18.4" },
+            { fill: "#0b0b0f", path: "M3.2 8.6C6.6 8.4 10.2 10.6 11.2 14.8C8.4 16.6 5 15.8 3.6 12.8C3 11.4 2.9 9.9 3.2 8.6ZM20.8 8.6C17.4 8.4 13.8 10.6 12.8 14.8C15.6 16.6 19 15.8 20.4 12.8C21 11.4 21.1 9.9 20.8 8.6Z" },
+            { fill: "#ffffff", path: "M4.3 9.8C6.8 9.9 9.2 11.5 10 14.2C8 15.2 5.7 14.5 4.7 12.4C4.3 11.5 4.2 10.6 4.3 9.8ZM19.7 9.8C17.2 9.9 14.8 11.5 14 14.2C16 15.2 18.3 14.5 19.3 12.4C19.7 11.5 19.8 10.6 19.7 9.8Z" }
+        ],
         // The phone's home screen: a short date beside the weather, and a
         // small AM/PM by a 12-hour time.
         phone: { dateFormat: "ddd, d MMM", dateInline: true, meridiem: true }

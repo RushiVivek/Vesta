@@ -129,4 +129,70 @@ TestCase {
         compare(L.fallbackWallpaper(["/h/sp/readme"], 0.5), "");
         compare(L.fallbackWallpaper([], 0.5), "");
     }
+
+    // ── a cursor theme chosen per mode (Settings → Look) ──
+
+    function test_withChosen() {
+        const d = L.withChosen(defs, { spiderman: "miku", normal: "", debug: 5 });
+        compare(d.spiderman.cursor, { theme: "miku" });
+        compare(d.normal.cursor, null);
+        compare(d.debug.cursor, null);
+        // The mode's other keys stay, and the original isn't touched.
+        compare(d.spiderman.matugen, "/m.json");
+        compare(defs.spiderman.cursor.theme, "vesta-spider");
+        compare(L.withChosen(defs, null), defs);
+    }
+
+    function test_chosenCursorOnEnter() {
+        const d = L.withChosen(defs, { spiderman: "miku" });
+        const r = L.transition(fresh(), "normal", "spiderman", d, now());
+        compare(r.actions.slice(2), [["hyprCursor", "miku", 24], ["gtkCursor", "miku"]]);
+    }
+
+    // Normal with a chosen theme: it goes on when coming back, and the
+    // user's own GTK theme stays saved for when the choice is cleared.
+    function test_chosenCursorInNormal() {
+        const d = L.withChosen(defs, { normal: "rimuru" });
+        const mid = L.transition(fresh(), "normal", "spiderman", d, now({ gtkCursor: "rimuru" })).state;
+        const r = L.transition(Object.assign(mid, { gtkCursorBefore: "catppuccin" }), "spiderman", "normal", d, now({ gtkCursor: "vesta-spider" }));
+        compare(r.actions.slice(-2), [["hyprCursor", "rimuru", 24], ["gtkCursor", "rimuru"]]);
+        compare(r.state.gtkCursorBefore, "catppuccin");
+        compare(L.reapply(d, "normal", now()), [["hyprCursor", "rimuru", 24], ["gtkCursor", "rimuru"]]);
+        // Leaving again: GTK shows the chosen theme, not the user's; the
+        // saved one is kept.
+        const out = L.transition(r.state, "normal", "spiderman", d, now({ gtkCursor: "rimuru" }));
+        compare(out.state.gtkCursorBefore, "catppuccin");
+    }
+
+    // The choice changed while the mode is on: it applies at once.
+    function test_chooseInMode() {
+        const d = L.withChosen(defs, { spiderman: "miku" });
+        const r = L.choose(fresh(), "spiderman", d, now());
+        compare(r.actions, [["hyprCursor", "miku", 24], ["gtkCursor", "miku"]]);
+        compare(r.state, fresh());
+        // Cleared: the mode's own again.
+        compare(L.choose(fresh(), "spiderman", defs, now({ gtkCursor: "miku" })).actions, [["hyprCursor", "vesta-spider", 24], ["gtkCursor", "vesta-spider"]]);
+    }
+
+    function test_chooseInNormal() {
+        const d = L.withChosen(defs, { normal: "rimuru" });
+        const r = L.choose(fresh(), "normal", d, now());
+        compare(r.actions, [["hyprCursor", "rimuru", 24], ["gtkCursor", "rimuru"]]);
+        compare(r.state.gtkCursorBefore, "catppuccin");
+        // Another pick: the first saved value is still the user's.
+        const d2 = L.withChosen(defs, { normal: "miku" });
+        const r2 = L.choose(r.state, "normal", d2, now({ gtkCursor: "rimuru" }));
+        compare(r2.state.gtkCursorBefore, "catppuccin");
+        // Cleared: the user's own, for Hyprland and GTK.
+        const r3 = L.choose(r2.state, "normal", defs, now({ gtkCursor: "miku" }));
+        compare(r3.actions, [["hyprCursor", "catppuccin-mocha-mauve-cursors", 24], ["gtkCursor", "catppuccin"]]);
+        compare(r3.state.gtkCursorBefore, "");
+    }
+
+    // `find` prints each theme folder's cursors/ or manifest.hl.
+    function test_cursorThemes() {
+        const text = "/usr/share/icons/Adwaita/cursors\n/h/.local/share/icons/vesta-spider/manifest.hl\n/h/.local/share/icons/vesta-spider/cursors\n/h/.icons/Miku Set/cursors\n\n";
+        compare(L.cursorThemes(text), ["Adwaita", "Miku Set", "vesta-spider"]);
+        compare(L.cursorThemes(""), []);
+    }
 }
