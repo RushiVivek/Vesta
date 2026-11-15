@@ -89,7 +89,9 @@ and the mode's colours stay.
 `vesta-spider/` (committed, so installing needs no tools). After editing a
 drawing, run `modes/spiderman/cursor/build.sh` (needs `rsvg-convert`, `uv`
 and `hyprcursor-util`). `install.sh` copies the theme to
-`${XDG_DATA_HOME:-~/.local/share}/icons/`.
+`${XDG_DATA_HOME:-~/.local/share}/icons/` and marks the copy as its own: a
+theme of yours with the same name is left alone, and the copy is removed
+when the mode is no longer installed.
 
 Another theme can be chosen for the mode in Settings → Look → Cursor in
 Spider-Man; "Spider-Man's own" is `vesta-spider` again.

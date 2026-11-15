@@ -37,6 +37,30 @@ export XDG_DATA_HOME="$(mktemp -d)"
 ./install.sh --modes normal --dest "$(mktemp -d)" --no-deps >/dev/null
 check "no cursor without the mode" test ! -e "$XDG_DATA_HOME/icons/vesta-spider"
 
+# A cursor theme of the user's with a mode theme's name is left alone; the
+# mode's own is updated, and removed with the mode.
+export XDG_DATA_HOME="$(mktemp -d)"
+mkdir -p "$XDG_DATA_HOME/icons/vesta-spider"
+echo mine > "$XDG_DATA_HOME/icons/vesta-spider/index.theme"
+dest="$(mktemp -d)"
+./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null 2>&1
+check "a user's same-named theme is kept" test "$(cat "$XDG_DATA_HOME/icons/vesta-spider/index.theme")" = mine
+rm -rf "$XDG_DATA_HOME/icons/vesta-spider"
+./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
+touch "$XDG_DATA_HOME/icons/vesta-spider/old-file"
+./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
+check "the mode's theme is replaced on reinstall" test -f "$XDG_DATA_HOME/icons/vesta-spider/index.theme" -a ! -e "$XDG_DATA_HOME/icons/vesta-spider/old-file"
+other="$(mktemp -d)"
+./install.sh --modes normal --dest "$other" --no-deps >/dev/null
+check "another install leaves the theme" test -f "$XDG_DATA_HOME/icons/vesta-spider/index.theme"
+./install.sh --modes normal --dest "$dest" --no-deps >/dev/null
+check "the theme goes with the mode" test ! -e "$XDG_DATA_HOME/icons/vesta-spider"
+# An install from before themes were marked: same index.theme as the repo's.
+mkdir -p "$XDG_DATA_HOME/icons/vesta-spider"
+cp modes/spiderman/cursor/vesta-spider/index.theme "$XDG_DATA_HOME/icons/vesta-spider/"
+./install.sh --modes spiderman --dest "$dest" --no-deps >/dev/null
+check "an unmarked older copy is updated" test -f "$XDG_DATA_HOME/icons/vesta-spider/hyprcursors/default.hlc"
+
 dest="$(mktemp -d)"
 ./install.sh --components nope --dest "$dest" --no-deps >/dev/null 2>&1
 code=$?
