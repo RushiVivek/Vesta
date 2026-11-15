@@ -10,17 +10,21 @@
     scripts/import-cursors.py FOLDER   [--name NAME]
 
 The theme goes to ${XDG_DATA_HOME:-~/.local/share}/icons/NAME/. Shapes the
-pack doesn't draw come from Adwaita.
+pack doesn't draw come from Adwaita. With hyprcursor-util installed it's a
+hyprcursor theme too, so Hyprland draws it at any cursor size; the XCursor
+files (other apps) keep the pack's own sizes.
 """
 import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
 
+from wand.image import Image
 from win2xcur.parser import open_blob
 from win2xcur.writer import to_x11
 
@@ -89,6 +93,40 @@ def unpack(pack: Path, to: Path) -> None:
             (to / base).write_bytes(z.read(info))
 
 
+def hypr_shape(folder: Path, names: list[str], frames) -> None:
+    """One shape for hyprcursor: each frame's biggest picture, which
+    Hyprland scales to the cursor size."""
+    folder.mkdir(parents=True)
+    big = max(frames[0].images, key=lambda i: i.image.width)
+    lines = ["resize_algorithm = bilinear",
+             f"hotspot_x = {big.hotspot[0] / big.image.width:.4f}",
+             f"hotspot_y = {big.hotspot[1] / big.image.height:.4f}"]
+    for n, frame in enumerate(frames):
+        pic = max(frame.images, key=lambda i: i.image.width)
+        with Image(image=pic.image) as img:
+            img.format = "png"
+            img.save(filename=str(folder / f"{n}.png"))
+        # win2xcur gives the delay in seconds; hyprcursor wants ms.
+        delay = f", {max(1, round(frame.delay * 1000))}" if len(frames) > 1 else ""
+        lines.append(f"define_size = {pic.image.width}, {n}.png{delay}")
+    lines += [f"define_override = {alias}" for alias in names[1:]]
+    (folder / "meta.hl").write_text("\n".join(lines) + "\n")
+
+
+def hypr_theme(work: Path, name: str) -> Path | None:
+    """Compiles work/hc into a hyprcursor theme; None without the tool."""
+    if shutil.which("hyprcursor-util") is None:
+        print("import-cursors: hyprcursor-util isn't installed, so in Hyprland the cursor only has the pack's own sizes", file=sys.stderr)
+        return None
+    (work / "hc" / "manifest.hl").write_text(f"name = {name}\ndescription = Converted from a Windows cursor pack\nversion = 1\ncursors_directory = hyprcursors\n")
+    r = subprocess.run(["hyprcursor-util", "--create", str(work / "hc"), "-o", str(work)], capture_output=True, text=True)
+    out = work / f"theme_{name}"
+    if r.returncode != 0 or not (out / "manifest.hl").is_file():
+        print(f"import-cursors: hyprcursor-util failed, so in Hyprland the cursor only has the pack's own sizes\n{r.stdout}{r.stderr}", file=sys.stderr)
+        return None
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pack", type=Path, help="a .zip or a folder of .ani/.cur files")
@@ -128,7 +166,13 @@ def main() -> int:
                 continue
             first, *rest = names.split()
             try:
-                (built / first).write_bytes(to_x11(open_blob(file.read_bytes()).frames))
+                frames = open_blob(file.read_bytes()).frames
+                (built / first).write_bytes(to_x11(frames))
+                # Some packs carry the same cursor bigger ("x_256.ani" beside
+                # "x_32-48-64.ani"): sharper for Hyprland, which scales it.
+                big = find(src, re.sub(r"_32-48-64(?=\.\w+$)", "_256", file.name))
+                sharp = open_blob(big.read_bytes()).frames if big and big != file else frames
+                hypr_shape(Path(tmp) / "hc" / "hyprcursors" / first, [first, *rest], sharp if len(sharp) == len(frames) else frames)
             except Exception as e:  # one bad file doesn't lose the rest
                 print(f"import-cursors: skipped {file.name}: {e}", file=sys.stderr)
                 continue
@@ -143,6 +187,10 @@ def main() -> int:
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
         shutil.copytree(built, dest / "cursors", symlinks=True)
+        hypr = hypr_theme(Path(tmp), name)
+        if hypr is not None:
+            shutil.copy(hypr / "manifest.hl", dest / "manifest.hl")
+            shutil.copytree(hypr / "hyprcursors", dest / "hyprcursors")
         index.write_text(f"[Icon Theme]\nName={name}\nComment=Converted from a Windows cursor pack\n{MARK}\n# Shapes the pack doesn't draw come from Adwaita.\nInherits=Adwaita\n")
 
     print(f"{name}: {len(done)} cursors in {dest}")

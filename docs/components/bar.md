@@ -4,7 +4,7 @@ A bar across the top (or bottom, see Settings) of every monitor. Quick settings 
 
 | Part | Shows | Does |
 |---|---|---|
-| `VestaButton` | Vesta's icon (a V holding a flame, also `docs/vesta.svg`), or the mode's own (`style.vestaIcon`: Spider-Man's mask in Spider-Man mode); accent-coloured with wallpaper colours or a mode's colours, flame orange with a fixed palette; only when the launcher is installed | click to open the app grid (the grid covers the bar; Esc or a click closes it) |
+| `VestaButton` | Vesta's icon (a V holding a flame, also `docs/vesta.svg`), or the mode's own (`style.vestaIcon`: Spider-Man's face on a red disc in Spider-Man mode); accent-coloured with wallpaper colours or a mode's colours, flame orange with a fixed palette; only when the launcher is installed | click to open the app grid (the grid covers the bar; Esc or a click closes it) |
 | `WorkspacePills` | this monitor's workspaces; the active one is a wide accent pill, ones with windows are brighter | click to go there |
 | `Clock` | `HH:mm`, or `h:mm AP`; `:ss` added with seconds (it only ticks every second while they show) | |
 | `MediaChip` | what's playing (title — artist), hidden when nothing is | click to play/pause |

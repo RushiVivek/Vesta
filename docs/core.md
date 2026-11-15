@@ -71,7 +71,7 @@ Also:
 | `colors` | a full palette (roles in `core/lib/palette.js`), or `null` for Normal's palette | Normal's |
 | `choreographies` | `{ kind: Component }`, one per kind of moving thing (`bar`, `panel` (small panels and menus), `window` (Settings), `switcher` (Alt+Tab), `picker` (wallpaper picker), `popup`, `osd`, `overview`, `power`, `spotlight`, `appgrid`, `sysmon`, `phone`) | Normal's, per kind |
 | `frames` | `{ role: Component }`: how each kind of surface is drawn (see "Frames") | Normal's, per role |
-| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale, fillScreen, hangGap, vestaIcon }`; `vestaIcon`: an SVG path in a 24 x 24 box drawn on the bar's Vesta button instead of Vesta's own; `fillScreen`: full-screen views (the system monitor) fill the screen under the bar instead of an inset panel; `hangGap`: px between the bar and panels that open from it | Normal's, per key |
+| `style` | `{ corners, titleFont, titleWeight, titleScale, bodyFont, bodyScale, fillScreen, hangGap, vestaIcon }`; `vestaIcon`: layers (`[{ path, fill }]` or `{ path, stroke, width }`, SVG paths in a 24 x 24 box, drawn in order) for the bar's Vesta button instead of Vesta's own icon; `fillScreen`: full-screen views (the system monitor) fill the screen under the bar instead of an inset panel; `hangGap`: px between the bar and panels that open from it | Normal's, per key |
 | `lingerMs` | how long windows stay mapped after closing, so the mode's longest exit plays (`Linger`) | Normal's (300) |
 | `figures` | folder under `Paths.dataDir` with the mode's built sprite figures (see "Sprite animations") | none |
 | `hyprLua` | Lua applied through `hyprctl eval` while active | nothing applied |

@@ -43,20 +43,30 @@ Loader {
         }
 
         // Drawn in a 24 x 24 box, scaled to `size`. A mode may bring its own
-        // icon (style.vestaIcon, an SVG path in the same box).
-        Shape {
-            width: 24
-            height: 24
-            scale: button.size / 24
-            transformOrigin: Item.TopLeft
-            preferredRendererType: Shape.CurveRenderer
+        // icon (style.vestaIcon): layers drawn in order, each an SVG path in
+        // the same box with its own fill, or a stroke and its width.
+        readonly property var layers: Mode.style("vestaIcon") ?? [{ path: vesta, fill: fixedPalette ? "#ff8c42" : BarColors.emphasis }]
 
-            ShapePath {
-                strokeWidth: -1
-                fillColor: button.fixedPalette ? "#ff8c42" : BarColors.emphasis
+        Repeater {
+            model: button.layers
 
-                PathSvg {
-                    path: Mode.style("vestaIcon") ?? button.vesta
+            Shape {
+                id: layer
+                required property var modelData
+                width: 24
+                height: 24
+                scale: button.size / 24
+                transformOrigin: Item.TopLeft
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    fillColor: layer.modelData.fill ?? "transparent"
+                    strokeColor: layer.modelData.stroke ?? "transparent"
+                    strokeWidth: layer.modelData.stroke ? (layer.modelData.width ?? 1) : -1
+
+                    PathSvg {
+                        path: layer.modelData.path
+                    }
                 }
             }
         }
