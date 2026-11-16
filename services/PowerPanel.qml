@@ -21,11 +21,15 @@ Singleton {
             open = true;
     }
 
-    function close() {
+    // `outside`: closed by a click outside it (the focus grab cleared). Only
+    // then is a toggle just after ignored, as that toggle is the same click;
+    // a toggle, Esc or IPC close leaves the next toggle free to reopen.
+    function close(outside) {
         if (!open)
             return;
         open = false;
-        closedAt = Date.now();
+        if (outside)
+            closedAt = Date.now();
     }
 
     property real closedAt: 0

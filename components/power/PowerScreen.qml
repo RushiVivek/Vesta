@@ -76,7 +76,7 @@ PanelWindow {
         // Only once the keyboard is back: started on a window still mapped
         // from its exit, Hyprland clears it at once (and it closed again).
         active: PowerPanel.open && keys.Window.active
-        onCleared: PowerPanel.close()
+        onCleared: PowerPanel.close(true)
     }
 
     // Every opening starts fresh: nothing selected, nothing held.
