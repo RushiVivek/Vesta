@@ -87,14 +87,20 @@ TestCase {
         verify(len(S.holdCracks(L, 1, from, 0.5)) > 0);
         verify(len(S.holdCracks(L, 1, from, 1)) > len(S.holdCracks(L, 1, from, 0.5)));
         verify(S.holdCracks(L, 1, from, 1).length >= 6);
-        for (const line of S.holdCracks(L, 1, from, 1)) {
-            compare(line[0].x, from.x);     // mouse: from the pointer
-            compare(line[0].y, from.y);
+        const mouse = S.holdCracks(L, 1, from, 1);
+        verify(mouse.some(l => l.r !== undefined), "rings join the cracks");
+        for (const line of mouse) {
+            if (line.r === undefined) {
+                compare(line[0].x, from.x);     // mouse: from the pointer
+                compare(line[0].y, from.y);
+            }
             for (const p of line)
                 compare(S.shardAt(L, p.x, p.y), 1);
         }
+        // Rings come in as the hold grows: none at the start.
+        verify(!S.holdCracks(L, 1, from, 0.05).some(l => l.r !== undefined));
         verify(S.holdCracks(L, 2, null, 1).length >= 4);
-        for (const line of S.holdCracks(L, 2, null, 1)) {       // key: from the rim
+        for (const line of S.holdCracks(L, 2, null, 1).filter(l => l.r === undefined)) {       // key: from the rim
             const d = Math.hypot(line[0].x - L.cx, line[0].y - L.cy);
             verify(d <= L.holeR * 1.6);
             for (const p of line)
@@ -125,5 +131,36 @@ TestCase {
                 }
             }
         }
+    }
+
+    // Real cracks end on something: another crack, the hole's rim, a main
+    // crack or the screen edge (the shard's outline), never in mid-air.
+    function test_fineCracksEndOnSomething() {
+        const segDist = (p, a, b) => {
+            const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+            const t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
+            return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+        };
+        const lineDist = (p, line) => {
+            let d = Infinity;
+            for (let k = 1; k < line.length; k++)
+                d = Math.min(d, segDist(p, line[k - 1], line[k]));
+            return d;
+        };
+        for (const [w, h] of sizes)
+            for (let seed = 1; seed <= 5; seed++) {
+                const L = S.layout(w, h, seed);
+                for (let i = 0; i < 6; i++) {
+                    const poly = S.shard(L, i), lines = S.fineCracks(L, i);
+                    for (let n = 0; n < lines.length; n++)
+                        for (const p of [lines[n][0], lines[n][lines[n].length - 1]]) {
+                            let d = lineDist(p, poly);
+                            for (let m = 0; m < lines.length; m++)
+                                if (m !== n)
+                                    d = Math.min(d, lineDist(p, lines[m]));
+                            verify(d <= 6, `${w}x${h} seed ${seed} shard ${i} line ${n} ends ${d.toFixed(1)} px from anything`);
+                        }
+                }
+            }
     }
 }

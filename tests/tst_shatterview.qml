@@ -224,7 +224,8 @@ Item {
             verify(v.crackFrom !== null);
             const p = pieceAt(v, 1);
             verify(p.cracks.length > 0);
-            for (const line of p.cracks) {
+            // The cracks running out (the rings join them further out).
+            for (const line of p.holdPaths.filter(l => l.r === undefined)) {
                 fuzzyCompare(line[0].x, v.holdFrom.x, 0.01);
                 fuzzyCompare(line[0].y, v.holdFrom.y, 0.01);
             }

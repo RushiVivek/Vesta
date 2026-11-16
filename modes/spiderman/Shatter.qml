@@ -236,6 +236,19 @@ Item {
         visible: root.ready
         color: "#050508"
     }
+    // The screen showing through the hole and the gaps as the glass mends.
+    Shape {
+        anchors.fill: parent
+        visible: root.ready && root.mend > 0
+        opacity: glass.pull
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: "#16264d"
+            fillItem: root.plain ? null : (still.item?.texture ?? null)
+            PathPolyline { path: [Qt.point(0, 0), Qt.point(root.width, 0), Qt.point(root.width, root.height), Qt.point(0, root.height), Qt.point(0, 0)] }
+        }
+    }
 
     // The whole still: before the break, and over the glass as it mends.
     Shape {
@@ -258,6 +271,8 @@ Item {
 
         // The pull back together, 0-1 (first 200 of the 420 ms).
         readonly property real pull: Math.min(1, root.mend * 420 / 200)
+        // Cracks, sheen and names fade as it pulls together.
+        readonly property real keep: 1 - pull
         // How the shards move after the break: thrown out (kick), then at
         // rest (out).
         readonly property real out: root.since <= 0 ? 0 : 1 - Math.exp(-root.since / 120)
@@ -327,7 +342,7 @@ Item {
 
                     // The picture (or plain glass), with a dark edge.
                     ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.55)
+                        strokeColor: Qt.rgba(0, 0, 0, 0.55 * glass.keep)
                         strokeWidth: 3
                         joinStyle: ShapePath.RoundJoin
                         fillColor: "#16264d"
@@ -337,13 +352,13 @@ Item {
                     // Darkened a little, so the names read on a white page.
                     ShapePath {
                         strokeColor: "transparent"
-                        fillColor: Qt.rgba(0, 0, 0, root.plain ? 0 : 0.2)
+                        fillColor: Qt.rgba(0, 0, 0, root.plain ? 0 : 0.2 * glass.keep)
                         PathPolyline { path: piece.poly }
                     }
                     // The sheen across the glass, and its bright edge:
                     // yellow on the selected shard.
                     ShapePath {
-                        strokeColor: piece.chosen ? Theme.highlight : Qt.rgba(1, 1, 1, 0.75)
+                        strokeColor: Qt.rgba(piece.chosen ? Theme.highlight.r : 1, piece.chosen ? Theme.highlight.g : 1, piece.chosen ? Theme.highlight.b : 1, (piece.chosen ? 1 : 0.75) * glass.keep)
                         strokeWidth: piece.chosen ? 4 : 1
                         joinStyle: ShapePath.RoundJoin
                         fillGradient: LinearGradient {
@@ -351,20 +366,20 @@ Item {
                             y1: 0
                             x2: root.width * (0.6 + 0.4 * S.rnd(root.layout, piece.index + 3))
                             y2: root.height
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.26) }
-                            GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, 0.03) }
-                            GradientStop { position: 0.40; color: Qt.rgba(1, 1, 1, 0.1) }
-                            GradientStop { position: 0.43; color: Qt.rgba(1, 1, 1, 0.14) }
-                            GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.2) }
-                            GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.22) }
-                            GradientStop { position: 1; color: Qt.rgba(0.6, 0.77, 1, 0.2) }
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.26 * glass.keep) }
+                            GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, 0.03 * glass.keep) }
+                            GradientStop { position: 0.40; color: Qt.rgba(1, 1, 1, 0.1 * glass.keep) }
+                            GradientStop { position: 0.43; color: Qt.rgba(1, 1, 1, 0.14 * glass.keep) }
+                            GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.2 * glass.keep) }
+                            GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.22 * glass.keep) }
+                            GradientStop { position: 1; color: Qt.rgba(0.6, 0.77, 1, 0.2 * glass.keep) }
                         }
                         PathPolyline { path: piece.poly }
                     }
                     // The smaller cracks: a thin light line with a shadow.
                     // Each is cut off inside the shard, so none crosses a gap.
                     ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.35)
+                        strokeColor: Qt.rgba(0, 0, 0, 0.35 * glass.keep)
                         strokeWidth: 2.2
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
@@ -372,7 +387,7 @@ Item {
                         PathMultiline { paths: piece.fine }
                     }
                     ShapePath {
-                        strokeColor: Qt.rgba(1, 1, 1, 0.8)
+                        strokeColor: Qt.rgba(1, 1, 1, 0.8 * glass.keep)
                         strokeWidth: 0.9
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
@@ -380,7 +395,7 @@ Item {
                     }
                     // The hold: cracks spreading across the shard.
                     ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.45)
+                        strokeColor: Qt.rgba(0, 0, 0, 0.45 * glass.keep)
                         strokeWidth: 2.6
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
@@ -388,7 +403,7 @@ Item {
                         PathMultiline { paths: piece.cracks }
                     }
                     ShapePath {
-                        strokeColor: Qt.rgba(1, 1, 1, 0.95)
+                        strokeColor: Qt.rgba(1, 1, 1, 0.95 * glass.keep)
                         strokeWidth: 1.2
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
@@ -411,7 +426,7 @@ Item {
                 // The action's name and the letter to hold.
                 Column {
                     id: label
-                    opacity: Math.max(0, Math.min(1, (root.t - 1000) / 250))
+                    opacity: Math.max(0, Math.min(1, (root.t - 1000) / 250)) * glass.keep
                     x: piece.labelAt.x - width / 2
                     y: piece.labelAt.y - height / 2
                     spacing: -2
