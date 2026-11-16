@@ -109,4 +109,21 @@ TestCase {
         compare(S.crack(S.layout(1920, 1080, 1), 0), S.crack(S.layout(1920, 1080, 1), 0));
         verify(JSON.stringify(S.crack(S.layout(1920, 1080, 1), 0)) !== JSON.stringify(S.crack(S.layout(1920, 1080, 2), 0)));
     }
+
+    // The whole name fits on its shard, not just its centre, on any
+    // opening (the bottom shard can be narrow on a small monitor).
+    function test_labelBoxFits() {
+        const boxes = { "800x600": [48, 22], "1280x720": [50, 23], "1920x1080": [72, 30], "1080x1920": [72, 30] };
+        for (const key in boxes) {
+            const [w, h] = key.split("x").map(Number), [hw, hh] = boxes[key];
+            for (let seed = 1; seed <= 150; seed++) {
+                const L = S.layout(w, h, seed);
+                for (let i = 0; i < 6; i++) {
+                    const p = S.labelAt(L, i, hw, hh);
+                    for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]])
+                        compare(S.shardAt(L, p.x + dx * hw, p.y + dy * hh), i, `${key} seed ${seed} shard ${i}`);
+                }
+            }
+        }
+    }
 }

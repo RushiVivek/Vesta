@@ -160,10 +160,27 @@ function shardAt(L, x, y) {
     return SHARDS - 1;
 }
 
-// Where shard i's name is centred.
-function labelAt(L, i) {
-    const a = mid(L, i), p = at(L, 0.56 * far(L, a), a);
-    return { x: Math.min(L.w - 61, Math.max(61, p.x)), y: Math.min(L.h - 31, Math.max(31, p.y)) };
+// Where shard i's name is centred. With the label's half width and height
+// (hw, hh), the first spot along the shard's middle where the whole box is
+// on the shard; else, or without them, 56% of the way out.
+function labelAt(L, i, hw, hh) {
+    const a = mid(L, i), place = f => {
+        const p = at(L, f * far(L, a), a);
+        return { x: Math.min(L.w - 61, Math.max(61, p.x)), y: Math.min(L.h - 31, Math.max(31, p.y)) };
+    };
+    if (hw > 0 && hh > 0)
+        for (const f of [0.56, 0.62, 0.5, 0.68, 0.45, 0.74, 0.8, 0.4]) {
+            const p = place(f);
+            let fits = true;
+            for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]])
+                if (shardAt(L, p.x + dx * hw, p.y + dy * hh) !== i) {
+                    fits = false;
+                    break;
+                }
+            if (fits)
+                return p;
+        }
+    return place(0.56);
 }
 
 // Inside the outline, and at least `margin` px from it.

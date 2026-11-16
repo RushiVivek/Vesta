@@ -9,6 +9,14 @@ Item {
     width: 800
     height: 600
 
+    // PowerScreen's own area: a press the view doesn't take closes the menu.
+    MouseArea {
+        id: behind
+        property int presses: 0
+        anchors.fill: parent
+        onPressed: presses++
+    }
+
     TestCase {
         id: testCase
         name: "ShatterView"
@@ -115,7 +123,7 @@ Item {
             verify(!v.ready);
             verify(!v.settled);
             tryVerify(() => v.ready, 600);
-            verify(v.seed !== first || v.seed > 0);
+            verify(v.seed !== first);
             v.destroy();
         }
 
@@ -131,11 +139,12 @@ Item {
         // soon as the glass breaks, as far along as the hold is.
         function test_holdCracksBeforeSettled() {
             const v = view();
+            v.shown = true;
+            // As PowerScreen does: select, then hold, then the timer runs.
             v.selected = 2;
             v.holdBy = 85;
             v.holding = true;
             v.progress = 0.6;
-            v.shown = true;
             tryVerify(() => v.since > 0, 3000);
             verify(!v.settled);
             const p = pieceAt(v, 2);
@@ -143,7 +152,9 @@ Item {
             compare(pieceAt(v, 3).cracks.length, 0);
             v.progress = 0;
             v.holding = false;
-            compare(p.cracks.length, 0);
+            // Letting go pulls them back rather than wiping them.
+            verify(p.cracks.length > 0);
+            tryCompare(p, "cracks", [], 1000);
             v.destroy();
         }
 
@@ -206,9 +217,9 @@ Item {
         function test_mouseHoldCracksFromThePointer() {
             const v = opened(), a = on(v, 1);
             mousePress(v, a.x, a.y);
+            v.selected = 1;
             v.holding = true;
             v.holdBy = "mouse";
-            v.selected = 1;
             v.progress = 1;
             verify(v.crackFrom !== null);
             const p = pieceAt(v, 1);
@@ -218,6 +229,38 @@ Item {
                 fuzzyCompare(line[0].y, v.holdFrom.y, 0.01);
             }
             mouseRelease(v, a.x, a.y);
+            v.destroy();
+        }
+
+        // The cracks for one hold are worked out once, not every frame.
+        function test_holdPathsOncePerHold() {
+            const v = opened();
+            v.selected = 1;
+            v.holdBy = 76;
+            v.holding = true;
+            v.progress = 0.2;
+            const p = pieceAt(v, 1), first = p.holdPaths;
+            verify(first.length > 0);
+            v.progress = 0.5;
+            v.progress = 0.9;
+            verify(p.holdPaths === first);
+            v.destroy();
+        }
+
+        // A click while he is still coming through is swallowed, not a
+        // close; a click on the hole once settled closes.
+        function test_earlyClickKeepsTheMenu() {
+            behind.presses = 0;
+            const v = view();
+            v.shown = true;
+            const a = on(v, 1);
+            mousePress(v, a.x, a.y);
+            mouseRelease(v, a.x, a.y);
+            compare(behind.presses, 0);
+            tryVerify(() => v.settled, 5000);
+            mousePress(v, 400, 300);
+            mouseRelease(v, 400, 300);
+            compare(behind.presses, 1);
             v.destroy();
         }
     }

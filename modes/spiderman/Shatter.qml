@@ -54,6 +54,10 @@ Item {
     // null for the hole's rim (key). Kept after letting go, for a shard
     // that falls with its cracks.
     property var crackFrom: null
+    // The shard being cracked, and how far: follows the hold, and pulls
+    // back when it is let go early.
+    property int crackShard: -1
+    property real crackProgress: 0
     readonly property real speed: Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1))
     readonly property real s: Math.min(width, height) / 1080
     // Where on its shard a mouse hold started (the shard's own coordinates).
@@ -94,6 +98,9 @@ Item {
         mend = 0;
         fall = 0;
         crackFrom = null;
+        retract.stop();
+        crackShard = -1;
+        crackProgress = 0;
         seed = 1 + Math.floor(Math.random() * 100000);
         still.item?.clear();
         snap.interval = area.containsMouse ? 30 : 90;
@@ -136,11 +143,31 @@ Item {
     }
     // `holding` and `holdBy` change together, in either order.
     function holdStarted() {
-        if (holding && holdBy !== "")
+        if (holding && holdBy !== "") {
+            retract.stop();
+            crackShard = selected;
             crackFrom = holdBy === "mouse" ? { x: holdFrom.x, y: holdFrom.y } : null;
+        }
     }
     onHoldingChanged: holdStarted()
     onHoldByChanged: holdStarted()
+    onProgressChanged: {
+        if (progress > 0 && holding) {
+            retract.stop();
+            crackProgress = progress;
+        } else if (progress === 0 && crackProgress > 0 && !retract.running) {
+            retract.from = crackProgress;
+            retract.start();
+        }
+    }
+    NumberAnimation {
+        id: retract
+        target: root
+        property: "crackProgress"
+        to: 0
+        duration: 200 / root.speed
+        easing.type: Easing.InQuad
+    }
 
     NumberAnimation {
         id: opening
@@ -256,7 +283,7 @@ Item {
                 readonly property real mid: S.mid(root.layout, index)
                 readonly property var poly: root.pts(S.shard(root.layout, index))
                 readonly property var fine: S.fineCracks(root.layout, index).map(root.pts)
-                readonly property var labelAt: S.labelAt(root.layout, index)
+                readonly property var labelAt: S.labelAt(root.layout, index, label.width / 2 + 4, label.height / 2 + 2)
                 // The selected shard comes a little further out.
                 property real lift: chosen ? root.chosenPush : 0
                 readonly property real push: ((root.restPush * glass.out + 75 * root.s * glass.kick) + lift) * (1 - glass.pull)
@@ -264,8 +291,10 @@ Item {
                 // This shard's action ran: it drops out of the screen.
                 readonly property bool falls: index === root.ran && root.fall > 0
                 // The hold's cracks, grown as far as the hold has got.
-                readonly property real crackAt: index === root.ran ? 1 : chosen && root.holding ? root.progress : 0
-                readonly property var holdPaths: crackAt > 0 ? S.holdPaths(root.layout, index, root.crackFrom) : []
+                readonly property real crackAt: index === root.ran ? 1 : index === root.crackShard ? root.crackProgress : 0
+                // Worked out once per hold, not on every frame of it.
+                readonly property bool cracking: crackAt > 0
+                readonly property var holdPaths: cracking ? S.holdPaths(root.layout, index, root.crackFrom) : []
                 readonly property var cracks: crackAt > 0 ? S.grow(holdPaths, crackAt).map(root.pts) : []
 
                 Behavior on lift {
@@ -381,6 +410,7 @@ Item {
 
                 // The action's name and the letter to hold.
                 Column {
+                    id: label
                     opacity: Math.max(0, Math.min(1, (root.t - 1000) / 250))
                     x: piece.labelAt.x - width / 2
                     y: piece.labelAt.y - height / 2
@@ -394,7 +424,8 @@ Item {
                         styleColor: Theme.ink
                         font.family: Theme.titleFont
                         font.weight: Theme.titleWeight
-                        font.pixelSize: 34
+                        // Smaller on a small monitor, so the name fits its shard.
+                        font.pixelSize: Math.max(22, Math.round(34 * root.s))
                         font.letterSpacing: 1
                     }
                     Text {
@@ -405,7 +436,7 @@ Item {
                         styleColor: Theme.ink
                         font.family: Theme.titleFont
                         font.weight: Theme.titleWeight
-                        font.pixelSize: 20
+                        font.pixelSize: Math.max(14, Math.round(20 * root.s))
                     }
                 }
             }
@@ -534,8 +565,11 @@ Item {
             over = h.index;
         }
         onPressed: mouse => {
-            const h = root.settled ? root.hit(mouse.x, mouse.y) : { index: -1 };
-            // The hole, or too early: left to PowerScreen, which closes.
+            // Too early: swallowed (he is still coming through).
+            if (!root.settled)
+                return;
+            const h = root.hit(mouse.x, mouse.y);
+            // The hole: left to PowerScreen, which closes.
             if (h.index === -1) {
                 mouse.accepted = false;
                 return;
