@@ -39,7 +39,7 @@ Item {
         // Where shard i's name is on screen (the shards rest pushed outward).
         function on(v, i) {
             const p = S.labelAt(v.layout, i), a = S.mid(v.layout, i);
-            return { x: p.x + v.restPush * Math.cos(a), y: p.y + v.restPush * Math.sin(a) };
+            return { x: p.x + v.restOf(i) * Math.cos(a), y: p.y + v.restOf(i) * Math.sin(a) };
         }
 
         function opened() {
@@ -148,13 +148,13 @@ Item {
             tryVerify(() => v.since > 0, 3000);
             verify(!v.settled);
             const p = pieceAt(v, 2);
-            verify(p.cracks.length > 0);
-            compare(pieceAt(v, 3).cracks.length, 0);
+            verify(p.crackLines.length > 0);
+            compare(pieceAt(v, 3).crackLines.length, 0);
             v.progress = 0;
             v.holding = false;
             // Letting go pulls them back rather than wiping them.
-            verify(p.cracks.length > 0);
-            tryCompare(p, "cracks", [], 1000);
+            verify(p.crackLines.length > 0);
+            tryCompare(p, "crackLines", [], 1000);
             v.destroy();
         }
 
@@ -172,7 +172,7 @@ Item {
             tryVerify(() => v.fall === 1, 2000);
             compare(v.mend, 0);
             verify(pieceAt(v, 4).falls);
-            verify(pieceAt(v, 4).cracks.length > 0);
+            verify(pieceAt(v, 4).crackLines.length > 0);
             verify(!pieceAt(v, 3).falls);
             v.destroy();
         }
@@ -223,7 +223,7 @@ Item {
             v.progress = 1;
             verify(v.crackFrom !== null);
             const p = pieceAt(v, 1);
-            verify(p.cracks.length > 0);
+            verify(p.crackLines.length > 0);
             for (const line of p.crackLines) {
                 fuzzyCompare(line[0].x, v.holdFrom.x, 0.01);
                 fuzzyCompare(line[0].y, v.holdFrom.y, 0.01);
