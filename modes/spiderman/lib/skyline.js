@@ -9,31 +9,36 @@
 // new numbers' shapes.
 
 // 0..1, fixed per (id, salt).
+// Mixed (murmur's finaliser) so neighbouring ids and salts don't line up.
 function frac(id, salt) {
-    return (Math.imul(id * 8 + salt, 2654435761) >>> 16) / 65535;
+    let h = Math.imul(id * 64 + salt, 2654435761);
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 
 // Width, height, and the screen's top below the roof, for a sw x sh screen.
-// The heights are fractions of the monitor height H = sh / 0.2.
+// The heights are fractions of the monitor height H = sh / 0.15.
 function building(id, sw, sh) {
-    const H = sh * 5;
-    const w = sw * (1.12 + 0.18 * frac(id, 1));
+    const H = sh / 0.15;
+    const w = sw * (1.08 + 0.14 * frac(id, 1));
     const h = H * (0.45 + 0.35 * frac(id, 2));
-    const lo = sh * 0.1, hi = h - sh - H * 0.06;
+    const lo = sh * 0.1, hi = h - sh - H * 0.1;
     return { w: w, h: h, screenY: lo + (hi - lo) * frac(id, 3) };
 }
 
 // The half-built spare: shorter than any finished building.
 function halfBuilt(id, sw, sh) {
-    const H = sh * 5;
-    return { w: sw * 1.12, h: H * 0.3, screenY: sh * 0.1 };
+    const H = sh / 0.15;
+    return { w: sw * 1.08, h: H * 0.3, screenY: sh * 0.1 };
 }
 
 // ids in order (extraId is the half-built spare among them), selected is an
 // index into ids. A row narrower than the window is centred; a wider one
 // slides to centre the selection, never leaving a gap at either end.
 function layout(ids, extraId, W, H, selected) {
-    const sw = W * 0.2, sh = sw * H / W, pitch = sw * 1.4, ground = H * 0.92;
+    // Five buildings fit across (the usual 3-5 workspaces); more slide.
+    const sw = W * 0.15, sh = sw * H / W, pitch = sw * 1.3, ground = H * 0.92;
     const row = ids.length * pitch;
     let offset;
     if (row <= W)
