@@ -12,7 +12,7 @@ Point your Hyprland keybinds at these:
 | Mute | `qs -c vesta ipc call osd volumeMute` |
 | Mic mute | `qs -c vesta ipc call osd micMute` |
 | Brightness up / down | `qs -c vesta ipc call osd brightnessUp` / `brightnessDown` (±5 %, never fully off) |
-| Caps Lock / Num Lock | `qs -c vesta ipc call osd capsLock` / `numLock` (shows the new state; bind it to the key itself) |
+| Caps Lock / Num Lock | `qs -c vesta ipc call osd capsLock` / `numLock` (shows the new state; bind it to `CAPS + Caps_Lock` / `MOD2 + Num_Lock` with `release = true`: Hyprland counts the lock as held on its own key, and the lock only turns off on key-up) |
 | Play/pause, next, previous, stop | `qs -c vesta ipc call osd playPause` / `next` / `previous` / `stop` |
 
 ## Files
