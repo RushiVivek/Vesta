@@ -87,20 +87,14 @@ TestCase {
         verify(len(S.holdCracks(L, 1, from, 0.5)) > 0);
         verify(len(S.holdCracks(L, 1, from, 1)) > len(S.holdCracks(L, 1, from, 0.5)));
         verify(S.holdCracks(L, 1, from, 1).length >= 6);
-        const mouse = S.holdCracks(L, 1, from, 1);
-        verify(mouse.some(l => l.r !== undefined), "rings join the cracks");
-        for (const line of mouse) {
-            if (line.r === undefined) {
-                compare(line[0].x, from.x);     // mouse: from the pointer
-                compare(line[0].y, from.y);
-            }
+        for (const line of S.holdCracks(L, 1, from, 1)) {
+            compare(line[0].x, from.x);     // mouse: from the pointer
+            compare(line[0].y, from.y);
             for (const p of line)
                 compare(S.shardAt(L, p.x, p.y), 1);
         }
-        // Rings come in as the hold grows: none at the start.
-        verify(!S.holdCracks(L, 1, from, 0.05).some(l => l.r !== undefined));
         verify(S.holdCracks(L, 2, null, 1).length >= 4);
-        for (const line of S.holdCracks(L, 2, null, 1).filter(l => l.r === undefined)) {       // key: from the rim
+        for (const line of S.holdCracks(L, 2, null, 1)) {       // key: from the rim
             const d = Math.hypot(line[0].x - L.cx, line[0].y - L.cy);
             verify(d <= L.holeR * 1.6);
             for (const p of line)
@@ -133,34 +127,60 @@ TestCase {
         }
     }
 
-    // Real cracks end on something: another crack, the hole's rim, a main
-    // crack or the screen edge (the shard's outline), never in mid-air.
-    function test_fineCracksEndOnSomething() {
+    // A branch or a ray starts on the edge it breaks from (a main crack or
+    // the hole's rim): only the broken rings may float.
+    function test_fineCracksStartOnAnEdge() {
         const segDist = (p, a, b) => {
             const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
             const t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
             return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
-        };
-        const lineDist = (p, line) => {
-            let d = Infinity;
-            for (let k = 1; k < line.length; k++)
-                d = Math.min(d, segDist(p, line[k - 1], line[k]));
-            return d;
         };
         for (const [w, h] of sizes)
             for (let seed = 1; seed <= 5; seed++) {
                 const L = S.layout(w, h, seed);
                 for (let i = 0; i < 6; i++) {
                     const poly = S.shard(L, i), lines = S.fineCracks(L, i);
-                    for (let n = 0; n < lines.length; n++)
-                        for (const p of [lines[n][0], lines[n][lines[n].length - 1]]) {
-                            let d = lineDist(p, poly);
-                            for (let m = 0; m < lines.length; m++)
-                                if (m !== n)
-                                    d = Math.min(d, lineDist(p, lines[m]));
-                            verify(d <= 6, `${w}x${h} seed ${seed} shard ${i} line ${n} ends ${d.toFixed(1)} px from anything`);
-                        }
+                    let loose = 0;
+                    for (const line of lines) {
+                        let d = Infinity;
+                        for (let k = 1; k < poly.length; k++)
+                            d = Math.min(d, segDist(line[0], poly[k - 1], poly[k]));
+                        if (d > 6)
+                            loose++;
+                    }
+                    verify(loose <= 3, `${w}x${h} seed ${seed} shard ${i}: ${loose} cracks start in mid-air`);
                 }
             }
+    }
+
+    // A crack is drawn as a ragged edge that narrows to a point.
+    function test_ribbon() {
+        const line = [{ x: 0, y: 0 }, { x: 50, y: 5 }, { x: 100, y: 0 }, { x: 150, y: 8 }];
+        const r = S.ribbon(line, 4, 1);
+        compare(r.length, 2 * line.length + 1);
+        compare(r[0], r[r.length - 1]);
+        // Its far end comes to the line's end; its start is about 4 px across.
+        compare(r[line.length - 1], line[line.length - 1]);
+        const across = Math.hypot(r[0].x - r[r.length - 2].x, r[0].y - r[r.length - 2].y);
+        verify(across > 1.5 && across < 6.5, across);
+        compare(S.ribbon([], 4, 1), []);
+    }
+
+    // The pieces that fill the hole again cover it, each point once.
+    function test_holePieces() {
+        for (const [w, h] of sizes) {
+            const L = S.layout(w, h, 6), pieces = S.holePieces(L);
+            verify(pieces.length >= 8 && pieces.length <= 16, pieces.length);
+            for (let x = L.cx - L.holeR * 1.5; x < L.cx + L.holeR * 1.5; x += 7)
+                for (let y = L.cy - L.holeR * 1.5; y < L.cy + L.holeR * 1.5; y += 7) {
+                    if (S.shardAt(L, x, y) !== -1)
+                        continue;
+                    const owners = pieces.filter(p => S.inside(p.poly, x, y)).length;
+                    verify(owners <= 1, `${x},${y} in ${owners} pieces`);
+                    // A point on a slice's edge may fall between two.
+                    if (owners === 0)
+                        verify(pieces.some(p => S.inside(p.poly, x + 0.5, y + 0.3) || S.inside(p.poly, x - 0.4, y - 0.5)), `${x},${y} in no piece`);
+                }
+        }
     }
 }

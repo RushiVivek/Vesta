@@ -70,6 +70,21 @@ Item {
         return line.map(p => Qt.point(p.x, p.y));
     }
 
+    // Cracks drawn as broken edges: each one's ragged outline, and the same
+    // moved by (dx, dy) for its shadow or its glint.
+    function edges(lines, width, seed, dx, dy) {
+        return lines.map((l, n) => S.ribbon(l, width, seed + n).map(p => Qt.point(p.x + dx, p.y + dy)));
+    }
+
+    function shifted(lines, dx, dy) {
+        return lines.map(l => l.map(p => Qt.point(p.x + dx, p.y + dy)));
+    }
+
+    // The closing, in ms at Motion speed 1: the shards pull together
+    // (0-200), the hole's pieces fly back in one by one (from 180, 45 ms
+    // apart, 170 ms each), and the whole picture settles over it at the end.
+    readonly property real mendMs: 780
+
     // What is under the pointer: { index, x, y } with the point in the
     // shard's own coordinates. index -1 is the hole, -2 a gap between shards.
     function hit(x, y) {
@@ -183,7 +198,7 @@ Item {
         property: "mend"
         from: 0
         to: 1
-        duration: 420 / root.speed
+        duration: root.mendMs / root.speed
     }
     NumberAnimation {
         id: falling
@@ -236,17 +251,67 @@ Item {
         visible: root.ready
         color: "#050508"
     }
-    // The screen showing through the hole and the gaps as the glass mends.
-    Shape {
+    // The pieces of the hole, flying back in as the glass mends.
+    Item {
         anchors.fill: parent
+        z: 1.5
         visible: root.ready && root.mend > 0
-        opacity: glass.pull
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: "#16264d"
-            fillItem: root.plain ? null : (still.item?.texture ?? null)
-            PathPolyline { path: [Qt.point(0, 0), Qt.point(root.width, 0), Qt.point(root.width, root.height), Qt.point(0, root.height), Qt.point(0, 0)] }
+
+        Repeater {
+            model: root.layout ? S.holePieces(root.layout) : []
+
+            Shape {
+                id: bitBack
+
+                required property var modelData
+                required property int index
+                readonly property int count: S.holePieces(root.layout).length
+                // A shuffled order, so they come back one here, one there.
+                readonly property int order: Math.floor(S.rnd(root.layout, index + 1700) * 1000) * 100 + index
+                readonly property real start: 180 + 45 * rankOf(order)
+                readonly property real e: Math.max(0, Math.min(1, (root.mend * root.mendMs - start) / 170))
+                readonly property real land: 1 - Math.pow(1 - e, 3)
+                readonly property real away: (1 - land) * (200 + 160 * S.rnd(root.layout, index + 1800)) * root.s
+
+                function rankOf(o) {
+                    let rank = 0;
+                    for (let k = 0; k < count; k++)
+                        if (Math.floor(S.rnd(root.layout, k + 1700) * 1000) * 100 + k < o)
+                            rank++;
+                    return rank;
+                }
+
+                anchors.fill: parent
+                visible: e > 0
+                opacity: Math.min(1, e * 4)
+                preferredRendererType: Shape.CurveRenderer
+                transform: [
+                    Scale {
+                        origin.x: bitBack.modelData.c.x
+                        origin.y: bitBack.modelData.c.y
+                        xScale: 1 + 0.9 * (1 - bitBack.land)
+                        yScale: xScale
+                    },
+                    Rotation {
+                        origin.x: bitBack.modelData.c.x
+                        origin.y: bitBack.modelData.c.y
+                        angle: 70 * (1 - bitBack.land) * (bitBack.index % 2 ? 1 : -1)
+                    },
+                    Translate {
+                        x: bitBack.away * Math.cos(bitBack.modelData.a)
+                        y: bitBack.away * Math.sin(bitBack.modelData.a)
+                    }
+                ]
+
+                ShapePath {
+                    strokeColor: Qt.rgba(1, 1, 1, 0.7 * (1 - bitBack.land))
+                    strokeWidth: 1
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "#16264d"
+                    fillItem: root.plain ? null : (still.item?.texture ?? null)
+                    PathPolyline { path: root.pts(bitBack.modelData.poly) }
+                }
+            }
         }
     }
 
@@ -256,7 +321,7 @@ Item {
         anchors.fill: parent
         z: 2
         visible: root.ready && (root.since <= 0 || root.mend > 0)
-        opacity: root.since <= 0 ? 1 : Math.max(0, Math.min(1, (root.mend * 420 - 200) / 220))
+        opacity: root.since <= 0 ? 1 : Math.max(0, Math.min(1, (root.mend * root.mendMs - 730) / 50))
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: "transparent"
@@ -269,8 +334,8 @@ Item {
     Item {
         id: glass
 
-        // The pull back together, 0-1 (first 200 of the 420 ms).
-        readonly property real pull: Math.min(1, root.mend * 420 / 200)
+        // The pull back together, 0-1 (the first 200 ms of the closing).
+        readonly property real pull: Math.min(1, root.mend * root.mendMs / 200)
         // Cracks, sheen and names fade as it pulls together.
         readonly property real keep: 1 - pull
         // How the shards move after the break: thrown out (kick), then at
@@ -297,7 +362,11 @@ Item {
                 readonly property bool chosen: index === root.selected
                 readonly property real mid: S.mid(root.layout, index)
                 readonly property var poly: root.pts(S.shard(root.layout, index))
-                readonly property var fine: S.fineCracks(root.layout, index).map(root.pts)
+                readonly property var fineLines: S.fineCracks(root.layout, index)
+                readonly property real fineWidth: Math.max(3, 5.5 * root.s)
+                readonly property var fine: root.edges(fineLines, fineWidth, index * 50, 0, 0)
+                readonly property var fineShadow: root.edges(fineLines, fineWidth * 1.7, index * 50, 1.8 * root.s, 2.6 * root.s)
+                readonly property var fineGlint: root.shifted(fineLines, -0.8, -0.8)
                 readonly property var labelAt: S.labelAt(root.layout, index, label.width / 2 + 4, label.height / 2 + 2)
                 // The selected shard comes a little further out.
                 property real lift: chosen ? root.chosenPush : 0
@@ -310,7 +379,11 @@ Item {
                 // Worked out once per hold, not on every frame of it.
                 readonly property bool cracking: crackAt > 0
                 readonly property var holdPaths: cracking ? S.holdPaths(root.layout, index, root.crackFrom) : []
-                readonly property var cracks: crackAt > 0 ? S.grow(holdPaths, crackAt).map(root.pts) : []
+                readonly property var crackLines: crackAt > 0 ? S.grow(holdPaths, crackAt) : []
+                readonly property real crackWidth: Math.max(3.5, 6.5 * root.s)
+                readonly property var cracks: root.edges(crackLines, crackWidth, index * 50 + 25, 0, 0)
+                readonly property var crackShadow: root.edges(crackLines, crackWidth * 1.7, index * 50 + 25, 2 * root.s, 2.9 * root.s)
+                readonly property var crackGlint: root.shifted(crackLines, -0.9, -0.9)
 
                 Behavior on lift {
                     NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
@@ -376,38 +449,53 @@ Item {
                         }
                         PathPolyline { path: piece.poly }
                     }
-                    // The smaller cracks: a thin light line with a shadow.
-                    // Each is cut off inside the shard, so none crosses a gap.
+                    // The smaller cracks, and the hold's, as broken edges: a
+                    // soft shadow beside a dark ragged split, narrowing to a
+                    // point, with a thin glint of light along it. Each is cut
+                    // off inside the shard, so none crosses a gap.
                     ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.35 * glass.keep)
-                        strokeWidth: 2.2
-                        fillColor: "transparent"
+                        strokeColor: "transparent"
+                        fillColor: Qt.rgba(0, 0, 0, 0.32 * glass.keep)
+                        fillRule: ShapePath.WindingFill
+                        PathMultiline { paths: piece.fineShadow }
+                    }
+                    ShapePath {
+                        strokeColor: Qt.rgba(0, 0, 0, 0.25 * glass.keep)
+                        strokeWidth: 0.6
+                        fillColor: Qt.rgba(0.03, 0.04, 0.07, 0.62 * glass.keep)
+                        fillRule: ShapePath.WindingFill
                         joinStyle: ShapePath.RoundJoin
-                        capStyle: ShapePath.RoundCap
                         PathMultiline { paths: piece.fine }
                     }
                     ShapePath {
-                        strokeColor: Qt.rgba(1, 1, 1, 0.8 * glass.keep)
-                        strokeWidth: 0.9
-                        fillColor: "transparent"
-                        joinStyle: ShapePath.RoundJoin
-                        PathMultiline { paths: piece.fine }
-                    }
-                    // The hold: cracks spreading across the shard.
-                    ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.45 * glass.keep)
-                        strokeWidth: 2.6
+                        strokeColor: Qt.rgba(1, 1, 1, 0.55 * glass.keep)
+                        strokeWidth: 0.7
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
                         capStyle: ShapePath.RoundCap
+                        PathMultiline { paths: piece.fineGlint }
+                    }
+                    ShapePath {
+                        strokeColor: "transparent"
+                        fillColor: Qt.rgba(0, 0, 0, 0.4 * glass.keep)
+                        fillRule: ShapePath.WindingFill
+                        PathMultiline { paths: piece.crackShadow }
+                    }
+                    ShapePath {
+                        strokeColor: Qt.rgba(0, 0, 0, 0.3 * glass.keep)
+                        strokeWidth: 0.6
+                        fillColor: Qt.rgba(0.03, 0.04, 0.07, 0.7 * glass.keep)
+                        fillRule: ShapePath.WindingFill
+                        joinStyle: ShapePath.RoundJoin
                         PathMultiline { paths: piece.cracks }
                     }
                     ShapePath {
-                        strokeColor: Qt.rgba(1, 1, 1, 0.95 * glass.keep)
-                        strokeWidth: 1.2
+                        strokeColor: Qt.rgba(1, 1, 1, 0.7 * glass.keep)
+                        strokeWidth: 0.8
                         fillColor: "transparent"
                         joinStyle: ShapePath.RoundJoin
-                        PathMultiline { paths: piece.cracks }
+                        capStyle: ShapePath.RoundCap
+                        PathMultiline { paths: piece.crackGlint }
                     }
                 }
                 // Where the pointer is pressing the glass.

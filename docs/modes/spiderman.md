@@ -221,7 +221,7 @@ Reboot, Log out. Each has its name and letter on it.
   in (about 1.2 s).
 - **When an action runs**, its shard drops out of the screen.
 - **Closing** without choosing (Esc, a click on the hole, a click on
-  another monitor) pulls the glass back together.
+  another monitor) pulls the glass back together, and the hole's pieces fly back in one by one.
 - The still is a picture, so a video playing on that screen stops in it
   while the menu is open. If no still can be taken, the shards are plain
   dark glass. With Reduce motion the menu opens already broken.
