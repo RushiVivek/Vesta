@@ -8,8 +8,11 @@ import Quickshell.Wayland
 Item {
     id: root
 
-    // What to fill a shape with (ShapePath.fillItem).
+    // What to fill a shape with (ShapePath.fillItem); `sharp` for a shape
+    // drawn into Shatter's double-resolution glass, which places a fill by
+    // its pixel size.
     readonly property Item texture: still
+    readonly property Item sharp: still2x
     readonly property bool hasContent: shot.hasContent
 
     // Take a new still; `hasContent` turns true when it is in.
@@ -35,6 +38,13 @@ Item {
         id: still
         anchors.fill: parent
         sourceItem: shot
+        visible: false
+    }
+    ShaderEffectSource {
+        id: still2x
+        anchors.fill: parent
+        sourceItem: shot
+        textureSize: Qt.size(width * 2, height * 2)
         visible: false
     }
 }

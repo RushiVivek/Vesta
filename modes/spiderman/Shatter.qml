@@ -422,7 +422,7 @@ Item {
                         strokeWidth: 3
                         joinStyle: ShapePath.RoundJoin
                         fillColor: "#16264d"
-                        fillItem: root.plain ? null : (still.item?.texture ?? null)
+                        fillItem: root.plain ? null : (still.item?.sharp ?? null)
                         PathPolyline { path: piece.poly }
                     }
                     // Darkened a little, so the names read on a white page.
