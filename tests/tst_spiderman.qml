@@ -308,7 +308,7 @@ TestCase {
         compare(p.choreographies.picker, undefined);
         // The power menu is the broken screen, which animates itself.
         verify(p.powerView instanceof Component);
-        compare(p.choreographies.power, null);
+        verify(p.choreographies.power instanceof Component);
         compare(p.style.hangGap, 24);
         compare(p.style.fillScreen, true);
         compare(p.lingerMs, 1200);

@@ -118,5 +118,107 @@ Item {
             verify(v.seed !== first || v.seed > 0);
             v.destroy();
         }
+
+        function pieceAt(v, i) {
+            for (const c of v.children)
+                for (const p of c.children)
+                    if (p.hasOwnProperty("crackAt") && p.index === i)
+                        return p;
+            return null;
+        }
+
+        // A letter held from the first instant: the cracks are there as
+        // soon as the glass breaks, as far along as the hold is.
+        function test_holdCracksBeforeSettled() {
+            const v = view();
+            v.selected = 2;
+            v.holdBy = 85;
+            v.holding = true;
+            v.progress = 0.6;
+            v.shown = true;
+            tryVerify(() => v.since > 0, 3000);
+            verify(!v.settled);
+            const p = pieceAt(v, 2);
+            verify(p.cracks.length > 0);
+            compare(pieceAt(v, 3).cracks.length, 0);
+            v.progress = 0;
+            v.holding = false;
+            compare(p.cracks.length, 0);
+            v.destroy();
+        }
+
+        // An action ran: its shard falls, with its cracks; nothing mends.
+        function test_ranShardFalls() {
+            const v = opened();
+            v.selected = 4;
+            v.holding = true;
+            v.progress = 1;
+            v.holding = false;
+            v.progress = 0;
+            v.ran = 4;
+            v.shown = false;
+            verify(v.closing);
+            tryVerify(() => v.fall === 1, 2000);
+            compare(v.mend, 0);
+            verify(pieceAt(v, 4).falls);
+            verify(pieceAt(v, 4).cracks.length > 0);
+            verify(!pieceAt(v, 3).falls);
+            v.destroy();
+        }
+
+        // Closed without choosing: the glass pulls back together.
+        function test_closeMends() {
+            const v = opened();
+            v.shown = false;
+            tryVerify(() => v.mend === 1, 2000);
+            compare(v.fall, 0);
+            v.destroy();
+        }
+
+        // Closed before the break: the whole screen at once.
+        function test_closeDuringShadow() {
+            const v = view();
+            v.shown = true;
+            tryVerify(() => v.ready, 600);
+            verify(v.since <= 0);
+            v.shown = false;
+            compare(v.mend, 1);
+            v.destroy();
+        }
+
+        // Toggled twice while the close plays: a clean new opening.
+        function test_reopenDuringClose() {
+            const v = opened();
+            v.ran = 1;
+            v.shown = false;
+            v.ran = -1;
+            v.shown = true;
+            verify(!v.closing);
+            compare(v.fall, 0);
+            compare(v.mend, 0);
+            compare(v.t, -1);
+            tryVerify(() => v.settled, 5000);
+            v.destroy();
+        }
+
+        // PowerScreen sets the holder and the hold together; whichever
+        // arrives first, a mouse hold cracks from the pointer.
+        function test_mouseHoldCracksFromThePointer() {
+            const v = opened(), a = on(v, 1);
+            mousePress(v, a.x, a.y);
+            v.holding = true;
+            v.holdBy = "mouse";
+            v.selected = 1;
+            v.progress = 1;
+            verify(v.crackFrom !== null);
+            const p = pieceAt(v, 1);
+            verify(p.cracks.length > 0);
+            for (const line of p.cracks) {
+                fuzzyCompare(line[0].x, v.holdFrom.x, 0.01);
+                fuzzyCompare(line[0].y, v.holdFrom.y, 0.01);
+            }
+            mouseRelease(v, a.x, a.y);
+            v.destroy();
+        }
     }
 }
