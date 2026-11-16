@@ -57,7 +57,12 @@ ModeDef {
     readonly property Component cobwebbed: Component { Cobwebbed {} }
     // Notification bubbles shot down on webs, flicked off when clicked.
     readonly property Component bubbleWeb: Component { BubbleWeb {} }
-    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb })
+    // The power menu is the screen itself, broken (Shatter). It animates
+    // itself, so the surface only stays up while its exit plays (Stay).
+    readonly property Component shatter: Component { Shatter {} }
+    readonly property Component stay: Component { Stay { holdMs: 820 } }
+    powerView: shatter
+    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
     lingerMs: 1200
 
     style: ({

@@ -148,7 +148,7 @@ falls back to Normal's look.
 | **OSD** (volume, brightness) | Builder's call, within the look: comic frame, held by a strand. |
 | **Overview** | The **focus view** (today a vertical strip of one monitor's workspaces) is **completely replaced** by a new layout: a wide city skyline where each workspace is a rooftop, joined by web strands, and you swing to the one you pick. The **grid view stays as it is** (same layout, dressed in the comic look). Alt+Tab keeps its layout and is dressed the same way *(Claude's call; not discussed)*. Whether windows show as live previews on the rooftops or as icons is the builder's call; the overview's existing keys and drags should keep working where they still make sense. |
 | **Launcher** (spotlight, app grid) | Builder's call, within the look. *(Claude's suggestion: the spotlight is shot down on a strand; the app grid opens like a comic splash page with a halftone burst and THWIP!)* |
-| **Power screen** | Builder's call, within the look. |
+| **Power screen** | The broken screen: see `2026-11-16-spiderman-power-design.md`. |
 | **Phone** | Spidey webs it over (main spec). |
 | **Specials** (scratchpad menu, layout picker) | Same as small panels. |
 

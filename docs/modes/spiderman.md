@@ -189,8 +189,8 @@ with the bar at the bottom):
 - **How often he shows up** on panels: Settings → Look → Figure → *Shows up
   on panels* (0–100 %; urgent notifications always). Without him the webs do
   it all; without built figures the webs use `art/web.png`.
-- The wallpaper picker, power screen, app grid, phone and overview keep their
-  old motion for now.
+- The wallpaper picker, app grid, phone and overview keep their old motion
+  for now. The power screen has its own (below).
 
 **How it's built:** each kind is a `SpriteChoreography` (core, see
 `docs/core.md`) in `hang/`: `Hang` (`DropIn`, `PullIn`; out: `Yank`, or
@@ -202,8 +202,40 @@ panel never drift apart. The maths (bounce, hang angle, swing-off, flick) is
 `lib/tether.js`. Exits are long, so the pack keeps windows up 1.2 s
 (`lingerMs`); `hangGap` and `fillScreen` (pack `style`) move the panels.
 
+## The power menu: the broken screen
+
+The power screen is not a ring here. Opening it takes a still of the
+focused monitor, and Spider-Man's shadow swings closer behind it on a web
+from the top of the screen. He breaks through the middle (a flash, the
+screen shakes, glass flies at you) and comes out feet first past you. What
+is left is the screen in six shards round a hole, one per action, in the
+ring's order clockwise from the top: Lock, Suspend, Hibernate, Shut down,
+Reboot, Log out. Each has its name and letter on it.
+
+- **Choosing** works as it does on the ring: hold the letter, or pick with
+  the arrow keys and hold Enter or Space, or hold the mouse on a shard. The
+  selected shard comes out a little with a yellow edge. A hold cracks the
+  shard, from the pointer or from the hole, and the cracks reach across it
+  as the hold completes. A letter held while he is still coming through
+  counts from the moment it went down; the mouse works once the names are
+  in (about 1.2 s).
+- **When an action runs**, its shard bursts into small pieces that fly out
+  toward you and fall away.
+- **Closing** without choosing (Esc, a click on the hole, a click on
+  another monitor) pulls the glass back together, and the hole's pieces fly back in one by one.
+- The still is a picture, so a video playing on that screen stops in it
+  while the menu is open. If no still can be taken, the shards are plain
+  dark glass. With Reduce motion the menu opens already broken.
+
+The figure is `art/leap.png`. The view is `Shatter.qml` (with
+`ShatterFigure.qml` for him and `ShatterStill.qml` for the still), set as the
+pack's `powerView`; its geometry is `services/lib/shatter.js`, tested by
+`tests/tst_shatter.qml`, and the view by `tests/tst_shatterview.qml`. Hyprland
+draws the pointer into any screen capture, so the menu hides the pointer
+over itself for the moment the still is taken.
+
 ## Not yet
 
-Web entrances for the power screen, app grid, phone and wallpaper picker,
+Web entrances for the app grid, phone and wallpaper picker,
 the skyline overview, image borders, the thwip sound and the lock screen come
 in later rounds.

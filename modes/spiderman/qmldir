@@ -15,7 +15,12 @@ InkBox 1.0 InkBox.qml
 InkStrip 1.0 InkStrip.qml
 Pill 1.0 Pill.qml
 Scrim 1.0 Scrim.qml
+Shatter 1.0 Shatter.qml
+ShatterCracks 1.0 ShatterCracks.qml
+ShatterFigure 1.0 ShatterFigure.qml
+ShatterStill 1.0 ShatterStill.qml
 Starburst 1.0 Starburst.qml
+Stay 1.0 Stay.qml
 Swing 1.0 Swing.qml
 Tag 1.0 Tag.qml
 TitleStrip 1.0 TitleStrip.qml

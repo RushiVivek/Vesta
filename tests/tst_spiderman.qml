@@ -306,6 +306,9 @@ TestCase {
         for (const k of ["panel", "spotlight", "osd", "switcher", "window", "sysmon", "popup"])
             verify(p.choreographies[k] instanceof Component, k);
         compare(p.choreographies.picker, undefined);
+        // The power menu is the broken screen, which animates itself.
+        verify(p.powerView instanceof Component);
+        verify(p.choreographies.power instanceof Component);
         compare(p.style.hangGap, 24);
         compare(p.style.fillScreen, true);
         compare(p.lingerMs, 1200);

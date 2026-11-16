@@ -60,6 +60,14 @@ TestCase {
         compare(M.resolve(sp, "spiderman", "matugen"), "/m.json");
     }
 
+    // The power view: unset means the ring, and a mode only gets its own.
+    function test_resolvePowerView() {
+        const defs = { normal: {}, spiderman: { powerView: "shatter" }, debug: {} };
+        compare(M.resolve(defs, "normal", "powerView"), undefined);
+        compare(M.resolve(defs, "spiderman", "powerView"), "shatter");
+        compare(M.resolve(defs, "debug", "powerView"), undefined);
+    }
+
     // Normal's pack, built from its source (`qs.core` only resolves inside
     // Quickshell).
     function normal() {
