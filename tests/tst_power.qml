@@ -38,13 +38,14 @@ TestCase {
         compare(P.vertical(4, -1), 5);
         compare(P.vertical(0, 1), 3);
         compare(P.vertical(3, -1), 0);
+        // Nothing straight above/below: the nearest one diagonally.
+        compare(P.vertical(1, -1), 0);
+        compare(P.vertical(5, -1), 0);
+        compare(P.vertical(2, 1), 3);
+        compare(P.vertical(4, 1), 3);
         // Nothing further: stays.
         compare(P.vertical(0, -1), 0);
-        compare(P.vertical(1, -1), 1);
-        compare(P.vertical(5, -1), 5);
-        compare(P.vertical(2, 1), 2);
         compare(P.vertical(3, 1), 3);
-        compare(P.vertical(4, 1), 4);
         // Nothing selected.
         compare(P.vertical(-1, 1), 0);
         compare(P.vertical(-1, -1), 3);

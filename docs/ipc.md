@@ -137,7 +137,7 @@ held down or on the lock screen).
 | `osd micMute` | Mutes / unmutes the mic | XF86AudioMicMute |
 | `osd brightnessUp` / `brightnessDown` | Brightness ±5 % (never fully off) | XF86MonBrightnessUp / XF86MonBrightnessDown |
 | `osd playPause` / `next` / `previous` / `stop` | Controls the player Vesta shows | XF86AudioPlay / XF86AudioNext / XF86AudioPrev / XF86AudioStop |
-| `osd capsLock` / `numLock` | Shows the new Caps / Num Lock state | Caps_Lock / Num_Lock |
+| `osd capsLock` / `numLock` | Shows the new Caps / Num Lock state | CAPS + Caps_Lock / MOD2 + Num_Lock, with `release = true` (the lock counts as held when its key is pressed or released, so a bind without that modifier never fires; it only turns off on key-up, so a key-down bind shows the old state) |
 
 ## Modes — [core](core.md)
 
