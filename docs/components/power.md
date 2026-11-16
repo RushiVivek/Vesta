@@ -40,6 +40,8 @@ Quick settings shows a power button next to the gear when this component is inst
 
 The screen moves in as choreography kind `power` (Normal: a fade with a small slide), so a mode can restyle its entrance.
 
+A mode can also replace the ring with a view of its own: `powerView` in its `ModeDef`, a `Component`. `PowerScreen` keeps the keys, the selection, the hold and running the action, and gives the view `selected`, `holding`, `progress` (the hold, 0-1), `shown` (the menu is open), `ran` (the index that just ran, else -1) and `holdBy` (`""`, `"mouse"` or the held key's code). The view emits `hovered(index)`, `pressed(index)` and `released`, as the ring does. A view with `fullScreen: true` is given the whole window and no dim is drawn behind it; a press it doesn't accept closes the menu.
+
 ## Testing
 
 `VESTA_POWER_COMMAND` runs (through `sh -c`, with `shutdown`/`reboot`/`logout` appended) instead of ending the session; with `VESTA_LOCK_COMMAND` and `VESTA_SLEEP_COMMAND` (see [idle](idle.md)) nothing on the screen touches the real session.

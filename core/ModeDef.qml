@@ -46,6 +46,12 @@ QtObject {
     // user's binds and animation untouched.
     property var workspaceSwitch: undefined
 
+    // The power screen's view, instead of the ring: a Component whose root
+    // takes `selected`, `holding`, `progress`, `shown`, `ran` and `holdBy`,
+    // emits hovered(index), pressed(index) and released, and says with
+    // `fullScreen` whether it covers the window (see components/power).
+    property var powerView: undefined
+
     // Sprite figures the mode's animations draw (the switch, panels,
     // popups): a folder under Paths.dataDir with an index.json, built from
     // the user's own files. Settings -> Look then offers a figure, skin, size

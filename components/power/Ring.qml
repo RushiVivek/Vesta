@@ -13,6 +13,12 @@ Item {
     property int selected: -1
     property bool holding: false
     property real progress: 0
+    // The rest of the power view's interface (see PowerScreen), which a
+    // ring has no use for.
+    property bool shown: false
+    property int ran: -1
+    property var holdBy: ""
+    readonly property bool fullScreen: false
     signal hovered(int index)
     signal pressed(int index)
     signal released
