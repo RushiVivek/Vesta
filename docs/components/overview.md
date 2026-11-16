@@ -117,7 +117,17 @@ Tried with dwindle, master, scrolling and monocle (Hyprland 0.57's four), in the
 
 ## How a mode hooks in
 
-The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`; replacing the cards' look is not a mode slot yet. The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the picked window (by address; the order and the re-pick are `byPosition`, `stackRank`, `stepPick` and `keepPick` in `overview.js`), the keys and the Hyprland commands (including the insert, `insertAt`), and `WindowDrag.qml` holds a drag (and a drop in a gap, which the focus view's `gapAt` names). The grid view reuses both, giving its own list and its own stepping. `WindowStills.qml` keeps the picture of a window being moved. `FocusView.qml` and `OverviewGrid.qml` are only the window, the cards and the wiring; the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` (which also draws the ring) and `Backdrop.qml`.
+The view is wrapped in a `ModeSurface` of kind `overview`. Its choreography gets the whole view as `target` and the card being opened from or gone to as `anchorItem` (`docs/core.md`). Normal's is `modes/normal/Zoom.qml`. A mode can bring its own motion through `choreographies.overview`, and its own focus-view layout through `overviewView` (below). The logic is kept apart from the drawing: `OverviewControl.qml` holds the selection (by workspace id, so it survives workspaces coming and going), the picked window (by address; the order and the re-pick are `byPosition`, `stackRank`, `stepPick` and `keepPick` in `overview.js`), the keys and the Hyprland commands (including the insert, `insertAt`), and `WindowDrag.qml` holds a drag (and a drop in a gap, which the focus view's `gapAt` names). The grid view reuses both, giving its own list and its own stepping. `WindowStills.qml` keeps the picture of a window being moved. `FocusView.qml` and `OverviewGrid.qml` are only the window and the wiring (the grid also its cards; the focus view's are in its layout); the drawing is in `WorkspaceCard.qml`, `WindowTile.qml` (which also draws the ring) and `Backdrop.qml`.
+
+### A mode's own focus view
+
+`ModeDef.overviewView` is a `Component` that places and draws the focus view's workspaces instead of the strip (`Strip.qml`, the default). `FocusView.qml` keeps everything else: the window, keys, the workspace list and its `cards` model, pictures, drag, wheel and the zoom. The layout fills the window and keeps Strip's contract:
+
+- In (set by FocusView): `control` (OverviewControl), `drag` (WindowDrag), `pictures` (WindowStills), `cards` (a ListModel of `{ wid }`), `wallpaper`, `slide` (animate slides), `showing`.
+- Out: `axis` (`"vertical"` or `"horizontal"`), `layoutKey` (changes whenever content moves under a still pointer), `cardItem(id)`, `tileItem(address)`, `cardAt(pos)`, `gapAt(pos)`, positions in window coordinates.
+- It owns the card `Repeater` and wires each `WorkspaceCard`'s signals to `control`, `drag` and `pictures` as Strip does.
+
+The axis turns the keys: on a vertical layout ↑/↓ and the wheel step workspaces, ←/→ pick a window, Alt+↑/↓ insert, and a drag held at the top or bottom edge slides; on a horizontal one it is ←/→, the wheel, Alt+←/→ and the left and right edges, and ↑/↓ do nothing (Tab still picks). `OverviewControl.insertDirs` names the arrows that insert.
 
 ## Settings
 

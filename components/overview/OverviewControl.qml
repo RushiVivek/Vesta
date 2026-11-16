@@ -41,8 +41,9 @@ QtObject {
         const i = ids.indexOf(selectedId);
         return i >= 0 ? i : Math.max(0, Math.min(ids.length - 1, ids.filter(id => id < selectedId).length));
     }
-    // Whether Alt+↑/↓ insert a workspace (the focus view's strip).
-    property bool inserts: false
+    // The arrows that, with Alt, insert a workspace: the focus view's
+    // ["up", "down"] (["left", "right"] on a sideways layout). [] = none.
+    property var insertDirs: []
 
     // Where an id that has gone (its workspace emptied and removed) moves
     // to: the next one along, else the last.
@@ -187,13 +188,13 @@ QtObject {
         pickedAddress = address;
     }
 
-    // Alt+↑ / Alt+↓, or a drop between two cards: a new workspace at id
+    // Alt+↑ / Alt+↓ (insertDirs), or a drop between two cards: a new workspace at id
     // `k` (just before or just after the selected one) with the picked
     // window in it; the ones from `k` up are renumbered (O.insertPlan).
     // Refused when that would renumber another monitor's workspace.
     function insertPicked(dir: string) {
-        if (inserts && (dir === "up" || dir === "down"))
-            insertAt(dir === "up" ? selectedId : selectedId + 1, pickedAddress, false);
+        if (insertDirs.indexOf(dir) >= 0)
+            insertAt(O.insertTarget(dir, selectedId), pickedAddress, false);
     }
 
     // `dragged`: its picture was already kept when the drag started.

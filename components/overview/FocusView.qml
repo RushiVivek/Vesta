@@ -5,13 +5,13 @@ import qs.core
 import qs.services
 import "../../services/lib/overview.js" as O
 
-// The focus view (niri-style): this monitor's workspaces as a vertical strip
-// of cards, the selected one in the middle, the next ones peeking in above
-// and below, an empty one always last. It holds the keyboard while open.
-// This file is the window, the strip and the wiring. What the keys and clicks
-// mean lives in OverviewControl, a drag in WindowDrag; how a card looks in
-// WorkspaceCard and WindowTile; how it opens and closes is the mode's
-// `overview` choreography.
+// The focus view (niri-style): this monitor's workspaces, an empty one
+// always last, by default as a vertical strip of cards (Strip) or as the
+// mode draws them (ModeDef.overviewView). It holds the keyboard while open.
+// This file is the window and the wiring; the layout places and draws the
+// cards. What the keys and clicks mean lives in OverviewControl, a drag in
+// WindowDrag; how a card looks in WorkspaceCard and WindowTile; how it
+// opens and closes is the mode's `overview` choreography.
 PanelWindow {
     id: root
 
@@ -46,11 +46,18 @@ PanelWindow {
         id: control
         // monitorName is set on opening and kept until the view has gone,
         // so the exit still has its cards after OverviewPanel forgets it.
-        pickDirs: ["left", "right"]
-        inserts: true
+        // Workspaces step along the layout's axis; on the strip the pick
+        // goes across it, on a sideways layout the cross arrows do nothing.
+        pickDirs: root.vertical ? ["left", "right"] : []
+        insertDirs: [root.prevDir, root.nextDir]
         beforeMove: (address, done) => pictures.grab(root.tileItem(address), address, done)
-        stepper: (i, dir) => dir === "up" ? O.stripStep(i, control.ids.length, -1) : dir === "down" ? O.stripStep(i, control.ids.length, 1) : i
+        stepper: (i, dir) => dir === root.prevDir ? O.stripStep(i, control.ids.length, -1) : dir === root.nextDir ? O.stripStep(i, control.ids.length, 1) : i
     }
+
+    // The layout's axis, and its two directions.
+    readonly property bool vertical: (layout.item?.axis ?? "vertical") === "vertical"
+    readonly property string prevDir: vertical ? "up" : "left"
+    readonly property string nextDir: vertical ? "down" : "right"
 
     // The list is read when the view opens and then held until it has gone:
     // an empty workspace Hyprland removes 60 ms into the exit would
@@ -67,13 +74,6 @@ PanelWindow {
     // changed while closed; the image cache would keep the old one).
     property int openCount: 0
     readonly property string wallpaper: linger.active ? "file://" + Quickshell.env("HOME") + "/.cache/current_wallpaper?" + openCount : ""
-
-    // ── sizes (to tune with the user) ──
-
-    readonly property real cardW: width * 0.56
-    readonly property real cardH: height * 0.56
-    readonly property real gap: height * 0.06
-    readonly property real pitch: cardH + gap
 
     // The cards, kept in a ListModel synced by hand: a JS array model would
     // rebuild every card (and restart every picture) on each change.
@@ -100,23 +100,15 @@ PanelWindow {
     }
 
     function cardItem(id: int): Item {
-        cardRepeater.count;
-        for (let i = 0; i < cardRepeater.count; i++) {
-            const c = cardRepeater.itemAt(i);
-            if (c && c.workspace === id)
-                return c;
-        }
-        return null;
+        return layout.item?.cardItem(id) ?? null;
     }
 
-    // The tile drawing a window, on whichever card has it.
     function tileItem(address: string): Item {
-        for (let i = 0; i < cardRepeater.count; i++) {
-            const t = cardRepeater.itemAt(i)?.tileFor(address) ?? null;
-            if (t)
-                return t;
-        }
-        return null;
+        return layout.item?.tileItem(address) ?? null;
+    }
+
+    function cardAt(pos: point): int {
+        return layout.item?.cardAt(pos) ?? 0;
     }
 
     // The pointer moved (window coordinates): the window under it is picked.
@@ -134,42 +126,16 @@ PanelWindow {
         id: pictures
     }
 
-    // The workspace of the card under a point (window coordinates), 0 for
-    // none (the gaps count as none).
-    function cardAt(pos: point): int {
-        const p = strip.mapFromItem(null, pos.x, pos.y);
-        if (p.x < 0 || p.x > cardW || p.y < 0)
-            return 0;
-        const i = Math.floor(p.y / pitch);
-        if (i >= cards.count || p.y - i * pitch > cardH)
-            return 0;
-        return cards.get(i).wid;
-    }
-
-    // The gap a point is in (window coordinates): i for the one under
-    // card i, -1 for none. Only gaps between two cards count.
-    function gapIndex(pos: point): int {
-        const p = strip.mapFromItem(null, pos.x, pos.y);
-        if (p.x < 0 || p.x > cardW || p.y < 0)
-            return -1;
-        const i = Math.floor(p.y / pitch);
-        return i < cards.count - 1 && p.y - i * pitch > cardH ? i : -1;
-    }
-
-    // Dropping in the gap below card i makes a new workspace right after it.
-    function gapAt(pos: point): int {
-        const i = gapIndex(pos);
-        return i >= 0 ? cards.get(i).wid + 1 : 0;
-    }
-
     // ── dragging a window ──
 
-    // Held near the top or bottom edge, the strip slides along.
+    // Held near either end of the layout's axis, the layout slides along.
     Timer {
+        readonly property real at: root.vertical ? drag.pointer.y : drag.pointer.x
+        readonly property real end: root.vertical ? root.height : root.width
         interval: 450
         repeat: true
-        running: drag.dragging && (drag.pointer.y < 60 || drag.pointer.y > root.height - 60)
-        onTriggered: control.step(drag.pointer.y < 60 ? "up" : "down")
+        running: drag.dragging && (at < 60 || at > end - 60)
+        onTriggered: control.step(at < 60 ? root.prevDir : root.nextDir)
     }
 
     // ── opening and closing ──
@@ -256,74 +222,24 @@ PanelWindow {
             shown: root.showing
             anchorItem: root.cardItem(control.landingId)
 
-            Backdrop {
+            Loader {
+                id: layout
                 anchors.fill: parent
-                source: root.wallpaper
+                sourceComponent: Mode.resolved("overviewView") ?? stripComponent
+                onLoaded: {
+                    item.control = control;
+                    item.drag = drag;
+                    item.pictures = pictures;
+                    item.cards = cards;
+                    item.wallpaper = Qt.binding(() => root.wallpaper);
+                    item.slide = Qt.binding(() => root.slide);
+                    item.showing = Qt.binding(() => root.showing);
+                }
             }
+            Component {
+                id: stripComponent
 
-            Item {
-                id: strip
-                x: (root.width - root.cardW) / 2
-                y: root.height / 2 - root.cardH / 2 - control.index * root.pitch
-                width: root.cardW
-                height: cards.count * root.pitch
-
-                Behavior on y {
-                    enabled: root.slide && !Settings.reduceMotion
-                    NumberAnimation {
-                        duration: 300 / Math.max(0.5, Math.min(2, Settings.motionSpeed))
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                // Where a dragged window would make a new workspace: a bar
-                // across the gap it's over.
-                Rectangle {
-                    readonly property int gap: drag.insertId > 0 ? root.gapIndex(drag.pointer) : -1
-                    visible: gap >= 0
-                    x: -root.cardW * 0.04
-                    width: root.cardW * 1.08
-                    height: Math.max(4, root.gap * 0.18)
-                    y: gap * root.pitch + root.cardH + (root.gap - height) / 2
-                    radius: Theme.corner(height / 2)
-                    color: Theme.accent
-                }
-
-                Repeater {
-                    id: cardRepeater
-                    model: cards
-
-                    WorkspaceCard {
-                        required property int index
-                        required property int wid
-                        y: index * root.pitch
-                        width: root.cardW
-                        height: root.cardH
-                        workspace: wid
-                        monitor: control.monitorName
-                        monitorWidth: root.width
-                        monitorHeight: root.height
-                        selected: wid === control.selectedId
-                        dropTarget: wid === drag.dropId
-                        live: wid === control.activeId
-                        // Hidden windows keep drawing while a view is open
-                        // (LiveHidden); their pictures are taken this often.
-                        poll: 100
-                        wallpaper: root.wallpaper
-                        hiddenAddress: drag.pendingAddress
-                        pickedAddress: wid === control.selectedId ? control.pickedAddress : ""
-                        stills: pictures.urls
-                        onClicked: control.go(wid)
-                        onTileClicked: address => control.openWindow(address, wid)
-                        onTileDragStarted: (tile, pos) => {
-                            // Taken before the drag hides the tile.
-                            pictures.grab(tile, tile.window.address, null);
-                            drag.start(wid, tile, pos);
-                        }
-                        onTileDragMoved: pos => drag.move(pos)
-                        onTileDragEnded: (address, pos) => drag.end(address, pos)
-                    }
-                }
+                Strip {}
             }
 
             WindowDrag {
@@ -331,9 +247,9 @@ PanelWindow {
                 anchors.fill: parent
                 z: 10
                 cardAt: pos => root.cardAt(pos)
-                gapAt: pos => root.gapAt(pos)
-                // The strip slides under a still pointer.
-                layoutKey: strip.y
+                gapAt: pos => layout.item?.gapAt(pos) ?? 0
+                // The layout slides under a still pointer.
+                layoutKey: layout.item?.layoutKey ?? 0
                 onInsertRequested: (address, k) => control.insertAt(k, address, true)
             }
 
@@ -351,7 +267,7 @@ PanelWindow {
                     if (Math.abs(wheel) < 120)
                         return;
                     const now = Date.now();
-                    const d = wheel > 0 ? "up" : "down";
+                    const d = wheel > 0 ? root.prevDir : root.nextDir;
                     wheel = 0;
                     if (now - last < 120)
                         return;

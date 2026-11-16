@@ -285,4 +285,13 @@ TestCase {
         compare(m.gridRows, 2);
         compare(m.altTabScope, "workspace");
     }
+
+    // Alt+arrow: before the selected one (up/left) or after (down/right).
+    function test_insertTarget() {
+        compare(O.insertTarget("up", 3), 3);
+        compare(O.insertTarget("left", 3), 3);
+        compare(O.insertTarget("down", 3), 4);
+        compare(O.insertTarget("right", 3), 4);
+        compare(O.insertTarget("", 3), 0);
+    }
 }
