@@ -44,8 +44,9 @@ function position(index) {
 }
 
 // The selection after ↑ (`dir` -1) or ↓ (1): the nearest option straight
-// above or below in the same column, or `index` unchanged when there is
-// none. With nothing selected (-1), ↓ picks the top and ↑ the bottom.
+// above or below in the same column, else the nearest one diagonally above
+// or below, or `index` unchanged when there is none. With nothing selected
+// (-1), ↓ picks the top and ↑ the bottom.
 function vertical(index, dir) {
     const n = ACTIONS.length;
     if (index < 0 || index >= n) {
@@ -56,17 +57,27 @@ function vertical(index, dir) {
         return best;
     }
     const here = position(index);
-    let best = index;
-    let bestGap = Infinity;
+    let straight = index, straightGap = Infinity;
+    let diagonal = index, diagonalDist = Infinity;
     for (let i = 0; i < n; i++) {
         const p = position(i);
         const gap = dir * (p.y - here.y);
-        if (i !== index && Math.abs(p.x - here.x) < 1e-6 && gap > 0 && gap < bestGap) {
-            best = i;
-            bestGap = gap;
+        if (i === index || gap <= 1e-6)
+            continue;
+        if (Math.abs(p.x - here.x) < 1e-6) {
+            if (gap < straightGap) {
+                straight = i;
+                straightGap = gap;
+            }
+        } else {
+            const dist = Math.hypot(p.x - here.x, p.y - here.y);
+            if (dist < diagonalDist) {
+                diagonal = i;
+                diagonalDist = dist;
+            }
         }
     }
-    return best;
+    return straight !== index ? straight : diagonal;
 }
 
 // The `powerHold` setting (seconds) as milliseconds, kept to 0.2-5 s; junk
