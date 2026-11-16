@@ -376,6 +376,62 @@ function holePieces(L) {
     return out;
 }
 
+// Shard i broken into small pieces, for when its action runs: slices
+// fanning out from `from` (where it was pressed; null for its middle), each
+// cut across once or twice. They fit together into the shard.
+// [{ poly, c (its middle), a (its direction from `from`), d (how far) }].
+function shardPieces(L, i, from) {
+    const s = Math.min(L.w, L.h) / 1080, c = from ? { x: from.x, y: from.y } : labelAt(L, i);
+    // The outline with no side longer than 50 px, so slices stay small.
+    const src = L.polys[i], ring = [];
+    for (let k = 0; k + 1 < src.length; k++) {
+        const a = src[k], b = src[k + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (50 * s)));
+        for (let m = 0; m < n; m++)
+            ring.push({ x: a.x + (b.x - a.x) * m / n, y: a.y + (b.y - a.y) * m / n });
+    }
+    // Group neighbouring outline points into slices about 0.32 rad wide.
+    const angle = p => Math.atan2(p.y - c.y, p.x - c.x), out = [];
+    let start = 0;
+    const cuts = [0];
+    for (let k = 1; k < ring.length; k++) {
+        let d = angle(ring[k]) - angle(ring[start]);
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        if (Math.abs(d) >= 0.32 * (0.7 + 0.6 * rnd(L, 2100 + i * 97 + k)) || k - start >= 12) {
+            cuts.push(k);
+            start = k;
+        }
+    }
+    const lerp = (p, f) => ({ x: c.x + (p.x - c.x) * f, y: c.y + (p.y - c.y) * f });
+    const add = poly => {
+        if (poly.length < 3)
+            return;
+        let x = 0, y = 0;
+        for (const p of poly) {
+            x += p.x;
+            y += p.y;
+        }
+        x /= poly.length;
+        y /= poly.length;
+        const closed = poly.concat([poly[0]]);
+        out.push({ poly: closed, c: { x: x, y: y }, a: Math.atan2(y - c.y, x - c.x), d: Math.hypot(x - c.x, y - c.y) });
+    };
+    for (let n = 0; n < cuts.length; n++) {
+        const from_ = cuts[n], to = n + 1 < cuts.length ? cuts[n + 1] : ring.length;
+        const pts = [];
+        for (let k = from_; k <= to; k++)
+            pts.push(ring[k % ring.length]);
+        // Cut across at one or two distances from the middle.
+        const f1 = 0.32 + 0.12 * rnd(L, 2300 + i * 97 + n), f2 = 0.66 + 0.12 * rnd(L, 2400 + i * 97 + n);
+        const bands = rnd(L, 2500 + i * 97 + n) < 0.5 ? [0, f1, 1] : [0, f1, f2, 1];
+        for (let b = 0; b + 1 < bands.length; b++) {
+            const inner = pts.map(p => lerp(p, bands[b])), outer = pts.map(p => lerp(p, bands[b + 1]));
+            add(bands[b] === 0 ? [c].concat(outer) : outer.concat(inner.slice().reverse()));
+        }
+    }
+    return out;
+}
+
 // Each line shortened to `progress` (0-1) of its length.
 function grow(paths, progress) {
     const t = Math.min(1, Math.max(0, Number(progress) || 0)), out = [];

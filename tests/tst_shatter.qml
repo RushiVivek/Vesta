@@ -183,4 +183,32 @@ TestCase {
                 }
         }
     }
+
+    // A shard that bursts breaks into small pieces that make up the shard:
+    // each one on it, and between them they cover it.
+    function test_shardPieces() {
+        for (const [w, h] of sizes) {
+            const L = S.layout(w, h, 7);
+            for (let i = 0; i < 6; i++) {
+                for (const from of [null, S.labelAt(L, i)]) {
+                    const pieces = S.shardPieces(L, i, from);
+                    verify(pieces.length >= 12 && pieces.length <= 90, `${w}x${h} shard ${i}: ${pieces.length}`);
+                    for (const p of pieces) {
+                        verify(p.poly.length >= 4);
+                        compare(S.shardAt(L, p.c.x, p.c.y), i);
+                    }
+                    let inShard = 0, covered = 0;
+                    for (let x = 5; x < w; x += 23)
+                        for (let y = 5; y < h; y += 23) {
+                            if (S.shardAt(L, x, y) !== i)
+                                continue;
+                            inShard++;
+                            if (pieces.some(p => S.inside(p.poly, x, y)))
+                                covered++;
+                        }
+                    verify(covered >= inShard * 0.97, `${w}x${h} shard ${i}: ${covered} of ${inShard}`);
+                }
+            }
+        }
+    }
 }

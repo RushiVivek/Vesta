@@ -219,7 +219,8 @@ Reboot, Log out. Each has its name and letter on it.
   as the hold completes. A letter held while he is still coming through
   counts from the moment it went down; the mouse works once the names are
   in (about 1.2 s).
-- **When an action runs**, its shard drops out of the screen.
+- **When an action runs**, its shard bursts into small pieces that fly out
+  toward you and fall away.
 - **Closing** without choosing (Esc, a click on the hole, a click on
   another monitor) pulls the glass back together, and the hole's pieces fly back in one by one.
 - The still is a picture, so a video playing on that screen stops in it

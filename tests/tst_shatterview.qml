@@ -158,7 +158,7 @@ Item {
             v.destroy();
         }
 
-        // An action ran: its shard falls, with its cracks; nothing mends.
+        // An action ran: its shard bursts, with its cracks; nothing mends.
         function test_ranShardFalls() {
             const v = opened();
             v.selected = 4;
@@ -171,9 +171,9 @@ Item {
             verify(v.closing);
             tryVerify(() => v.fall === 1, 2000);
             compare(v.mend, 0);
-            verify(pieceAt(v, 4).falls);
+            verify(pieceAt(v, 4).bursts);
             verify(pieceAt(v, 4).crackLines.length > 0);
-            verify(!pieceAt(v, 3).falls);
+            verify(!pieceAt(v, 3).bursts);
             v.destroy();
         }
 

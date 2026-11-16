@@ -14,7 +14,7 @@ import "../../services/lib/power.js" as P
 // behind the glass; 700 he breaks through the middle (flash, shake, shards
 // thrown out and tilted, fragments); 700-1040 he flies out past the viewer;
 // the names fade in and the mouse works from 1250. An action that runs
-// drops its shard out; closing without one pulls the glass back together.
+// bursts its shard into small pieces; closing without one pulls the glass back together.
 Item {
     id: root
 
@@ -52,7 +52,7 @@ Item {
     property bool closing: false
     // Where the hold cracks start: the pointer on its shard (mouse), or
     // null for the hole's rim (key). Kept after letting go, for a shard
-    // that falls with its cracks.
+    // that bursts with its cracks.
     property var crackFrom: null
     // The shard being cracked, and how far: follows the hold, and pulls
     // back when it is let go early.
@@ -131,7 +131,7 @@ Item {
         }
     }
 
-    // Closing: the chosen shard drops out, or the glass mends. Before the
+    // Closing: the chosen shard bursts, or the glass mends. Before the
     // glass has broken (or with Reduce motion) the screen is whole at once.
     function finish() {
         snap.stop();
@@ -202,7 +202,7 @@ Item {
         property: "fall"
         from: 0
         to: 1
-        duration: 450 / root.speed
+        duration: 650 / root.speed
     }
     Component.onCompleted: {
         if (shown)
@@ -378,8 +378,8 @@ Item {
                 property real lift: chosen ? root.chosenPush : 0
                 readonly property real push: ((root.restOf(index) * glass.out + 75 * root.s * glass.kick) + lift) * (1 - glass.pull)
                 readonly property real tilt: (-9 * glass.kick * (0.6 + 0.8 * S.rnd(root.layout, index + 11)) + 1.6 * glass.out * (index % 2 ? 1 : -1)) * (1 - glass.pull)
-                // This shard's action ran: it drops out of the screen.
-                readonly property bool falls: index === root.ran && root.fall > 0
+                // This shard's action ran: it bursts into small pieces.
+                readonly property bool bursts: index === root.ran && root.fall > 0
                 // The hold's cracks, grown as far as the hold has got.
                 readonly property real crackAt: index === root.ran ? 1 : index === root.crackShard ? root.crackProgress : 0
                 // Worked out once per hold, not on every frame of it.
@@ -394,14 +394,8 @@ Item {
 
                 width: glass.width
                 height: glass.height
-                opacity: piece.falls ? 1 - Math.max(0, root.fall - 0.6) / 0.4 : 1
                 transform: [
-                    Translate { x: piece.push * Math.cos(piece.mid); y: piece.push * Math.sin(piece.mid) + (piece.falls ? 760 * root.s * root.fall * root.fall : 0) },
-                    Rotation {
-                        origin.x: piece.labelAt.x
-                        origin.y: piece.labelAt.y
-                        angle: piece.falls ? 28 * root.fall * (piece.labelAt.x < root.width / 2 ? -1 : 1) : 0
-                    },
+                    Translate { x: piece.push * Math.cos(piece.mid); y: piece.push * Math.sin(piece.mid) },
                     // Almost flat: a tilt that stays makes the picture look
                     // zoomed in.
                     Rotation {
@@ -412,132 +406,187 @@ Item {
                     }
                 ]
 
-                Shape {
+                // The shard whole: its picture, cracks and name.
+                Item {
                     anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
+                    visible: !piece.bursts
 
-                    // The picture (or plain glass), with a dark edge.
-                    ShapePath {
-                        strokeColor: Qt.rgba(0, 0, 0, 0.55 * glass.keep)
-                        strokeWidth: 3
-                        joinStyle: ShapePath.RoundJoin
-                        fillColor: "#16264d"
-                        fillItem: root.plain ? null : (still.item?.sharp ?? null)
-                        PathPolyline { path: piece.poly }
-                    }
-                    // Darkened a little, so the names read on a white page.
-                    ShapePath {
-                        strokeColor: "transparent"
-                        fillColor: Qt.rgba(0, 0, 0, root.plain ? 0 : 0.2 * glass.keep)
-                        PathPolyline { path: piece.poly }
-                    }
-                    // The sheen across the glass, and its bright edge:
-                    // yellow on the selected shard.
-                    ShapePath {
-                        strokeColor: Qt.rgba(piece.chosen ? Theme.highlight.r : 1, piece.chosen ? Theme.highlight.g : 1, piece.chosen ? Theme.highlight.b : 1, (piece.chosen ? 1 : 0.75) * glass.keep)
-                        strokeWidth: piece.chosen ? 4 : 1
-                        joinStyle: ShapePath.RoundJoin
-                        fillGradient: LinearGradient {
-                            x1: 0
-                            y1: 0
-                            x2: root.width * (0.6 + 0.4 * S.rnd(root.layout, piece.index + 3))
-                            y2: root.height
-                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.26 * glass.keep) }
-                            GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, 0.03 * glass.keep) }
-                            GradientStop { position: 0.40; color: Qt.rgba(1, 1, 1, 0.1 * glass.keep) }
-                            GradientStop { position: 0.43; color: Qt.rgba(1, 1, 1, 0.14 * glass.keep) }
-                            GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.2 * glass.keep) }
-                            GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.22 * glass.keep) }
-                            GradientStop { position: 1; color: Qt.rgba(0.6, 0.77, 1, 0.2 * glass.keep) }
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+
+                        // The picture (or plain glass), with a dark edge.
+                        ShapePath {
+                            strokeColor: Qt.rgba(0, 0, 0, 0.55 * glass.keep)
+                            strokeWidth: 3
+                            joinStyle: ShapePath.RoundJoin
+                            fillColor: "#16264d"
+                            fillItem: root.plain ? null : (still.item?.sharp ?? null)
+                            PathPolyline { path: piece.poly }
                         }
-                        PathPolyline { path: piece.poly }
+                        // Darkened a little, so the names read on a white page.
+                        ShapePath {
+                            strokeColor: "transparent"
+                            fillColor: Qt.rgba(0, 0, 0, root.plain ? 0 : 0.2 * glass.keep)
+                            PathPolyline { path: piece.poly }
+                        }
+                        // The sheen across the glass, and its bright edge:
+                        // yellow on the selected shard.
+                        ShapePath {
+                            strokeColor: Qt.rgba(piece.chosen ? Theme.highlight.r : 1, piece.chosen ? Theme.highlight.g : 1, piece.chosen ? Theme.highlight.b : 1, (piece.chosen ? 1 : 0.75) * glass.keep)
+                            strokeWidth: piece.chosen ? 4 : 1
+                            joinStyle: ShapePath.RoundJoin
+                            fillGradient: LinearGradient {
+                                x1: 0
+                                y1: 0
+                                x2: root.width * (0.6 + 0.4 * S.rnd(root.layout, piece.index + 3))
+                                y2: root.height
+                                GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.26 * glass.keep) }
+                                GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, 0.03 * glass.keep) }
+                                GradientStop { position: 0.40; color: Qt.rgba(1, 1, 1, 0.1 * glass.keep) }
+                                GradientStop { position: 0.43; color: Qt.rgba(1, 1, 1, 0.14 * glass.keep) }
+                                GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.2 * glass.keep) }
+                                GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.22 * glass.keep) }
+                                GradientStop { position: 1; color: Qt.rgba(0.6, 0.77, 1, 0.2 * glass.keep) }
+                            }
+                            PathPolyline { path: piece.poly }
+                        }
+                    }
+                    // The smaller cracks, and the hold's, as broken edges. Each
+                    // is cut off inside the shard, so none crosses a gap.
+                    ShatterCracks {
+                        anchors.fill: parent
+                        lines: piece.fineOf(0)
+                        crackWidth: Math.max(2, 2.8 * root.s)
+                        body: 0.4
+                        shade: 0.16
+                        glint: 0.35
+                        strength: glass.keep
+                        seed: piece.index * 50
+                        s: root.s
+                    }
+                    ShatterCracks {
+                        anchors.fill: parent
+                        lines: piece.fineOf(1)
+                        crackWidth: Math.max(3, 5.5 * root.s)
+                        strength: glass.keep
+                        seed: piece.index * 50 + 10
+                        s: root.s
+                    }
+                    ShatterCracks {
+                        anchors.fill: parent
+                        lines: piece.fineOf(2)
+                        crackWidth: Math.max(4.5, 9 * root.s)
+                        body: 0.78
+                        shade: 0.42
+                        glint: 0.75
+                        strength: glass.keep
+                        seed: piece.index * 50 + 20
+                        s: root.s
+                    }
+                    ShatterCracks {
+                        anchors.fill: parent
+                        lines: piece.crackLines
+                        crackWidth: Math.max(3.5, 6.5 * root.s)
+                        body: 0.72
+                        shade: 0.4
+                        glint: 0.75
+                        strength: glass.keep
+                        seed: piece.index * 50 + 30
+                        s: root.s
+                    }
+                    // Where the pointer is pressing the glass.
+                    Rectangle {
+                        visible: piece.crackAt > 0 && root.crackFrom !== null
+                        x: (root.crackFrom?.x ?? 0) - width / 2
+                        y: (root.crackFrom?.y ?? 0) - height / 2
+                        width: 9
+                        height: 9
+                        radius: 4.5
+                        color: "white"
+                        border.color: Qt.rgba(0, 0, 0, 0.5)
+                        border.width: 1
+                    }
+
+                    // The action's name and the letter to hold.
+                    Column {
+                        id: label
+                        opacity: Math.max(0, Math.min(1, (root.t - 1000) / 250)) * glass.keep
+                        x: piece.labelAt.x - width / 2
+                        y: piece.labelAt.y - height / 2
+                        spacing: -2
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: piece.modelData.name
+                            color: piece.chosen ? Theme.highlight : "#ffffff"
+                            style: Text.Outline
+                            styleColor: Theme.ink
+                            font.family: Theme.titleFont
+                            font.weight: Theme.titleWeight
+                            // Smaller on a small monitor, so the name fits its shard.
+                            font.pixelSize: Math.max(22, Math.round(34 * root.s))
+                            font.letterSpacing: 1
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: piece.modelData.key.toUpperCase()
+                            color: piece.chosen ? Theme.highlight : "#ffffff"
+                            style: Text.Outline
+                            styleColor: Theme.ink
+                            font.family: Theme.titleFont
+                            font.weight: Theme.titleWeight
+                            font.pixelSize: Math.max(14, Math.round(20 * root.s))
+                        }
                     }
                 }
-                // The smaller cracks, and the hold's, as broken edges. Each
-                // is cut off inside the shard, so none crosses a gap.
-                ShatterCracks {
-                    anchors.fill: parent
-                    lines: piece.fineOf(0)
-                    crackWidth: Math.max(2, 2.8 * root.s)
-                    body: 0.4
-                    shade: 0.16
-                    glint: 0.35
-                    strength: glass.keep
-                    seed: piece.index * 50
-                    s: root.s
-                }
-                ShatterCracks {
-                    anchors.fill: parent
-                    lines: piece.fineOf(1)
-                    crackWidth: Math.max(3, 5.5 * root.s)
-                    strength: glass.keep
-                    seed: piece.index * 50 + 10
-                    s: root.s
-                }
-                ShatterCracks {
-                    anchors.fill: parent
-                    lines: piece.fineOf(2)
-                    crackWidth: Math.max(4.5, 9 * root.s)
-                    body: 0.78
-                    shade: 0.42
-                    glint: 0.75
-                    strength: glass.keep
-                    seed: piece.index * 50 + 20
-                    s: root.s
-                }
-                ShatterCracks {
-                    anchors.fill: parent
-                    lines: piece.crackLines
-                    crackWidth: Math.max(3.5, 6.5 * root.s)
-                    body: 0.72
-                    shade: 0.4
-                    glint: 0.75
-                    strength: glass.keep
-                    seed: piece.index * 50 + 30
-                    s: root.s
-                }
-                // Where the pointer is pressing the glass.
-                Rectangle {
-                    visible: piece.crackAt > 0 && root.crackFrom !== null
-                    x: (root.crackFrom?.x ?? 0) - width / 2
-                    y: (root.crackFrom?.y ?? 0) - height / 2
-                    width: 9
-                    height: 9
-                    radius: 4.5
-                    color: "white"
-                    border.color: Qt.rgba(0, 0, 0, 0.5)
-                    border.width: 1
-                }
 
-                // The action's name and the letter to hold.
-                Column {
-                    id: label
-                    opacity: Math.max(0, Math.min(1, (root.t - 1000) / 250)) * glass.keep
-                    x: piece.labelAt.x - width / 2
-                    y: piece.labelAt.y - height / 2
-                    spacing: -2
+                // Bursting: small pieces flying out from where it was held,
+                // toward the viewer, then falling away.
+                Repeater {
+                    model: piece.bursts ? S.shardPieces(root.layout, piece.index, root.crackFrom) : []
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: piece.modelData.name
-                        color: piece.chosen ? Theme.highlight : "#ffffff"
-                        style: Text.Outline
-                        styleColor: Theme.ink
-                        font.family: Theme.titleFont
-                        font.weight: Theme.titleWeight
-                        // Smaller on a small monitor, so the name fits its shard.
-                        font.pixelSize: Math.max(22, Math.round(34 * root.s))
-                        font.letterSpacing: 1
-                    }
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: piece.modelData.key.toUpperCase()
-                        color: piece.chosen ? Theme.highlight : "#ffffff"
-                        style: Text.Outline
-                        styleColor: Theme.ink
-                        font.family: Theme.titleFont
-                        font.weight: Theme.titleWeight
-                        font.pixelSize: Math.max(14, Math.round(20 * root.s))
+                    Shape {
+                        id: chip
+
+                        required property var modelData
+                        required property int index
+                        readonly property real r: S.rnd(root.layout, piece.index * 300 + index * 7 + 3000)
+                        // Those nearest the press go first.
+                        readonly property real delay: Math.min(0.22, modelData.d / (1600 * root.s))
+                        readonly property real e: Math.max(0, Math.min(1, (root.fall - delay) / (1 - delay)))
+                        readonly property real fly: (1 - Math.pow(1 - e, 2)) * (50 + 280 * r) * root.s
+                        readonly property real dir: modelData.a + (S.rnd(root.layout, piece.index * 300 + index * 7 + 3001) - 0.5) * 0.8
+
+                        anchors.fill: parent
+                        opacity: 1 - Math.max(0, e - 0.55) / 0.45
+                        preferredRendererType: Shape.CurveRenderer
+                        transform: [
+                            Scale {
+                                origin.x: chip.modelData.c.x
+                                origin.y: chip.modelData.c.y
+                                xScale: 1 + (0.3 + 0.9 * chip.r) * chip.e
+                                yScale: xScale
+                            },
+                            Rotation {
+                                origin.x: chip.modelData.c.x
+                                origin.y: chip.modelData.c.y
+                                angle: (chip.r - 0.5) * 420 * chip.e
+                            },
+                            Translate {
+                                x: chip.fly * Math.cos(chip.dir)
+                                y: chip.fly * Math.sin(chip.dir) + 520 * root.s * chip.e * chip.e
+                            }
+                        ]
+
+                        ShapePath {
+                            strokeColor: Qt.rgba(1, 1, 1, 0.55)
+                            strokeWidth: 1
+                            joinStyle: ShapePath.RoundJoin
+                            fillColor: "#16264d"
+                            fillItem: root.plain ? null : (still.item?.sharp ?? null)
+                            PathPolyline { path: root.pts(chip.modelData.poly) }
+                        }
                     }
                 }
             }
