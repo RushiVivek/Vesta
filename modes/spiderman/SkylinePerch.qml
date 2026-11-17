@@ -97,9 +97,11 @@ Item {
     SpriteFigure {
         readonly property var roles: root.meta?.roles ?? {}
         readonly property string phase: root.swinging ? root.at.phase : "stand"
+        // At rest he stands upright (the pack's `rest` pose; `stand` is a
+        // fighting crouch in some sets).
         // Through the landing: 0 -> 1 over the hop's last 15 % of the swing.
         readonly property real landing: Math.max(0, Math.min(1, (root.t - 0.895) / 0.105))
-        readonly property string role: (phase === "jump" ? (roles.shoot ?? roles.flip?.[0] ?? roles.stand) : phase === "swing" ? (root.meta?.rotate ? (roles.swing?.[0] ?? roles.stand) : Sp.frameAt(roles.swing, root.t) || roles.stand) : phase === "land" ? (Sp.frameAt(roles.land, landing) || roles.stand) : roles.stand) || ""
+        readonly property string role: (phase === "jump" ? (roles.shoot ?? roles.flip?.[0] ?? roles.stand) : phase === "swing" ? (root.meta?.rotate ? (roles.swing?.[0] ?? roles.stand) : Sp.frameAt(roles.swing, root.t) || roles.stand) : phase === "land" ? (Sp.frameAt(roles.land, landing) || roles.stand) : (roles.rest ?? roles.stand)) || ""
         visible: root.hasFigure && root.placed && root.target !== null
         // Jumping and landing on his feet (a body's height under his hand);
         // swinging from his hand, turned with the web as the desktop swing

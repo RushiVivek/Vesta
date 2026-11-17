@@ -115,7 +115,8 @@ download yourself; the art is never in this repo.
    Rebuilding while Vesta runs is fine: each pack is swapped in whole.
 
 What each pack is made of is `modes/spiderman/sprites/packs.json`: which
-frames run, shoot, swing, flip, land, stand, fall, fire and cling, the web
+frames run, shoot, swing, flip, land, stand, rest (standing upright, on the
+skyline), fall, fire and cling, the web
 tile and its splats, and (Cosmic Invasion only) the projectile web and its
 burst, used to shoot cobwebs. A set without projectile art still builds; its
 cobwebs just splat into place. Cosmic
