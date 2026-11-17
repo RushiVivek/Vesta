@@ -51,7 +51,7 @@ PanelWindow {
         pickDirs: root.vertical ? ["left", "right"] : []
         insertDirs: [root.prevDir, root.nextDir]
         beforeMove: (address, done) => pictures.grab(root.tileItem(address), address, done)
-        stepper: (i, dir) => dir === root.prevDir ? O.stripStep(i, control.ids.length, -1) : dir === root.nextDir ? O.stripStep(i, control.ids.length, 1) : i
+        stepper: (i, dir) => O.axisStep(i, control.ids.length, dir, root.prevDir, root.nextDir)
     }
 
     // The layout's axis, and its two directions.

@@ -84,12 +84,20 @@ Item {
     }
 
     onShowingChanged: {
-        if (showing) {
+        if (showing)
             clickedTo = 0;
-        } else if (control && control.landingId !== control.activeId) {
-            // The skyline animates this switch itself: no second swing
-            // across the desktop after it (Swing follows other switches).
-            WorkspaceLead.claim(control.monitorName);
+    }
+
+    // The skyline animates the switch itself: no second swing across the
+    // desktop after it (Swing follows other switches). Claimed as the
+    // command goes out, so Hyprland following a moved window on close
+    // doesn't use the claim up first.
+    Connections {
+        target: root.control ?? null
+
+        function onDispatching() {
+            if (root.control.landingId !== root.control.activeId)
+                WorkspaceLead.claim(root.control.monitorName);
         }
     }
 

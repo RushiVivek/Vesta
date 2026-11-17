@@ -294,4 +294,15 @@ TestCase {
         compare(O.insertTarget("right", 3), 4);
         compare(O.insertTarget("", 3), 0);
     }
+
+    // The focus view steps along its layout's axis; the cross arrows don't
+    // step at all (-1), so they leave the selection and the pick alone.
+    function test_axisStep() {
+        compare(O.axisStep(1, 4, "down", "up", "down"), 2);
+        compare(O.axisStep(0, 4, "up", "up", "down"), 0);
+        compare(O.axisStep(3, 4, "down", "up", "down"), 3);
+        compare(O.axisStep(1, 4, "right", "left", "right"), 2);
+        compare(O.axisStep(1, 4, "up", "left", "right"), -1);
+        compare(O.axisStep(1, 4, "left", "up", "down"), -1);
+    }
 }
