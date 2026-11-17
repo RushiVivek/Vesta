@@ -143,8 +143,8 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 - **Moving a window along** (a move-and-follow bind such as SUPER+SHIFT+1):
   his other hand holds a second web on the window, pulling it across with
   him; it lets go with the first.
-- **Switches Vesta didn't start** (SUPER+wheel, a swipe, the overview) show
-  him already swinging, from mid-air.
+- **Switches Vesta didn't start** (SUPER+wheel, a swipe, the grid view) show
+  him already swinging, from mid-air. The skyline overview plays its own.
 - **Settings → Look → Switch animation:** the figure (Marvel Cosmic Invasion
   or Luka), its skin and its size (1×, 1.5×, 2×). Changes show on the next
   switch.
@@ -234,8 +234,54 @@ pack's `powerView`; its geometry is `services/lib/shatter.js`, tested by
 draws the pointer into any screen capture, so the menu hides the pointer
 over itself for the moment the still is taken.
 
+## The overview: the skyline (round 5)
+
+SUPER+TAB opens a dusk city skyline instead of the focus view's strip. Each
+workspace on the focused monitor is a building, left to right in number
+order, with its live picture on a big screen on its face, like the displays
+in Times Square. Each building's height and screen position are fixed by its
+number, so workspace 2 is always the same building (making a workspace in
+between renumbers the ones after it, and their buildings change with their
+numbers). The spare empty workspace at the end is a half-built building
+with a blank screen. Webs join neighbouring roofs.
+
+The selected building's screen has a yellow ring, a ticker under it names
+its apps (`KITTY · ZEN`), and Spider-Man stands on its roof. Selecting
+another building, he swings over to it. Five buildings fit across a screen;
+with more, the skyline slides to keep the selected one in view.
+
+| Key / action | Does |
+|---|---|
+| ← / →, h / l, the wheel | select the building left / right |
+| Tab / Shift+Tab | pick the next / previous window on it (wraps) |
+| move the mouse over a window on the selected building | pick it (pointing never selects another building) |
+| Shift+← / Shift+→ | move the picked window to the building left / right |
+| Alt+← / Alt+→ | new workspace before / after the selected one, with the picked window |
+| Enter, click a building | go there |
+| click a window on a screen | go to it and focus it |
+| drag a window onto another building / into the gap between two | move it there / new workspace there (a bar stands in the gap) |
+| hold a dragged window near the left or right edge | the skyline slides along |
+| Esc, or the open command again | close, back where you were |
+| ↑ / ↓ | nothing (left free) |
+
+Going somewhere zooms into that building's screen; a click on another
+building swings him there as it zooms. The switch is asked for at once, as
+in the plain overview, and the desktop swing ("The web swing") doesn't play
+it a second time. Hyprland's own workspace slide still runs behind the
+zoom. Reduce motion: no swing, no slide. Without built figures, there's no
+Spider-Man; everything else works.
+
+**How it's built:** the pack's `overviewView` is `Skyline.qml`, a layout for
+the shared focus view (`docs/components/overview.md`, "A mode's own focus
+view"): the keys, selection, drag and zoom are the overview's own.
+`SkylineSky.qml` is the sky and the far city, `SkylineBuilding.qml` one
+building (its card is the overview's `WorkspaceCard`), `SkylinePerch.qml`
+Spider-Man on the roofs. The geometry (buildings, slide, hits, gaps, the
+swing arc) is `lib/skyline.js`, tested by `tests/tst_skyline.qml`. Sizes are
+first guesses, to tune.
+
 ## Not yet
 
 Web entrances for the app grid, phone and wallpaper picker,
-the skyline overview, image borders, the thwip sound and the lock screen come
+image borders, the thwip sound and the lock screen come
 in later rounds.

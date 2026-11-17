@@ -56,6 +56,8 @@ It takes the keyboard while open. Keys and clicks work mid-animation, and a new 
 
 Card size (56 % of the screen), gap (6 % of its height) and the dim (40 %) are first guesses, to be tuned.
 
+In Spider-Man mode the focus view is a city skyline instead: the same view with the workspaces as buildings side by side, so the keys turn sideways (←/→ and the wheel select, Shift+←/→ move, Alt+←/→ insert, ↑/↓ do nothing). See `docs/modes/spiderman.md`.
+
 ## Grid view
 
 Bound to SUPER+SHIFT+TAB above (your pick). The same zoom as the focus view, but this monitor's workspaces are laid out as a grid of cards, each the shape of the screen, centred, with a small gap (2 % of the screen). Special workspaces are left out.
