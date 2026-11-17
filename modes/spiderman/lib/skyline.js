@@ -8,6 +8,9 @@
 // a workspace renumbers the ones after it, so their buildings snap to their
 // new numbers' shapes.
 
+// The screen's width, as a share of the window's: four buildings across.
+const SW = 0.19;
+
 // 0..1, fixed per (id, salt).
 // Mixed (murmur's finaliser) so neighbouring ids and salts don't line up.
 function frac(id, salt) {
@@ -18,18 +21,18 @@ function frac(id, salt) {
 }
 
 // Width, height, and the screen's top below the roof, for a sw x sh screen.
-// The heights are fractions of the monitor height H = sh / 0.15.
+// The heights are fractions of the monitor height H = sh / SW.
 function building(id, sw, sh) {
-    const H = sh / 0.15;
+    const H = sh / SW;
     const w = sw * (1.08 + 0.14 * frac(id, 1));
     const h = H * (0.45 + 0.35 * frac(id, 2));
-    const lo = sh * 0.1, hi = h - sh - H * 0.1;
+    const lo = sh * 0.1, hi = h - sh - H * 0.17;
     return { w: w, h: h, screenY: lo + (hi - lo) * frac(id, 3) };
 }
 
 // The half-built spare: shorter than any finished building.
 function halfBuilt(id, sw, sh) {
-    const H = sh / 0.15;
+    const H = sh / SW;
     return { w: sw * 1.08, h: H * 0.3, screenY: sh * 0.1 };
 }
 
@@ -37,8 +40,8 @@ function halfBuilt(id, sw, sh) {
 // index into ids. A row narrower than the window is centred; a wider one
 // slides to centre the selection, never leaving a gap at either end.
 function layout(ids, extraId, W, H, selected) {
-    // Five buildings fit across (the usual 3-5 workspaces); more slide.
-    const sw = W * 0.15, sh = sw * H / W, pitch = sw * 1.3, ground = H * 0.92;
+    // Four buildings fit across; more slide.
+    const sw = W * SW, sh = sw * H / W, pitch = sw * 1.3, ground = H * 0.92;
     const row = ids.length * pitch;
     let offset;
     if (row <= W)
@@ -74,16 +77,34 @@ function gapAt(L, x, y) {
     return 0;
 }
 
-// Spidey's hop from roof point a to roof point b, t: 0 -> 1. A pendulum-like
-// dip below the straight line (0.35 of the distance at the middle), and the
-// tilt of a body swinging under a web anchored above the middle: leaning
-// back on the way down, forward on the way up.
-function arc(a, b, t) {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-    const dir = dx >= 0 ? 1 : -1;
-    return {
-        x: a.x + dx * t,
-        y: a.y + dy * t + 0.35 * d * Math.sin(Math.PI * t),
-        angle: dir * (t - 0.5) * 1.2
-    };
+// The web for a swing along the street from x0 to x1: the roof corner
+// strictly between them nearest the middle (the higher one on a tie).
+function anchorFor(L, x0, x1) {
+    const lo = Math.min(x0, x1), hi = Math.max(x0, x1), mid = (lo + hi) / 2;
+    let best = null;
+    for (const it of L.items)
+        for (const x of [it.x, it.x + it.w]) {
+            if (x <= lo || x >= hi)
+                continue;
+            const d = Math.abs(x - mid);
+            if (!best || d < best.d - 1e-6 || (Math.abs(d - best.d) <= 1e-6 && it.y < best.y))
+                best = { x: x, y: it.y, d: d };
+        }
+    if (best)
+        return { x: best.x, y: best.y };
+    const top = Math.min(...L.items.map(it => it.y));
+    return { x: mid, y: isFinite(top) ? top : 0 };
+}
+
+// His hand swinging from a to b on a web from `anchor`, t: 0 -> 1. The
+// angle round the anchor goes from a's to b's, and he reels in (up to 30 %
+// at the middle) so he rises off the street rather than scraping it.
+// angle: the web's angle from straight down.
+function swing(a, b, anchor, t) {
+    const e = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    const pa = Math.atan2(a.x - anchor.x, a.y - anchor.y), pb = Math.atan2(b.x - anchor.x, b.y - anchor.y);
+    const ra = Math.hypot(a.x - anchor.x, a.y - anchor.y), rb = Math.hypot(b.x - anchor.x, b.y - anchor.y);
+    const phi = pa + (pb - pa) * e;
+    const r = (ra + (rb - ra) * e) * (1 - 0.3 * Math.sin(Math.PI * t));
+    return { x: anchor.x + r * Math.sin(phi), y: anchor.y + r * Math.cos(phi), angle: phi };
 }

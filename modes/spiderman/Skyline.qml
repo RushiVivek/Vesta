@@ -101,11 +101,11 @@ Item {
         }
     }
 
-    // A building's roof, where he stands: toward its right corner, in the
-    // row's coordinates.
-    function roofOf(id: int): var {
+    // Where he stands in front of a building: on the street, toward its
+    // right, in the row's coordinates.
+    function standOf(id: int): var {
         const it = itemOf(id);
-        return it ? Qt.point(it.x - geo.offset + it.w * 0.8, it.y) : null;
+        return it ? Qt.point(it.x - geo.offset + it.w * 0.78, geo.ground) : null;
     }
 
     // The selected workspace's apps, for the ticker.
@@ -254,16 +254,21 @@ Item {
             color: Theme.accent
         }
 
-        // Spidey: on the selected roof while open; a click elsewhere swings
-        // him to the building it lands on as the view closes.
+        // Spidey: on the street in front of the selected building while
+        // open, swinging along it on webs to the roofs; a click elsewhere
+        // swings him to the building it lands on as the view closes.
         SkylinePerch {
             anchors.fill: parent
             animate: root.slide && !Settings.reduceMotion
+            anchorAt: (x0, x1) => {
+                const a = K.anchorFor(root.geo, x0 + root.geo.offset, x1 + root.geo.offset);
+                return { x: a.x - root.geo.offset, y: a.y };
+            }
             target: {
                 const c = root.control;
                 if (!c)
                     return null;
-                return root.roofOf(!root.showing && root.clickedTo > 0 ? root.clickedTo : c.selectedId);
+                return root.standOf(!root.showing && root.clickedTo > 0 ? root.clickedTo : c.selectedId);
             }
         }
     }

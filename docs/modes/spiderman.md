@@ -239,16 +239,21 @@ over itself for the moment the still is taken.
 SUPER+TAB opens a dusk city skyline instead of the focus view's strip. Each
 workspace on the focused monitor is a building, left to right in number
 order, with its live picture on a big screen on its face, like the displays
-in Times Square. Each building's height and screen position are fixed by its
+in Times Square. The buildings are comic city blocks: lit windows in a grid,
+tall strips or ribbons, a shop front with a striped awning and the
+workspace's number on a sign, and a water tower, an antenna or vents on
+the roof. Each building's height and screen position are fixed by its
 number, so workspace 2 is always the same building (making a workspace in
 between renumbers the ones after it, and their buildings change with their
-numbers). The spare empty workspace at the end is a half-built building
-with a blank screen. Webs join neighbouring roofs.
+numbers). The spare empty workspace at the end is a steel frame going up
+under a crane, with a blank screen. Webs join neighbouring roofs.
 
 The selected building's screen has a yellow ring, a ticker under it names
-its apps (`KITTY · ZEN`), and Spider-Man stands on its roof. Selecting
-another building, he swings over to it. Five buildings fit across a screen;
-with more, the skyline slides to keep the selected one in view.
+its apps (`KITTY · ZEN`), and Spider-Man stands on the street in front of
+it. Selecting another building, he fires a web up at the nearest roof
+corner on the way and swings along the street to it. Four buildings fit
+across a screen; with more, the skyline slides to keep the selected one in
+view.
 
 | Key / action | Does |
 |---|---|
@@ -275,9 +280,10 @@ Spider-Man; everything else works.
 the shared focus view (`docs/components/overview.md`, "A mode's own focus
 view"): the keys, selection, drag and zoom are the overview's own.
 `SkylineSky.qml` is the sky and the far city, `SkylineBuilding.qml` one
-building (its card is the overview's `WorkspaceCard`), `SkylinePerch.qml`
-Spider-Man on the roofs. The geometry (buildings, slide, hits, gaps, the
-swing arc) is `lib/skyline.js`, tested by `tests/tst_skyline.qml`. Sizes are
+building (drawn on a canvas; its card is the overview's `WorkspaceCard`),
+`SkylinePerch.qml` Spider-Man on the street. The geometry (buildings,
+slide, hits, gaps, where the web goes and the swing) is `lib/skyline.js`,
+tested by `tests/tst_skyline.qml`. Sizes are
 first guesses, to tune.
 
 ## Not yet

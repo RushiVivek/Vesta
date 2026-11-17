@@ -101,18 +101,51 @@ TestCase {
         }
     }
 
-    // Spidey's hop between roofs: from a to b, dipping below both.
-    function test_arc() {
-        const a = Qt.point(100, 300), b = Qt.point(500, 300);
-        const s = K.arc(a, b, 0), e = K.arc(a, b, 1), m = K.arc(a, b, 0.5);
+    // Four buildings fit across a screen; a fifth makes the skyline slide.
+    function test_fourAcross() {
+        for (const [W, H] of sizes) {
+            const four = K.layout(ids(4), 4, W, H, 0);
+            for (const it of four.items)
+                verify(it.x >= 0 && it.x + it.w <= W, "four " + it.id);
+            const five = K.layout(ids(5), 5, W, H, 0);
+            verify(five.items.some(it => it.x < 0 || it.x + it.w > W), "five slide");
+            verify(four.sw >= W * 0.18, "screen " + four.sw);
+        }
+    }
+
+    // Swinging along the street on a web: from hand point a to b round an
+    // anchor up on a building, rising off the street in the middle, the web
+    // never longer than at the start or end.
+    function test_swing() {
+        const a = Qt.point(100, 900), b = Qt.point(500, 900), c = Qt.point(300, 400);
+        const s = K.swing(a, b, c, 0), e = K.swing(a, b, c, 1), m = K.swing(a, b, c, 0.5);
         fuzzyCompare(s.x, a.x, 1e-6);
         fuzzyCompare(s.y, a.y, 1e-6);
         fuzzyCompare(e.x, b.x, 1e-6);
         fuzzyCompare(e.y, b.y, 1e-6);
-        const d = 0.35 * 400;
-        verify(Math.abs(m.y - 300 - d) <= d * 0.1, "dip " + (m.y - 300));
-        const c = Qt.point(100, 200), m2 = K.arc(c, b, 0.5);
-        verify(m2.y > 200 && m2.y > 300, "below both " + m2.y);
-        verify(typeof m.angle === "number" && !isNaN(m.angle));
+        verify(m.y < 900 - 40, "rises " + m.y);
+        const rmax = Math.max(Math.hypot(a.x - c.x, a.y - c.y), Math.hypot(b.x - c.x, b.y - c.y));
+        for (let t = 0; t <= 1.0001; t += 0.05) {
+            const p = K.swing(a, b, c, t);
+            verify(Math.hypot(p.x - c.x, p.y - c.y) <= rmax + 1e-6, "web " + t);
+            verify(p.y <= 900 + 1e-6, "never below the street " + t);
+            verify(!isNaN(p.angle));
+        }
+    }
+
+    // The web goes to a roof corner between where he is and where he's
+    // going, the one nearest the middle.
+    function test_anchor() {
+        for (const [W, H] of sizes) {
+            const L = K.layout(ids(4), 4, W, H, 1), p = L.items[1], q = L.items[2];
+            const x0 = p.x + p.w / 2, x1 = q.x + q.w / 2, an = K.anchorFor(L, x0, x1);
+            verify(an.x > x0 && an.x < x1, "between " + an.x);
+            const corners = [[p.x + p.w, p.y], [q.x, q.y]];
+            verify(corners.some(([x, y]) => Math.abs(an.x - x) < 1e-6 && Math.abs(an.y - y) < 1e-6), "a facing corner");
+            const back = K.anchorFor(L, x1, x0);
+            verify(back.x > x0 && back.x < x1);
+            const far = K.anchorFor(L, L.items[0].x + 10, L.items[3].x + 10);
+            verify(far.x > L.items[0].x && far.x < L.items[3].x + 10);
+        }
     }
 }
