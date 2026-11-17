@@ -62,6 +62,10 @@ ModeDef {
     readonly property Component shatter: Component { Shatter {} }
     readonly property Component stay: Component { Stay { holdMs: 820 } }
     powerView: shatter
+    // The overview's focus view is a dusk skyline, a building per workspace
+    // (Skyline). Made from its file rather than inline: it uses the overview
+    // component's cards, so the pack still loads where that isn't installed.
+    overviewView: Qt.createComponent(Qt.resolvedUrl("Skyline.qml"))
     choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
     lingerMs: 1200
 

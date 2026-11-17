@@ -68,6 +68,15 @@ TestCase {
         compare(M.resolve(defs, "debug", "powerView"), undefined);
     }
 
+    // The focus view's layout: unset means the strip, and a mode only gets
+    // its own.
+    function test_resolveOverviewView() {
+        const defs = { normal: {}, spiderman: { overviewView: "skyline" }, debug: {} };
+        compare(M.resolve(defs, "normal", "overviewView"), undefined);
+        compare(M.resolve(defs, "spiderman", "overviewView"), "skyline");
+        compare(M.resolve(defs, "debug", "overviewView"), undefined);
+    }
+
     // Normal's pack, built from its source (`qs.core` only resolves inside
     // Quickshell).
     function normal() {

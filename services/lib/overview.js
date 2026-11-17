@@ -90,6 +90,20 @@ function stripStep(index, count, step) {
     return Math.max(0, Math.min(count - 1, index + step));
 }
 
+// The focus view's stepping: one along its layout's axis (`prev` and
+// `next`, the arrows that go back and on), clamped; -1 for an arrow across
+// it, which doesn't step at all.
+function axisStep(index, count, dir, prev, next) {
+    return dir === prev ? stripStep(index, count, -1) : dir === next ? stripStep(index, count, 1) : -1;
+}
+
+// Alt+arrow in the overview: the number a new workspace gets, just before
+// the selected one (up, or left on a sideways layout) or just after it
+// (down / right). 0 for any other direction.
+function insertTarget(dir, selected) {
+    return dir === "up" || dir === "left" ? selected : dir === "down" || dir === "right" ? selected + 1 : 0;
+}
+
 // A workspace's windows in the order they're seen: left to right, then top
 // to bottom (x first, then y). The overview steps its picked window
 // through this order. Windows at the same spot (monocle stacks every

@@ -81,6 +81,7 @@ Also:
 | `cursor` | `{ theme, size }` (no size: yours), set for Hyprland and GTK while the mode is on | Normal's (`null`, your own) |
 | `workspaceSwitch` | `{ overlay, curve, ms }`: the mode plays `overlay` (a `Component` whose root is a `core/SwitchOverlay`) before each keyboard workspace switch, and Hyprland slides on `curve` (`[x1, y1, x2, y2]`) over `ms` | Normal's (`null`: your binds and animation) |
 | `powerView` | a `Component` that shows the power screen's actions instead of the ring (its interface is in [power](components/power.md)) | the ring |
+| `overviewView` | a `Component` that lays out the overview's focus view instead of the strip (its contract is in [overview](components/overview.md)) | the strip |
 
 **Fallback rule:** anything a mode leaves out comes from Normal, so Normal must define everything. A mode only has to describe what makes it different. The `debug` pack defines colours and Lua only, and is the test that fallback works.
 

@@ -33,6 +33,7 @@
                 "Land_03"
             ],
             "stand": "Idle_00",
+            "rest": "Walk_00",
             "fall": "Jumpfall",
             "fire": [
                 "Power1start_00",
@@ -134,6 +135,7 @@
                 "row1_1"
             ],
             "stand": "row1_0",
+            "rest": "row1_0",
             "fall": "row2_1",
             "fire": [
                 "row2_6"

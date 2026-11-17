@@ -17,7 +17,8 @@ QtObject {
     property string monitorName: ""
     property var ids: []
     // (index, direction) => index: how "up", "down", "left" and "right"
-    // move through `ids`. A direction that goes nowhere returns `index`.
+    // move through `ids`. A direction that goes nowhere returns `index`;
+    // one that isn't a step at all (across a strip) returns -1.
     property var stepper: (i, dir) => i
     // Directions that step the pick instead of the selection (the focus
     // view's left and right, which have no workspace to go to).
@@ -41,8 +42,9 @@ QtObject {
         const i = ids.indexOf(selectedId);
         return i >= 0 ? i : Math.max(0, Math.min(ids.length - 1, ids.filter(id => id < selectedId).length));
     }
-    // Whether Alt+↑/↓ insert a workspace (the focus view's strip).
-    property bool inserts: false
+    // The arrows that, with Alt, insert a workspace: the focus view's
+    // ["up", "down"] (["left", "right"] on a sideways layout). [] = none.
+    property var insertDirs: []
 
     // Where an id that has gone (its workspace emptied and removed) moves
     // to: the next one along, else the last.
@@ -68,10 +70,7 @@ QtObject {
         // starts from it (as AltTabControl does).
         if (released.running) {
             released.stop();
-            const f = afterClose;
-            afterClose = null;
-            if (f)
-                f();
+            runAfterClose();
         }
         afterClose = null;
         startId = activeId > 0 && ids.indexOf(activeId) >= 0 ? activeId : (ids[0] ?? 0);
@@ -90,8 +89,9 @@ QtObject {
     }
 
     function step(dir: string) {
-        if (ids.length > 0)
-            select(ids[stepper(index, dir)]);
+        const to = ids.length > 0 ? stepper(index, dir) : -1;
+        if (to >= 0)
+            select(ids[to]);
     }
 
     // ── the picked window ──
@@ -177,7 +177,7 @@ QtObject {
     function movePicked(dir: string) {
         const to = stepper(index, dir);
         const address = pickedAddress;
-        if (to === index || address === "")
+        if (to === index || to < 0 || address === "")
             return;
         const id = ids[to];
         beforeMove(address, () => Windows.moveTo(address, id));
@@ -187,13 +187,13 @@ QtObject {
         pickedAddress = address;
     }
 
-    // Alt+↑ / Alt+↓, or a drop between two cards: a new workspace at id
+    // Alt+↑ / Alt+↓ (insertDirs), or a drop between two cards: a new workspace at id
     // `k` (just before or just after the selected one) with the picked
     // window in it; the ones from `k` up are renumbered (O.insertPlan).
     // Refused when that would renumber another monitor's workspace.
     function insertPicked(dir: string) {
-        if (inserts && (dir === "up" || dir === "down"))
-            insertAt(dir === "up" ? selectedId : selectedId + 1, pickedAddress, false);
+        if (insertDirs.indexOf(dir) >= 0)
+            insertAt(O.insertTarget(dir, selectedId), pickedAddress, false);
     }
 
     // `dragged`: its picture was already kept when the drag started.
@@ -282,13 +282,21 @@ QtObject {
             released.restart();
     }
 
+    // The Hyprland command a close asked for is about to go out (a view that
+    // animates the switch itself claims it then: WorkspaceLead.claim).
+    signal dispatching()
+
+    function runAfterClose() {
+        const f = afterClose;
+        afterClose = null;
+        if (f) {
+            dispatching();
+            f();
+        }
+    }
+
     property Timer released: Timer {
         interval: 60
-        onTriggered: {
-            const f = root.afterClose;
-            root.afterClose = null;
-            if (f)
-                f();
-        }
+        onTriggered: root.runAfterClose()
     }
 }

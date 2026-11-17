@@ -52,6 +52,12 @@ QtObject {
     // `fullScreen` whether it covers the window (see components/power).
     property var powerView: undefined
 
+    // The overview focus view's layout, instead of the strip: a Component
+    // whose root keeps Strip's contract (components/overview/Strip.qml):
+    // takes control, drag, pictures, cards, wallpaper, slide and showing;
+    // gives axis, layoutKey, cardItem, tileItem, cardAt and gapAt.
+    property var overviewView: undefined
+
     // Sprite figures the mode's animations draw (the switch, panels,
     // popups): a folder under Paths.dataDir with an index.json, built from
     // the user's own files. Settings -> Look then offers a figure, skin, size

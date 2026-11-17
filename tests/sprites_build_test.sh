@@ -52,10 +52,13 @@ assert f["frames"]["Webswing"] == {"w": 17, "h": 51, "hx": 4, "hy": 0}, f["frame
 # Falling, firing and clinging frames; the projectile and its burst.
 assert f["roles"]["fall"] == "Jumpfall" and f["roles"]["cling"] == "Webswing", f["roles"]
 assert len(f["roles"]["fire"]) == 4 and "Jumpfall" in f["frames"], f["roles"]
+# An upright pose for resting (the skyline): Cosmic's idle is a crouch.
+assert f["roles"]["rest"] == "Walk_00" and "Walk_00" in f["frames"], f["roles"]
 assert len(f["shot"]) == 6 and len(f["burst"]) == 9, (f.get("shot"), f.get("burst"))
 assert os.path.exists(f"{out}/cosmic/red/PowerProjectileDeath_08.png")
 p = json.load(open("modes/spiderman/sprites/packs.json"))["luka"]
 assert p["shot"] == [] and p["burst"] == [] and p["roles"]["fall"], p
+assert p["roles"]["rest"] == "row1_0", p["roles"]
 PY
 
 # Without the projectile art the set still builds, with no shots.
