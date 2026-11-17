@@ -108,3 +108,20 @@ function swing(a, b, anchor, t) {
     const r = (ra + (rb - ra) * e) * (1 - 0.3 * Math.sin(Math.PI * t));
     return { x: anchor.x + r * Math.sin(phi), y: anchor.y + r * Math.cos(phi), angle: phi };
 }
+
+// A whole hop along the street, his hand from a to b, t: 0 -> 1. From the
+// street (`jump`) he first jumps `rise` px straight up, drifting a little
+// toward b (the first 30 %), fires the web at the top and swings on it
+// (K.swing from there to b), landing for the last part. From mid-air he
+// swings at once. phase: "jump", "swing" or "land".
+function leap(a, b, anchor, rise, jump, t) {
+    const J = jump ? 0.3 : 0;
+    const apex = jump ? { x: a.x + (b.x - a.x) * 0.12, y: a.y - rise } : a;
+    if (t < J) {
+        const u = t / J, up = 1 - (1 - u) * (1 - u);
+        return { x: a.x + (apex.x - a.x) * u, y: a.y + (apex.y - a.y) * up, angle: 0, phase: "jump" };
+    }
+    const v = J < 1 ? (t - J) / (1 - J) : 1;
+    const p = swing(apex, b, anchor, v);
+    return { x: p.x, y: p.y, angle: p.angle, phase: v > 0.85 ? "land" : "swing" };
+}

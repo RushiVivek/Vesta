@@ -5,9 +5,10 @@ import "../../core/lib/sprites.js" as Sp
 import "lib/skyline.js" as K
 
 // Spidey on the skyline: standing on the street in front of the selected
-// building, and swinging along the street to the next one on a web shot up
-// to a building's roof corner (K.anchorFor, K.swing) when it changes. A new
-// target mid-swing sets off from where he is, with a new web. Without the
+// building, and when it changes, jumping up, firing a web at a building's
+// roof corner and swinging along the street to the next one, then landing
+// (K.anchorFor, K.leap). A new target mid-swing sets off from where he is
+// in the air, with a new web and no jump. Without the
 // sprite folder, nothing is drawn.
 Item {
     id: root
@@ -33,7 +34,9 @@ Item {
     property point anchor
     property real t: 1
     property bool placed: false
-    readonly property var at: K.swing(from, to, anchor, t)
+    // Whether this hop started from the street (so it starts with a jump).
+    property bool jumped: true
+    readonly property var at: K.leap(from, to, anchor, standH * 1.1, jumped, t)
     readonly property bool swinging: hop.running
 
     function url(name: string): string {
@@ -56,6 +59,7 @@ Item {
             return;
         }
         const a = anchorAt(here.x, goal.x);
+        jumped = !swinging;
         from = here;
         to = goal;
         anchor = Qt.point(a.x, a.y);
@@ -68,12 +72,12 @@ Item {
         property: "t"
         from: 0
         to: 1
-        duration: 260 / root.speed
+        duration: 380 / root.speed
     }
 
     // The web, from his hand up to the roof corner.
     Shape {
-        visible: root.hasFigure && root.swinging
+        visible: root.hasFigure && root.swinging && root.at.phase === "swing"
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
@@ -92,11 +96,15 @@ Item {
 
     SpriteFigure {
         readonly property var roles: root.meta?.roles ?? {}
-        readonly property string role: (root.swinging ? (root.meta?.rotate ? (roles.swing?.[0] ?? roles.stand) : Sp.frameAt(roles.swing, root.t) || roles.stand) : (roles.stand ?? "")) || ""
+        readonly property string phase: root.swinging ? root.at.phase : "stand"
+        // Through the landing: 0 -> 1 over the hop's last 15 % of the swing.
+        readonly property real landing: Math.max(0, Math.min(1, (root.t - 0.895) / 0.105))
+        readonly property string role: (phase === "jump" ? (roles.shoot ?? roles.flip?.[0] ?? roles.stand) : phase === "swing" ? (root.meta?.rotate ? (roles.swing?.[0] ?? roles.stand) : Sp.frameAt(roles.swing, root.t) || roles.stand) : phase === "land" ? (Sp.frameAt(roles.land, landing) || roles.stand) : roles.stand) || ""
         visible: root.hasFigure && root.placed && root.target !== null
-        // Standing on his feet; swinging from his hand, turned with the web
-        // as the desktop swing turns him (lib/swing.js).
-        pose: root.swinging ? { x: root.at.x, y: root.at.y, by: "hand", angle: root.meta?.rotate ? -root.at.angle * 0.8 : 0, alpha: 1 } : { x: root.to.x, y: root.to.y + root.standH, by: "feet", angle: 0, alpha: 1 }
+        // Jumping and landing on his feet (a body's height under his hand);
+        // swinging from his hand, turned with the web as the desktop swing
+        // turns him (lib/swing.js); standing on the street.
+        pose: phase === "swing" ? { x: root.at.x, y: root.at.y, by: "hand", angle: root.meta?.rotate ? -root.at.angle * 0.8 : 0, alpha: 1 } : phase === "stand" ? { x: root.to.x, y: root.to.y + root.standH, by: "feet", angle: 0, alpha: 1 } : { x: root.at.x, y: root.at.y + root.standH, by: "feet", angle: 0, alpha: 1 }
         source: root.url(role)
         metric: root.meta?.frames?.[role] ?? null
         pixel: root.pixel

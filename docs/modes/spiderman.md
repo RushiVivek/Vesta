@@ -250,8 +250,9 @@ under a crane, with a blank screen. Webs join neighbouring roofs.
 
 The selected building's screen has a yellow ring, a ticker under it names
 its apps (`KITTY · ZEN`), and Spider-Man stands on the street in front of
-it. Selecting another building, he fires a web up at the nearest roof
-corner on the way and swings along the street to it. Four buildings fit
+it. Selecting another building, he jumps, fires a web up at the nearest
+roof corner on the way, swings along the street and lands in front of it
+(pressed again mid-swing, he swings on from the air). Four buildings fit
 across a screen; with more, the skyline slides to keep the selected one in
 view.
 
@@ -282,7 +283,7 @@ view"): the keys, selection, drag and zoom are the overview's own.
 `SkylineSky.qml` is the sky and the far city, `SkylineBuilding.qml` one
 building (drawn on a canvas; its card is the overview's `WorkspaceCard`),
 `SkylinePerch.qml` Spider-Man on the street. The geometry (buildings,
-slide, hits, gaps, where the web goes and the swing) is `lib/skyline.js`,
+slide, hits, gaps, where the web goes, the jump and the swing) is `lib/skyline.js`,
 tested by `tests/tst_skyline.qml`. Sizes are
 first guesses, to tune.
 

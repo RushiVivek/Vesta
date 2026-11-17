@@ -148,4 +148,38 @@ TestCase {
             verify(far.x > L.items[0].x && far.x < L.items[3].x + 10);
         }
     }
+
+    // From the street he jumps first, then swings on the web, then lands;
+    // from mid-air he swings straight away.
+    function test_leap() {
+        const a = Qt.point(100, 900), b = Qt.point(500, 900), c = Qt.point(300, 400);
+        const s = K.leap(a, b, c, 120, true, 0);
+        fuzzyCompare(s.x, a.x, 1e-6);
+        fuzzyCompare(s.y, a.y, 1e-6);
+        compare(s.phase, "jump");
+        let last = s.y, top = null;
+        for (let t = 0.02; t <= 1.0001; t += 0.02) {
+            const p = K.leap(a, b, c, 120, true, t);
+            if (p.phase !== "jump") {
+                top = top ?? last;
+                continue;
+            }
+            verify(p.y <= last + 1e-6, "rising " + t);
+            last = p.y;
+        }
+        fuzzyCompare(top, a.y - 120, 2);
+        const phases = [];
+        for (let t = 0; t <= 1.0001; t += 0.01) {
+            const ph = K.leap(a, b, c, 120, true, t).phase;
+            if (phases[phases.length - 1] !== ph)
+                phases.push(ph);
+        }
+        compare(phases.join(","), "jump,swing,land");
+        const e = K.leap(a, b, c, 120, true, 1);
+        fuzzyCompare(e.x, b.x, 1e-6);
+        fuzzyCompare(e.y, b.y, 1e-6);
+        const air = K.leap(Qt.point(250, 700), b, c, 120, false, 0);
+        compare(air.phase, "swing");
+        fuzzyCompare(air.y, 700, 1e-6);
+    }
 }
