@@ -21,6 +21,7 @@ ShatterFigure 1.0 ShatterFigure.qml
 ShatterStill 1.0 ShatterStill.qml
 Skyline 1.0 Skyline.qml
 SkylineBuilding 1.0 SkylineBuilding.qml
+SkylinePerch 1.0 SkylinePerch.qml
 SkylineSky 1.0 SkylineSky.qml
 Starburst 1.0 Starburst.qml
 Stay 1.0 Stay.qml

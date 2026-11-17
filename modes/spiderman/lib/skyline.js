@@ -73,3 +73,17 @@ function gapAt(L, x, y) {
             return a[i].id + 1;
     return 0;
 }
+
+// Spidey's hop from roof point a to roof point b, t: 0 -> 1. A pendulum-like
+// dip below the straight line (0.35 of the distance at the middle), and the
+// tilt of a body swinging under a web anchored above the middle: leaning
+// back on the way down, forward on the way up.
+function arc(a, b, t) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    const dir = dx >= 0 ? 1 : -1;
+    return {
+        x: a.x + dx * t,
+        y: a.y + dy * t + 0.35 * d * Math.sin(Math.PI * t),
+        angle: dir * (t - 0.5) * 1.2
+    };
+}

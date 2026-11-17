@@ -83,6 +83,13 @@ Singleton {
         Hypr.dispatch(p.lua);
     }
 
+    // A view that animates a switch itself (Spider-Man's skyline overview,
+    // swinging to the building it lands on) claims the switch it's about
+    // to ask for, so its workspace event isn't shown again as a follow.
+    function claim(monitor: string) {
+        dispatched[monitor] = Date.now();
+    }
+
     // A broken or unloaded overlay must not eat the key.
     Timer {
         id: safety

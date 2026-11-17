@@ -100,4 +100,19 @@ TestCase {
             }
         }
     }
+
+    // Spidey's hop between roofs: from a to b, dipping below both.
+    function test_arc() {
+        const a = Qt.point(100, 300), b = Qt.point(500, 300);
+        const s = K.arc(a, b, 0), e = K.arc(a, b, 1), m = K.arc(a, b, 0.5);
+        fuzzyCompare(s.x, a.x, 1e-6);
+        fuzzyCompare(s.y, a.y, 1e-6);
+        fuzzyCompare(e.x, b.x, 1e-6);
+        fuzzyCompare(e.y, b.y, 1e-6);
+        const d = 0.35 * 400;
+        verify(Math.abs(m.y - 300 - d) <= d * 0.1, "dip " + (m.y - 300));
+        const c = Qt.point(100, 200), m2 = K.arc(c, b, 0.5);
+        verify(m2.y > 200 && m2.y > 300, "below both " + m2.y);
+        verify(typeof m.angle === "number" && !isNaN(m.angle));
+    }
 }

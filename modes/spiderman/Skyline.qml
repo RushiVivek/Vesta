@@ -75,6 +75,31 @@ Item {
         return K.gapAt(geo, p.x, p.y);
     }
 
+    // The building a click is landing on (0: none), so Spidey swings there
+    // as the view closes. Enter lands where he already stands; Esc stays.
+    property int clickedTo: 0
+
+    function pick(id: int) {
+        clickedTo = id;
+    }
+
+    onShowingChanged: {
+        if (showing) {
+            clickedTo = 0;
+        } else if (control && control.landingId !== control.activeId) {
+            // The skyline animates this switch itself: no second swing
+            // across the desktop after it (Swing follows other switches).
+            WorkspaceLead.claim(control.monitorName);
+        }
+    }
+
+    // A building's roof, where he stands: toward its right corner, in the
+    // row's coordinates.
+    function roofOf(id: int): var {
+        const it = itemOf(id);
+        return it ? Qt.point(it.x - geo.offset + it.w * 0.8, it.y) : null;
+    }
+
     // The selected workspace's apps, for the ticker.
     readonly property string ticker: {
         const id = control?.selectedId ?? 0, mon = control?.monitorName ?? "";
@@ -133,7 +158,10 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     z: -1
-                    onClicked: root.control.go(building.wid)
+                    onClicked: {
+                        root.pick(building.wid);
+                        root.control.go(building.wid);
+                    }
                 }
 
                 WorkspaceCard {
@@ -155,8 +183,14 @@ Item {
                     hiddenAddress: root.drag.pendingAddress
                     pickedAddress: building.selected ? root.control.pickedAddress : ""
                     stills: root.pictures.urls
-                    onClicked: root.control.go(building.wid)
-                    onTileClicked: address => root.control.openWindow(address, building.wid)
+                    onClicked: {
+                        root.pick(building.wid);
+                        root.control.go(building.wid);
+                    }
+                    onTileClicked: address => {
+                        root.pick(building.wid);
+                        root.control.openWindow(address, building.wid);
+                    }
                     onTileDragStarted: (tile, pos) => {
                         // Taken before the drag hides the tile.
                         root.pictures.grab(tile, tile.window.address, null);
@@ -210,6 +244,19 @@ Item {
             y: a && b ? Math.min(a.y, b.y) : 0
             height: a && b ? root.geo.ground - y : 0
             color: Theme.accent
+        }
+
+        // Spidey: on the selected roof while open; a click elsewhere swings
+        // him to the building it lands on as the view closes.
+        SkylinePerch {
+            anchors.fill: parent
+            animate: root.slide && !Settings.reduceMotion
+            target: {
+                const c = root.control;
+                if (!c)
+                    return null;
+                return root.roofOf(!root.showing && root.clickedTo > 0 ? root.clickedTo : c.selectedId);
+            }
         }
     }
 }
