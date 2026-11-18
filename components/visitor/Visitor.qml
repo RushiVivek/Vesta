@@ -83,15 +83,21 @@ Item {
             return;
         const r = Sp.advance(moves, s, clock, (mt0, start) => ctx(s, mt0, start));
         if (r.done) {
-            tick.stop();
-            pose = null;
-            seg = null;
+            stop();
             return;
         }
         pose = r.pose;
     }
 
+    function stop() {
+        tick.stop();
+        pose = null;
+        seg = null;
+    }
+
     onClockChanged: step()
+    // Another mode's moves: a visit made of the old ones just ends.
+    onMovesChanged: stop()
 
     // Drives the clock, at Motion speed.
     NumberAnimation {

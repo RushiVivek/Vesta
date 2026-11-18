@@ -118,6 +118,16 @@ TestCase {
         tryCompare(p, "busy", false, 120);
     }
 
+    // The mode changes mid-visit: that visit ends (nothing stays busy).
+    function test_newMovesEndVisit() {
+        const p = player();
+        p.start(300);
+        verify(p.busy);
+        p.moveComponents = [];
+        verify(!p.busy);
+        compare(p.pose, null);
+    }
+
     function test_topInsetZeroHangsAtEdge() {
         const p = player({ topInset: 0 });
         p.start(500);

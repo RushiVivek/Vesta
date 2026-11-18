@@ -118,6 +118,8 @@ Scope {
                     topInset: Registry.components.includes("bar") && Settings.barPosition !== "bottom" ? Theme.barHeight : 0
 
                     onBusyChanged: if (!busy && root.playing === loader.modelData.name) root.playing = ""
+                    // Gone mid-visit (the mode or the screen went): no longer playing.
+                    Component.onDestruction: if (root.playing === loader.modelData.name) root.playing = ""
                 }
 
                 Connections {
