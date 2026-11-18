@@ -32,6 +32,12 @@ TestCase {
         compare(M.hyprActions("X", "X", "configreloaded"), [["eval", "X"]]);
     }
 
+    // A setting re-applied that comes out the same (the frame already
+    // picked, picked again) leaves Hyprland alone: a reload would flicker.
+    function test_hyprActionsSameLuaDoesNothing() {
+        compare(M.hyprActions("X", "X", "switch"), []);
+    }
+
     // Leftovers from the previous mode must not survive: reload resets to the
     // user's files, and the configreloaded event then applies the new mode.
     function test_hyprActionsBetweenThemedModesReloads() {

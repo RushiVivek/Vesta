@@ -7,6 +7,7 @@ import Quickshell.Io
 import "lib/modes.js" as M
 import "lib/overrides.js" as O
 import "lib/lead.js" as L
+import "lib/windowframe.js" as WF
 
 // Talks to Hyprland, and keeps it in step with the active mode.
 //
@@ -41,6 +42,11 @@ Singleton {
         const parts = [ownLayersLua];
         if ((def?.hyprLua ?? "") !== "")
             parts.push(def.hyprLua);
+        // The window frame picked for the mode, if any (and if the plugin
+        // is loaded; the Lua checks).
+        const frame = WF.lua(WF.chosen(def?.windowFrames ?? [], Settings.modeFrames?.[mode]));
+        if (frame !== "")
+            parts.push(frame);
         // A mode that leads workspace switches: Hyprland's slide on its
         // curve, and the user's workspace binds rerouted through the shell
         // (core/lead.lua). The reload that leaves the mode undoes both.
@@ -63,6 +69,12 @@ Singleton {
         function onMotionSpeedChanged() {
             if (Mode.ready && Mode.def?.workspaceSwitch)
                 speedSettle.restart();
+        }
+        // A new frame goes on at once. Only a mode with frames re-applies:
+        // anywhere else nothing changes, and re-applying means a reload.
+        function onModeFramesChanged() {
+            if (Mode.ready && (Mode.def?.windowFrames ?? []).length > 0)
+                root.apply(M.hyprActions(lastApplied.text(), root.luaOf(Mode.current), "switch"));
         }
     }
     Timer {

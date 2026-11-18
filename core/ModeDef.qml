@@ -69,6 +69,13 @@ QtObject {
     // the user's own Hyprland config. "" = the user's config untouched.
     property string hyprLua: ""
 
+    // Frames around application windows, drawn by the imgborders Hyprland
+    // plugin (core/lib/windowframe.js): [{ id, name, image, sizes, insets }],
+    // image an absolute PNG path, sizes its slice size in px, insets how far
+    // the image sits under the window (default 0). The first is the
+    // default; Settings.modeFrames holds the pick. [] = no frames.
+    property var windowFrames: []
+
     // Darwan lockscreen theme to switch to; "" = leave Darwan alone.
     property string lockTheme: ""
 

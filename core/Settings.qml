@@ -58,6 +58,9 @@ Singleton {
     // The cursor theme chosen for a mode: { mode: theme }. A mode not in
     // it (or "") has its own: the mode's, or in Normal yours.
     property alias modeCursors: adapter.modeCursors
+    // The window frame chosen for a mode (ModeDef.windowFrames): { mode: id }.
+    // A mode not in it has its first frame; "none" = no frame.
+    property alias modeFrames: adapter.modeFrames
     // Overview grid (components/overview): "auto" or "fixed", and the fixed
     // grid's columns and rows. Read through normalize() in overview.js.
     property alias overviewGridMode: adapter.overviewGridMode
@@ -180,6 +183,7 @@ Singleton {
             property real figureChance: 1
             property int cursorSize: 0
             property var modeCursors: ({})
+            property var modeFrames: ({})
             property string barPosition: "top"
             property bool clock24h: true
             property bool clockSeconds: false
