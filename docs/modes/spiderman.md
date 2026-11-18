@@ -321,7 +321,7 @@ Hyprland can't really unload a running plugin, so after replacing it log
 out and back in.
 
 **How it's built:** the mode lists its frames (`windowFrames` in
-`ModePack.qml`: id, name, image, slice size); `core/lib/windowframe.js`
+`ModePack.qml`: id, name, image, slice size, how far it sits under the window); `core/lib/windowframe.js`
 turns the pick into Lua that `core/Hypr.qml` adds to the mode's own, run
 only when the plugin is loaded. The images are original art drawn by
 `art/frames/frames.py` (`uv run modes/spiderman/art/frames/frames.py`

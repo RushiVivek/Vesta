@@ -38,10 +38,12 @@ ModeDef {
 
     // Comic frames around the windows, outside those borders (the red line
     // still shows which window has focus). Drawn by the imgborders plugin;
-    // original art from art/frames/frames.py, sizes = its slice size.
+    // original art from art/frames/frames.py (sizes and insets as drawn
+    // there). Brush's long slices let its stroke swell slowly; most of each
+    // sits under the window, so it still sticks out only 14 px.
     windowFrames: [
         { id: "ink", name: "Ink panel", image: root.path("art/frames/ink.png"), sizes: 16 },
-        { id: "brush", name: "Brush", image: root.path("art/frames/brush.png"), sizes: 14 }
+        { id: "brush", name: "Brush", image: root.path("art/frames/brush.png"), sizes: 48, insets: 34 }
     ]
     // A plain path to one of the mode's files: the plugin and matugen are
     // separate programs and don't take file:// URLs.

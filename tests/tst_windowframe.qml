@@ -41,6 +41,22 @@ TestCase {
         verify(lua.includes("insets = 0"), lua);
     }
 
+    // A frame drawn partly under the window says how far in it sits.
+    function test_luaInsets() {
+        const lua = WF.lua({ id: "b", name: "B", image: "/a/b.png", sizes: 48, insets: 34 });
+        verify(lua.includes("sizes = 48"), lua);
+        verify(lua.includes("insets = 34"), lua);
+    }
+
+    // The art is drawn for scale 1, smooth, no blur: the user's own
+    // imgborders settings (e.g. a scale of 20) mustn't carry over.
+    function test_luaPinsDrawing() {
+        const lua = WF.lua(frames[0]);
+        verify(lua.includes("scale = 1,"), lua);
+        verify(lua.includes("smooth = true"), lua);
+        verify(lua.includes("blur = false"), lua);
+    }
+
     // Without the plugin, its settings would be an error: only when loaded.
     function test_luaGuardedByPlugin() {
         const lua = WF.lua(frames[0]);
