@@ -48,7 +48,12 @@ assert os.path.exists(f"{out}/cosmic/red/web.png")
 assert f["tip"] and len(f["tipEnd"]) == 7
 r = json.load(open(f"{out}/cosmic/red/frames.json"))
 assert r["frames"] == f["frames"], (r["frames"]["Webswing"], f["frames"]["Webswing"])
-assert f["frames"]["Webswing"] == {"w": 17, "h": 51, "hx": 4, "hy": 0}, f["frames"]["Webswing"]
+assert f["frames"]["Webswing"] == {"w": 17, "h": 51, "hx": 4, "hy": 0, "tx": 4}, f["frames"]["Webswing"]
+# Hanging and waving frames for visits; tx = the topmost visible pixel's x.
+assert len(f["roles"]["hang"]) == 12 and f["roles"]["hang"][0] == "Selectscreenstart_00", f["roles"]
+assert len(f["roles"]["wave"]) == 12 and f["roles"]["wave"][11] == "Selectscreen_11", f["roles"]
+assert all("tx" in m for m in f["frames"].values()), f["frames"]
+assert os.path.exists(f"{out}/cosmic/red/Selectscreen_04.png")
 # Falling, firing and clinging frames; the projectile and its burst.
 assert f["roles"]["fall"] == "Jumpfall" and f["roles"]["cling"] == "Webswing", f["roles"]
 assert len(f["roles"]["fire"]) == 4 and "Jumpfall" in f["frames"], f["roles"]

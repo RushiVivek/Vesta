@@ -110,13 +110,15 @@ download yourself; the art is never in this repo.
 2. Run `uv run modes/spiderman/sprites/build.py` (needs `uv`; Pillow is
    fetched for it). It writes ready frames to
    `${XDG_DATA_HOME:-~/.local/share}/vesta/sprites/<pack>/<skin>/` with
-   `frames.json` (sizes, raised-hand points, which frame does what) and an
+   `frames.json` (sizes, raised-hand points, the top end of each frame's web
+   stub, which frame does what) and an
    `index.json` listing what was built. A pack it can't find is skipped.
    Rebuilding while Vesta runs is fine: each pack is swapped in whole.
 
 What each pack is made of is `modes/spiderman/sprites/packs.json`: which
 frames run, shoot, swing, flip, land, stand, rest (standing upright, on the
-skyline), fall, fire and cling, the web
+skyline), fall, fire and cling, hang and wave (Cosmic Invasion only: the
+upside-down `Selectscreen*` frames used for visits), the web
 tile and its splats, and (Cosmic Invasion only) the projectile web and its
 burst, used to shoot cobwebs. A set without projectile art still builds; its
 cobwebs just splat into place. Cosmic

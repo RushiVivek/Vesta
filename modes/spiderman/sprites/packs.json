@@ -41,7 +41,35 @@
                 "Power1_00",
                 "Power1_01"
             ],
-            "cling": "Webswing"
+            "cling": "Webswing",
+            "hang": [
+                "Selectscreenstart_00",
+                "Selectscreenstart_01",
+                "Selectscreenstart_02",
+                "Selectscreenstart_03",
+                "Selectscreenstart_04",
+                "Selectscreenstart_05",
+                "Selectscreenstart_06",
+                "Selectscreenstart_07",
+                "Selectscreenstart_08",
+                "Selectscreenstart_09",
+                "Selectscreenstart_10",
+                "Selectscreenstart_11"
+            ],
+            "wave": [
+                "Selectscreen_00",
+                "Selectscreen_01",
+                "Selectscreen_02",
+                "Selectscreen_03",
+                "Selectscreen_04",
+                "Selectscreen_05",
+                "Selectscreen_06",
+                "Selectscreen_07",
+                "Selectscreen_08",
+                "Selectscreen_09",
+                "Selectscreen_10",
+                "Selectscreen_11"
+            ]
         },
         "web": "Web",
         "webTurn": 90,
