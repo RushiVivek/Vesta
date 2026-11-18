@@ -288,8 +288,48 @@ slide, hits, gaps, where the web goes, the jump and the swing) is `lib/skyline.j
 tested by `tests/tst_skyline.qml`. Sizes are
 first guesses, to tune.
 
+## Window frames (round 6)
+
+Application windows get a comic frame around Hyprland's 3 px border (the
+red line inside still shows which window has focus):
+
+- **Ink panel** (the default): black ink line, white page gutter, hard
+  shadow down-right.
+- **Brush**: a hand-inked line that swells and thins, with a broken outer
+  line edged in white so it reads on dark wallpapers.
+- **None**: just the borders.
+
+Pick one in Settings → Look → Window frame (`modeFrames`). It goes on every
+open window at once and is gone after leaving the mode. Fullscreen windows
+have none (the plugin doesn't draw them).
+
+**The plugin.** Frames are drawn by
+[imgborders](https://codeberg.org/zacoons/imgborders), which Vesta doesn't
+install. Without it, Settings still shows the row but nothing changes: the
+mode keeps its plain red and black borders. The upstream plugin only reads
+its settings when a window opens or Hyprland reloads, so open windows would
+never get (or lose) a frame when the mode applies it live. Until that is
+fixed upstream, use the patched copy in `~/Scripts/Others/imgborders`
+(branch `vesta-live-config`): it also listens for live setting changes and
+gives windows their space back when the frame is turned off.
+
+```
+hyprpm add ~/Scripts/Others/imgborders && hyprpm enable imgborders
+```
+
+Hyprland can't really unload a running plugin, so after replacing it log
+out and back in.
+
+**How it's built:** the mode lists its frames (`windowFrames` in
+`ModePack.qml`: id, name, image, slice size); `core/lib/windowframe.js`
+turns the pick into Lua that `core/Hypr.qml` adds to the mode's own, run
+only when the plugin is loaded. The images are original art drawn by
+`art/frames/frames.py` (`uv run modes/spiderman/art/frames/frames.py`
+redraws them); each is a 3×3 grid of slices whose edges repeat along the
+window's sides. `tests/windowframes_test.sh` checks the committed PNGs are
+what the script draws.
+
 ## Not yet
 
 Web entrances for the app grid, phone and wallpaper picker,
-image borders, the thwip sound and the lock screen come
-in later rounds.
+the thwip sound and the lock screen come in later rounds.

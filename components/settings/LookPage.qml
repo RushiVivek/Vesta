@@ -5,6 +5,7 @@ import qs.core
 import qs.services
 import "../../services/lib/lists.js" as Lists
 import "../../services/lib/modelook.js" as ML
+import "../../core/lib/windowframe.js" as WF
 
 // Look: the mode, Normal's palette, scheme and lock theme (shown only in
 // Normal: other modes bring their own), and the cursor size.
@@ -112,6 +113,21 @@ Page {
         step: 4
         suffix: " px"
         onEdited: v => Settings.cursorSize = v === ModeLook.defaultCursorSize ? 0 : v
+    }
+
+    // The frame around application windows, for a mode that has them
+    // (ModeDef.windowFrames; drawn by the imgborders Hyprland plugin).
+    readonly property var windowFrames: Mode.def?.windowFrames ?? []
+    ChoiceRow {
+        visible: root.windowFrames.length > 0
+        label: "Window frame"
+        model: root.windowFrames.map(f => ({ id: f.id, name: f.name })).concat([{ id: "none", name: "None" }])
+        current: WF.choiceId(root.windowFrames, Settings.modeFrames?.[Mode.current])
+        onPicked: id => {
+            const next = Object.assign({}, Settings.modeFrames || {});
+            next[Mode.current] = id;
+            Settings.modeFrames = next;
+        }
     }
 
     // The mode's sprite figures (ModeDef.figures), as built into the data
