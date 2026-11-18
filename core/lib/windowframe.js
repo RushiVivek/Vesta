@@ -1,0 +1,31 @@
+.pragma library
+
+// Frames around application windows, drawn by the imgborders Hyprland
+// plugin from a PNG (ModeDef.windowFrames). A mode lists its frames, the
+// first being its default; Settings.modeFrames holds the user's pick per
+// mode ("none" = off). The pick becomes Lua appended to the mode's own
+// (core/Hypr.qml), so leaving the mode's reload clears it like the rest.
+
+// The frame to use: null for "none" or a mode without frames; the first
+// frame when nothing (or a frame the mode no longer has) was picked.
+function chosen(frames, id) {
+    if (!frames || frames.length === 0 || id === "none")
+        return null;
+    return frames.find(f => f.id === id) ?? frames[0];
+}
+
+// The id the Settings row shows as picked.
+function choiceId(frames, id) {
+    return chosen(frames, id)?.id ?? "none";
+}
+
+// Lua for the plugin, run only when it's loaded: without it Hyprland
+// rejects plugin:imgborders settings, and the mode's own borders stay.
+// JSON string escaping is valid Lua string escaping for a path.
+function lua(frame) {
+    if (!frame)
+        return "";
+    const set = "hl.config({ plugin = { imgborders = { image = " + JSON.stringify(frame.image)
+        + ", sizes = " + frame.sizes + ", insets = 0 } } })";
+    return 'for _, p in ipairs(hl.get_loaded_plugins()) do if p.name == "imgborders" then ' + set + " end end";
+}
