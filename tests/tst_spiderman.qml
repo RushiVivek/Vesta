@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
 import "../core/lib/modes.js" as M
+import "../modes/spiderman/visit"
+import "../components/visitor"
 
 TestCase {
     name: "SpiderMan"
@@ -476,5 +478,102 @@ TestCase {
     function test_artShipped() {
         for (const f of ["art/web.png", "sprites/packs.json", "sprites/build.py"])
             verify(fileSize("../modes/spiderman/" + f) > 0, f);
+    }
+
+    // ── the visit (modes/spiderman/visit): drop, hang, wave, reel up ──
+
+    readonly property var visitNames: ["VisitDrop", "VisitHang", "VisitWave", "VisitReelUp"]
+    readonly property var visitRoles: ({
+        hang: ["h0", "h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "h10", "h11"],
+        wave: ["w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11"]
+    })
+
+    function visitMoves() {
+        return visitNames.map(n => {
+            const c = Qt.createComponent(Qt.resolvedUrl("../modes/spiderman/visit/" + n + ".qml"));
+            if (c.status !== Component.Ready)
+                fail(c.errorString());
+            return c.createObject(this);
+        });
+    }
+
+    function visitCtx(t0, start) {
+        return { w: 1920, h: 1080, topInset: 36, x: 500, scale: 2, roles: visitRoles, rotate: true,
+                 metric: n => ({ w: 55, h: 91, hx: 26, hy: 31, tx: 26 }), t0: t0, start: start };
+    }
+
+    // Each move's [t0, end] and the pose it starts from, played straight through.
+    function visitPlan(moves) {
+        const out = [];
+        let t0 = 0, start = null;
+        for (const m of moves) {
+            const c = visitCtx(t0, start);
+            const end = m.end(c);
+            out.push({ m: m, c: c, t0: t0, end: end });
+            start = m.pose(c, end);
+            t0 = end;
+        }
+        return out;
+    }
+
+    function test_visitStartsAndEndsHidden() {
+        const plan = visitPlan(visitMoves());
+        const first = plan[0].m.pose(plan[0].c, 0);
+        const lastP = plan[3];
+        const last = lastP.m.pose(lastP.c, lastP.end);
+        for (const p of [first, last]) {
+            compare(p.by, "top");
+            verify(p.y + 91 * 2 <= 36, JSON.stringify(p));
+        }
+        compare(first.x, 500);
+    }
+
+    function test_visitHangsAtInset() {
+        const plan = visitPlan(visitMoves());
+        compare(plan[0].m.pose(plan[0].c, plan[0].end).y, 36);
+        for (const i of [1, 2])
+            for (let t = plan[i].t0; t <= plan[i].end; t += 100)
+                compare(plan[i].m.pose(plan[i].c, t).y, 36, plan[i].m + " t " + t);
+    }
+
+    function test_visitWavesOnce() {
+        const w = visitPlan(visitMoves())[2];
+        verify(visitRoles.wave.includes(w.m.pose(w.c, w.t0 + 600).role));
+        verify(visitRoles.hang.includes(w.m.pose(w.c, w.t0 + 1500).role));
+    }
+
+    // 6300 ms on the visit's clock, which runs at Motion speed.
+    function test_visitScalesWithSpeed() {
+        const plan = visitPlan(visitMoves());
+        compare(plan.map(p => p.end - p.t0), [900, 2500, 2200, 700]);
+        compare(plan[3].end, 6300);
+        const v = createTemporaryObject(visitorC, this, { speed: 2 });
+        const slow = createTemporaryObject(visitorC, this, { speed: 0.5 });
+        v.start(500);
+        slow.start(500);
+        wait(3300);
+        verify(!v.busy);
+        verify(slow.busy);
+        compare(v.pose, null);
+    }
+
+    Component {
+        id: visitorC
+        Visitor {
+            width: 1920; height: 1080; topInset: 36
+            moveComponents: [vDrop, vHang, vWave, vReel]
+            Component { id: vDrop; VisitDrop {} }
+            Component { id: vHang; VisitHang {} }
+            Component { id: vWave; VisitWave {} }
+            Component { id: vReel; VisitReelUp {} }
+        }
+    }
+
+    function test_modePackHasVisitor() {
+        const p = pack();
+        compare(p.visitor.length, 4);
+        for (const c of p.visitor)
+            verify(c instanceof Component);
+        p.destroy();
     }
 }

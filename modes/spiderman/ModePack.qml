@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 import "hang"
+import "visit" as Visit
 
 // Spider-Man, comic first: flat red and blue, black ink, a yellow pop.
 // Round 1: colours, the app palette, wallpapers, the cursor and borders.
@@ -138,6 +139,13 @@ ModeDef {
     // the figures are built into Paths.dataDir/sprites (sprites/build.py).
     readonly property Component swing: Component { Swing {} }
     workspaceSwitch: ({ overlay: swing, curve: [0.5, 0, 0.3, 1.12], ms: 500 })
+    // Now and then he drops in upside down on his web, waves and reels back
+    // up (components/visitor plays it).
+    readonly property Component visitDrop: Component { Visit.VisitDrop {} }
+    readonly property Component visitHang: Component { Visit.VisitHang {} }
+    readonly property Component visitWave: Component { Visit.VisitWave {} }
+    readonly property Component visitReelUp: Component { Visit.VisitReelUp {} }
+    visitor: [visitDrop, visitHang, visitWave, visitReelUp]
     figures: "sprites"
 
     frames: ({

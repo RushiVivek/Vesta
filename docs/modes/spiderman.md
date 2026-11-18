@@ -331,6 +331,22 @@ redraws them); each is a 3×3 grid of slices whose edges repeat along the
 window's sides. `tests/windowframes_test.sh` checks the committed PNGs are
 what the script draws.
 
+## Visits
+
+Now and then (Settings → Look → Figure → *Visits*, 10 % a minute by
+default, 0 turns them off) Spidey drops in over the focused screen: at a
+random spot he drops out of the bar upside down on his web, the top of the
+web stub in his frames stuck to the bar's bottom edge (or the screen's top
+edge when the bar is at the bottom). He hangs and sways (2.5 s), his eyes go
+wide and he waves, then he reels back up and is gone: 6.3 s in all, divided
+by Motion speed. A workspace switch sends him up at once.
+
+The moves are `modes/spiderman/visit/` (`VisitDrop`, `VisitHang`,
+`VisitWave`, `VisitReelUp`; prefixed since `hang/` already has `Hang` and
+`ReelUp`), on the Cosmic Invasion `hang` and `wave` frames. Luka's set has no
+hanging frames, so with it he never visits and the row says so. When he
+never comes, and the IPC call to force a visit: [visitor](../components/visitor.md).
+
 ## Not yet
 
 Web entrances for the app grid, phone and wallpaper picker,
