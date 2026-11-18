@@ -47,6 +47,9 @@ function effectiveMode(installed, wanted) {
 function hyprActions(prevLua, nextLua, reason) {
     if (reason === "configreloaded")
         return nextLua !== "" ? [["eval", nextLua]] : [];
+    // A setting re-applied that comes out the same: nothing to change.
+    if (reason === "switch" && prevLua === nextLua)
+        return [];
     if (reason === "startup" && prevLua === nextLua)
         return nextLua !== "" ? [["eval", nextLua]] : [];
     if (prevLua !== "")

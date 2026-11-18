@@ -5,3 +5,4 @@ art-local/
 .superpowers/
 graphify-out/
 .claude/worktrees/
+__pycache__/
