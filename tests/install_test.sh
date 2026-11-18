@@ -78,7 +78,7 @@ check "foreign dest untouched"   test -f "$dest/core/mine"
 check "--force installs anyway"  test -f "$dest/installed.json"
 
 # No --modes: every mode but the test-only debug.
-for c in overview hotcorners power launcher sysmon phone specials; do
+for c in overview hotcorners power launcher sysmon phone specials visitor; do
     dest="$(mktemp -d)"
     ./install.sh --components "$c" --dest "$dest" --no-deps >/dev/null
     check "$c installed"         test -d "$dest/components/$c"
