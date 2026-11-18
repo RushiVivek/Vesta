@@ -6,7 +6,7 @@ Item {
     id: root
 
     property var pose: null
-    // Frame image and its { w, h, hx, hy } in sprite px.
+    // Frame image and its { w, h, hx, hy, tx } in sprite px.
     property url source
     property var metric: null
     property real pixel: 1
@@ -23,9 +23,14 @@ Item {
         transform: Scale { xScale: root.face }
 
         Image {
-            readonly property bool feet: root.pose?.by === "feet"
-            x: -(feet ? (root.metric?.w ?? 0) / 2 : (root.metric?.hx ?? 0)) * root.pixel
-            y: -(feet ? (root.metric?.h ?? 0) : (root.metric?.hy ?? 0)) * root.pixel
+            readonly property string by: root.pose?.by ?? "hand"
+            readonly property real w: root.metric?.w ?? 0
+            x: -(by === "feet" ? w / 2
+                 : by === "top" ? (root.metric?.tx ?? w / 2)
+                 : (root.metric?.hx ?? 0)) * root.pixel
+            y: -(by === "feet" ? (root.metric?.h ?? 0)
+                 : by === "top" ? 0
+                 : (root.metric?.hy ?? 0)) * root.pixel
             width: (root.metric?.w ?? 0) * root.pixel
             height: (root.metric?.h ?? 0) * root.pixel
             source: root.source

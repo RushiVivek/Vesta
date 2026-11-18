@@ -26,7 +26,8 @@ import QtQuick
 // speed.
 //
 // A pose: { role (frame name, "" = none), by ("hand": x, y is the raised
-// hand; "feet": the bottom centre), x, y, angle (radians), alpha,
+// hand; "feet": the bottom centre; "top": the frame's topmost visible pixel,
+// the end of a hanging figure's web), x, y, angle (radians), alpha,
 // lines ([{ from, to, alpha }]: webs or trails, drawn with the figure's web
 // tile), splats ([{ name, x, y, angle?, alpha? }]: frames drawn at a point,
 // e.g. a web's splat), word ({ text, x, y, t: 0..1 } or null) }. Drawn by

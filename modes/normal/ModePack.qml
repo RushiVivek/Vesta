@@ -16,6 +16,8 @@ ModeDef {
     cursor: null
     // Workspace switches are the user's own binds and animation.
     workspaceSwitch: null
+    // No visits.
+    visitor: null
     figures: ""
 
     readonly property Component fadeSlide: Component { FadeSlide {} }
