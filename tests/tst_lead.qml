@@ -15,6 +15,12 @@ TestCase {
         compare(L.dispatchLua("focus", 'it\'s "x"\\'), 'hl.dsp.focus({ workspace = "it\'s \\"x\\"\\\\" })');
     }
 
+    // A control character (a newline in the install path, say) would end
+    // or break the literal; Lua's \ddd escape keeps it a string.
+    function test_luaStringControlChars() {
+        compare(L.luaString("a\nb\u0001c\u007f9"), '"a\\010b\\001c\\1279"');
+    }
+
     function test_targetNumbers() {
         compare(L.targetId("4", 2, [1, 2, 4], []), 4);
         compare(L.targetId("+1", 2, [1, 2, 4], []), 3);

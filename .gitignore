@@ -6,3 +6,5 @@ art-local/
 graphify-out/
 .claude/worktrees/
 __pycache__/
+.sentry-native/
+spikes/
