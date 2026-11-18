@@ -4,9 +4,11 @@
 // plays its animation first, then the shell dispatches what the user's bind
 // did (core/WorkspaceLead.qml, core/lead.lua).
 
-// A Lua string literal: Hyprland reads dispatches as Lua.
+// A Lua string literal: Hyprland reads dispatches as Lua. Control
+// characters become \ddd (three digits, so a digit after one can't join it).
 function luaString(s) {
-    return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')
+        .replace(/[\x00-\x1f\x7f]/g, c => "\\" + String(c.charCodeAt(0)).padStart(3, "0")) + '"';
 }
 
 // The dispatch a rerouted bind stands for. `kind` is what core/lead.lua

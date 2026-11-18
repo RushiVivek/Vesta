@@ -64,7 +64,19 @@ TestCase {
         const name = lua.indexOf('"imgborders"');
         const config = lua.indexOf("hl.config(");
         verify(guard >= 0 && name > guard && config > name, lua);
-        verify(lua.trim().endsWith("end end"), lua);
+    }
+
+    // An error in the frame (an imgborders that renamed a setting) must not
+    // stop the Lua after it, such as a mode's workspace lead.
+    function test_luaIsolated() {
+        const lua = WF.lua(frames[0]);
+        verify(lua.startsWith("do local ok, err = pcall(function()"), lua);
+        verify(lua.includes(" end)\nif not ok then print(") && lua.endsWith(" end end"), lua);
+    }
+
+    function test_luaEscapesControlChars() {
+        const lua = WF.lua({ id: "x", name: "X", image: "/x/a\nb/ink.png", sizes: 16 });
+        verify(lua.includes('"/x/a\\010b/ink.png"'), lua);
     }
 
     function test_luaEscapesPath() {
