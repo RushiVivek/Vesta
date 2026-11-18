@@ -177,6 +177,23 @@ Page {
         suffix: " %"
         onEdited: v => Settings.figureChance = v / 100
     }
+    // How often he drops in for a visit (components/visitor), per minute.
+    // Separate from panels. A set without hanging frames (Luka) can't visit.
+    NumberRow {
+        readonly property bool canHang: (Figures.meta?.roles?.hang?.length ?? 0) > 0
+        visible: root.figurePick !== null && !!Mode.resolved("visitor") && Registry.components.includes("visitor")
+        enabled: canHang
+        label: canHang ? "Visits (per minute)" : "Visits (this set can't hang)"
+        value: {
+            const c = Number(Settings.visitChance);
+            return Math.round(100 * (isNaN(c) ? 0.1 : Math.max(0, Math.min(0.5, c))));
+        }
+        from: 0
+        to: 50
+        step: 5
+        suffix: " %"
+        onEdited: v => Settings.visitChance = v / 100
+    }
 
     Section {
         title: "Motion"

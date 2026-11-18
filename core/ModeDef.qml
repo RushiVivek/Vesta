@@ -46,6 +46,10 @@ QtObject {
     // user's binds and animation untouched.
     property var workspaceSwitch: undefined
 
+    // Visits (components/visitor): a list of SpriteMove Components played
+    // in order when the figure drops in now and then. null = no visitor.
+    property var visitor: undefined
+
     // The power screen's view, instead of the ring: a Component whose root
     // takes `selected`, `holding`, `progress`, `shown`, `ran` and `holdBy`,
     // emits hovered(index), pressed(index) and released, and says with

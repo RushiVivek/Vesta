@@ -110,13 +110,15 @@ download yourself; the art is never in this repo.
 2. Run `uv run modes/spiderman/sprites/build.py` (needs `uv`; Pillow is
    fetched for it). It writes ready frames to
    `${XDG_DATA_HOME:-~/.local/share}/vesta/sprites/<pack>/<skin>/` with
-   `frames.json` (sizes, raised-hand points, which frame does what) and an
+   `frames.json` (sizes, raised-hand points, the top end of each frame's web
+   stub, which frame does what) and an
    `index.json` listing what was built. A pack it can't find is skipped.
    Rebuilding while Vesta runs is fine: each pack is swapped in whole.
 
 What each pack is made of is `modes/spiderman/sprites/packs.json`: which
 frames run, shoot, swing, flip, land, stand, rest (standing upright, on the
-skyline), fall, fire and cling, the web
+skyline), fall, fire and cling, hang and wave (Cosmic Invasion only: the
+upside-down `Selectscreen*` frames used for visits), the web
 tile and its splats, and (Cosmic Invasion only) the projectile web and its
 burst, used to shoot cobwebs. A set without projectile art still builds; its
 cobwebs just splat into place. Cosmic
@@ -328,6 +330,22 @@ only when the plugin is loaded. The images are original art drawn by
 redraws them); each is a 3×3 grid of slices whose edges repeat along the
 window's sides. `tests/windowframes_test.sh` checks the committed PNGs are
 what the script draws.
+
+## Visits
+
+Now and then (Settings → Look → Figure → *Visits*, 10 % a minute by
+default, 0 turns them off) Spidey drops in over the focused screen: at a
+random spot he drops out of the bar upside down on his web, the top of the
+web stub in his frames stuck to the bar's bottom edge (or the screen's top
+edge when the bar is at the bottom). He hangs and sways (2.5 s), his eyes go
+wide and he waves, then he reels back up and is gone: 6.3 s in all, divided
+by Motion speed. A workspace switch sends him up at once.
+
+The moves are `modes/spiderman/visit/` (`VisitDrop`, `VisitHang`,
+`VisitWave`, `VisitReelUp`; prefixed since `hang/` already has `Hang` and
+`ReelUp`), on the Cosmic Invasion `hang` and `wave` frames. Luka's set has no
+hanging frames, so with it he never visits and the row says so. When he
+never comes, and the IPC call to force a visit: [visitor](../components/visitor.md).
 
 ## Not yet
 

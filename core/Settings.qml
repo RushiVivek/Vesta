@@ -52,6 +52,9 @@ Singleton {
     property alias switchSize: adapter.switchSize
     // The chance (0..1) the figure shows up when a panel opens.
     property alias figureChance: adapter.figureChance
+    // The chance (0..0.5, clamped when read) each minute that the mode's
+    // visitor drops in (components/visitor).
+    property alias visitChance: adapter.visitChance
     // Cursor size in px for every mode's cursor (services/ModeLook);
     // 0 = Hyprland's own (HYPRCURSOR_SIZE / XCURSOR_SIZE from its config).
     property alias cursorSize: adapter.cursorSize
@@ -181,6 +184,7 @@ Singleton {
             property string switchSkin: ""
             property real switchSize: 1
             property real figureChance: 1
+            property real visitChance: 0.1
             property int cursorSize: 0
             property var modeCursors: ({})
             property var modeFrames: ({})

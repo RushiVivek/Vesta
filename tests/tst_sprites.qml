@@ -105,6 +105,25 @@ TestCase {
         compare(r.pose.from, 0);
     }
 
+    // by: "top": (x, y) is the frame's topmost visible pixel (tx, 0), the
+    // end of a hanging figure's web; without tx, the top centre.
+    function test_figureByTop() {
+        const f = Qt.createQmlObject(`
+            import QtQuick
+            import qs.core
+            SpriteFigure {
+                source: "x.png"; pixel: 2
+                metric: ({ w: 20, h: 40, hx: 3, hy: 5, tx: 7 })
+                pose: ({ by: "top", x: 100, y: 50 })
+            }`, this, "figure");
+        const img = f.children[0].children[0];
+        compare(img.mapToItem(null, 0, 0).x - this.mapToItem(null, 0, 0).x, 100 - 14);
+        compare(img.mapToItem(null, 0, 0).y - this.mapToItem(null, 0, 0).y, 50);
+        f.metric = { w: 20, h: 40, hx: 3, hy: 5 };
+        compare(img.mapToItem(null, 0, 0).x - this.mapToItem(null, 0, 0).x, 100 - 20);
+        f.destroy();
+    }
+
     // ── the engine (SpriteSwitch) with test moves, no figure data ──
 
     function engine() {

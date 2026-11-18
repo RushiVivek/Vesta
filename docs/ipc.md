@@ -146,3 +146,9 @@ held down or on the lock screen).
 | `mode list` | Prints the installed modes |
 | `mode get` | Prints the active mode |
 | `mode set <name>` | Switches mode; prints the active mode (unchanged if refused) |
+
+## Visitor — [guide](components/visitor.md)
+
+| Command | What it does |
+|---|---|
+| `visitor visit` | The mode's figure drops in now on the focused monitor (skips only the dice; every other rule holds) |

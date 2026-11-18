@@ -6,8 +6,9 @@
 The art is the games' and the sheet authors', so it never goes in the repo:
 this reads it from your Pictures folder and writes ready frames to
 ${XDG_DATA_HOME:-~/.local/share}/vesta/sprites/<pack>/<skin>/, with
-frames.json (each frame's size and raised-hand point, which frame does what)
-and an index.json listing the packs and skins Vesta can offer.
+frames.json (each frame's size, raised-hand point and top end of its web
+stub, which frame does what) and an index.json listing the packs and skins
+Vesta can offer.
 What each pack is made of: packs.json, next to this file.
 
     uv run modes/spiderman/sprites/build.py [--pictures DIR] [--out DIR]
@@ -30,18 +31,29 @@ def sat(c):
     return colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)[1]
 
 
+def top_x(im):
+    """The x of a frame's topmost visible pixel (leftmost on ties): where a
+    hanging figure's web stub ends."""
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3]:
+                return x
+    return im.width // 2
+
+
 def figure(im):
     """Crops a frame to the figure (its strongly coloured pixels, +2 px) and
     drops loose pale pixels away from the body (bits of webs and lettering
-    from neighbouring sprites). Returns the frame and the raised hand: the
-    topmost red pixel."""
+    from neighbouring sprites). Returns the frame, the raised hand (the
+    topmost red pixel) and the topmost visible pixel's x."""
     im = im.convert("RGBA")
     px = im.load()
     W, H = im.size
     pts = [(x, y) for y in range(H) for x in range(W)
            if px[x, y][3] and sat(px[x, y]) > 0.45 and max(px[x, y][:3]) > 70]
     if not pts:
-        return im, (W // 2, 0)
+        return im, (W // 2, 0), top_x(im)
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
     x0, y0 = max(0, min(xs) - 2), max(0, min(ys) - 2)
@@ -59,19 +71,20 @@ def figure(im):
                     fp[x, y] = (0, 0, 0, 0)
     reds = [(x - x0, y - y0) for (x, y) in pts if px[x, y][0] > 150 and px[x, y][2] < 130]
     hand = min(reds, key=lambda p: (p[1], p[0])) if reds else (f.width // 2, 0)
-    return f, hand
+    return f, hand, top_x(f)
 
 
 def measure(im):
     """For a game's separate frames (clean, transparent): the box of its
-    visible pixels and the raised hand, the topmost red pixel in it."""
+    visible pixels, the raised hand (the topmost red pixel in it) and the
+    topmost visible pixel's x, both relative to the box."""
     im = im.convert("RGBA")
     box = im.getbbox() or (0, 0, im.width, im.height)
     px = im.load()
     reds = [(x - box[0], y - box[1]) for y in range(box[1], box[3]) for x in range(box[0], box[2])
             if px[x, y][3] and px[x, y][0] > 150 and px[x, y][2] < 130 and sat(px[x, y]) > 0.45]
     hand = min(reds, key=lambda p: (p[1], p[0])) if reds else ((box[2] - box[0]) // 2, 0)
-    return box, hand
+    return box, hand, top_x(im.crop(box))
 
 
 def cut_row(sheet, box, bg, tol=6):
@@ -106,7 +119,7 @@ def write_skin(out, pack, frames_src, web_img, tip_imgs, measured=None, extras=N
     """frames_src: name -> Image. Writes the frames, web.png, the splat
     images, the set's projectile and burst (`extras`: name -> Image, copied
     as they are; none when the set has no such art) and frames.json into
-    `out`. `measured` (name -> (box, hand)) cuts
+    `out`. `measured` (name -> (box, hand, top x)) cuts
     every frame the same way, so recoloured skins match Default exactly;
     without it each frame is cropped to its figure."""
     out.mkdir(parents=True, exist_ok=True)
@@ -119,12 +132,12 @@ def write_skin(out, pack, frames_src, web_img, tip_imgs, measured=None, extras=N
             "burst": [n for n in pack.get("burst", []) if n in extras]}
     for n in dict.fromkeys(names):
         if measured:
-            box, (hx, hy) = measured[n]
+            box, (hx, hy), tx = measured[n]
             f = frames_src[n].convert("RGBA").crop(box)
         else:
-            f, (hx, hy) = figure(frames_src[n])
+            f, (hx, hy), tx = figure(frames_src[n])
         f.save(out / f"{n}.png")
-        meta["frames"][n] = {"w": f.width, "h": f.height, "hx": hx, "hy": hy}
+        meta["frames"][n] = {"w": f.width, "h": f.height, "hx": hx, "hy": hy, "tx": tx}
     web = web_img.convert("RGBA").rotate(pack["webTurn"], expand=True)
     web.crop(web.getbbox()).save(out / "web.png")
     for n, im in list(tip_imgs.items()) + list(extras.items()):
