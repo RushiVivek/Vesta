@@ -19,7 +19,7 @@ TestCase {
     }
 
     function test_parseStat() {
-        compare(M.parseStat(stat(42, "zen", 1, 100, 50, 1000)), { pid: 42, ppid: 1, name: "zen", ticks: 150, rssKb: 4000 });
+        compare(M.parseStat(stat(42, "zen", 1, 100, 50, 1000)), { pid: 42, ppid: 1, name: "zen", state: "S", threads: 0, startTicks: 0, ticks: 150, rssKb: 4000 });
         compare(M.parseStat("garbage"), null);
         compare(M.parseStat(""), null);
     }
@@ -28,6 +28,32 @@ TestCase {
         compare(M.parseStat(stat(7, "Isolated Web Co", 6, 1, 1, 1)).name, "Isolated Web Co");
         compare(M.parseStat(stat(8, "a) (b", 6, 1, 1, 1)).name, "a) (b");
         compare(M.parseStat(stat(8, "a) (b", 6, 1, 1, 1)).ppid, 6);
+    }
+
+    function test_parseStatThreadsAndStart() {
+        // num_threads is field 20, starttime field 22.
+        const f = stat(9, "x", 1, 0, 0, 0).split(" ");
+        f[19] = "7";
+        f[21] = "12345";
+        const p = M.parseStat(f.join(" "));
+        compare(p.threads, 7);
+        compare(p.startTicks, 12345);
+    }
+
+    function test_detailProc() {
+        const a = { pid: 5, startTicks: 50 }, b = { pid: 3, startTicks: 10 }, c = { pid: 9, startTicks: 90 };
+        compare(M.detailProc({ roots: [9], procs: [a, b, c] }, null).pid, 9);
+        compare(M.detailProc({ roots: [], procs: [a, b, c] }, null).pid, 3);
+        compare(M.detailProc({ roots: [], procs: [a] }, b).pid, 3);
+        compare(M.detailProc({ roots: [], procs: [] }, null), null);
+    }
+
+    function test_runningFor() {
+        compare(M.runningFor(1000, 100, 100), 90);
+        compare(M.runningFor(20000, 100, 100), 0);
+        compare(M.runningFor(1000, 100, 0), -1);
+        compare(M.stateName("S"), "Sleeping");
+        compare(M.stateName("X"), "X");
     }
 
     function test_parseTable() {

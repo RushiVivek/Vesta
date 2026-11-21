@@ -49,8 +49,10 @@ ModeFrame {
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: parent.enabled ? parent.modelData.label : parent.modelData.label + " (Protected)"
-                    color: parent.modelData.force && parent.enabled ? Theme.urgent : Theme.text
+                    color: parent.modelData.force && parent.enabled ? root.alert : root.foreground
                     font.family: Theme.fontFamily
+                    font.capitalization: root.capitalization
+                    font.weight: root.strong ? Font.ExtraBold : Font.Normal
                     font.pixelSize: Theme.body(13)
                 }
                 MouseArea {

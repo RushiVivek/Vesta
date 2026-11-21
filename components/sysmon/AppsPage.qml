@@ -3,6 +3,7 @@ import Quickshell
 import qs.core
 import qs.services
 import "../../services/lib/sysmon.js" as M
+import "../../services/lib/units.js" as U
 
 // The Apps page: the user's processes grouped by app (Apps, then
 // Background), sortable by Name / CPU / RAM, filtered by the search field
@@ -36,6 +37,17 @@ Item {
         target: Processes
         property: "wanted"
         value: root.shown
+    }
+
+    // The process the details strip describes (M.detailProc), or null.
+    readonly property var selectedRow: byKey[selectedKey] ?? null
+    readonly property var detail: selectedRow && selectedRow.type !== "section"
+        ? M.detailProc(groupFor(selectedRow), selectedRow.type === "proc" ? selectedRow.proc : null) : null
+
+    Binding {
+        target: Processes
+        property: "cmdlinePid"
+        value: root.detail?.pid ?? 0
     }
 
     function focusInput() {
@@ -352,7 +364,7 @@ Item {
         anchors.top: header.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: hint.top
+        anchors.bottom: details.visible ? details.top : hint.top
         anchors.topMargin: 4
         anchors.bottomMargin: 8
         clip: true
@@ -418,6 +430,66 @@ Item {
                     menu.y = Math.min(p.y, root.height - menu.height);
                     menu.key = cell.key;
                 }
+            }
+        }
+    }
+
+    // ── details of the selected row ──
+
+    ModeFrame {
+        id: details
+        role: "control"
+        borderWidth: 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: hint.top
+        anchors.bottomMargin: 8
+        visible: root.detail !== null
+        height: info.implicitHeight + 20
+        radius: Theme.radius
+        color: Theme.surface
+
+        Column {
+            id: info
+            x: 14
+            y: 10
+            width: parent.width - 28 - details.inset
+            spacing: 4
+
+            Text {
+                width: parent.width
+                text: {
+                    const d = root.detail;
+                    if (!d)
+                        return "";
+                    const ran = M.runningFor(d.startTicks, Processes.uptime, Processes.hz);
+                    const parts = ["PID " + d.pid, "parent " + d.ppid, d.threads + (d.threads === 1 ? " thread" : " threads"), M.stateName(d.state)];
+                    if (ran >= 0)
+                        parts.push("running " + (U.duration(ran) || "under a minute"));
+                    return parts.join("  ·  ");
+                }
+                elide: Text.ElideRight
+                color: details.muted
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.body(11)
+                font.capitalization: details.capitalization
+                font.weight: details.strong ? Font.ExtraBold : Font.Normal
+            }
+            // The launch command, selectable to copy.
+            TextEdit {
+                width: parent.width
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.WrapAnywhere
+                text: Processes.cmdline !== "" ? Processes.cmdline : "[" + (root.detail?.name ?? "") + "]"
+                color: details.foreground
+                selectionColor: Theme.accent
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.body(12)
+                font.weight: details.strong ? Font.Bold : Font.Normal
+                activeFocusOnPress: false
+                clip: true
+                height: Math.min(implicitHeight, Theme.body(12) * 4.2)
             }
         }
     }

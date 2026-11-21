@@ -11,6 +11,8 @@ Your own processes (not root's), grouped by app, heaviest first:
 
 Each row shows CPU (a share of the whole machine, 0–100 %) and RAM (resident memory; a group's is the sum of its processes, so shared memory can count twice). Expand a row to see each process with its PID. Click **Name**, **CPU** or **RAM** to sort by it, and again to reverse.
 
+The strip under the list describes the selected row: its PID, parent PID, thread count, state (Sleeping, Running, …), how long it has been running, and the full command it was launched with (drag over it to select and copy). For an app it's the process that owns the window; for a background group, the one started first. A process with no command line (a kernel thread or a zombie) shows its name in brackets.
+
 Typing anywhere goes into the search field. It matches app names, process names, or a PID exactly; an app kept only because one of its processes matches shows expanded. A new search selects the first row that itself matches: the process, never the app shown only because of it (Delete on the app would close all of it).
 
 The selection stays on the same app or process while the list reshuffles. If it disappears, the row now in its place is selected, never something further away.
@@ -74,7 +76,7 @@ Choreography kind `sysmon` (`fadeSlide` in Normal), so a mode can theme how it c
 
 - `services/SysmonPanel.qml`: open / page / waiting; `services/Processes.qml`: the grouped list and kills; `services/Hardware.qml`: the Hardware readings.
 - `services/lib/sysmon.js` (parsing, grouping, sorting, search, selection, kill targets) and `services/lib/hardware.js` (sensor parsing), tested in `tests/tst_sysmon.qml` and `tests/tst_hardware.qml`.
-- `services/lib/procs.sh` reads every process in one go; `services/lib/hardware.sh` reads hwmon, the GPU's sleep state and `df`, and never runs `nvidia-smi` itself.
+- `services/lib/procs.sh` reads every process in one go (plus the uptime and clock rate for running times); the selected process's command line is read from `/proc/<pid>/cmdline` only when the selection moves to a new process; `services/lib/hardware.sh` reads hwmon, the GPU's sleep state and `df`, and never runs `nvidia-smi` itself.
 - Kills run `kill -TERM|-KILL -- <pids>` as an argument list, never a shell string.
 
 ## Dependencies
