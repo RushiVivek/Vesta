@@ -172,6 +172,8 @@ ModeFrame {
         visible: hover.hovered || root.selected
         canClose: root.canClose
         canForce: root.canForce
+        textColor: root.foreground
+        mutedColor: root.muted
         onKill: force => {
             root.picked();
             root.kill(force);

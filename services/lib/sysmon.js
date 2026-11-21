@@ -5,7 +5,7 @@
 // page): reading /proc/<pid>/stat lines, CPU shares between two reads,
 // grouping processes under the app whose window they belong to, sorting,
 // search, keeping the selection on the same item, and what a kill targets.
-// Proc = { pid, ppid, name, ticks, rssKb }.
+// Proc = { pid, ppid, name, state, threads, startTicks, ticks, rssKb }.
 
 // One /proc/<pid>/stat line, or null. The name sits in parentheses and may
 // itself hold spaces and ")", so the fields start after the LAST ")".
@@ -17,10 +17,10 @@ function parseStat(line) {
     if (f.length < 22)
         return null;
     // f[0] is field 3 of the kernel's numbering, so field n is f[n - 3].
-    const ppid = Number(f[1]), ut = Number(f[11]), st = Number(f[12]), rss = Number(f[21]);
-    if (![ppid, ut, st, rss].every(isFinite))
+    const ppid = Number(f[1]), ut = Number(f[11]), st = Number(f[12]), threads = Number(f[17]), start = Number(f[19]), rss = Number(f[21]);
+    if (![ppid, ut, st, threads, start, rss].every(isFinite))
         return null;
-    return { pid: Number(m[1]), ppid: ppid, name: m[2], ticks: ut + st, rssKb: rss * 4 };
+    return { pid: Number(m[1]), ppid: ppid, name: m[2], state: f[0], threads: threads, startTicks: start, ticks: ut + st, rssKb: rss * 4 };
 }
 
 // /proc/stat's `cpu ` line, then one stat line per process.
@@ -259,6 +259,32 @@ function killTargets(group, proc, force) {
     else
         targets = group.procs.filter(p => group.roots.indexOf(p.pid) !== -1);
     return targets.filter(p => !p.protected).map(p => p.pid);
+}
+
+// The process the details strip describes: the row's own process, or for a
+// group its first window owner, else the one started first.
+function detailProc(group, proc) {
+    if (proc)
+        return proc;
+    if (!group || group.procs.length === 0)
+        return null;
+    const root = group.procs.find(p => group.roots.indexOf(p.pid) !== -1);
+    return root ?? group.procs.reduce((a, b) => b.startTicks < a.startTicks ? b : a);
+}
+
+// Seconds a process has run: from its start (clock ticks since boot) to
+// now (seconds since boot); -1 when unknown.
+function runningFor(startTicks, uptime, hz) {
+    if (!(hz > 0) || !(uptime > 0) || !isFinite(startTicks))
+        return -1;
+    return Math.max(0, uptime - startTicks / hz);
+}
+
+const stateNames = { R: "Running", S: "Sleeping", D: "Waiting on disk", Z: "Zombie", T: "Stopped", t: "Traced", I: "Idle" };
+
+// /proc's one-letter state as a word.
+function stateName(s) {
+    return stateNames[s] ?? String(s ?? "");
 }
 
 // kill's argv (never a shell string), or null when there's nothing to kill.
