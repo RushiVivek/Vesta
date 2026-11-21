@@ -17,7 +17,7 @@ Singleton {
     // list below is rebuilt.
     property int rev: 0
 
-    // [{ address, title, appClass, pid, workspace, workspaceName, monitor, x, y, w, h, floating, shown, toplevel }]
+    // [{ address, title, appClass, pid, workspace, workspaceName, monitor, x, y, w, h, floating, shown, fullscreen, toplevel }]
     // `address` has the 0x the dispatchers want. Windows Hyprland hasn't
     // reported yet (no address) are left out.
     readonly property var list: {
@@ -45,6 +45,8 @@ Singleton {
                 floating: o.floating === true,
                 // false for a window its layout hides (monocle shows one).
                 shown: o.visible !== false,
+                // Hyprland's mode: 0 none, 1 maximized, 2 fullscreen.
+                fullscreen: o.fullscreen ?? 0,
                 toplevel: t
             };
         }).filter(w => w.address !== "");

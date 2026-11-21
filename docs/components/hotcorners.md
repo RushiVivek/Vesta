@@ -20,7 +20,7 @@ Actions:
 
 ## Fullscreen
 
-Nothing fires while the screen's active workspace has a fullscreen window, so a game or video isn't interrupted by a stray touch.
+Nothing fires while the screen's active workspace has a fullscreen window (Super+Shift+F), so a game or video isn't interrupted by a stray touch. A maximised window (Super+F) doesn't count: the corners still work over it.
 
 ## Views
 
