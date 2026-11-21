@@ -12,6 +12,9 @@ SpriteChoreography {
     // He may pop in to yank a clicked one (by chance); urgent ones always.
     // Webs under the bubbles: a lower one's passes behind those above.
     layerZ: -1
+    // He's drawn over them, though: clinging to an urgent one's side, the
+    // bubble hid half of him.
+    figureZ: 1000
     fallbackStrip: Qt.resolvedUrl("../art/web.png")
     enterSequence: [
         Component { ShotDown {} },

@@ -14,6 +14,10 @@ Item {
     // 1 = facing right, -1 = mirrored.
     property int face: 1
     property url fallbackStrip
+    // Where the figure and word are drawn: here, or an item at this one's
+    // origin elsewhere in the stack (see SpriteChoreography.figureZ).
+    property Item figureParent: root
+    readonly property Item figureItem: figure
 
     function url(name: string): string {
         return name && packDir !== "" ? "file://" + packDir + "/" + name + ".png" : "";
@@ -62,6 +66,8 @@ Item {
     }
 
     SpriteFigure {
+        id: figure
+        parent: root.figureParent ?? root
         pose: root.pose
         source: root.url(root.pose?.role ?? "")
         metric: root.pose ? root.metric(root.pose.role) : null
@@ -71,6 +77,7 @@ Item {
 
     // A comic sound-effect word (THWIP!), popping in and fading.
     Item {
+        parent: root.figureParent ?? root
         readonly property var word: root.pose?.word ?? null
         readonly property real t: word?.t ?? 1
         visible: word !== null && t > 0 && t < 1

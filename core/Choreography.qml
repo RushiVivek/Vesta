@@ -23,6 +23,10 @@ Item {
     // The part of `target` that hangs (a panel inside a full-screen view);
     // null = all of it.
     property Item body: null
+    // How far what the mode draws over `target` reaches in from its left
+    // and right edges (a figure clinging to it), so its content can keep
+    // clear. Screen px; nothing by default.
+    property var cover: ({ left: 0, right: 0 })
     // Motion speed setting (0.5-2): divide every duration by this.
     // (A setting that reads as nothing, as in unit tests, is normal speed.)
     readonly property real speed: Math.max(0.5, Math.min(2, Number(Settings.motionSpeed) || 1))

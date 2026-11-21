@@ -93,6 +93,10 @@ PanelWindow {
             Card {
                 id: card
                 entry: popup.modelData
+                // An urgent one may have a figure clinging to its side
+                // (Spider-Man): the text wraps short of him.
+                insetLeft: popup.urgent ? Math.ceil(popup.cover.left) : 0
+                insetRight: popup.urgent ? Math.ceil(popup.cover.right) : 0
             }
 
             // Left: run the action. Right: dismiss it for good.

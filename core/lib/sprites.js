@@ -58,6 +58,34 @@ function scaleFor(standH, size, h) {
     return Math.max(0.5, Math.round(130 * size * (h / 1080) / standH * 4) / 4);
 }
 
+// The screen rect a frame covers, placed as SpriteFigure places it: by the
+// hand (hx, hy), the feet or the top end (tx), mirrored about the anchor
+// when facing left. Turning is ignored. `m` is the frame's metric.
+function figureSpan(pose, m, pixel) {
+    const by = pose.by ?? "hand";
+    const ax = by === "feet" ? m.w / 2 : by === "top" ? (m.tx ?? m.w / 2) : (m.hx ?? 0);
+    const ay = by === "feet" ? m.h : by === "top" ? 0 : (m.hy ?? 0);
+    const left = (pose.face ?? 1) < 0 ? m.w - ax : ax;
+    return { x: pose.x - left * pixel, y: pose.y - ay * pixel, w: m.w * pixel, h: m.h * pixel };
+}
+
+// How far `span` reaches into `rect` from its left or right edge (0 when
+// they don't overlap, or it sits inside without touching an edge).
+function edgeCover(rect, span) {
+    const none = { left: 0, right: 0 };
+    if (!rect || !span)
+        return none;
+    const l = Math.max(rect.x, span.x), r = Math.min(rect.x + rect.w, span.x + span.w);
+    const t = Math.max(rect.y, span.y), b = Math.min(rect.y + rect.h, span.y + span.h);
+    if (r <= l || b <= t)
+        return none;
+    if (span.x <= rect.x)
+        return { left: r - rect.x, right: 0 };
+    if (span.x + span.w >= rect.x + rect.w)
+        return { left: 0, right: rect.x + rect.w - l };
+    return none;
+}
+
 // Steps a list of moves (SpriteMove) to time t. `state` ({ i, mt0, end,
 // start }: the current move, when it started and ends, the pose it started
 // from) is updated as moves finish; each one hands its end pose to the next.

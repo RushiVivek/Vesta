@@ -214,6 +214,38 @@ TestCase {
         const o = make("layerZ: -1");
         start(o);
         compare(o.ch.drawing.z, -1);
+        compare(o.ch.figureDrawing, o.ch.drawing, "the figure goes with its webs by default");
+        o.destroy();
+    }
+
+    // A figure on the panel's right edge says how far in he reaches (in
+    // the screen px the pose is in); none without one.
+    function test_coverFromFigure() {
+        const o = make(`packMeta: ({ roles: { stand: "s" }, frames: { s: { w: 20, h: 48, hx: 5, hy: 0 } } })`);
+        start(o);
+        compare(o.ch.cover, { left: 0, right: 0 });
+        const p = o.ch.pixel;
+        // Hand on the top right corner (400, 200), facing left: he reaches
+        // 15 sprite px back into the panel.
+        o.ch.pose = { role: "s", x: 400, y: 200, face: -1, by: "hand", lines: [], splats: [] };
+        compare(o.ch.cover, { left: 0, right: 15 * p });
+        // Moved with the panel (target offset): still on it.
+        o.ch.pose = { role: "s", x: 400, y: 160, face: -1, by: "hand", lines: [], splats: [], target: { dx: 0, dy: -40 } };
+        compare(o.ch.cover, { left: 0, right: 15 * p });
+        o.ch.pose = { role: "", x: 400, y: 200, lines: [], splats: [] };
+        compare(o.ch.cover, { left: 0, right: 0 });
+        o.destroy();
+    }
+
+    // But the figure can sit over the bubbles while their webs stay under
+    // (clinging to an urgent one's side, he was half hidden behind it).
+    function test_figureOverWhenAsked() {
+        const o = make("layerZ: -1; figureZ: 1000");
+        start(o);
+        compare(o.ch.drawing.z, -1);
+        compare(o.ch.figureDrawing.z, 1000);
+        compare(o.ch.figureDrawing.parent, o.ch.drawing.parent, "same coordinates as the webs");
+        verify(o.ch.drawing.figureItem.parent === o.ch.figureDrawing, "the figure is drawn there");
         o.destroy();
     }
 }
