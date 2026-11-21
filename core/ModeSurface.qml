@@ -13,6 +13,8 @@ Item {
     property string reason: ""
     property bool urgent: false
     property Item body: null
+    // What the mode draws over it, from the edges (see Choreography.cover).
+    readonly property var cover: choreography.item?.cover ?? ({ left: 0, right: 0 })
     default property alias content: holder.data
 
     // Not anchored: choreographies move it by changing its position.

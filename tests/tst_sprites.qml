@@ -21,6 +21,27 @@ TestCase {
         compare(Sp.pickFigure({ packs: [{ id: "x", skins: [] }] }, "x", ""), null);
     }
 
+    // Where a frame lands on screen: held by the hand (hx, hy), mirrored
+    // when facing left; by the feet or the top end too.
+    function test_figureSpan() {
+        const m = { w: 40, h: 60, hx: 10, hy: 5, tx: 20 };
+        compare(Sp.figureSpan({ x: 100, y: 50, face: 1, by: "hand" }, m, 2), { x: 80, y: 40, w: 80, h: 120 });
+        compare(Sp.figureSpan({ x: 100, y: 50, face: -1, by: "hand" }, m, 2), { x: 40, y: 40, w: 80, h: 120 });
+        compare(Sp.figureSpan({ x: 100, y: 50, face: 1, by: "feet" }, m, 1), { x: 80, y: -10, w: 40, h: 60 });
+        compare(Sp.figureSpan({ x: 100, y: 50, face: 1, by: "top" }, m, 1), { x: 80, y: 50, w: 40, h: 60 });
+    }
+
+    // How far a figure eats into a rect from its left or right edge (the
+    // text in an urgent bubble keeps clear of him).
+    function test_edgeCover() {
+        const r = { x: 100, y: 100, w: 300, h: 80 };
+        compare(Sp.edgeCover(r, { x: 340, y: 90, w: 100, h: 120 }), { left: 0, right: 60 });
+        compare(Sp.edgeCover(r, { x: 60, y: 90, w: 100, h: 120 }), { left: 60, right: 0 });
+        compare(Sp.edgeCover(r, { x: 340, y: 300, w: 100, h: 120 }), { left: 0, right: 0 }, "below it");
+        compare(Sp.edgeCover(r, { x: 450, y: 90, w: 50, h: 50 }), { left: 0, right: 0 }, "beside it");
+        compare(Sp.edgeCover(r, null), { left: 0, right: 0 });
+    }
+
     function test_seamX() {
         // Going right, the incoming workspace's left edge; left, its right edge.
         compare(Sp.seamX(1, 1, 0, 1000), 1000);

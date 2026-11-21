@@ -39,7 +39,11 @@ Choreography {
     // Where what's drawn sits in the window's stack: over everything, or
     // (negative) under the panels (a popup's webs behind the popups).
     property real layerZ: 1000
+    // The figure (and his comic word) may sit elsewhere in the stack than
+    // his webs: over the popups while their webs stay under.
+    property real figureZ: layerZ
     readonly property Item drawing: spriteLayer
+    readonly property Item figureDrawing: figureZ === layerZ ? spriteLayer : figureOverlay
 
     // The moves, made once: they keep no state between runs.
     readonly property var enterMoves: enterSequence.map(c => c.createObject(root))
@@ -75,6 +79,17 @@ Choreography {
 
     // The current pose (see SpriteMove), null when nothing is drawn.
     property var pose: null
+    // The figure's reach into the target (Choreography.cover), wherever the
+    // pose has moved the target to.
+    cover: {
+        const p = pose, m = p?.role ? packMeta?.frames?.[p.role] : null;
+        if (!m || !target)
+            return { left: 0, right: 0 };
+        const r = rectOf(target.parent);
+        r.x += p.target?.dx ?? 0;
+        r.y += p.target?.dy ?? 0;
+        return Sp.edgeCover(r, Sp.figureSpan(p, m, pixel));
+    }
     // Something is drawn (entering, held or leaving).
     property bool busy: false
     readonly property bool running: tick.running
@@ -288,5 +303,14 @@ Choreography {
         pixel: root.pixel
         face: root.pose?.face ?? 1
         fallbackStrip: root.fallbackStrip
+        figureParent: root.figureDrawing
+    }
+
+    // Where the figure goes when figureZ differs: at the same origin as
+    // spriteLayer, so his coordinates mean the same thing.
+    Item {
+        id: figureOverlay
+        parent: spriteLayer.parent
+        z: root.figureZ
     }
 }

@@ -19,6 +19,10 @@ ModeFrame {
     property bool showAge: false
     // Room kept free at the top right (the history's × button sits there).
     property int headerInset: 0
+    // Room kept free down each side (a mode's figure clinging there), so
+    // the text wraps short of it.
+    property int insetLeft: 0
+    property int insetRight: 0
 
     width: 380
     // A bubble's tail needs room under the text (extraHeight).
@@ -58,9 +62,9 @@ ModeFrame {
 
     Row {
         id: content
-        x: 12
+        x: 12 + root.insetLeft
         y: 12
-        width: parent.width - 24
+        width: parent.width - 24 - root.insetLeft - root.insetRight
         spacing: 12
 
         IconImage {
