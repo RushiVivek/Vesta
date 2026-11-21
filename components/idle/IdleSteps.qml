@@ -17,7 +17,7 @@ Item {
     property bool standDown: false
 
     readonly property var times: I.stages(Settings, UPower.onBattery)
-    readonly property bool fullscreen: Hyprland.monitors.values.some(m => m.activeWorkspace?.hasFullscreen ?? false)
+    readonly property bool fullscreen: Hyprland.monitors.values.some(m => Windows.fullscreenOn(m))
     readonly property var paused: I.pause({
         caffeine: Caffeine.on,
         fullscreen: root.fullscreen,

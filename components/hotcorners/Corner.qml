@@ -39,13 +39,10 @@ PanelWindow {
     WlrLayershell.namespace: "vesta-hotcorner"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    // A fullscreen window owns the screen, corners included. A maximized one
-    // (Super+F) doesn't, though Hyprland's hasFullscreen counts it too.
+    // A fullscreen window owns the screen, corners included (a maximized
+    // one doesn't).
     function fullscreen(): bool {
-        const ws = Hyprland.monitorFor(screen)?.activeWorkspace;
-        if (!(ws?.hasFullscreen ?? false))
-            return false;
-        return Windows.list.some(w => w.workspace === ws.id && w.fullscreen === 2);
+        return Windows.fullscreenOn(Hyprland.monitorFor(screen));
     }
 
     // Inside a Lua double-quoted string.

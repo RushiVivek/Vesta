@@ -17,7 +17,7 @@ Times count from the start of idling; a step set no later than the one
 before happens with it. Any input starts over.
 
 - **Pauses:** caffeine, other apps' idle inhibitors (a browser playing
-  video), and smart caffeine — a fullscreen window (`smartCaffeineFullscreen`,
+  video), and smart caffeine — a fullscreen window, not a maximised one (`smartCaffeineFullscreen`,
   on) or any media playing (`smartCaffeineMedia`, off). "Lid stays awake"
   only skips the sleep step.
 - **`loginctl lock-session`** (SUPER+L) locks with Darwan (`Logind.qml`).

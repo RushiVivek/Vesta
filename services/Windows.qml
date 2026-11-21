@@ -60,6 +60,15 @@ Singleton {
     // Window addresses, most recently focused first.
     property var order: []
 
+    // A fullscreen window on the workspace a monitor shows. Maximized
+    // (Super+F) doesn't count, though Hyprland's hasFullscreen counts it.
+    function fullscreenOn(monitor: var): bool {
+        const ws = monitor?.activeWorkspace;
+        if (!(ws?.hasFullscreen ?? false))
+            return false;
+        return root.list.some(w => w.workspace === ws.id && w.fullscreen === 2);
+    }
+
     function monitorName(id: var): string {
         const m = Hyprland.monitors.values.find(m => m.id === id);
         return m ? m.name : "";

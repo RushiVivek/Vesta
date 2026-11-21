@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.core
+import qs.services
 import "lib/visit.js" as V
 
 // Visits: once a minute, with chance Settings.visitChance, the mode's
@@ -36,7 +37,7 @@ Scope {
             chance: chance,
             busy: playing !== "",
             idle: idle.isIdle,
-            fullscreen: Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false,
+            fullscreen: Windows.fullscreenOn(Hyprland.focusedMonitor),
             switching: Date.now() - switchAt < 1500
         });
         if (!ok || (!force && Math.random() >= chance))

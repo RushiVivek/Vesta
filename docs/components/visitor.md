@@ -13,7 +13,7 @@ He uses your figure, skin and size (the Figure rows in Settings → Look) and Mo
 - The picked figure set has no hanging frames (`roles.hang` in its `frames.json`: Luka's set has none), or no figures are built.
 - A visit is already playing.
 - No input for a minute (away, screensaver or locked).
-- The focused monitor's workspace has a fullscreen window. He'd be hidden under it anyway, and staying unmapped keeps direct scanout for games.
+- The focused monitor's workspace has a fullscreen window (a maximised one doesn't count). He'd be hidden under it anyway, and staying unmapped keeps direct scanout for games.
 - A workspace switch started under 1.5 s ago. A switch starting during a visit makes him leave at once (the visit's last move, from where he is), so there's never two of him.
 
 ## IPC
