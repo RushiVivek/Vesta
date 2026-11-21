@@ -82,8 +82,8 @@ Singleton {
         return n.urgency === NotificationUrgency.Critical;
     }
 
-    // A fullscreen window on the monitor you're using.
-    readonly property bool fullscreen: Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false
+    // A fullscreen window on the monitor you're using (maximized doesn't count).
+    readonly property bool fullscreen: Windows.fullscreenOn(Hyprland.focusedMonitor)
 
     // A hand edit could make it anything; a bad one mutes nothing.
     readonly property var mutedApps: Array.isArray(Settings.mutedApps) ? Settings.mutedApps : []

@@ -11,7 +11,7 @@ Where `notifPosition` says (top-center by default; top/bottom left/right too) on
 - **Right click** dismisses the notification for good (the app is told). It stays in history as a record.
 - The timeout and `dismissLatest` only hide the popup: the notification stays in history, still clickable while the app is running.
 - Hovering pauses its timeout. Timeout: the app's own if it sets one, else `notifTimeout` (5 s); critical ones stay until dismissed.
-- Quiet notifications skip the popup but are still recorded in history and counted unread: under do-not-disturb (by hand or on a schedule), from a muted app, or while a window is fullscreen (if asked). Critical ones always pop up.
+- Quiet notifications skip the popup but are still recorded in history and counted unread: under do-not-disturb (by hand or on a schedule), from a muted app, or while a window is fullscreen, not just maximised (if asked). Critical ones always pop up.
 
 ## History panel
 
