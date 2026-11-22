@@ -111,11 +111,11 @@ Singleton {
         printErrors: false
     }
 
-    // "" means the mode doesn't care, so whatever theme is set stays.
+    // A lockTheme of "" means the mode doesn't care, so whatever theme is
+    // set stays. Then the mode's lockSettings (e.g. Spider-Man's suit).
     function applyLockTheme(mode: string) {
-        const theme = Mode.defs[mode]?.lockTheme ?? "";
-        if (theme !== "")
-            run(["darwan", "set", "lock.theme", theme]);
+        for (const command of M.lockCommands(Mode.defs[mode]))
+            run(command);
     }
 
     // Startup isn't a switch, but Hyprland may still hold Lua from before
@@ -135,6 +135,16 @@ Singleton {
         function onReadyChanged() {
             if (Mode.ready)
                 root.applyCurrent();
+        }
+    }
+
+    // The current mode's lock settings changing (Spider-Man's suit following
+    // the skin picked in Settings → Look) applies them right away.
+    Connections {
+        target: Mode.def
+        function onLockSettingsChanged() {
+            if (Mode.ready)
+                root.applyLockTheme(Mode.current);
         }
     }
 

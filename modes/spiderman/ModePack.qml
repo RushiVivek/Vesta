@@ -13,7 +13,11 @@ ModeDef {
     id: root
     name: "spiderman"
     displayName: "Spider-Man"
-    lockTheme: ""
+    // Darwan's spider-man theme (Pixel Night City with Spidey hanging from
+    // the top edge), in the suit of the Cosmic figure picked in Settings →
+    // Look; another figure (Luka) leaves the theme's suit alone.
+    lockTheme: "spider-man"
+    lockSettings: (Settings.switchFigure || "cosmic") === "cosmic" ? { "spider-man.suit": Settings.switchSkin || "default" } : ({})
 
     colors: ({
         base: "#0f1a33", surface: "#1c3f94", overlay: "#2a4fae",
