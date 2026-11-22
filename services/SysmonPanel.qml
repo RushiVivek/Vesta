@@ -56,6 +56,11 @@ Singleton {
 
     property real closedAt: 0
 
+    // Windows its click-outside grab lets clicks through to: each bar (the
+    // tray registers it; the window leaves the bar's strip to it) and an
+    // open tray menu, so a tray icon's menu opens and is used over this.
+    property var passWindows: []
+
     property Timer settle: Timer {
         interval: LauncherPanel.settleMs
         onTriggered: root.waiting = false

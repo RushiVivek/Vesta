@@ -86,7 +86,7 @@ Page {
             TextRow {
                 label: "Command"
                 text: entry.modelData.command
-                placeholder: "e.g. fooyin"
+                placeholder: "optional, e.g. fooyin"
                 onCommitted: t => root.edit(entry.index, "command", t)
             }
             TextRow {

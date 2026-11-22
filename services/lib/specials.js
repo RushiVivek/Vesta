@@ -25,8 +25,6 @@ function validateApp(app, others) {
         return "Name is reserved";
     if ((others ?? []).some(o => str(o?.name) === name))
         return "Name already used";
-    if (str(app?.command) === "")
-        return "Command is empty";
     if (str(app?.class) === "")
         return "Window class is empty";
     // One class, one app: otherwise the first entry would keep pulling the

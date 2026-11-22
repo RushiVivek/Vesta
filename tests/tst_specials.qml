@@ -24,7 +24,7 @@ TestCase {
     }
 
     function test_validateFields() {
-        compare(S.validateApp({ name: "a", command: " ", class: "x" }, []), "Command is empty");
+        compare(S.validateApp({ name: "a", command: " ", class: "x" }, []), "");
         compare(S.validateApp({ name: "a", command: "x", class: "" }, []), "Window class is empty");
     }
 

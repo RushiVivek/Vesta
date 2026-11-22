@@ -39,10 +39,10 @@ hl.config({ decoration = { blur = { special = true } } })
 `specialApps` in `~/.config/vesta/settings.json` is the list: `[{ "name": "music", "command": "fooyin", "class": "fooyin" }]`.
 
 - `name`: the special workspace's name (`special:music`). Letters, digits, `-` and `_` only; it must be unique, and `minimized` and `scratchpad` are taken.
-- `command`: what starts the app, run with `sh -c`.
+- `command` (optional): what starts the app, run with `sh -c`. Without one, nothing is started: picking the app just shows its special workspace, and a window of its class is still moved there however you open it.
 - `class`: the app's window class (`hyprctl clients` shows it), compared ignoring case; two apps can't share one. The command alone can't tell which window is the app's (`koto serve` opens none of its own).
 
-Entries with a bad name, an empty command or an empty class are skipped.
+Entries with a bad name or an empty class are skipped.
 
 A window whose class matches an entry is moved into that entry's special workspace, however it was started: your autostart, the launcher, a terminal. When the shell starts, it also sweeps windows that are already open. Moving it onto a regular workspace gets it pulled back. One you put in another special workspace (minimised, the scratchpad, one of your own) stays there.
 
