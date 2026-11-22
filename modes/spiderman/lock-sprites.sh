@@ -14,5 +14,5 @@ if ! out="$(darwan sprites import spider-man "$(dirname "$web")" --skip-unchange
     echo "lock: couldn't import Spidey's sprites (${out//$'\n'/; })"
     exit 0
 fi
-[[ -n "$out" ]] && echo "lock: $out"
+[[ -n "$out" ]] && echo "lock: ${out//$'\n'/; }"
 exit 0

@@ -116,5 +116,10 @@ HOME="$home" ./install.sh --modes spiderman --dest "$(mktemp -d)" --no-deps >/de
 check "a failed import still installs" test $? -eq 0
 check "the failed import was tried" test -s "$stub_log"
 
+# The import's report is one line however much darwan says.
+printf '#!/usr/bin/env bash\necho "warning one" >&2\necho "installed 9 suits"\n' > "$stubs/darwan"
+out="$(HOME="$home" ./install.sh --modes spiderman --dest "$(mktemp -d)" --no-deps 2>&1)"
+check "the import reports on one line" test "$(printf '%s\n' "$out" | sed -n '/^lock:/,$p' | wc -l)" -eq 1
+
 [[ $fail -eq 0 ]] && echo "install: ok"
 exit $fail
