@@ -8,7 +8,7 @@ A bar across the top (or bottom, see Settings) of every monitor. Quick settings 
 | `WorkspacePills` | this monitor's workspaces; the active one is a wide accent pill, ones with windows are brighter | click to go there |
 | `Clock` | `HH:mm`, or `h:mm AP`; `:ss` added with seconds (it only ticks every second while they show) | |
 | `MediaChip` | what's playing (title — artist), hidden when nothing is | click to play/pause |
-| `Tray` | app tray icons | left click opens the app, right click its menu |
+| `Tray` | app tray icons | left click opens the app, right click its menu (`TrayMenu`: drawn by Vesta in the mode's style, flush with the bar, over any panel including the system monitor; a submenu replaces the list, with a Back row) |
 | `Bell` | notifications; a dot for unread, crossed out during do-not-disturb; only when the notifications component is installed | click to open the history |
 | `Indicators` | network, Bluetooth (while it's on; accent with a device connected), volume, battery (battery hidden on machines without one) | click opens quick settings (only when installed; without it, a left click on volume mutes); right click on volume mutes; scroll on volume ±5 % |
 

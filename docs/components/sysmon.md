@@ -66,7 +66,7 @@ hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("qs -c vesta ipc call sysmon to
 
 Also from quick settings (click the CPU / memory / temperature row) and the launcher (*Open system monitor*). Like the launcher, it closes the other Vesta panels first and shows once they've gone, because Hyprland hands the keyboard to the window underneath when a keyboard-holding layer goes away under another one.
 
-Closes with Esc (search empty), the toggle key, a click outside the panel, or a click on another monitor.
+Closes with Esc (search empty), the toggle key, a click outside the panel, or a click on another monitor. A left click on the bar only closes it (nothing on the bar reacts); a right-click on a tray icon opens its menu over the monitor without closing it.
 
 ## Modes
 

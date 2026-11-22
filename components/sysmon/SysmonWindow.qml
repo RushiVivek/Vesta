@@ -26,6 +26,18 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
+    // Clicks on the bar reach the bar (a tray icon's menu), not the dim over
+    // it: the bar's strip is cut out of the window's input.
+    mask: Region {
+        item: barStrip
+        intersection: Intersection.Xor
+    }
+    Item {
+        id: barStrip
+        width: root.width
+        height: Registry.components.includes("bar") ? Theme.barHeight : 0
+        y: Settings.barPosition === "bottom" ? root.height - height : 0
+    }
 
     Linger {
         id: linger
@@ -33,7 +45,7 @@ PanelWindow {
     }
 
     HyprlandFocusGrab {
-        windows: [root]
+        windows: [root].concat(SysmonPanel.passWindows)
         // Only once the keyboard is back: started on a window still mapped
         // from its exit, Hyprland clears it at once (and it closed again).
         active: root.open && keys.Window.active

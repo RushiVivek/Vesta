@@ -66,13 +66,14 @@ Singleton {
         Windows.focus(win.address);
     }
 
-    // A background app from the menu or the launcher.
+    // A background app from the menu or the launcher. One without a command
+    // is never started: its special workspace just shows.
     function pick(name: string) {
         const app = root.apps.find(a => a.name === name);
         if (!app)
             return;
         const plan = S.pickPlan(app, Windows.list, shownOn(focusedMonitor()));
-        if (plan.start)
+        if (plan.start && app.command !== "")
             Quickshell.execDetached(["sh", "-c", app.command]);
         if (plan.fetch !== "")
             moveTo(plan.fetch, "special:" + name);

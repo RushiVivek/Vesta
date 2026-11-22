@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.core
+import qs.services
 import "../../services/lib/barlayout.js" as B
 
 // The bar window for one monitor. Which items sit left, center and right,
@@ -53,6 +54,17 @@ PanelWindow {
             anchors.right: parent.right
             anchors.rightMargin: Theme.spacing
         }
+    }
+
+    // While the system monitor is open, a left click on the bar only closes
+    // it (no workspace switch behind it). Right clicks go on through, so a
+    // tray icon's menu opens over it.
+    MouseArea {
+        anchors.fill: parent
+        z: 1
+        enabled: SysmonPanel.open
+        acceptedButtons: Qt.LeftButton
+        onPressed: SysmonPanel.close()
     }
 
     // One side of the bar: its items, in order.
