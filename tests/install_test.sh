@@ -10,6 +10,18 @@ check() { # description, condition...
 # Mode cursor themes install into $XDG_DATA_HOME/icons: keep them out of the
 # real one.
 export XDG_DATA_HOME="$(mktemp -d)"
+# No install here may reach the real Darwan (or its pkexec prompt): a stub
+# darwan first on PATH logs its arguments instead.
+stubs="$(mktemp -d)"
+stub_log="$stubs/log"
+export stub_log
+stub_darwan() { # exit status
+    printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$stub_log"\nexit %s\n' "$1" > "$stubs/darwan"
+    chmod +x "$stubs/darwan"
+    : > "$stub_log"
+}
+stub_darwan 0
+export PATH="$stubs:$PATH"
 json() { python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$1"; }
 
 dest="$(mktemp -d)"
@@ -84,6 +96,25 @@ for c in overview hotcorners power launcher sysmon phone specials visitor; do
     check "$c installed"         test -d "$dest/components/$c"
     check "installed.json ($c)"  test "$(json "$dest/installed.json")" = "{\"components\":[\"$c\"],\"modes\":[\"normal\",\"spiderman\"]}"
 done
+
+# Spider-Man's lock sprites are imported from the sheets in ~/Pictures.
+home="$(mktemp -d)"
+sheets="$home/Pictures/X/Marvel Cosmic Invasion/Spider-Man"
+mkdir -p "$sheets"; touch "$sheets/Web.png"
+stub_darwan 0
+HOME="$home" ./install.sh --modes spiderman --dest "$(mktemp -d)" --no-deps >/dev/null
+check "sprites imported from the sheets" test "$(cat "$stub_log")" = "sprites import spider-man $sheets --skip-unchanged"
+stub_darwan 0
+HOME="$(mktemp -d)" ./install.sh --modes spiderman --dest "$(mktemp -d)" --no-deps >/dev/null
+check "no sheets: install ok" test $? -eq 0
+check "no sheets: no import" test ! -s "$stub_log"
+stub_darwan 0
+HOME="$home" ./install.sh --modes normal --dest "$(mktemp -d)" --no-deps >/dev/null
+check "no Spider-Man mode: no import" test ! -s "$stub_log"
+stub_darwan 1
+HOME="$home" ./install.sh --modes spiderman --dest "$(mktemp -d)" --no-deps >/dev/null 2>&1
+check "a failed import still installs" test $? -eq 0
+check "the failed import was tried" test -s "$stub_log"
 
 [[ $fail -eq 0 ]] && echo "install: ok"
 exit $fail
