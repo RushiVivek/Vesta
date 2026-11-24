@@ -56,3 +56,15 @@ function hyprActions(prevLua, nextLua, reason) {
         return [["reload"]];
     return nextLua !== "" ? [["eval", nextLua]] : [];
 }
+
+// The `darwan` commands that put a mode's lock look in place: the theme,
+// then each lockSettings key → value, in key order. [] when the mode leaves
+// Darwan alone (no lockTheme).
+function lockCommands(def) {
+    const theme = def?.lockTheme ?? "";
+    if (theme === "")
+        return [];
+    const settings = def.lockSettings ?? {};
+    return [["darwan", "set", "lock.theme", theme]].concat(
+        Object.keys(settings).sort().map(k => ["darwan", "set", k, String(settings[k])]));
+}

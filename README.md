@@ -48,7 +48,9 @@ Settings live in `~/.config/vesta/settings.json`. Edits apply immediately.
 ## Lock screen
 
 Vesta doesn't draw a lock screen. Locking (and the login screen) is left to
-[Darwan](https://github.com/mah3uz/darwan); modes only tell it which theme to use.
+[Darwan](https://github.com/mah3uz/darwan); modes only tell it which theme to use
+(and its settings: Spider-Man locks with Darwan's `spider-man` theme in Spidey's
+current suit, see [`docs/modes/spiderman.md`](docs/modes/spiderman.md#the-lock-screen)).
 
 ## Develop
 

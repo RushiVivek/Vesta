@@ -82,6 +82,9 @@ QtObject {
 
     // Darwan lockscreen theme to switch to; "" = leave Darwan alone.
     property string lockTheme: ""
+    // `darwan set` key → value pairs applied with lockTheme (e.g. the
+    // theme's options); re-applied when they change while the mode is on.
+    property var lockSettings: ({})
 
     // What the mode changes outside Vesta (services/ModeLook.qml). Each is
     // undefined = Normal's, null = none.

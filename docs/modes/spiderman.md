@@ -347,7 +347,34 @@ The moves are `modes/spiderman/visit/` (`VisitDrop`, `VisitHang`,
 hanging frames, so with it he never visits and the row says so. When he
 never comes, and the IPC call to force a visit: [visitor](../components/visitor.md).
 
+## The lock screen
+
+Spider-Man locks with [Darwan](https://github.com/mah3uz/darwan)'s
+`spider-man` theme (in the Darwan fork): Pixel · Night City with the Cosmic
+Invasion Spidey hanging upside down from the top edge, 80 % across, the top
+of his web stub on the edge. At rest he sways and waves every 8–18 s; the
+first key or mouse move sets off his spider-sense, a wrong password turns it
+red and gives the scene a small nudge, and once the lock is showing,
+pointing at him makes him wave. Switching back to Normal restores
+`normalLockTheme`.
+
+- **The suit follows the figure.** The pack's `lockSettings` sets
+  `spider-man.suit` to the skin picked in Settings → Look while the figure is
+  the Cosmic set (`default` when none is picked), and Vesta applies it on
+  every change (`core/Hypr.qml`, `M.lockCommands`). With Luka the theme
+  keeps its suit.
+- **The frames aren't in either repo.** `install.sh` runs
+  `modes/spiderman/lock-sprites.sh`, which finds the sheets the way the
+  figure builder does (the folder holding `Web.png` under a path with
+  "Marvel Cosmic Invasion" in `~/Pictures`) and runs
+  `darwan sprites import spider-man <that folder> --skip-unchanged`. It asks
+  for your password once, then not again until the sheets change; without
+  the sheets or Darwan it says so and carries on. By hand: the same command,
+  or *Import…* in Darwan's GUI / `i` in its TUI.
+- **Better video.** The theme ships Night City's compressed clip; for the
+  original, `darwan set spider-man.background "$HOME/Videos/Live wallpapers/night-city-pixel-moewalls-com.mp4"`.
+
 ## Not yet
 
-Web entrances for the app grid, phone and wallpaper picker,
-the thwip sound and the lock screen come in later rounds.
+Web entrances for the app grid, phone and wallpaper picker and the thwip
+sound come in later rounds.

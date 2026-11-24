@@ -166,3 +166,10 @@ echo "installed to $dest"
 echo "  components: ${components:-none}"
 echo "  modes:      $modes"
 if [[ -n "$cursors" ]]; then echo "  cursor theme: $cursors"; fi
+
+# A mode's lock-screen extras outside Vesta (Spider-Man's Darwan sprites),
+# run from the repo; they report and never fail the install.
+for m in $modes; do
+    hook="$repo/modes/$m/lock-sprites.sh"
+    if [[ -x "$hook" ]]; then "$hook" || true; fi
+done

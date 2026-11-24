@@ -48,15 +48,30 @@ TestCase {
         compare(c.secondary.dark.color, "#ffd23f");
     }
 
-    // `qs.core` only resolves inside Quickshell; point it at core/ instead
-    // and build the pack from its source.
+    // Build the pack from its source, with qs.core the test stand-in
+    // (tests/stubs), so Settings is the stub singleton.
     function pack() {
         const url = Qt.resolvedUrl("../modes/spiderman/ModePack.qml");
         const xhr = new XMLHttpRequest();
         xhr.open("GET", url, false);
         xhr.send();
-        const src = xhr.responseText.replace("import qs.core", 'import "' + Qt.resolvedUrl("../core") + '"');
-        return Qt.createQmlObject(src, this, url);
+        return Qt.createQmlObject(xhr.responseText, this, url);
+    }
+
+    // The lock follows the Cosmic skin picked in Settings → Look (Settings is the qs.core stub).
+    function test_lockFollowsTheCosmicSkin() {
+        const st = Qt.createQmlObject("import QtQuick; import qs.core; QtObject { property var s: Settings }", this).s;
+        const before = [st.switchFigure, st.switchSkin];
+        const p = pack();
+        compare(p.lockTheme, "spider-man");
+        st.switchFigure = "cosmic"; st.switchSkin = "black-suit";
+        compare(p.lockSettings, { "spider-man.suit": "black-suit" });
+        st.switchFigure = ""; st.switchSkin = "";
+        compare(p.lockSettings, { "spider-man.suit": "default" });
+        st.switchFigure = "luka"; st.switchSkin = "default";
+        compare(p.lockSettings, {});
+        st.switchFigure = before[0]; st.switchSkin = before[1];
+        p.destroy();
     }
 
     function test_packLoads() {

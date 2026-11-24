@@ -5,6 +5,20 @@ import "../core/lib/modes.js" as M
 TestCase {
     name: "Modes"
 
+    function test_lockCommandsNone() {
+        compare(M.lockCommands({ lockTheme: "" }), []);
+        compare(M.lockCommands(undefined), []);
+        compare(M.lockCommands({ lockTheme: "", lockSettings: { "a.b": "c" } }), []);
+    }
+
+    function test_lockCommandsThemeThenSettings() {
+        compare(M.lockCommands({ lockTheme: "spider-man", lockSettings: { "spider-man.suit": "black-suit" } }),
+                [["darwan", "set", "lock.theme", "spider-man"], ["darwan", "set", "spider-man.suit", "black-suit"]]);
+        compare(M.lockCommands({ lockTheme: "rei", lockSettings: { "z.k": "1", "a.k": "2" } }),
+                [["darwan", "set", "lock.theme", "rei"], ["darwan", "set", "a.k", "2"], ["darwan", "set", "z.k", "1"]]);
+        compare(M.lockCommands({ lockTheme: "rei" }), [["darwan", "set", "lock.theme", "rei"]]);
+    }
+
     function test_resolveFromCurrent() {
         const defs = { normal: { colors: null }, debug: { colors: { a: 1 } } };
         compare(M.resolve(defs, "debug", "colors"), { a: 1 });
