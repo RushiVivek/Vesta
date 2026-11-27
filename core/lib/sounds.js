@@ -12,12 +12,13 @@ function volume(v) {
 
 // The command that plays o.file, or [] when it should stay silent: no file,
 // sounds off, the output muted, volume 0, or within o.cooldownMs of the
-// last sound (o.last, o.now in ms).
+// last sound (o.last, o.now in ms, wall clock).
 function command(o) {
     const v = volume(o.volume);
     if (!o.file || !o.enabled || o.muted || v === 0)
         return [];
-    if (o.now - o.last < o.cooldownMs)
+    // A clock that stepped back (o.now < o.last) ends the cooldown.
+    if (o.now >= o.last && o.now - o.last < o.cooldownMs)
         return [];
     return ["pw-play", "--volume=" + v, o.file];
 }

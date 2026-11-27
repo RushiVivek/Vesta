@@ -33,6 +33,12 @@ TestCase {
         compare(S.command(opts({ now: 1500, last: 0 })), ["pw-play", "--volume=0.5", "/x/thwip.ogg"]);
     }
 
+    // The clock stepped back (a resume, an NTP fix): the cooldown is over,
+    // not hours long.
+    function test_clockBack() {
+        compare(S.command(opts({ now: 500, last: 10000 })), ["pw-play", "--volume=0.5", "/x/thwip.ogg"]);
+    }
+
     function test_volumeClamp() {
         compare(S.volume(NaN), 0.5);
         compare(S.volume(undefined), 0.5);
