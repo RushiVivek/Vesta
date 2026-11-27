@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 import "hang"
+import "entrance"
 import "visit" as Visit
 
 // Spider-Man, comic first: flat red and blue, black ink, a yellow pop.
@@ -88,7 +89,10 @@ ModeDef {
     // (Skyline). Made from its file rather than inline: it uses the overview
     // component's cards, so the pack still loads where that isn't installed.
     overviewView: Qt.createComponent(Qt.resolvedUrl("Skyline.qml"))
-    choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
+    // The app grid, the wallpaper picker and the centre phone arrive on a
+    // web (entrance/).
+    readonly property Component splash: Component { Splash {} }
+    choreographies: ({ appgrid: splash, panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
     lingerMs: 1200
     // The thwip when a web fires (the keyboard swing, the entrances). The
     // clip isn't in the repo: put it at Paths.dataDir/sounds/spiderman/.
