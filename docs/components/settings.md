@@ -71,6 +71,7 @@ All plain items; the page wires each signal to `Settings.<key>`.
 - **Window frame**: only in a mode with window frames (`ModeDef.windowFrames`, e.g. Spider-Man): one of its frames or None (`modeFrames`, `{ mode: id }`; missing = the mode's first, `"none"` = off). Applies at once to every open window. Needs the imgborders Hyprland plugin; see the mode's guide.
 - **Figure** (only when the active mode's `figures` folder has built figures, e.g. Spider-Man's): **Set** (`switchFigure`), **Skin** (`switchSkin`, shown when the set has more than one), **Size** 1×/1.5×/2× (`switchSize`) and **Shows up on panels** 0–100 % (`figureChance`, 0..1: how often he plays when a panel opens; urgent notifications always). A set or skin that isn't built falls back to the first (`pickFigure` in `core/lib/sprites.js`). Changes apply to the next animation.
 - **Motion**: Speed (0.5-2, step 0.1, `motionSpeed`) and Reduce motion (`reduceMotion`). `ModeSurface` loads no choreography under Reduce motion, so surfaces appear and vanish instantly; choreographies divide their durations by `Choreography.speed`.
+- **Sounds** (only when the active mode has sounds, `ModeDef.sounds`, e.g. Spider-Man's thwip): **Mode sounds** on/off (`modeSounds`, default on) and **Volume** 0–100 % (`modeSoundVolume`, 0..1, default 0.5; disabled while sounds are off). `core/Sounds.qml` reads both when a sound plays.
 
 ## Bar
 
@@ -177,5 +178,4 @@ Listed in `deps`: quickshell, hyprland, darwan, xkeyboard-config, pipewire, hypr
 
 ## Non-goals
 
-- Mode sounds settings (mute and volume): they come with sound playback, since Vesta plays no sounds yet.
 - Wi-Fi, Bluetooth and the power profile (quick settings has them); keybind editing, default apps, locale/date/time, wallpaper, autostart; a sunset/sunrise night-light schedule (needs a location); charge limits.

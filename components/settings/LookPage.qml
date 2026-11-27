@@ -212,4 +212,31 @@ Page {
         checked: Settings.reduceMotion
         onToggled: on => Settings.reduceMotion = on
     }
+
+    // The mode's sounds (ModeDef.sounds), for modes that have any.
+    readonly property bool hasSounds: Object.keys(Mode.resolved("sounds") ?? {}).length > 0
+    Section {
+        visible: root.hasSounds
+        title: "Sounds"
+    }
+    SwitchRow {
+        visible: root.hasSounds
+        label: "Mode sounds"
+        checked: Settings.modeSounds
+        onToggled: on => Settings.modeSounds = on
+    }
+    NumberRow {
+        visible: root.hasSounds
+        enabled: Settings.modeSounds
+        label: "Volume"
+        value: {
+            const v = Number(Settings.modeSoundVolume);
+            return Math.round(100 * (isNaN(v) ? 0.5 : Math.max(0, Math.min(1, v))));
+        }
+        from: 0
+        to: 100
+        step: 10
+        suffix: " %"
+        onEdited: v => Settings.modeSoundVolume = v / 100
+    }
 }
