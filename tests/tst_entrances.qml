@@ -21,6 +21,10 @@ TestCase {
         id: netIn
         NetIn {}
     }
+    Component {
+        id: phoneYank
+        PhoneYank {}
+    }
 
     // A target filling the window with a body inside, as the surfaces have.
     Component {
@@ -61,6 +65,7 @@ TestCase {
         compare(s.body.scale, 1);
         compare(s.body.rotation, 0);
         compare(s.body.opacity, 1);
+        compare(s.body.transform.length, 0);
     }
 
     function free(s) {
@@ -165,6 +170,31 @@ TestCase {
         s.c.shown = true;
         tryVerify(() => s.c.net.opacity > 0, 500);
         tryCompare(s.c.net, "opacity", 0, 1000);
+        free(s);
+    }
+
+    function test_phoneYank() {
+        checkEntrance(phoneYank);
+    }
+
+    // Pinning and unpinning: the phone moves as Normal's does (it lifts),
+    // no tumble, no sound.
+    function test_dockPlain() {
+        const s = make(phoneYank);
+        let touched = false;
+        s.body.scaleChanged.connect(() => touched = true);
+        s.c.reason = "dock";
+        s.c.shown = true;
+        wait(60);
+        verify(s.target.y > 0);
+        compare(s.body.transform.length, 0);
+        done(s.c);
+        settledOpen(s);
+        s.c.shown = false;
+        done(s.c);
+        compare(s.target.visible, false);
+        compare(touched, false);
+        compare(Sounds.played, []);
         free(s);
     }
 }

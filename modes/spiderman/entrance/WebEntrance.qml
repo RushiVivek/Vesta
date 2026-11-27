@@ -15,6 +15,10 @@ Choreography {
     id: root
 
     property var plainReasons: ["swap", "dock"]
+    // The plain path: Normal's fade and slide from `plainOffset` px (FadeSlide).
+    property int plainOffset: -8
+    property int plainInMs: 160
+    property int plainOutMs: 120
     readonly property Item moved: body ?? target
     property Animation enter: null
     property Animation leave: null
@@ -89,15 +93,15 @@ Choreography {
         id: plainIn
         PropertyAction { target: root.target; property: "visible"; value: true }
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: 160 / root.speed; easing.type: Easing.OutCubic }
-            NumberAnimation { target: root.target; property: "y"; from: -8; to: 0; duration: 160 / root.speed; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 1; duration: root.plainInMs / root.speed; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root.target; property: "y"; from: root.plainOffset; to: 0; duration: root.plainInMs / root.speed; easing.type: Easing.OutCubic }
         }
     }
     SequentialAnimation {
         id: plainOut
         ParallelAnimation {
-            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: 120 / root.speed; easing.type: Easing.InCubic }
-            NumberAnimation { target: root.target; property: "y"; to: -8; duration: 120 / root.speed; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "opacity"; to: 0; duration: root.plainOutMs / root.speed; easing.type: Easing.InCubic }
+            NumberAnimation { target: root.target; property: "y"; to: root.plainOffset; duration: root.plainOutMs / root.speed; easing.type: Easing.InCubic }
         }
         PropertyAction { target: root.target; property: "visible"; value: false }
         PropertyAction { target: root.target; property: "y"; value: 0 }

@@ -81,13 +81,21 @@ Singleton {
 
     // Why the centre phone shows or hides (P.centreReason), set before `centre`.
     property string centreReason: ""
+    property bool closingOthers: false
 
     function apply(next: var, action: string) {
+        // First: `waiting` below can already hide the middle phone.
+        centreReason = P.centreReason(action);
         const opening = (next.centre && !centre) || (next.focused && !focused);
         if (opening) {
             const launcherWasOpen = LauncherPanel.view !== "";
             LauncherPanel.close();
+            // closeOthers puts the phone away too: not this one, which is
+            // what's opening (the middle phone going to the dock must
+            // leave with its own reason, "dock").
+            closingOthers = true;
             const others = LauncherPanel.closeOthers();
+            closingOthers = false;
             waiting = others || L.mustWait(launcherWasOpen, LauncherPanel.closedAt, Date.now(), LauncherPanel.settleMs);
             if (waiting)
                 settle.restart();
@@ -100,7 +108,6 @@ Singleton {
         if (next.pinned && !pinned)
             monitor = Hyprland.focusedMonitor?.name ?? "";
 
-        centreReason = P.centreReason(action);
         centre = next.centre;
         pinned = next.pinned;
         hidden = next.hidden;
@@ -167,6 +174,8 @@ Singleton {
     }
 
     function close() {
+        if (closingOthers)
+            return;
         if (centre || focused)
             apply(P.close(state()), "close");
     }

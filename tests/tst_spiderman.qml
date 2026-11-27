@@ -320,7 +320,7 @@ TestCase {
     // picker keeps Normal's for now.
     function test_choreographiesForEveryKind() {
         const p = pack();
-        for (const k of ["panel", "spotlight", "osd", "switcher", "window", "sysmon", "popup", "appgrid", "picker"])
+        for (const k of ["panel", "spotlight", "osd", "switcher", "window", "sysmon", "popup", "appgrid", "picker", "phone"])
             verify(p.choreographies[k] instanceof Component, k);
         // The power menu is the broken screen, which animates itself.
         verify(p.powerView instanceof Component);
