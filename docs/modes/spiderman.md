@@ -381,7 +381,7 @@ Three screens arrive on a web instead of Normal's fade (`entrance/`; the
 choreography kinds `appgrid`, `picker` and `phone`):
 
 - **App grid** (`Splash`): a red-and-yellow halftone burst grows from the
-  centre, **THWIP!** pops, and the search field and icons slam in a little too
+  centre, **THWIP!** pops (no sound: the grid opens too often), and the search field and icons slam in a little too
   big and tilted, overshoot and settle flat. Closing: they shrink and tilt
   away while the dim fades. Tab between the spotlight and the grid is a plain
   swap (Normal's fade), not a splash: the launcher tells the grid with the
@@ -406,8 +406,8 @@ don't play at all under Reduce motion. Keys work while they play.
 ## Sound
 
 One sound: the **thwip** when a web fires. It plays on a keyboard workspace
-swing (not on quick presses) and on the three entrances above, never on
-closing, panels, popups or the OSD. A thwip within 1.5 s of the last one stays
+swing (not on quick presses) and on the picker and phone entrances above,
+never on the app grid, closing, panels, popups or the OSD. A thwip within 1.5 s of the last one stays
 silent, so repeats don't wear thin.
 
 - **The clip isn't in the repo** (it belongs to its maker). Put it at

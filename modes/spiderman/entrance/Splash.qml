@@ -2,7 +2,8 @@ import QtQuick
 import qs.core
 
 // The app grid opens as a comic splash page: a red-and-yellow halftone
-// burst grows from the centre, THWIP! pops, and the grid slams in a little
+// burst grows from the centre, THWIP! pops (silently: the grid opens too
+// often for a sound), and the grid slams in a little
 // too big and tilted, overshoots and settles flat. Closing: the grid
 // shrinks and tilts away while the dim fades; no burst, no sound.
 WebEntrance {
@@ -97,7 +98,6 @@ WebEntrance {
         }
         SequentialAnimation {
             PauseAnimation { duration: 60 / root.speed }
-            ScriptAction { script: Sounds.play("thwip") }
             PropertyAction { target: word; property: "opacity"; value: 1 }
             NumberAnimation { target: word; property: "scale"; from: 0.6; to: 1.15; duration: 90 / root.speed; easing.type: Easing.OutQuad }
             NumberAnimation { target: word; property: "scale"; to: 1; duration: 60 / root.speed }

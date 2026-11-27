@@ -73,21 +73,21 @@ TestCase {
         s.target.destroy();
     }
 
-    // Every entrance: opens and closes with one thwip, reverses midway,
+    // Every entrance: opens with `sounds` (and closes silently), reverses midway,
     // takes the plain path on a swap, vanishes for a shot, and leaves the
     // body untouched when it goes away mid-play.
-    function checkEntrance(component) {
+    function checkEntrance(component, sounds) {
         let s = make(component);
         s.c.shown = true;
         compare(s.target.visible, true);
         done(s.c);
         settledOpen(s);
         compare(s.c.target.y, 0);
-        compare(Sounds.played, ["thwip"]);
+        compare(Sounds.played, sounds);
         s.c.shown = false;
         done(s.c);
         compare(s.target.visible, false);
-        compare(Sounds.played, ["thwip"]);
+        compare(Sounds.played, sounds);
         free(s);
 
         // Closed midway through the entrance, and opened midway through the exit.
@@ -157,11 +157,12 @@ TestCase {
     }
 
     function test_splash() {
-        checkEntrance(splash);
+        // The grid opens often: no sound (the user's call).
+        checkEntrance(splash, []);
     }
 
     function test_netIn() {
-        checkEntrance(netIn);
+        checkEntrance(netIn, ["thwip"]);
     }
 
     // The net is only there while the wallpapers land: it fades soon after.
@@ -174,7 +175,7 @@ TestCase {
     }
 
     function test_phoneYank() {
-        checkEntrance(phoneYank);
+        checkEntrance(phoneYank, ["thwip"]);
     }
 
     // Pinning and unpinning: the phone moves as Normal's does (it lifts),

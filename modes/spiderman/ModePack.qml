@@ -96,8 +96,9 @@ ModeDef {
     readonly property Component phoneYank: Component { PhoneYank {} }
     choreographies: ({ appgrid: splash, picker: netIn, phone: phoneYank, panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
     lingerMs: 1200
-    // The thwip when a web fires (the keyboard swing, the entrances). The
-    // clip isn't in the repo: put it at Paths.dataDir/sounds/spiderman/.
+    // The thwip when a web fires (the keyboard swing, the picker and phone
+    // entrances). The clip isn't in the repo: put it at
+    // Paths.dataDir/sounds/spiderman/.
     sounds: ({ thwip: "thwip.ogg" })
 
     style: ({
