@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core // explicit: tests swap in stand-in singletons (tests/stubs)
 
 // Draws one pose (see SpriteMove): its webs, splats, the figure and a comic
 // word. Shared by every sprite animation (SpriteSwitch, SpriteChoreography);
@@ -75,12 +76,18 @@ Item {
         face: root.face
     }
 
-    // A comic sound-effect word (THWIP!), popping in and fading.
+    // A comic sound-effect word (THWIP!), popping in and fading. A word
+    // with a `sound` plays it (Sounds) as it appears.
     Item {
         parent: root.figureParent ?? root
         readonly property var word: root.pose?.word ?? null
         readonly property real t: word?.t ?? 1
-        visible: word !== null && t > 0 && t < 1
+        readonly property bool showing: word !== null && t > 0 && t < 1
+        visible: showing
+        onShowingChanged: {
+            if (showing && word.sound)
+                Sounds.play(word.sound);
+        }
         x: word?.x ?? 0
         y: word?.y ?? 0
         opacity: 1 - Math.max(0, t - 0.6) / 0.4

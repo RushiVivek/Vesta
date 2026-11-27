@@ -2,7 +2,8 @@ import QtQuick
 import qs.core
 
 // He jumps and fires a web at the top of the incoming workspace's edge
-// (THWIP!). Quick (a chained press): he fires from wherever he is, no word.
+// (THWIP!, with the thwip sound). Quick (a chained press): he fires from
+// wherever he is, no word.
 SpriteMove {
     property bool quick: false
     duration: quick ? 60 : 70
@@ -30,7 +31,7 @@ SpriteMove {
             role: role, by: "hand", x: hand.x, y: hand.y, angle: 0, alpha: 1,
             lines: [{ from: hand, to: tip, alpha: 1 }],
             splats: v >= 1 && c.tip ? [{ name: c.tip, x: a.x, y: a.y }] : [],
-            word: quick ? null : { text: "THWIP!", x: hand.x + c.dir * 70 * c.h / 540, y: hand.y - 50 * c.h / 540, t: (t - c.t0) / 280, at: c.t0 },
+            word: quick ? null : { text: "THWIP!", sound: "thwip", x: hand.x + c.dir * 70 * c.h / 540, y: hand.y - 50 * c.h / 540, t: (t - c.t0) / 280, at: c.t0 },
             thwipAt: quick ? -1 : c.t0
         };
     }

@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
 import "../core/lib/sprites.js" as Sp
+import qs.core
+import "../modes/spiderman/moves"
 
 // The sprite engine's rules (core/lib/sprites.js).
 TestCase {
@@ -143,6 +145,46 @@ TestCase {
         f.metric = { w: 20, h: 40, hx: 3, hy: 5 };
         compare(img.mapToItem(null, 0, 0).x - this.mapToItem(null, 0, 0).x, 100 - 20);
         f.destroy();
+    }
+
+    // ── the thwip ──
+
+    Component {
+        id: webShot
+        WebShot {}
+    }
+
+    function shotContext() {
+        return {
+            w: 1000, h: 540, dir: 1, ground: 500, anchorY: 0, scale: 1, t0: 1000,
+            start: null, roles: { shoot: "s", swing: ["w"] }, tip: "",
+            metric: () => ({ w: 24, h: 48 }), seam: () => 500
+        };
+    }
+
+    // The keyboard swing's shot asks for the thwip with its word; a quick
+    // (chained) shot has no word and no sound.
+    function test_webShotThwips() {
+        const shot = webShot.createObject(this);
+        const c = shotContext();
+        compare(shot.pose(c, c.t0 + 10).word.sound, "thwip");
+        shot.quick = true;
+        compare(shot.pose(c, c.t0 + 10).word, null);
+        shot.destroy();
+    }
+
+    // The layer plays a word's sound once, as the word appears.
+    function test_layerPlaysWordSound() {
+        const layer = Qt.createQmlObject("import QtQuick; import qs.core; SpriteLayer {}", this, "layer");
+        Sounds.played = [];
+        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "THWIP!", t: 0.1, sound: "thwip" } };
+        compare(Sounds.played, ["thwip"]);
+        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "THWIP!", t: 0.2, sound: "thwip" } };
+        compare(Sounds.played, ["thwip"]);
+        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: null };
+        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "POW!", t: 0.1 } };
+        compare(Sounds.played, ["thwip"]);
+        layer.destroy();
     }
 
     // ── the engine (SpriteSwitch) with test moves, no figure data ──

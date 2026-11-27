@@ -131,7 +131,8 @@ its default colours only.
 
 Switching workspace from the keyboard plays a little side-scroller: Spider-Man
 runs in along the bottom of the screen, fires a web at the top of the
-incoming workspace's edge (**THWIP!**), and the switch goes out. He swings
+incoming workspace's edge (**THWIP!**, with the thwip sound: see "Sound"),
+and the switch goes out. He swings
 under the edge as the workspace slides in, lets go at halfway (the web snaps
 back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 
@@ -142,7 +143,7 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
   still switch, without the swing.
 - **Quick presses** while he's out: the other way, he fires a new web from
   wherever he is and swings straight back; the same way, he fires the next
-  web and keeps going. No windup, no THWIP.
+  web and keeps going. No windup, no THWIP, no sound.
 - **Moving a window along** (a move-and-follow bind such as SUPER+SHIFT+1):
   his other hand holds a second web on the window, pulling it across with
   him; it lets go with the first.
