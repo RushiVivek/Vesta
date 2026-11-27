@@ -523,6 +523,8 @@ PanelWindow {
         anchors.fill: parent
         kind: "picker"
         shown: WallpaperPanel.open
+        // The cards move as one piece; the backdrop and bars just fade.
+        body: stage
 
         Item {
             id: keys

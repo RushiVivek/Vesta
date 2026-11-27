@@ -17,6 +17,10 @@ TestCase {
         id: splash
         Splash {}
     }
+    Component {
+        id: netIn
+        NetIn {}
+    }
 
     // A target filling the window with a body inside, as the surfaces have.
     Component {
@@ -149,5 +153,18 @@ TestCase {
 
     function test_splash() {
         checkEntrance(splash);
+    }
+
+    function test_netIn() {
+        checkEntrance(netIn);
+    }
+
+    // The net is only there while the wallpapers land: it fades soon after.
+    function test_netGone() {
+        const s = make(netIn);
+        s.c.shown = true;
+        tryVerify(() => s.c.net.opacity > 0, 500);
+        tryCompare(s.c.net, "opacity", 0, 1000);
+        free(s);
     }
 }
