@@ -55,6 +55,10 @@ Singleton {
     // The chance (0..0.5, clamped when read) each minute that the mode's
     // visitor drops in (components/visitor).
     property alias visitChance: adapter.visitChance
+    // The mode's sounds (ModeDef.sounds, core/Sounds.qml): on/off, and
+    // their volume 0..1 (clamped when read).
+    property alias modeSounds: adapter.modeSounds
+    property alias modeSoundVolume: adapter.modeSoundVolume
     // Cursor size in px for every mode's cursor (services/ModeLook);
     // 0 = Hyprland's own (HYPRCURSOR_SIZE / XCURSOR_SIZE from its config).
     property alias cursorSize: adapter.cursorSize
@@ -185,6 +189,8 @@ Singleton {
             property real switchSize: 1
             property real figureChance: 1
             property real visitChance: 0.1
+            property bool modeSounds: true
+            property real modeSoundVolume: 0.5
             property int cursorSize: 0
             property var modeCursors: ({})
             property var modeFrames: ({})

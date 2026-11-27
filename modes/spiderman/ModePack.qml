@@ -90,6 +90,9 @@ ModeDef {
     overviewView: Qt.createComponent(Qt.resolvedUrl("Skyline.qml"))
     choreographies: ({ panel: hang, spotlight: hang, osd: strand, switcher: strand, window: pinned, sysmon: cobwebbed, popup: bubbleWeb, power: stay })
     lingerMs: 1200
+    // The thwip when a web fires (the keyboard swing, the entrances). The
+    // clip isn't in the repo: put it at Paths.dataDir/sounds/spiderman/.
+    sounds: ({ thwip: "thwip.ogg" })
 
     style: ({
         corners: 0, // square comic panels
