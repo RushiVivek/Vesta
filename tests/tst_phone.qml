@@ -211,4 +211,14 @@ TestCase {
         compare(P.dimFor({ spiderman: false }, "spiderman"), false);
         compare(P.dimFor({ spiderman: false }, "normal"), true);
     }
+
+    // Why the centre phone comes or goes: docking moves it, shots hurry it.
+    function test_centreReason() {
+        compare(P.centreReason("pin"), "dock");
+        compare(P.centreReason("unpin"), "dock");
+        compare(P.centreReason("pinKey"), "dock");
+        compare(P.centreReason("shot"), "shot");
+        compare(P.centreReason("close"), "");
+        compare(P.centreReason("esc"), "");
+    }
 }

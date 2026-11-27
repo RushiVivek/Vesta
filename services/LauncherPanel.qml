@@ -19,6 +19,8 @@ Singleton {
 
     property string view: ""
     property string query: ""
+    // Why the forms' surfaces show or hide (L.formReason), set before `view`.
+    property string formReason: ""
     // Open, but waiting for another panel to finish going.
     property bool waiting: false
     readonly property bool showing: view !== "" && !waiting
@@ -40,12 +42,14 @@ Singleton {
             if (waiting)
                 settle.restart();
         }
+        formReason = L.formReason(view, next);
         view = next;
     }
 
     function close() {
         if (view === "")
             return;
+        formReason = L.formReason(view, "");
         view = "";
         waiting = false;
         closedAt = Date.now();

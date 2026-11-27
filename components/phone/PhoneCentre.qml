@@ -46,6 +46,7 @@ PanelWindow {
         anchors.fill: parent
         kind: "phone"
         shown: root.open
+        reason: PhonePanel.centreReason
 
         ModeFrame {
             role: "scrim"

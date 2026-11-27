@@ -43,6 +43,7 @@ Item {
         anchors.fill: parent
         kind: "appgrid"
         shown: root.shown
+        reason: LauncherPanel.formReason
 
         ModeFrame {
             role: "scrim"

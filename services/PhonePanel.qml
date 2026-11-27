@@ -79,6 +79,9 @@ Singleton {
         return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app, sub: sub };
     }
 
+    // Why the centre phone shows or hides (P.centreReason), set before `centre`.
+    property string centreReason: ""
+
     function apply(next: var, action: string) {
         const opening = (next.centre && !centre) || (next.focused && !focused);
         if (opening) {
@@ -97,6 +100,7 @@ Singleton {
         if (next.pinned && !pinned)
             monitor = Hyprland.focusedMonitor?.name ?? "";
 
+        centreReason = P.centreReason(action);
         centre = next.centre;
         pinned = next.pinned;
         hidden = next.hidden;
@@ -180,7 +184,9 @@ Singleton {
             then();
             return;
         }
-        close();
+        // Gone at once: a shot shouldn't wait on an exit animation.
+        if (centre || focused)
+            apply(P.close(state()), "shot");
         // Every caller waiting runs (a shot and a recording asked for at
         // once must both go ahead).
         afterGone = afterGone.concat([then]);
