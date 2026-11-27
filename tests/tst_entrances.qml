@@ -165,6 +165,15 @@ TestCase {
         checkEntrance(netIn, ["thwip"]);
     }
 
+    // The net is drawn under the wallpapers and the bars beside them (the
+    // body's siblings), not over them.
+    function test_netUnderPanels() {
+        const s = make(netIn);
+        compare(s.c.net.parent, s.body.parent);
+        verify(s.c.net.z < s.body.z);
+        free(s);
+    }
+
     // The net is only there while the wallpapers land: it fades soon after.
     function test_netGone() {
         const s = make(netIn);

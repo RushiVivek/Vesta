@@ -22,11 +22,13 @@ WebEntrance {
     }
 
     // Spokes from the centre and sagging rings between them, inked: a white
-    // strand on a black outline. Over the whole picker.
+    // strand on a black outline. Across the whole picker, under the
+    // wallpapers and the bars (the body and its siblings): the surface keeps
+    // its background below z 0.
     Canvas {
         id: netCanvas
-        parent: root.target
-        z: 1000
+        parent: root.moved?.parent ?? null
+        z: (root.moved?.z ?? 0) - 0.5
         width: root.target ? Math.hypot(root.target.width, root.target.height) : 0
         height: width
         x: root.cx - width / 2
