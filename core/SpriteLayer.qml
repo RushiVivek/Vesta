@@ -76,18 +76,24 @@ Item {
         face: root.face
     }
 
-    // A comic sound-effect word (THWIP!), popping in and fading. A word
-    // with a `sound` plays it (Sounds) as it appears.
+    // A pose's sound: { name, at, cooldownMs } (Sounds.play), played once
+    // for each `at` (the moment it was made, e.g. a web firing), however
+    // many frames carry it.
+    property real soundAt: -1
+    onPoseChanged: {
+        const sound = pose?.sound;
+        if (sound && sound.at !== soundAt) {
+            soundAt = sound.at;
+            Sounds.play(sound.name, sound.cooldownMs);
+        }
+    }
+
+    // A comic sound-effect word (THWIP!), popping in and fading.
     Item {
         parent: root.figureParent ?? root
         readonly property var word: root.pose?.word ?? null
         readonly property real t: word?.t ?? 1
-        readonly property bool showing: word !== null && t > 0 && t < 1
-        visible: showing
-        onShowingChanged: {
-            if (showing && word.sound)
-                Sounds.play(word.sound);
-        }
+        visible: word !== null && t > 0 && t < 1
         x: word?.x ?? 0
         y: word?.y ?? 0
         opacity: 1 - Math.max(0, t - 0.6) / 0.4

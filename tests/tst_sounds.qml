@@ -35,6 +35,11 @@ TestCase {
 
     // The clock stepped back (a resume, an NTP fix): the cooldown is over,
     // not hours long.
+    // A caller may skip the gap (the swing): back-to-back sounds play.
+    function test_noCooldown() {
+        compare(S.command(opts({ now: 1000, last: 1000, cooldownMs: 0 })), ["pw-play", "--volume=0.5", "/x/thwip.ogg"]);
+    }
+
     function test_clockBack() {
         compare(S.command(opts({ now: 500, last: 10000 })), ["pw-play", "--volume=0.5", "/x/thwip.ogg"]);
     }

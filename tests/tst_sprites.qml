@@ -162,28 +162,39 @@ TestCase {
         };
     }
 
-    // The keyboard swing's shot asks for the thwip with its word; a quick
-    // (chained) shot has no word and no sound.
+    // Every web shot of the swing thwips, quick (chained) ones too, without
+    // the 1.5 s gap: back-to-back switches each get theirs. Only the full
+    // shot shows the word.
     function test_webShotThwips() {
         const shot = webShot.createObject(this);
         const c = shotContext();
-        compare(shot.pose(c, c.t0 + 10).word.sound, "thwip");
+        compare(shot.pose(c, c.t0 + 10).sound, { name: "thwip", at: c.t0, cooldownMs: 0 });
+        verify(shot.pose(c, c.t0 + 10).word !== null);
         shot.quick = true;
+        compare(shot.pose(c, c.t0 + 10).sound, { name: "thwip", at: c.t0, cooldownMs: 0 });
         compare(shot.pose(c, c.t0 + 10).word, null);
         shot.destroy();
     }
 
-    // The layer plays a word's sound once, as the word appears.
-    function test_layerPlaysWordSound() {
+    function shotPose(sound) {
+        return { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, sound: sound };
+    }
+
+    // The layer plays a pose's sound once per shot (`at`), however many
+    // frames the shot lasts, and again for the next shot.
+    function test_layerPlaysPoseSound() {
         const layer = Qt.createQmlObject("import QtQuick; import qs.core; SpriteLayer {}", this, "layer");
         Sounds.played = [];
-        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "THWIP!", t: 0.1, sound: "thwip" } };
+        Sounds.cooldowns = [];
+        layer.pose = shotPose({ name: "thwip", at: 100, cooldownMs: 0 });
+        layer.pose = shotPose({ name: "thwip", at: 100, cooldownMs: 0 });
         compare(Sounds.played, ["thwip"]);
-        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "THWIP!", t: 0.2, sound: "thwip" } };
-        compare(Sounds.played, ["thwip"]);
-        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: null };
-        layer.pose = { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, word: { text: "POW!", t: 0.1 } };
-        compare(Sounds.played, ["thwip"]);
+        compare(Sounds.cooldowns, [0]);
+        layer.pose = shotPose(undefined);
+        layer.pose = shotPose({ name: "thwip", at: 400, cooldownMs: 0 });
+        compare(Sounds.played, ["thwip", "thwip"]);
+        layer.pose = null;
+        compare(Sounds.played, ["thwip", "thwip"]);
         layer.destroy();
     }
 

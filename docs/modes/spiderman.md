@@ -143,7 +143,8 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
   still switch, without the swing.
 - **Quick presses** while he's out: the other way, he fires a new web from
   wherever he is and swings straight back; the same way, he fires the next
-  web and keeps going. No windup, no THWIP, no sound.
+  web and keeps going. No windup and no THWIP word, but each web still
+  thwips.
 - **Moving a window along** (a move-and-follow bind such as SUPER+SHIFT+1):
   his other hand holds a second web on the window, pulling it across with
   him; it lets go with the first.
@@ -405,10 +406,11 @@ don't play at all under Reduce motion. Keys work while they play.
 
 ## Sound
 
-One sound: the **thwip** when a web fires. It plays on a keyboard workspace
-swing (not on quick presses) and on the picker and phone entrances above,
-never on the app grid, closing, panels, popups or the OSD. A thwip within 1.5 s of the last one stays
-silent, so repeats don't wear thin.
+One sound: the **thwip** when a web fires. It plays on every web of a
+keyboard workspace swing (quick presses too, so back-to-back switches each
+get one) and on the picker and phone entrances above, never on the app
+grid, closing, panels, popups or the OSD. An entrance thwip within 1.5 s of
+the last thwip stays silent, so quickly reopening doesn't wear thin.
 
 - **The clip isn't in the repo** (it belongs to its maker). Put it at
   `${XDG_DATA_HOME:-~/.local/share}/vesta/sounds/spiderman/thwip.ogg` (the
