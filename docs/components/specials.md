@@ -8,7 +8,9 @@ Hyprland special workspaces for things you want open but out of the way. Each on
 
 ## Keys
 
-Vesta never edits your Hyprland config, so the binds are yours to add (these are the suggested keys):
+Vesta sets nothing for its special workspaces beyond their names (`special:minimized`, `special:scratchpad`, `special:<app name>`), so their defaults (layout, gaps, borders…) are ordinary `hl.workspace_rule`s in your config, e.g. in `~/.config/hypr/vesta/specials.lua`. A background app added in Settings → Specials needs its own rule there to get anything but `general:layout`.
+
+Vesta never edits your Hyprland config, so the binds are yours to add, e.g. in `~/.config/hypr/vesta/specials.lua` (these are the suggested keys):
 
 ```lua
 -- Special workspaces (Vesta)
@@ -62,7 +64,7 @@ With no apps set up, the card says so and opens Settings on a click or Enter. Th
 
 Hold SUPER+Alt and tap Tab: a strip with Hyprland's four layouts (Dwindle, Master, Scrolling, Monocle) shows in the middle of the focused screen, the next one picked. Tab steps on, Shift+Tab back; letting go of SUPER or Alt applies the picked layout to the workspace you're on (a special workspace if one is showing on that screen). To back out, press Esc while still holding SUPER+Alt, then let go: Esc closes it and the layout stays as it was. Once the strip shows you can also click a layout to apply it, or click anywhere else to close it. A quick tap moves to the next layout without anything showing. SUPER+Alt+Shift+Tab starts backwards.
 
-The layout is a runtime Hyprland rule (`hl.workspace_rule`), so it lasts until Hyprland reloads its config or you log in again; then the workspace goes back to `general:layout`.
+The layout is a runtime Hyprland rule (`hl.workspace_rule`). It stays through mode switches, Hyprland reloads and shell restarts (`services/WorkspaceLayouts.qml` puts it back after each reload, whoever started it, and when Vesta starts, and keeps it in `~/.cache/vesta/layouts.json` for this Hyprland session). Once the workspace has had windows and you close or move away the last one, it goes back to the layout it had before your first pick, the one from your Hyprland config. Picking that layout yourself forgets the pick too. Logging in again starts with none.
 
 ## Install
 

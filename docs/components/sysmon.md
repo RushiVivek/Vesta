@@ -58,7 +58,7 @@ Temperatures turn the urgent colour from 85 °C (CPU) and 80 °C (GPU, NVMe).
 qs -c vesta ipc call sysmon toggle   # also: open, close
 ```
 
-For example in your Hyprland binds (`binds/applications.lua`):
+For example in your Hyprland binds (`~/.config/hypr/vesta/panels.lua`):
 
 ```lua
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("qs -c vesta ipc call sysmon toggle"))

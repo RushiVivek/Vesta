@@ -145,4 +145,63 @@ TestCase {
         compare(S.layoutRuleTarget("3", 3), "3");
         compare(S.layoutRuleTarget("work", 5), "5");
     }
+
+    function test_layoutRuleLua() {
+        compare(S.layoutRuleLua("3", "master"), 'hl.workspace_rule({ workspace = "3", layout = "master" })');
+        compare(S.layoutRuleLua("special:scratchpad", "monocle"), 'hl.workspace_rule({ workspace = "special:scratchpad", layout = "monocle" })');
+    }
+
+    function test_pickLayoutKeepsFirstBase() {
+        let p = S.pickLayout({}, "3", "master", "dwindle");
+        compare(p["3"], { layout: "master", base: "dwindle", used: false });
+        // A second pick keeps the config's layout as the base, not the first pick.
+        p = S.pickLayout(p, "3", "monocle", "master");
+        compare(p["3"].base, "dwindle");
+        compare(p["3"].layout, "monocle");
+        // Picking the config's layout again forgets the pick.
+        compare(Object.keys(S.pickLayout(p, "3", "dwindle", "monocle")), []);
+    }
+
+    function test_settleMarksUsed() {
+        const r = S.settlePicks({ "3": { layout: "master", base: "dwindle", used: false } }, [w("0x1", "kitty", 3, "3")]);
+        compare(r.picks["3"].used, true);
+        compare(r.reset, []);
+        verify(r.changed);
+    }
+
+    function test_settleKeepsUnusedEmpty() {
+        // Picked on an empty workspace: it waits for its first window.
+        const picks = { "4": { layout: "master", base: "dwindle", used: false } };
+        const r = S.settlePicks(picks, []);
+        compare(r.picks, picks);
+        compare(r.reset, []);
+        verify(!r.changed);
+    }
+
+    function test_settleResetsEmptied() {
+        const picks = {
+            "3": { layout: "master", base: "dwindle", used: true },
+            "special:scratchpad": { layout: "monocle", base: "dwindle", used: true }
+        };
+        const r = S.settlePicks(picks, [w("0x1", "kitty", -98, "special:scratchpad")]);
+        compare(r.reset, [{ target: "3", layout: "dwindle" }]);
+        compare(Object.keys(r.picks), ["special:scratchpad"]);
+        verify(r.changed);
+    }
+
+    function test_normalizePicks() {
+        const raw = {
+            "3": { layout: "master", base: "dwindle", used: true },
+            "special:music": { layout: "scrolling", base: "dwindle", used: false },
+            "x\"y": { layout: "master", base: "dwindle" },
+            "5": { layout: "weird", base: "dwindle" },
+            "6": { layout: "master", base: "weird" }
+        };
+        compare(S.normalizePicks(raw), {
+            "3": { layout: "master", base: "dwindle", used: true },
+            "special:music": { layout: "scrolling", base: "dwindle", used: false }
+        });
+        compare(S.normalizePicks(null), {});
+        compare(S.normalizePicks("nope"), {});
+    }
 }

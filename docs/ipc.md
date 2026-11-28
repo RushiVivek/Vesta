@@ -16,8 +16,11 @@ exists only when its component is installed (`mode` always does).
 
 ## Binding a command to a key
 
-Vesta never edits your Hyprland config. Add the lines you want to your binds
-file (for example `~/.config/hypr/binds/applications.lua`):
+Vesta never edits your Hyprland config. Keeping everything Vesta needs in one
+folder makes it easy to find and to drop: `~/.config/hypr/vesta/`, with an
+`init.lua` that requires each file (`autostart`, `binds`, `panels`,
+`specials`) and `require("vesta")` at the end of `hyprland.lua`. Add the
+lines you want there (for example `~/.config/hypr/vesta/panels.lua`):
 
 ```lua
 hl.bind("SUPER + A", hl.dsp.exec_cmd("qs -c vesta ipc call phone toggle"))
