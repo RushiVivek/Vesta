@@ -155,6 +155,12 @@ function nextView(current, asked) {
     return current === asked ? "" : asked;
 }
 
+// Why the forms come and go (Choreography.reason): switching between the
+// spotlight and the grid is a "swap", not an opening or a closing.
+function formReason(from, to) {
+    return from !== "" && to !== "" && from !== to ? "swap" : "";
+}
+
 // How long to wait for a Vesta panel to go once closed. A layer surface
 // that held the keyboard and goes while the launcher holds it makes Hyprland
 // hand the keyboard to the window underneath, so the launcher shows only

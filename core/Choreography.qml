@@ -16,7 +16,10 @@ Item {
     // What the thing comes out of (a bar button, the cursor...). May be null.
     property Item anchorItem: null
     // Why it's leaving, set before `shown` turns false: "clicked",
-    // "cleared", "timeout", "closed" (by its app), or "" (just closed).
+    // "cleared", "timeout", "closed" (by its app), "shot" (a screenshot
+    // wants it gone at once), "swap" (the launcher switched forms), "dock"
+    // (the phone moves to the dock), or "" (just closed). Also set before
+    // `shown` turns true: "swap", "dock" (back from the dock), or "".
     property string reason: ""
     // It demands attention (an urgent notification).
     property bool urgent: false

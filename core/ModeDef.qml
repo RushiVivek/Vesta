@@ -80,6 +80,11 @@ QtObject {
     // default; Settings.modeFrames holds the pick. [] = no frames.
     property var windowFrames: []
 
+    // Named sounds: name -> file name in Paths.dataDir/sounds/<mode>/
+    // (core/Sounds.qml plays them). The files stay out of the repo.
+    // Normal has none.
+    property var sounds: undefined
+
     // Darwan lockscreen theme to switch to; "" = leave Darwan alone.
     property string lockTheme: ""
     // `darwan set` key → value pairs applied with lockTheme (e.g. the

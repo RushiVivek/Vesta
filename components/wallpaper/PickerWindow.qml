@@ -523,6 +523,8 @@ PanelWindow {
         anchors.fill: parent
         kind: "picker"
         shown: WallpaperPanel.open
+        // The cards move as one piece; the backdrop and bars just fade.
+        body: stage
 
         Item {
             id: keys
@@ -538,6 +540,9 @@ PanelWindow {
 
             Backdrop {
                 id: backdrop
+                // Below everything, so a mode can draw between it and the
+                // cards (Spider-Man's web net).
+                z: -1
                 anchors.fill: parent
                 // Nothing to show: the wallpaper in use. Closed: nothing, so
                 // no full-size picture stays in memory.

@@ -30,7 +30,8 @@ import QtQuick
 // the end of a hanging figure's web), x, y, angle (radians), alpha,
 // lines ([{ from, to, alpha }]: webs or trails, drawn with the figure's web
 // tile), splats ([{ name, x, y, angle?, alpha? }]: frames drawn at a point,
-// e.g. a web's splat), word ({ text, x, y, t: 0..1 } or null) }. Drawn by
+// e.g. a web's splat), word ({ text, x, y, t: 0..1 } or null), sound
+// ({ name, at, cooldownMs }: played once per `at`, see Sounds) }. Drawn by
 // SpriteLayer.
 QtObject {
     // The windup ends with this move: the switch is dispatched then.

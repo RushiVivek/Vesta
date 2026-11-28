@@ -131,7 +131,8 @@ its default colours only.
 
 Switching workspace from the keyboard plays a little side-scroller: Spider-Man
 runs in along the bottom of the screen, fires a web at the top of the
-incoming workspace's edge (**THWIP!**), and the switch goes out. He swings
+incoming workspace's edge (**THWIP!**, with the thwip sound: see "Sound" below),
+and the switch goes out. He swings
 under the edge as the workspace slides in, lets go at halfway (the web snaps
 back, its splat dissolves), tumbles, lands as the switch ends and disappears.
 
@@ -142,7 +143,8 @@ back, its splat dissolves), tumbles, lands as the switch ends and disappears.
   still switch, without the swing.
 - **Quick presses** while he's out: the other way, he fires a new web from
   wherever he is and swings straight back; the same way, he fires the next
-  web and keeps going. No windup, no THWIP.
+  web and keeps going. No windup and no THWIP word, but each web still
+  thwips.
 - **Moving a window along** (a move-and-follow bind such as SUPER+SHIFT+1):
   his other hand holds a second web on the window, pulling it across with
   him; it lets go with the first.
@@ -374,7 +376,45 @@ pointing at him makes him wave. Switching back to Normal restores
 - **Better video.** The theme ships Night City's compressed clip; for the
   original, `darwan set spider-man.background "$HOME/Videos/Live wallpapers/night-city-pixel-moewalls-com.mp4"`.
 
-## Not yet
+## Entrances on webs
 
-Web entrances for the app grid, phone and wallpaper picker and the thwip
-sound come in later rounds.
+Three screens arrive on a web instead of Normal's fade (`entrance/`; the
+choreography kinds `appgrid`, `picker` and `phone`):
+
+- **App grid** (`Splash`): a red-and-yellow halftone burst grows from the
+  centre, **THWIP!** pops (no sound: the grid opens too often), and the search field and icons slam in a little too
+  big and tilted, overshoot and settle flat. Closing: they shrink and tilt
+  away while the dim fades. Tab between the spotlight and the grid is a plain
+  swap (Normal's fade), not a splash: the launcher tells the grid with the
+  reason "swap" (`LauncherPanel.formReason`).
+- **Wallpaper picker** (`NetIn`): a web net is shot across the screen from
+  its centre (**THWIP!**) and the wallpapers spring in with it from small to
+  full size; the net fades about 0.3 s after they land. Closing: the
+  wallpapers shrink back toward the centre and fade. The same for every card
+  style; the backdrop and the bars only fade.
+- **Phone** (`PhoneYank`): a web shoots up from below the screen to the phone,
+  small and far away, and yanks it at you; it tumbles on the way and rights
+  itself as it arrives, then the web drops away (**THWIP!** as the web
+  fires). Closing plays it backwards. Pinning and unpinning keep Normal's
+  lift (reason "dock"), and for a screenshot or recording the phone goes at
+  once (reason "shot"), so the shot doesn't wait (`PhonePanel.centreReason`).
+
+All three share `WebEntrance`: the plain path for those reasons, and putting
+the moved part back to rest if a mode switch or Reduce motion cuts an
+entrance short. Like every choreography they follow the Motion speed and
+don't play at all under Reduce motion. Keys work while they play.
+
+## Sound
+
+One sound: the **thwip** when a web fires. It plays on every web of a
+keyboard workspace swing (quick presses too, so back-to-back switches each
+get one) and on the picker and phone entrances above, never on the app
+grid, closing, panels, popups or the OSD. An entrance thwip within 1.5 s of
+the last thwip stays silent, so quickly reopening doesn't wear thin.
+
+- **The clip isn't in the repo** (it belongs to its maker). Put it at
+  `${XDG_DATA_HOME:-~/.local/share}/vesta/sounds/spiderman/thwip.ogg` (the
+  pack's `sounds`); without it the mode is silent and nothing else changes.
+- **Settings -> Look -> Sounds**: *Mode sounds* on/off and *Volume* (default
+  50 %). It's also silent while the output is muted.
+- Played with `pw-play` by `core/Sounds.qml` (see `docs/core.md`).

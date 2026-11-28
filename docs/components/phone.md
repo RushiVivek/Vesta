@@ -3,7 +3,10 @@
 A phone on your desktop: a home screen with apps that each open inside it.
 It comes up in the middle of the screen, or it can be pinned to the right
 edge and stay there while you work. Every mode can dress it and give it its
-own entrance (kind `phone`; Normal lifts it up from below).
+own entrance (kind `phone`; Normal lifts it up from below). The entrance is
+told why the middle phone comes or goes (`PhonePanel.centreReason`): "dock"
+when it's pinned or unpinned, "shot" when a screenshot or recording wants it
+gone at once.
 
 Install: `./install.sh --components phone` (with any others you want).
 Needs `ffmpeg` (for `ffprobe`), `curl`, `zenity`, `libnotify` (`notify-send`),

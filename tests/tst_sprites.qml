@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
 import "../core/lib/sprites.js" as Sp
+import qs.core
+import "../modes/spiderman/moves"
 
 // The sprite engine's rules (core/lib/sprites.js).
 TestCase {
@@ -143,6 +145,72 @@ TestCase {
         f.metric = { w: 20, h: 40, hx: 3, hy: 5 };
         compare(img.mapToItem(null, 0, 0).x - this.mapToItem(null, 0, 0).x, 100 - 20);
         f.destroy();
+    }
+
+    // ── the thwip ──
+
+    Component {
+        id: webShot
+        WebShot {}
+    }
+
+    function shotContext() {
+        return {
+            w: 1000, h: 540, dir: 1, ground: 500, anchorY: 0, scale: 1, t0: 1000,
+            start: null, roles: { shoot: "s", swing: ["w"] }, tip: "",
+            metric: () => ({ w: 24, h: 48 }), seam: () => 500
+        };
+    }
+
+    // Every web shot of the swing thwips, quick (chained) ones too, without
+    // the 1.5 s gap: back-to-back switches each get theirs. Only the full
+    // shot shows the word.
+    function test_webShotThwips() {
+        const shot = webShot.createObject(this);
+        const c = shotContext();
+        compare(shot.pose(c, c.t0 + 10).sound, { name: "thwip", at: c.t0, cooldownMs: 0 });
+        verify(shot.pose(c, c.t0 + 10).word !== null);
+        shot.quick = true;
+        compare(shot.pose(c, c.t0 + 10).sound, { name: "thwip", at: c.t0, cooldownMs: 0 });
+        compare(shot.pose(c, c.t0 + 10).word, null);
+        shot.destroy();
+    }
+
+    function shotPose(sound) {
+        return { role: "", by: "hand", x: 0, y: 0, angle: 0, alpha: 1, sound: sound };
+    }
+
+    // The layer plays a pose's sound once per shot (`at`), however many
+    // frames the shot lasts, and again for the next shot.
+    function test_layerPlaysPoseSound() {
+        const layer = Qt.createQmlObject("import QtQuick; import qs.core; SpriteLayer {}", this, "layer");
+        Sounds.played = [];
+        Sounds.cooldowns = [];
+        layer.pose = shotPose({ name: "thwip", at: 100, cooldownMs: 0 });
+        layer.pose = shotPose({ name: "thwip", at: 100, cooldownMs: 0 });
+        compare(Sounds.played, ["thwip"]);
+        compare(Sounds.cooldowns, [0]);
+        layer.pose = shotPose(undefined);
+        layer.pose = shotPose({ name: "thwip", at: 400, cooldownMs: 0 });
+        compare(Sounds.played, ["thwip", "thwip"]);
+        layer.pose = null;
+        compare(Sounds.played, ["thwip", "thwip"]);
+        layer.destroy();
+    }
+
+    // A new swing starts its clock at 0 again, so its shot has the same `at`
+    // as the last one: after poses without a sound (he landed, ran in), it
+    // still plays.
+    function test_layerPlaysSameAtAfterABreak() {
+        const layer = Qt.createQmlObject("import QtQuick; import qs.core; SpriteLayer {}", this, "layer");
+        Sounds.played = [];
+        layer.pose = shotPose({ name: "thwip", at: 300, cooldownMs: 0 });
+        layer.pose = shotPose(undefined);
+        layer.pose = null;
+        layer.pose = shotPose(undefined);
+        layer.pose = shotPose({ name: "thwip", at: 300, cooldownMs: 0 });
+        compare(Sounds.played, ["thwip", "thwip"]);
+        layer.destroy();
     }
 
     // ── the engine (SpriteSwitch) with test moves, no figure data ──

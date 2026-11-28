@@ -79,12 +79,23 @@ Singleton {
         return { centre: centre, pinned: pinned, hidden: hidden, focused: focused, app: app, sub: sub };
     }
 
+    // Why the centre phone shows or hides (P.centreReason), set before `centre`.
+    property string centreReason: ""
+    property bool closingOthers: false
+
     function apply(next: var, action: string) {
+        // First: `waiting` below can already hide the middle phone.
+        centreReason = P.centreReason(action);
         const opening = (next.centre && !centre) || (next.focused && !focused);
         if (opening) {
             const launcherWasOpen = LauncherPanel.view !== "";
             LauncherPanel.close();
+            // closeOthers puts the phone away too: not this one, which is
+            // what's opening (the middle phone going to the dock must
+            // leave with its own reason, "dock").
+            closingOthers = true;
             const others = LauncherPanel.closeOthers();
+            closingOthers = false;
             waiting = others || L.mustWait(launcherWasOpen, LauncherPanel.closedAt, Date.now(), LauncherPanel.settleMs);
             if (waiting)
                 settle.restart();
@@ -163,6 +174,8 @@ Singleton {
     }
 
     function close() {
+        if (closingOthers)
+            return;
         if (centre || focused)
             apply(P.close(state()), "close");
     }
@@ -180,7 +193,9 @@ Singleton {
             then();
             return;
         }
-        close();
+        // Gone at once: a shot shouldn't wait on an exit animation.
+        if (centre || focused)
+            apply(P.close(state()), "shot");
         // Every caller waiting runs (a shot and a recording asked for at
         // once must both go ahead).
         afterGone = afterGone.concat([then]);

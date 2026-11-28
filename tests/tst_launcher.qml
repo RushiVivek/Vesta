@@ -178,4 +178,12 @@ TestCase {
         compare(L.programName([]), "");
         compare(L.programName(null), "");
     }
+
+    // Tab between the forms is a swap, not an entrance or exit.
+    function test_formReason() {
+        compare(L.formReason("spotlight", "grid"), "swap");
+        compare(L.formReason("grid", "spotlight"), "swap");
+        compare(L.formReason("", "grid"), "");
+        compare(L.formReason("grid", ""), "");
+    }
 }

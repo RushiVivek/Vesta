@@ -125,6 +125,15 @@ function handsBack(action) {
         || action === "pinKey";
 }
 
+// Why the centre phone comes or goes (Choreography.reason): pinning and
+// unpinning move it to or from the dock ("dock"); a screenshot or recording
+// wants it gone at once ("shot").
+function centreReason(action) {
+    if (action === "pin" || action === "unpin" || action === "pinKey")
+        return "dock";
+    return action === "shot" ? "shot" : "";
+}
+
 // The window to give the keyboard back to: the one it came from, if it's
 // still open on a workspace you're looking at; else the most recently used
 // window there (or any window there). Focusing a window on another workspace would switch you to

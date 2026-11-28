@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core // explicit: tests swap in stand-in singletons (tests/stubs)
 
 // Draws one pose (see SpriteMove): its webs, splats, the figure and a comic
 // word. Shared by every sprite animation (SpriteSwitch, SpriteChoreography);
@@ -73,6 +74,21 @@ Item {
         metric: root.pose ? root.metric(root.pose.role) : null
         pixel: root.pixel
         face: root.face
+    }
+
+    // A pose's sound: { name, at, cooldownMs } (Sounds.play), played once
+    // for each `at` (the moment it was made, e.g. a web firing), however
+    // many frames carry it. A pose without one ends it: a new swing's clock
+    // starts at 0 again, so its shot can have the same `at`.
+    property real soundAt: -1
+    onPoseChanged: {
+        const sound = pose?.sound;
+        if (!sound)
+            soundAt = -1;
+        else if (sound.at !== soundAt) {
+            soundAt = sound.at;
+            Sounds.play(sound.name, sound.cooldownMs);
+        }
     }
 
     // A comic sound-effect word (THWIP!), popping in and fading.
