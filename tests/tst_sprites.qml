@@ -198,6 +198,21 @@ TestCase {
         layer.destroy();
     }
 
+    // A new swing starts its clock at 0 again, so its shot has the same `at`
+    // as the last one: after poses without a sound (he landed, ran in), it
+    // still plays.
+    function test_layerPlaysSameAtAfterABreak() {
+        const layer = Qt.createQmlObject("import QtQuick; import qs.core; SpriteLayer {}", this, "layer");
+        Sounds.played = [];
+        layer.pose = shotPose({ name: "thwip", at: 300, cooldownMs: 0 });
+        layer.pose = shotPose(undefined);
+        layer.pose = null;
+        layer.pose = shotPose(undefined);
+        layer.pose = shotPose({ name: "thwip", at: 300, cooldownMs: 0 });
+        compare(Sounds.played, ["thwip", "thwip"]);
+        layer.destroy();
+    }
+
     // ── the engine (SpriteSwitch) with test moves, no figure data ──
 
     function engine() {

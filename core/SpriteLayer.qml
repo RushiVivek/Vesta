@@ -78,11 +78,14 @@ Item {
 
     // A pose's sound: { name, at, cooldownMs } (Sounds.play), played once
     // for each `at` (the moment it was made, e.g. a web firing), however
-    // many frames carry it.
+    // many frames carry it. A pose without one ends it: a new swing's clock
+    // starts at 0 again, so its shot can have the same `at`.
     property real soundAt: -1
     onPoseChanged: {
         const sound = pose?.sound;
-        if (sound && sound.at !== soundAt) {
+        if (!sound)
+            soundAt = -1;
+        else if (sound.at !== soundAt) {
             soundAt = sound.at;
             Sounds.play(sound.name, sound.cooldownMs);
         }
