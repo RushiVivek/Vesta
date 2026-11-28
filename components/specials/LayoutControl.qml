@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Hyprland
-import qs.core
 import qs.services
 import "../../services/lib/specials.js" as S
 
@@ -8,7 +7,7 @@ import "../../services/lib/specials.js" as S
 // which workspace it changes, which layout is picked, the keys, and applying
 // it. Like Alt+Tab: Tab steps while SUPER+Alt are held, letting go applies,
 // Esc cancels, and a quick tap applies the next layout without anything
-// showing. The choice lasts until Hyprland reloads.
+// showing. WorkspaceLayouts keeps the choice until the workspace empties.
 QtObject {
     id: root
 
@@ -24,13 +23,12 @@ QtObject {
 
     signal started()
 
-    // target -> the layout last applied there; a runtime rule doesn't show up
-    // in Quickshell's workspace data until it re-reads it. Hyprland drops
-    // runtime rules on reload, so this is cleared then.
-    property var known: ({})
+    // The workspace's layout when opened: Hyprland's, which a runtime rule
+    // only reaches once Quickshell re-reads it, so a pick made since wins.
+    property string live: ""
 
     function currentOf(ws, target: string): string {
-        return root.known[target] ?? ws?.lastIpcObject?.tiledLayout ?? "dwindle";
+        return WorkspaceLayouts.layoutOf(target) || (ws?.lastIpcObject?.tiledLayout ?? "dwindle");
     }
 
     function start(step: int) {
@@ -46,7 +44,8 @@ QtObject {
             return;
         monitorName = monitor.name;
         target = S.layoutRuleTarget(name, ws?.id ?? 0);
-        index = S.layoutIndex(currentOf(ws, target), step);
+        live = currentOf(ws, target);
+        index = S.layoutIndex(live, step);
         Hyprland.refreshWorkspaces();
         waiting = SpecialsPanel.claim("picker");
         if (waiting)
@@ -92,10 +91,7 @@ QtObject {
         const layout = S.LAYOUTS[index];
         const target = root.target;
         finish();
-        const k = Object.assign({}, root.known);
-        k[target] = layout;
-        root.known = k;
-        Hypr.evalLua('hl.workspace_rule({ workspace = "' + target + '", layout = "' + layout + '" })');
+        WorkspaceLayouts.pick(target, layout, root.live);
     }
 
     function cancel() {
@@ -125,14 +121,6 @@ QtObject {
         if (k === Qt.Key_Alt || k === Qt.Key_Meta || k === Qt.Key_Super_L || k === Qt.Key_Super_R) {
             event.accepted = true;
             release();
-        }
-    }
-
-    property Connections hypr: Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "configreloaded")
-                root.known = ({});
         }
     }
 }

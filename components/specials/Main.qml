@@ -7,6 +7,8 @@ import qs.services
 // minimised and the scratchpad, each on a key (see docs/components/specials.md).
 Scope {
     Component.onCompleted: Specials.keeping = true
+    // Puts picked layouts back after a reload, so it watches from the start.
+    readonly property var layouts: WorkspaceLayouts
 
     AppMenu {
         id: appMenu

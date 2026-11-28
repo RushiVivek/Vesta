@@ -154,3 +154,68 @@ function layoutIndex(current, step) {
 function layoutRuleTarget(workspaceName, id) {
     return String(workspaceName).indexOf("special:") === 0 ? workspaceName : String(id);
 }
+
+function layoutRuleLua(target, layout) {
+    return 'hl.workspace_rule({ workspace = "' + target + '", layout = "' + layout + '" })';
+}
+
+// Layouts picked with the layout picker, by rule target:
+// { target: { layout, base, used } }. `base` is the layout the workspace had
+// before its first pick (the Hyprland config's), `used` whether a window has
+// been on it since. A pick outlives Hyprland reloads (a mode switch reloads)
+// and goes once its workspace has had windows and is empty again.
+
+// `live`: the workspace's layout now, kept as the base by the first pick.
+// Picking the base again forgets the pick.
+function pickLayout(picks, target, layout, live) {
+    const next = Object.assign({}, picks);
+    const old = next[target];
+    const base = old ? old.base : live;
+    if (layout === base)
+        delete next[target];
+    else
+        next[target] = { layout: layout, base: base, used: old ? old.used : false };
+    return next;
+}
+
+// Against the windows now open (Windows.list entries): { picks, reset, changed }.
+// `reset`: [{ target, layout }] for each workspace that emptied, back to its
+// base; a pick whose workspace never had a window waits for one.
+function settlePicks(picks, windows) {
+    const full = {};
+    for (const w of windows)
+        full[layoutRuleTarget(w.workspaceName, w.workspace)] = true;
+    const next = {};
+    const reset = [];
+    let changed = false;
+    for (const target of Object.keys(picks)) {
+        const p = picks[target];
+        if (full[target]) {
+            next[target] = p.used ? p : { layout: p.layout, base: p.base, used: true };
+            changed = changed || !p.used;
+        } else if (p.used) {
+            reset.push({ target: target, layout: p.base });
+            changed = true;
+        } else {
+            next[target] = p;
+        }
+    }
+    return { picks: next, reset: reset, changed: changed };
+}
+
+// Picks read back from the cache file, cleaned: a target goes into Lua, so
+// only a workspace id or special:<name> is kept, and only known layouts.
+function normalizePicks(raw) {
+    const out = {};
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw))
+        return out;
+    for (const target of Object.keys(raw)) {
+        const p = raw[target];
+        if (!/^(-?[0-9]+|special:[A-Za-z0-9_-]+)$/.test(target) || p === null || typeof p !== "object")
+            continue;
+        if (LAYOUTS.indexOf(p.layout) === -1 || LAYOUTS.indexOf(p.base) === -1)
+            continue;
+        out[target] = { layout: p.layout, base: p.base, used: p.used === true };
+    }
+    return out;
+}

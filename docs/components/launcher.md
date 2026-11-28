@@ -43,7 +43,7 @@ qs -c vesta ipc call launcher grid
 qs -c vesta ipc call launcher close
 ```
 
-In your Hyprland binds (e.g. `~/.config/hypr/binds/applications.lua`):
+In your Hyprland binds (e.g. `~/.config/hypr/vesta/panels.lua`):
 
 ```lua
 hl.bind("SUPER + space", hl.dsp.exec_cmd("qs -c vesta ipc call launcher spotlight"))
